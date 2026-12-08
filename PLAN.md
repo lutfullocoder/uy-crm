@@ -101,4 +101,5 @@ Boshlash uchun yetarli: **django-backend, db-architect, backend-tester**. Qolgan
 2. **Ish vaqtidan tashqari lid:** "taqsimlanmagan" bo'lib turadi, ish boshlanganda operatorlarga navbat bilan beriladi.
 3. **Voronka:** bitta voronka — operator etaplaridan keyin ofis etaplari davom etadi.
 4. **Shaxmatka va bron MVP'ga olinadi** (obyekt/kvartira ro'yxati + bron qulfi). MVP ~2 haftaga uzayadi.
-5. Ochiq: server joyi — shaxsiy ma'lumotlar qonuni bo'yicha yurist bilan tekshiriladi.
+5. **Asosiy tugma rangi:** TZ'dagi `#2F80ED` o'rniga `#2671D9` — oq matn kontrasti 3.87:1 dan 4.72:1 ga (WCAG AA). Qolgan TZ ranglari o'zgarmaydi.
+6. Ochiq: server joyi — shaxsiy ma'lumotlar qonuni bo'yicha yurist bilan tekshiriladi.
