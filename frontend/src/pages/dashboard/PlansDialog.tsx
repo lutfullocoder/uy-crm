@@ -4,6 +4,7 @@ import { useDeletePlan, usePlans, useSavePlan, useUsers } from '../../api/querie
 import type { SalesPlan } from '../../api/types'
 import { Empty, ErrorBox, Modal } from '../../components/ui'
 import { money } from '../../lib/format'
+import { useConfirm } from '../../components/confirmContext'
 
 function thisMonth() {
   const d = new Date()
@@ -12,6 +13,7 @@ function thisMonth() {
 
 /** Oylik sotuv rejalari (ROP): umumiy (xodimsiz) yoki xodim bo'yicha. */
 export function PlansDialog({ onClose }: { onClose: () => void }) {
+  const confirm = useConfirm()
   const [month, setMonth] = useState(thisMonth())
   const monthDate = `${month}-01`
   const plans = usePlans(monthDate)
@@ -102,14 +104,14 @@ export function PlansDialog({ onClose }: { onClose: () => void }) {
             <button className="btn-ghost p-2" onClick={() => setEditing(p)} aria-label="Tahrirlash"><Pencil size={14} /></button>
             <button
               className="btn-ghost p-2 text-danger-text"
-              onClick={() => confirm("Rejani o'chirasizmi?") && del.mutate(p.id)}
+              onClick={async () => (await confirm({ title: "Reja o'chirilsinmi?", message: "Shu oy uchun reja o'chadi, dashboardda reja/fakt ko'rinmaydi.", confirmLabel: "O'chirish", danger: true })) && del.mutate(p.id)}
               aria-label="O'chirish"
             >
               <Trash2 size={14} />
             </button>
           </div>
         ))}
-        {plans.data && !plans.data.length && <Empty>Bu oy uchun reja yo'q</Empty>}
+        {plans.data && !plans.data.length && <Empty hint="Yuqoridagi formada xodim va maqsadni kiriting.">Bu oy uchun reja yo'q</Empty>}
       </div>
       {del.isError && <ErrorBox error={del.error} />}
     </Modal>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useBuildings, useChessboard, useProjects } from '../api/queries'
 import type { ChessUnit } from '../api/types'
-import { Empty, ErrorBox, PageHeader, PageLoader } from '../components/ui'
+import { Empty, ErrorBox, PageHeader, PageLoader , Skeleton } from '../components/ui'
 import { ChessGrid } from '../components/ChessGrid'
 import { UNIT_STATUS } from '../lib/realty'
 import { useAuth } from '../auth/AuthContext'
@@ -39,8 +39,8 @@ export function RealtyPage() {
   }
 
   if (projects.isPending) return <PageLoader />
-  if (projects.isError) return <div className="p-6"><ErrorBox error={projects.error} /></div>
-  if (!projects.data.length) return <div className="p-6"><Empty>Loyihalar hali qo'shilmagan</Empty></div>
+  if (projects.isError) return <div className="p-6"><ErrorBox error={projects.error} onRetry={() => projects.refetch()} /></div>
+  if (!projects.data.length) return <div className="p-6"><Empty hint="ROP «Excel import» orqali loyiha va kvartiralarni yuklaydi.">Loyihalar hali qo'shilmagan</Empty></div>
 
   const counts = board.data?.counts
   const floors = board.data?.floors ?? []
@@ -114,9 +114,9 @@ export function RealtyPage() {
       )}
 
       {board.isPending && buildingId ? (
-        <PageLoader />
+        <Skeleton lines={6} />
       ) : board.isError ? (
-        <ErrorBox error={board.error} />
+        <ErrorBox error={board.error} onRetry={() => board.refetch()} />
       ) : !floors.length ? (
         <Empty>Bu blokda kvartiralar yo'q</Empty>
       ) : (

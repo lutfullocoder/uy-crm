@@ -18,6 +18,9 @@ import { RealtyPage } from './pages/RealtyPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { TasksPage } from './pages/TasksPage'
 
+/** TZ: Uchrashuvlar, Shartnomalar, To'lovlar — faqat ofis menejeri va ROP. */
+const SELLERS: Role[] = ['office_manager', 'rop']
+
 function RequireAuth({ children, roles }: { children: ReactNode; roles?: Role[] }) {
   const { user, loading, hasRole } = useAuth()
   const loc = useLocation()
@@ -43,10 +46,31 @@ export function App() {
           <Route path="leads" element={<LeadsPage />} />
           <Route path="leads/:id" element={<LeadPage />} />
           <Route path="tasks" element={<TasksPage />} />
-          <Route path="calendar" element={<CalendarPage />} />
+          <Route
+            path="calendar"
+            element={
+              <RequireAuth roles={SELLERS}>
+                <CalendarPage />
+              </RequireAuth>
+            }
+          />
           <Route path="realty" element={<RealtyPage />} />
-          <Route path="contracts" element={<ContractsPage />} />
-          <Route path="payments" element={<PaymentsPage />} />
+          <Route
+            path="contracts"
+            element={
+              <RequireAuth roles={SELLERS}>
+                <ContractsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="payments"
+            element={
+              <RequireAuth roles={SELLERS}>
+                <PaymentsPage />
+              </RequireAuth>
+            }
+          />
           <Route path="clients" element={<ClientsPage />} />
           <Route path="chat" element={<ChatPage />} />
           <Route

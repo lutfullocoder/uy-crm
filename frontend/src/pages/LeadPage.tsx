@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, Building2, CalendarDays, CheckSquare, MessageSquare, Phone, PhoneCall, Wallet, X, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Building2, CalendarDays, Info, CheckSquare, MessageSquare, Phone, PhoneCall, Wallet, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { ApiError } from '../api/client'
@@ -18,10 +18,12 @@ import { MeetingsCard } from './lead/MeetingsCard'
 import { PurchaseCard } from './lead/PurchaseCard'
 import { QuickInfo } from './lead/QuickInfo'
 import { DuplicateWarning } from './lead/DuplicateWarning'
+import { LeadStats } from './lead/LeadStats'
 
-type PanelKey = 'calls' | 'meetings' | 'realty' | 'payments'
+type PanelKey = 'info' | 'calls' | 'meetings' | 'realty' | 'payments'
 
 const RAIL: { key: PanelKey; label: string; icon: LucideIcon }[] = [
+  { key: 'info', label: 'Qisqa', icon: Info },
   { key: 'calls', label: "Qo'ng'iroq", icon: PhoneCall },
   { key: 'meetings', label: 'Uchrashuv', icon: CalendarDays },
   { key: 'realty', label: 'Kvartira', icon: Building2 },
@@ -61,7 +63,7 @@ export function LeadPage() {
   const [panel, setPanel] = useState<PanelKey | null>(null)
 
   if (lead.isPending) return <PageLoader />
-  if (lead.isError) return <div className="p-6"><ErrorBox error={lead.error} /></div>
+  if (lead.isError) return <div className="p-6"><ErrorBox error={lead.error} onRetry={() => lead.refetch()} /></div>
   const l = lead.data
   const stages = (pipelines.data?.find((p) => p.id === l.pipeline)?.stages ?? [])
     .filter((s) => s.is_active)
@@ -115,16 +117,17 @@ export function LeadPage() {
               <button
                 className="btn-primary"
                 title="onlinePBX orqali qo'ng'iroq: avval sizning telefoningiz jiringlaydi"
+                aria-label="Qo'ng'iroq qilish"
                 disabled={originate.isPending}
                 onClick={() => originate.mutate({ lead: l.id })}
               >
                 <Phone size={16} /> <span className="hidden sm:inline">{originate.isPending ? 'Ulanmoqda…' : "Qo'ng'iroq"}</span>
               </button>
             )}
-            <button className="btn-outline" onClick={() => openComposer('task')} title="Vazifa qo'yish">
+            <button className="btn-outline" onClick={() => openComposer('task')} aria-label="Vazifa qo'yish">
               <CheckSquare size={16} /> <span className="hidden lg:inline">Vazifa</span>
             </button>
-            <button className="btn-outline" onClick={() => openComposer('note')} title="Izoh yozish">
+            <button className="btn-outline" onClick={() => openComposer('note')} aria-label="Izoh yozish">
               <MessageSquare size={16} /> <span className="hidden lg:inline">Izoh</span>
             </button>
           </div>
@@ -204,6 +207,7 @@ export function LeadPage() {
         </nav>
       </div>
 
+      {panel === 'info' && <SidePanel title="Qisqa ma'lumot" onClose={() => setPanel(null)}><LeadStats lead={l} /></SidePanel>}
       {panel === 'calls' && <SidePanel title="Qo'ng'iroqlar" onClose={() => setPanel(null)}><CallsCard leadId={l.id} /></SidePanel>}
       {panel === 'meetings' && <SidePanel title="Uchrashuvlar" onClose={() => setPanel(null)}><MeetingsCard leadId={l.id} /></SidePanel>}
       {panel === 'realty' && <SidePanel title="Kvartira" onClose={() => setPanel(null)}><DealsCard leadId={l.id} /></SidePanel>}

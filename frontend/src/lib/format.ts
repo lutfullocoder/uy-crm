@@ -101,3 +101,9 @@ export function isPast(iso: string | null | undefined): boolean {
 export function startsWithin(iso: string, ms: number): boolean {
   return new Date(iso).getTime() <= Date.now() + ms
 }
+
+/** Sanadan bugungacha necha to'liq kun o'tgan. */
+export function daysSince(iso: string | null | undefined): number {
+  if (!iso) return 0
+  return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000))
+}

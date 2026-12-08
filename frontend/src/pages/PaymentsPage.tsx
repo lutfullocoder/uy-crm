@@ -34,7 +34,7 @@ export function PaymentsPage() {
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap rounded-lg border border-line bg-panel p-1 text-sm">
           {tabs.map(([k, label]) => (
-            <button key={k} className={`rounded-lg px-4 py-1 ${status === k ? 'bg-primary text-white' : ''}`} onClick={() => set('status', k)}>
+            <button key={k} aria-pressed={status === k} className={`rounded-lg px-4 py-1 ${status === k ? 'bg-primary text-white' : ''}`} onClick={() => set('status', k)}>
               {label}
             </button>
           ))}
@@ -44,7 +44,7 @@ export function PaymentsPage() {
         <input type="date" className="input w-auto" value={to} onChange={(e) => set('date_to', e.target.value)} aria-label="Sanagacha" />
         {list.isFetching && <Spinner />}
       </div>
-      {list.isError && <ErrorBox error={list.error} />}
+      {list.isError && <ErrorBox error={list.error} onRetry={() => list.refetch()} />}
       <div className="space-y-2">
         {rows.map((p) => (
           <div key={p.id} className="bg-panel">

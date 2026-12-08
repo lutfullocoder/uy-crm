@@ -15,9 +15,10 @@ import {
 import type { Contract } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
 import { dateOnly, dateTime, moneyExact as money } from '../../lib/format'
-import { ErrorBox, Modal, PageLoader } from '../ui'
+import { ErrorBox, Modal, Skeleton } from '../ui'
 import { ContractForm } from './ContractForm'
 import { PaymentDialog, PaymentRow } from './Payments'
+import { useConfirm } from '../confirmContext'
 
 export function ContractStatusBadge({ status }: { status: string }) {
   const s = CONTRACT_STATUS[status] ?? { label: status, cls: 'bg-panel-2' }
@@ -40,6 +41,7 @@ export function PaidBar({ c }: { c: Contract }) {
 
 /** Shartnoma kartasi (modal): jami, grafik, to'lovlar, amallar. */
 export function ContractDetail({ id, onClose }: { id: number; onClose: () => void }) {
+  const confirm = useConfirm()
   const { hasRole } = useAuth()
   const seller = hasRole('rop', 'office_manager')
   const q = useContract(id)
@@ -54,7 +56,7 @@ export function ContractDetail({ id, onClose }: { id: number; onClose: () => voi
   if (!c) {
     return (
       <Modal title="Shartnoma" onClose={onClose} wide>
-        {q.isError ? <ErrorBox error={q.error} /> : <PageLoader />}
+        {q.isError ? <ErrorBox error={q.error} onRetry={() => q.refetch()} /> : <Skeleton lines={8} />}
       </Modal>
     )
   }
@@ -116,7 +118,7 @@ export function ContractDetail({ id, onClose }: { id: number; onClose: () => voi
               <button
                 className="btn-outline"
                 disabled={act.isPending}
-                onClick={() => confirm("Imzolangandan keyin grafik o'zgarmaydi. Imzolaymizmi?") && act.mutate({ id: c.id, action: 'sign' })}
+                onClick={async () => (await confirm({ title: 'Shartnoma imzolandimi?', message: "Imzolangandan keyin grafik va shartlar o'zgarmaydi, faqat izoh tahrirlanadi.", confirmLabel: 'Imzolandi' })) && act.mutate({ id: c.id, action: 'sign' })}
               >
                 <PenLine size={15} /> Imzolandi
               </button>
@@ -125,7 +127,7 @@ export function ContractDetail({ id, onClose }: { id: number; onClose: () => voi
               <button
                 className="btn-ghost text-danger-text"
                 disabled={del.isPending}
-                onClick={() => confirm("Loyiha shartnoma o'chirilsinmi?") && del.mutate(c.id, { onSuccess: onClose })}
+                onClick={async () => (await confirm({ title: "Loyiha shartnoma o'chirilsinmi?", message: "Shartnoma va grafigi butunlay o'chadi, qaytarib bo'lmaydi.", confirmLabel: "O'chirish", danger: true })) && del.mutate(c.id, { onSuccess: onClose })}
               >
                 <Trash2 size={15} /> O'chirish
               </button>

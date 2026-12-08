@@ -12,7 +12,7 @@
   --line: #2a3d52;
   --text: #e8eef4;
   --muted: #9fb0c2;
-  --faint: #7a8b9c;
+  --faint: #8c9db0;
   --primary: #2671d9;
   --primary-hover: #1d5fbf;
   --primary-text: #5b9bf5;
@@ -21,6 +21,7 @@
   --warning: #f2b233;
   --warning-text: #f2b233;
   --danger: #e5484d;
+  --danger-solid: #d93a40;
   --danger-text: #ff6b6f;
   --neutral: #5b6b7c;
   --overlay: rgb(0 0 0 / 0.6);
@@ -34,12 +35,13 @@
   --line: #dde3ea;
   --text: #0f1a24;
   --muted: #5b6b7c;
-  --faint: #6b7a8a;
+  --faint: #5f6e7e;
   --primary-text: #1e6fd9;
   /* fon sifatida TZ yashili qoladi (ustida to'q matn), matn uchun — to'qroq */
-  --success-text: #1f8a4c;
+  --success-text: #1b7a43;
   --warning-text: #8a6100;
   --danger: #c9353a;
+  --danger-solid: #c9353a;
   --danger-text: #c9353a;
   --neutral: #a9b4c0;
   --overlay: rgb(15 26 36 / 0.45);
@@ -62,6 +64,7 @@
   --color-warning-text: var(--warning-text);
   --color-danger: var(--danger);
   --color-danger-text: var(--danger-text);
+  --color-danger-solid: var(--danger-solid);
   --color-neutral: var(--neutral);
   --color-overlay: var(--overlay);
   /* Lid kartochkasi — ikkala rejimda ham to'q (TZ 12). */
@@ -100,7 +103,7 @@ body { @apply bg-bg text-sm text-text antialiased; }
   @apply btn border border-line bg-panel text-text hover:bg-panel-2;
 }
 @utility btn-danger {
-  @apply btn bg-danger font-semibold text-white hover:brightness-110;
+  @apply btn bg-danger-solid font-semibold text-white hover:brightness-110;
 }
 @utility input {
   @apply h-10 w-full rounded-lg border border-line bg-panel-2 px-3 text-sm text-text outline-none placeholder:text-faint hover:border-muted focus:border-primary focus:ring-2 focus:ring-primary/30 disabled:opacity-60;
@@ -112,6 +115,10 @@ body { @apply bg-bg text-sm text-text antialiased; }
   @apply mb-1 block text-xs font-medium text-muted;
 }
 
+/* Skeleton 300ms dan keyin ko'rinadi */
+@keyframes skeleton-in { from { opacity: 0; } to { opacity: 1; } }
+.skeleton-delay { animation: skeleton-in 150ms ease-out 300ms both; }
+
 /* textarea va select balandligi o'zi moslanadi */
 textarea.input { height: auto; padding-top: 8px; padding-bottom: 8px; }
 
@@ -119,6 +126,9 @@ textarea.input { height: auto; padding-top: 8px; padding-bottom: 8px; }
   .input { font-size: 16px; }
   /* Telefonda teginish maydoni ≥44px (DESIGN.md §8) */
   .btn, .btn-primary, .btn-ghost, .btn-outline, .btn-danger { min-height: 44px; min-width: 44px; }
+  /* chip, segment, tab va boshqa .btn bo'lmagan tugmalar ham */
+  button, [role="tab"], select, input[type="date"] { min-height: 44px; }
+  button:not(.btn, .btn-primary, .btn-ghost, .btn-outline, .btn-danger) { min-width: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -134,12 +144,13 @@ textarea.input { height: auto; padding-top: 8px; padding-bottom: 8px; }
   --line: #26475e;
   --text: #e8eef4;
   --muted: #9fb0c2;
-  --faint: #7a8b9c;
+  --faint: #9fb0c2;
   --primary-text: #5b9bf5;
   --success: #27ae60;
   --success-text: #4cc27f;
   --warning-text: #f2b233;
   --danger: #e5484d;
+  --danger-solid: #d93a40;
   --danger-text: #ff6b6f;
   --neutral: #5b6b7c;
 }

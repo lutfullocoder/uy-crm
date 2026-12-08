@@ -4,7 +4,7 @@ import type { ChessUnit } from '../api/types'
 import { money } from '../lib/format'
 import { UNIT_STATUS } from '../lib/realty'
 import { ChessGrid } from './ChessGrid'
-import { PageLoader } from './ui'
+import { Skeleton } from './ui'
 
 /** Kvartirani shaxmatkadan tanlash (bron / sotuv / shartnoma oynalari ichida). */
 export function ApartmentPicker({
@@ -47,7 +47,7 @@ export function ApartmentPicker({
       </div>
       <div className="max-h-72 overflow-auto rounded-lg border border-line p-1">
         {board.isPending ? (
-          <PageLoader />
+          <Skeleton lines={5} />
         ) : (
           <ChessGrid compact floors={board.data?.floors ?? []} onPick={onChange} selectable={(u) => allow.includes(u.status)} selectedId={value?.id} />
         )}

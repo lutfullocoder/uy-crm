@@ -2,7 +2,8 @@ import { Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useConfigList, useConfigMutations } from '../../api/config'
 import type { CustomField } from '../../api/types'
-import { Empty, ErrorBox, Modal, PageLoader } from '../../components/ui'
+import { Empty, ErrorBox, Modal, Skeleton } from '../../components/ui'
+import { useConfirm } from '../../components/confirmContext'
 
 const TYPES: Record<string, string> = {
   text: 'Matn',
@@ -70,6 +71,7 @@ function FieldForm({ field, onClose }: { field?: CustomField; onClose: () => voi
 }
 
 export function FieldsTab() {
+  const confirm = useConfirm()
   const [showInactive, setShowInactive] = useState(false)
   const list = useConfigList<CustomField>('/config/fields/', { include_inactive: showInactive ? 1 : undefined })
   const m = useConfigMutations<CustomField>('/config/fields/')
@@ -82,7 +84,7 @@ export function FieldsTab() {
       </div>
       {(m.remove.error ?? m.update.error) && <ErrorBox error={m.remove.error ?? m.update.error} />}
       {list.isPending ? (
-        <PageLoader />
+        <Skeleton lines={5} />
       ) : (
         <div className="card divide-y divide-line">
           {list.data?.map((f) => (
@@ -98,7 +100,7 @@ export function FieldsTab() {
               ) : (
                 <>
                   <button className="btn-ghost p-2" onClick={() => setEdit(f)} aria-label="Tahrirlash"><Pencil size={14} /></button>
-                  <button className="btn-ghost p-2 text-danger-text" onClick={() => confirm(`«${f.name}» o'chirilsinmi?`) && m.remove.mutate(f.id)} aria-label="O'chirish"><Trash2 size={14} /></button>
+                  <button className="btn-ghost p-2 text-danger-text" onClick={async () => (await confirm({ title: `«${f.name}» o'chirilsinmi?`, message: "Maydon yashiriladi, to'ldirilgan qiymatlar bazada qoladi.", confirmLabel: "O'chirish", danger: true })) && m.remove.mutate(f.id)} aria-label="O'chirish"><Trash2 size={14} /></button>
                 </>
               )}
             </div>

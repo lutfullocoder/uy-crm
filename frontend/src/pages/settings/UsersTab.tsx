@@ -102,7 +102,7 @@ function DeactivateForm({ user, users, onClose }: { user: User; users: User[]; o
       {act.isError && <div className="mt-2"><ErrorBox error={act.error} /></div>}
       <div className="mt-4 flex justify-end gap-2">
         <button className="btn-ghost" onClick={onClose}>Bekor</button>
-        <button className="btn-primary bg-danger hover:bg-danger" disabled={act.isPending} onClick={() => act.mutate()}>O'chirish</button>
+        <button className="btn-danger" disabled={act.isPending} onClick={() => act.mutate()}>O'chirish</button>
       </div>
     </Modal>
   )
@@ -156,7 +156,7 @@ export function UsersTab() {
   const [edit, setEdit] = useState<User | 'new' | null>(null)
   const [off, setOff] = useState<User | null>(null)
   if (q.isPending) return <PageLoader />
-  if (q.isError) return <ErrorBox error={q.error} />
+  if (q.isError) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />
   const users = q.data.results
   return (
     <div className="space-y-4">

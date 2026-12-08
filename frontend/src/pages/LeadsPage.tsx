@@ -27,8 +27,8 @@ export function LeadsPage() {
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- faqat matn o'zgarganda ishlaydi
   }, [search])
 
-  if (pipelines.isPending) return <PageLoader />
-  if (pipelines.isError) return <div className="p-6"><ErrorBox error={pipelines.error} /></div>
+  if (pipelines.isPending) return <PageLoader variant="columns" />
+  if (pipelines.isError) return <div className="p-6"><ErrorBox error={pipelines.error} onRetry={() => pipelines.refetch()} /></div>
 
   // Bitta voronka ishlatiladi — birinchi faolini olamiz.
   const pipeline = pipelines.data.find((p) => p.is_active) ?? pipelines.data[0]
@@ -77,12 +77,12 @@ export function LeadsPage() {
         >
           <SlidersHorizontal size={16} />
           <span className="hidden sm:inline">Filtr</span>
-          {activeCount > 0 && <span className="rounded-full bg-danger px-2 text-xs font-semibold text-white">{activeCount}</span>}
+          {activeCount > 0 && <span className="rounded-full bg-danger-solid px-2 text-xs font-semibold text-white">{activeCount}</span>}
         </button>
         <span className="ml-auto text-sm text-muted tabular-nums" aria-live="polite">
           {total} ta lid · {amountText}
         </span>
-        <button className="btn-primary" onClick={() => setCreating(true)}>
+        <button className="btn-primary" onClick={() => setCreating(true)} aria-label="Yangi lid qo'shish">
           <Plus size={16} /> <span className="hidden sm:inline">Qo'shish</span>
         </button>
       </div>

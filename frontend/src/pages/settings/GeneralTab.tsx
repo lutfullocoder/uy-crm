@@ -80,6 +80,6 @@ function Form({ s }: { s: CompanySettings }) {
 export function GeneralTab() {
   const q = useQuery({ queryKey: ['config', 'settings'], queryFn: () => api<CompanySettings>('/config/settings/') })
   if (q.isPending) return <PageLoader />
-  if (q.isError) return <ErrorBox error={q.error} />
+  if (q.isError) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />
   return <Form s={q.data} />
 }

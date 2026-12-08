@@ -5,7 +5,7 @@ import { useDaysOff, useMeetings, useSlots } from '../api/deals'
 import { useOfficeManagers } from '../api/queries'
 import type { Meeting } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
-import { Empty, ErrorBox, PageHeader, PageLoader } from '../components/ui'
+import { Empty, ErrorBox, PageHeader, Skeleton } from '../components/ui'
 import { addDays, hhmm, MONTHS_FULL, parseYmd, todayYmd, WEEKDAYS_SHORT, weekStart, ymd } from '../lib/dates'
 import { MeetingChip, MeetingDetail } from './calendar/MeetingCard'
 import { ScheduleDialog } from './calendar/ScheduleDialog'
@@ -54,7 +54,7 @@ export function CalendarPage() {
 
   return (
     <div className="p-4 md:p-6">
-      <PageHeader title="Kalendar">
+      <PageHeader title="Uchrashuvlar">
         {isRop && (
           <button className="btn-outline" onClick={() => setScheduleOpen(true)}>
             <Settings2 size={16} /> Ish jadvali
@@ -83,9 +83,9 @@ export function CalendarPage() {
         </select>
       </div>
 
-      {meetings.isError && <ErrorBox error={meetings.error} />}
+      {meetings.isError && <ErrorBox error={meetings.error} onRetry={() => meetings.refetch()} />}
       {meetings.isPending ? (
-        <PageLoader />
+        <Skeleton lines={5} />
       ) : view === 'week' ? (
         <div className="grid gap-2 md:grid-cols-7">
           {dates.map((d, i) => {

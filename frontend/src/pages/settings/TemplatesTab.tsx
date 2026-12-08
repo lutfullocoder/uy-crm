@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { downloadFile } from '../../api/client'
 import { usePlaceholders, useTemplateMutations, useTemplates } from '../../api/contracts'
 import { useProjects } from '../../api/queries'
-import { ErrorBox, PageLoader } from '../../components/ui'
+import { ErrorBox, Skeleton } from '../../components/ui'
 import { dateTime } from '../../lib/format'
 
 /** Shartnoma shablonlari (.docx): yuklash, almashtirish, o'chirib-yoqish, belgilar ro'yxati. */
@@ -64,7 +64,7 @@ export function TemplatesTab() {
           </button>
         </form>
 
-        {list.isLoading && <PageLoader />}
+        {list.isLoading && <Skeleton lines={3} />}
         {toggle.isError && <ErrorBox error={toggle.error} />}
         <div className="card divide-y divide-line">
           {list.data?.map((t) => (

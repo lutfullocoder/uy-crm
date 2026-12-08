@@ -66,7 +66,7 @@ export function CallsCard({ leadId }: { leadId: number }) {
           <CallRow key={c.id} c={c} />
         ))}
       </div>
-      {q.data && !calls.length && <Empty>Qo'ng'iroq yo'q</Empty>}
+      {q.data && !calls.length && <Empty hint="Sarlavhadagi «Qo'ng'iroq» tugmasi bilan qo'ng'iroq qiling.">Qo'ng'iroq yo'q</Empty>}
     </div>
   )
 }

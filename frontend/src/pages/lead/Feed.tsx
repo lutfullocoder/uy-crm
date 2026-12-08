@@ -104,7 +104,7 @@ function Item({ item }: { item: FeedItem }) {
 export function Feed({ leadId }: { leadId: number }) {
   const q = useLeadFeed(leadId)
   if (q.isPending) return <Spinner className="mx-auto my-6" />
-  if (q.isError) return <ErrorBox error={q.error} />
+  if (q.isError) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />
   const pinned = q.data.pages[0]?.pinned ?? []
   const items = q.data.pages.flatMap((p) => p.items)
 
@@ -125,7 +125,7 @@ export function Feed({ leadId }: { leadId: number }) {
           <Item key={`${it.type}-${(it.data as { id?: number }).id}-${it.at}`} item={it} />
         ))}
       </div>
-      {!items.length && <Empty>Hali hech narsa yo'q</Empty>}
+      {!items.length && <Empty hint="Yuqoridagi maydonda birinchi izohni yozing yoki vazifa qo'ying.">Hali hech narsa yo'q</Empty>}
       {q.hasNextPage && (
         <button className="btn-ghost w-full text-xs" onClick={() => q.fetchNextPage()} disabled={q.isFetchingNextPage}>
           {q.isFetchingNextPage ? 'Yuklanmoqda…' : 'Oldingilarini ko‘rsatish'}

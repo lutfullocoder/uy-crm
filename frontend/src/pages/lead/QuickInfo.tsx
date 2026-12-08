@@ -4,7 +4,7 @@ import { useLeadTasks, useSources, useUpdateLead, useUsers } from '../../api/que
 import type { Lead } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
 import { TaskItem } from '../../components/TaskItem'
-import { Empty, ErrorBox } from '../../components/ui'
+import { ErrorBox, Skeleton } from '../../components/ui'
 import { dateTime, money, STATE_LABELS } from '../../lib/format'
 import { TagEditor } from './TagEditor'
 
@@ -71,9 +71,9 @@ export function QuickInfo({ lead }: { lead: Lead }) {
             <TaskItem key={t.id} task={t} />
           ))}
           {tasks.data && !tasks.data.results.length && (
-            <div className="rounded-lg bg-danger/15 px-4 py-2 text-xs text-danger-text">Vazifa yo'q — keyingi qadamni belgilang.</div>
+            <div className="rounded-lg bg-warning/15 px-4 py-2 text-xs text-warning-text">Ochiq vazifa yo'q</div>
           )}
-          {tasks.isPending && <Empty>…</Empty>}
+          {tasks.isPending && <Skeleton lines={2} />}
         </div>
       </div>
 

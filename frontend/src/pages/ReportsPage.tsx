@@ -1,7 +1,7 @@
 import { useNavigate, useSearchParams } from 'react-router'
 import { useDashboardStaff, type DashboardParams } from '../api/queries'
 import type { DashboardPeriod } from '../api/types'
-import { ErrorBox, PageHeader, PageLoader } from '../components/ui'
+import { ErrorBox, PageHeader, Skeleton } from '../components/ui'
 import { StaffTable } from './dashboard/StaffTable'
 
 const PERIODS: [DashboardPeriod, string][] = [['today', 'Bugun'], ['yesterday', 'Kecha'], ['week', 'Hafta'], ['month', 'Oy'], ['custom', 'Davr']]
@@ -48,8 +48,8 @@ export function ReportsPage() {
           </>
         )}
       </div>
-      {staff.isError && <ErrorBox error={staff.error} />}
-      {staff.isLoading && <PageLoader />}
+      {staff.isError && <ErrorBox error={staff.error} onRetry={() => staff.refetch()} />}
+      {staff.isLoading && <Skeleton lines={6} />}
       {staff.data && (
         <StaffTable
           title="Xodimlar bo'yicha"

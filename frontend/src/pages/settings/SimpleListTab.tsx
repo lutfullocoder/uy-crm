@@ -1,7 +1,8 @@
 import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { moved, useConfigList, useConfigMutations } from '../../api/config'
-import { Empty, ErrorBox, PageLoader } from '../../components/ui'
+import { Empty, ErrorBox, Skeleton } from '../../components/ui'
+import { useConfirm } from '../../components/confirmContext'
 
 interface Item {
   id: number
@@ -13,6 +14,7 @@ interface Item {
 
 /** Oddiy ro'yxat tahrirlovchisi: nom, rang, tartib, o'chirish/tiklash. Teglar, vazifa turlari, ma'lumotnomalar uchun. */
 export function SimpleListTab({ path, extra = {}, withColor = true }: { path: string; extra?: Record<string, string>; withColor?: boolean }) {
+  const confirm = useConfirm()
   const [showInactive, setShowInactive] = useState(false)
   const list = useConfigList<Item>(path, { ...extra, include_inactive: showInactive ? 1 : undefined })
   const m = useConfigMutations<Item>(path)
@@ -38,7 +40,7 @@ export function SimpleListTab({ path, extra = {}, withColor = true }: { path: st
       </form>
       {err && <ErrorBox error={err} />}
       {list.isPending ? (
-        <PageLoader />
+        <Skeleton lines={5} />
       ) : (
         <div className="card divide-y divide-line">
           {items.map((it) => {
@@ -66,7 +68,7 @@ export function SimpleListTab({ path, extra = {}, withColor = true }: { path: st
                   <>
                     <button className="btn-ghost p-2" aria-label="Yuqoriga" onClick={() => { const ids = moved(activeIds, it.id, -1); if (ids) m.reorder.mutate({ ids }) }}><ArrowUp size={14} /></button>
                     <button className="btn-ghost p-2" aria-label="Pastga" onClick={() => { const ids = moved(activeIds, it.id, 1); if (ids) m.reorder.mutate({ ids }) }}><ArrowDown size={14} /></button>
-                    <button className="btn-ghost p-2 text-danger-text" aria-label="O'chirish" onClick={() => confirm(`«${it.name}» o'chirilsinmi? (keyin tiklash mumkin)`) && m.remove.mutate(it.id)}><Trash2 size={14} /></button>
+                    <button className="btn-ghost p-2 text-danger-text" aria-label="O'chirish" onClick={async () => (await confirm({ title: `«${it.name}» o'chirilsinmi?`, message: "Ro'yxatdan yashiriladi, keyin «Tiklash» bilan qaytarish mumkin.", confirmLabel: "O'chirish", danger: true })) && m.remove.mutate(it.id)}><Trash2 size={14} /></button>
                   </>
                 )}
               </div>

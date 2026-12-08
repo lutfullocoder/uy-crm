@@ -19,7 +19,7 @@ import type { Lead, Paginated, Stage, StageSummary } from '../../api/types'
 import { MoveDialog } from '../../components/MoveDialog'
 import { needsDialog } from '../../lib/stageRules'
 import { Spinner } from '../../components/ui'
-import { shortMoney } from '../../lib/format'
+import { money, shortMoney } from '../../lib/format'
 import { LeadMiniCard } from './LeadMiniCard'
 
 type Pages = InfiniteData<Paginated<Lead>>
@@ -48,11 +48,11 @@ function Column({ stage, summary, filters }: { stage: Stage; summary?: StageSumm
       <div className="mb-2 rounded-lg border-t-4 bg-panel px-4 py-2 shadow-xs" style={{ borderTopColor: stage.color || 'var(--color-stage)' }}>
         <div className="flex items-center justify-between gap-2">
           <span className="truncate text-sm font-semibold">{stage.name}</span>
-          <span className="rounded-full bg-stage px-2 py-1 text-xs font-semibold text-text">
+          <span className="rounded-full bg-stage px-2 py-1 text-xs font-semibold text-on-stage">
             {summary?.count ?? q.data?.pages[0]?.count ?? 0}
           </span>
         </div>
-        <div className="mt-1 h-4 truncate text-xs text-muted">{total}</div>
+        <div className="mt-1 h-4 truncate text-xs text-muted tabular-nums">{total || money(0, 'USD')}</div>
       </div>
       <div
         ref={setNodeRef}
@@ -145,7 +145,7 @@ export function Kanban({ stages, pipeline, filters }: { stages: Stage[]; pipelin
       </DndContext>
       {dialog && <MoveDialog lead={dialog.lead} stage={dialog.stage} initialError={dialog.error} onClose={() => setDialog(null)} />}
       {toast && (
-        <div className="fixed bottom-20 left-1/2 z-50 max-w-sm -translate-x-1/2 rounded-lg bg-panel-2 px-4 py-2 text-sm text-white shadow-lg md:bottom-6">
+        <div className="fixed bottom-20 left-1/2 z-50 max-w-sm -translate-x-1/2 rounded-lg bg-text px-4 py-2 text-sm text-bg shadow-lg md:bottom-6" role="status">
           {toast}
         </div>
       )}

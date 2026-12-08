@@ -1,6 +1,6 @@
 import { Search } from 'lucide-react'
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { listOf } from '../api/client'
 import { CONTRACT_STATUS, totalsOf, useContracts } from '../api/contracts'
 import { ContractDetail, ContractStatusBadge, PaidBar } from '../components/contracts/ContractDetail'
@@ -34,10 +34,10 @@ export function ContractsPage() {
       <PageHeader title="Shartnomalar" />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="flex rounded-lg border border-line bg-panel p-1 text-sm">
-          <button className={`rounded-lg px-4 py-1 ${!debt ? 'bg-primary text-white' : ''}`} onClick={() => set('debt', '')}>Hammasi</button>
-          <button className={`rounded-lg px-4 py-1 ${debt ? 'bg-danger text-white' : ''}`} onClick={() => set('debt', 'true')}>Qarzdorlar</button>
+          <button aria-pressed={!debt} className={`rounded-lg px-4 py-1 ${!debt ? 'bg-primary text-white' : ''}`} onClick={() => set('debt', '')}>Hammasi</button>
+          <button aria-pressed={debt} className={`rounded-lg px-4 py-1 ${debt ? 'bg-danger-solid text-white' : ''}`} onClick={() => set('debt', 'true')}>Qarzdorlar</button>
         </div>
-        <select className="input w-auto" value={status} onChange={(e) => set('status', e.target.value)}>
+        <select className="input w-auto" aria-label="Holat" value={status} onChange={(e) => set('status', e.target.value)}>
           <option value="">Har qanday holat</option>
           {Object.entries(CONTRACT_STATUS).map(([k, v]) => (
             <option key={k} value={k}>{v.label}</option>
@@ -45,12 +45,12 @@ export function ContractsPage() {
         </select>
         <form className="relative" onSubmit={(e) => { e.preventDefault(); set('q', text.trim()) }}>
           <Search size={15} className="absolute top-2.5 left-2.5 text-muted" />
-          <input className="input pl-8" placeholder="Raqam yoki mijoz" value={text} onChange={(e) => setText(e.target.value)} onBlur={() => set('q', text.trim())} />
+          <input className="input pl-8" placeholder="Raqam yoki mijoz" aria-label="Shartnoma qidirish" value={text} onChange={(e) => setText(e.target.value)} onBlur={() => set('q', text.trim())} />
         </form>
         {list.isFetching && <Spinner />}
         <span className="ml-auto text-xs text-muted">{count} ta</span>
       </div>
-      {list.isError && <ErrorBox error={list.error} />}
+      {list.isError && <ErrorBox error={list.error} onRetry={() => list.refetch()} />}
       <div className="card divide-y divide-line">
         {rows.map((c) => {
           const t = totalsOf(c)
@@ -77,7 +77,7 @@ export function ContractsPage() {
             </button>
           )
         })}
-        {list.data && !rows.length && <Empty>{debt ? "Qarzdor yo'q" : "Shartnoma yo'q"}</Empty>}
+        {list.data && !rows.length && <Empty hint={debt ? "Muddati o'tgan to'lov yo'q." : "Shartnoma lid kartasidagi «To'lov» bo'limidan, faol sotuvdan tuziladi."} action={!debt && <Link to="/leads" className="btn-outline">Lidlarga o'tish</Link>}>{debt ? "Qarzdor yo'q" : "Shartnoma yo'q"}</Empty>}
       </div>
       {(page > 1 || hasNext) && (
         <div className="mt-4 flex justify-center gap-2">

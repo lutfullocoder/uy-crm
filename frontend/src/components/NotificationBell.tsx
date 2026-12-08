@@ -55,7 +55,7 @@ export function NotificationBell({ placement = 'down' }: { placement?: 'down' | 
       <button className="btn-ghost relative p-2" onClick={() => setOpen((v) => !v)} aria-label={`Bildirishnomalar: ${count}`}>
         <Bell size={18} />
         {count > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-danger px-1 text-center text-xs font-semibold leading-4 text-white">
+          <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-danger-solid px-1 text-center text-xs font-semibold leading-4 text-white">
             {count > 99 ? '99+' : count}
           </span>
         )}

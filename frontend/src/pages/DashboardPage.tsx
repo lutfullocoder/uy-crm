@@ -178,9 +178,9 @@ export function DashboardPage() {
       {params.period === 'custom' && (!params.date_from || !params.date_to) ? (
         <Empty>Davr boshlanishi va tugashini tanlang</Empty>
       ) : d.isPending ? (
-        <PageLoader />
+        <PageLoader variant="cards" />
       ) : d.isError ? (
-        <ErrorBox error={d.error} />
+        <ErrorBox error={d.error} onRetry={() => d.refetch()} />
       ) : data ? (
         <div className="space-y-6">
           <section>
@@ -205,7 +205,7 @@ export function DashboardPage() {
                 tone="red"
                 hint={data.calls.first_response_seconds != null ? `Birinchi javob: ${Math.round(data.calls.first_response_seconds / 60)} daq` : undefined}
               />
-              <Tile label="Uchrashuvlar" value={data.sales.meetings_booked} hint={`Keldi: ${data.sales.meetings_held}, kelmadi: ${data.sales.no_show}`} to="/calendar" />
+              <Tile label="Uchrashuvlar" value={data.sales.meetings_booked} hint={`Keldi: ${data.sales.meetings_held}, kelmadi: ${data.sales.no_show}`} to={hasRole('office_manager', 'rop') ? '/calendar' : undefined} />
               <Tile label="Bronlar" value={data.sales.bookings} />
               <Tile label="Sotuvlar" value={data.sales.sales} hint={`Maydon: ${Number(data.sales.sold_area)} m²`} />
               <Tile label="Tushum" value={revenueText(data.sales.revenue)} />

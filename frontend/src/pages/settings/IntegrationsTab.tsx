@@ -8,6 +8,7 @@ import { useSources } from '../../api/queries'
 import type { LeadForm, MetaLead, MetaPage, Paginated } from '../../api/types'
 import { Empty, ErrorBox, Modal } from '../../components/ui'
 import { dateTime } from '../../lib/format'
+import { useConfirm } from '../../components/confirmContext'
 
 function SourceSelect({ value, onChange }: { value: number | null | undefined; onChange: (v: number | null) => void }) {
   const sources = useSources()
@@ -26,6 +27,7 @@ function absUrl(u: string) {
 }
 
 function Forms() {
+  const confirm = useConfirm()
   const list = useConfigList<LeadForm>('/integrations/forms/')
   const m = useConfigMutations<LeadForm>('/integrations/forms/')
   const [edit, setEdit] = useState<Partial<LeadForm> | null>(null)
@@ -59,8 +61,8 @@ function Forms() {
                 </div>
               </div>
               <button className="btn-ghost p-2" onClick={() => setEdit(f)} aria-label="Tahrirlash"><Pencil size={14} /></button>
-              <button className="btn-ghost p-2" title="Tokenni yangilash (eski manzil ishlamay qoladi)" onClick={() => confirm('Token yangilansinmi? Eski manzil ishlamay qoladi.') && m.action.mutate({ id: f.id, action: 'regenerate-token' })}><RefreshCw size={14} /></button>
-              <button className="btn-ghost p-2 text-danger-text" onClick={() => confirm("Forma o'chirilsinmi?") && m.remove.mutate(f.id)} aria-label="O'chirish"><Trash2 size={14} /></button>
+              <button className="btn-ghost p-2" title="Tokenni yangilash (eski manzil ishlamay qoladi)" aria-label="Tokenni yangilash" onClick={async () => (await confirm({ title: 'Token yangilansinmi?', message: "Eski manzil darhol ishlamay qoladi — saytdagi formani yangi manzilga ulash kerak.", confirmLabel: 'Yangilash', danger: true })) && m.action.mutate({ id: f.id, action: 'regenerate-token' })}><RefreshCw size={14} /></button>
+              <button className="btn-ghost p-2 text-danger-text" onClick={async () => (await confirm({ title: "Forma o'chirilsinmi?", message: "Shu formadan lidlar kelmay qoladi.", confirmLabel: "O'chirish", danger: true })) && m.remove.mutate(f.id)} aria-label="O'chirish"><Trash2 size={14} /></button>
             </div>
             <button
               className="mt-1 flex w-full items-center gap-2 truncate rounded bg-panel-2 px-2 py-1 text-left font-mono text-xs text-muted hover:bg-panel-2"
@@ -96,6 +98,7 @@ function Forms() {
 }
 
 function MetaPages() {
+  const confirm = useConfirm()
   const list = useConfigList<MetaPage>('/integrations/meta/pages/')
   const m = useConfigMutations<MetaPage>('/integrations/meta/pages/')
   const [edit, setEdit] = useState<(Partial<MetaPage> & { access_token?: string }) | null>(null)
@@ -126,7 +129,7 @@ function MetaPages() {
               <div className="text-xs text-muted">ID {p.page_id} · token {p.has_token ? 'bor' : <span className="text-danger-text">yo'q</span>}</div>
             </div>
             <button className="btn-ghost p-2" onClick={() => setEdit(p)} aria-label="Tahrirlash"><Pencil size={14} /></button>
-            <button className="btn-ghost p-2 text-danger-text" onClick={() => confirm("Sahifa o'chirilsinmi?") && m.remove.mutate(p.id)} aria-label="O'chirish"><Trash2 size={14} /></button>
+            <button className="btn-ghost p-2 text-danger-text" onClick={async () => (await confirm({ title: "Sahifa o'chirilsinmi?", message: "Shu Facebook sahifasidan lidlar kelmay qoladi.", confirmLabel: "O'chirish", danger: true })) && m.remove.mutate(p.id)} aria-label="O'chirish"><Trash2 size={14} /></button>
           </div>
         ))}
         {list.data && !list.data.length && <Empty>Ulangan sahifa yo'q</Empty>}

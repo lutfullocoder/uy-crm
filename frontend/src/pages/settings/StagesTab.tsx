@@ -119,7 +119,7 @@ function ArchiveForm({ stage, stages, onClose }: { stage: Stage; stages: Stage[]
       {m.action.isError && <div className="mt-2"><ErrorBox error={m.action.error} /></div>}
       <div className="mt-4 flex justify-end gap-2">
         <button className="btn-ghost" onClick={onClose}>Bekor</button>
-        <button className="btn-primary bg-danger hover:bg-danger" disabled={!to || m.action.isPending} onClick={() => m.action.mutate({ id: stage.id, action: 'archive', body: { move_to: Number(to) } }, { onSuccess: onClose })}>
+        <button className="btn-danger" disabled={!to || m.action.isPending} onClick={() => m.action.mutate({ id: stage.id, action: 'archive', body: { move_to: Number(to) } }, { onSuccess: onClose })}>
           Arxivlash
         </button>
       </div>

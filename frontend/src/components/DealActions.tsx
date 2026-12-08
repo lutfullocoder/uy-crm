@@ -74,7 +74,7 @@ export function DealActions({ kind, deal }: { kind: DealKind; deal: Booking | Sa
             {act.isError && <ErrorBox error={act.error} />}
             <div className="flex justify-end gap-2">
               <button type="button" className="btn-ghost" onClick={() => setCancelOpen(false)}>Yopish</button>
-              <button className="btn-primary bg-danger hover:bg-danger" disabled={act.isPending}>Bekor qilish</button>
+              <button className="btn-danger" disabled={act.isPending}>Bekor qilish</button>
             </div>
           </form>
         </Modal>

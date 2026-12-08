@@ -38,7 +38,7 @@ export function ClientsPage() {
         <Search size={16} className="absolute top-3 left-3 text-muted" />
         <input className="input pl-10" placeholder="Ism yoki telefon" aria-label="Mijoz qidirish" value={text} onChange={(e) => setText(e.target.value)} />
       </form>
-      {list.isError && <ErrorBox error={list.error} />}
+      {list.isError && <ErrorBox error={list.error} onRetry={() => list.refetch()} />}
       <div className="card divide-y divide-line">
         {rows.map((c) => {
           const first = c.phones[0]
@@ -58,7 +58,7 @@ export function ClientsPage() {
           )
         })}
         {list.isLoading && <div className="flex justify-center p-8"><Spinner /></div>}
-        {list.data && !rows.length && <Empty>Mijoz topilmadi</Empty>}
+        {list.data && !rows.length && <Empty hint="Ismni yoki telefonning oxirgi raqamlarini yozib ko'ring.">Mijoz topilmadi</Empty>}
       </div>
       {(page > 1 || list.data?.next) && (
         <div className="mt-4 flex justify-center gap-2">

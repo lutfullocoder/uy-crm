@@ -45,12 +45,12 @@ interface NavItem {
 const NAV: NavItem[] = [
   { to: '/', label: 'Ish stoli', icon: LayoutDashboard, mobile: true },
   { to: '/leads', label: 'Lidlar', icon: Users, badge: 'leads', mobile: true },
-  { to: '/calendar', label: 'Uchrashuvlar', icon: CalendarDays, mobile: true },
+  { to: '/calendar', label: 'Uchrashuvlar', icon: CalendarDays, mobile: true, roles: ['office_manager', 'rop'] },
   { to: '/tasks', label: 'Vazifalar', icon: CheckSquare, badge: 'tasks', mobile: true },
   { to: '/clients', label: 'Mijozlar', icon: Contact },
   { to: '/realty', label: 'Shaxmatka', icon: Grid3x3 },
-  { to: '/contracts', label: 'Shartnomalar', icon: FileSignature },
-  { to: '/payments', label: "To'lovlar", icon: Wallet, badge: 'payments' },
+  { to: '/contracts', label: 'Shartnomalar', icon: FileSignature, roles: ['office_manager', 'rop'] },
+  { to: '/payments', label: "To'lovlar", icon: Wallet, badge: 'payments', roles: ['office_manager', 'rop'] },
   { to: '/reports', label: 'Hisobotlar', icon: BarChart3, roles: ['rop'] },
   { to: '/chat', label: 'Chat', icon: MessageCircle },
   { to: '/settings', label: 'Sozlamalar', icon: Settings, roles: ['rop'] },
@@ -67,13 +67,20 @@ function useBadges(isRop: boolean): Record<BadgeKey, number> {
     ...opts,
   })
   const tasks = useTaskCounts()
+  // ROP uchun — hamma xodimlarning muddati o'tgan vazifalari (counts faqat shaxsiy, BACKEND_TODO 4).
+  const allOverdue = useQuery({
+    queryKey: ['tasks', 'badge-overdue-all'],
+    queryFn: () => api<Paginated<unknown>>('/tasks/', { query: { bucket: 'overdue', responsible: 'all' } }),
+    enabled: isRop,
+    ...opts,
+  })
   const payments = useQuery({
     queryKey: ['payments', 'badge-pending'],
     queryFn: () => api<Paginated<unknown>>('/payments/', { query: { status: 'pending' } }),
     enabled: isRop,
     ...opts,
   })
-  return { leads: countOf(leads.data), tasks: tasks.data?.overdue ?? 0, payments: countOf(payments.data) }
+  return { leads: countOf(leads.data), tasks: isRop ? countOf(allOverdue.data) : (tasks.data?.overdue ?? 0), payments: countOf(payments.data) }
 }
 
 const BADGE_LABEL: Record<BadgeKey, string> = { leads: 'yangi', tasks: "muddati o'tgan", payments: 'tasdiq kutmoqda' }
@@ -82,7 +89,7 @@ function Badge({ n, k, className = '' }: { n: number; k: BadgeKey; className?: s
   if (!n) return null
   return (
     <span
-      className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-xs font-semibold text-white tabular-nums ${className}`}
+      className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger-solid px-1 text-xs font-semibold text-white tabular-nums ${className}`}
       aria-label={`${n} ta ${BADGE_LABEL[k]}`}
     >
       {n > 99 ? '99+' : n}

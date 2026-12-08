@@ -34,7 +34,7 @@ function BucketList({ bucket, title, all }: { bucket: TaskBucket; title?: string
     <div className="space-y-2">
       {title && items.length > 0 && <div className="pt-2 text-xs font-medium text-muted">{title}</div>}
       {q.isPending && <div className="flex justify-center p-4"><Spinner /></div>}
-      {q.isError && <ErrorBox error={q.error} />}
+      {q.isError && <ErrorBox error={q.error} onRetry={() => q.refetch()} />}
       {items.map((t) => (
         <TaskItem key={t.id} task={t} showLead />
       ))}
@@ -125,7 +125,7 @@ export function TasksPage() {
                 <div className="flex items-center justify-between px-4 py-2">
                   <h2 className="text-sm font-semibold">{c.label}</h2>
                   {countOf(c.key) != null && (
-                    <span className={`rounded-full px-2 text-xs font-semibold tabular-nums ${c.key === 'overdue' && countOf(c.key) ? 'bg-danger text-white' : 'bg-panel-2 text-muted'}`}>
+                    <span className={`rounded-full px-2 text-xs font-semibold tabular-nums ${c.key === 'overdue' && countOf(c.key) ? 'bg-danger-solid text-white' : 'bg-panel-2 text-muted'}`}>
                       {countOf(c.key)}
                     </span>
                   )}

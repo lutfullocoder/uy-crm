@@ -9,8 +9,8 @@ const PAGE_SIZE = 50 // backend PAGE_SIZE
 export function LeadList({ filters, page, setPage }: { filters: LeadFilters; page: number; setPage: (p: number) => void }) {
   const q = useLeadList(filters, page)
   const nav = useNavigate()
-  if (q.isPending) return <PageLoader />
-  if (q.isError) return <ErrorBox error={q.error} />
+  if (q.isPending) return <PageLoader variant="list" />
+  if (q.isError) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />
   const { results, count } = q.data
   const pages = Math.max(1, Math.ceil(count / PAGE_SIZE))
 
@@ -65,7 +65,7 @@ export function LeadList({ filters, page, setPage }: { filters: LeadFilters; pag
             ))}
           </tbody>
         </table>
-        {!results.length && <Empty>Lidlar topilmadi</Empty>}
+        {!results.length && <Empty hint="Qidiruv yoki filtrlarni o'zgartiring, yoki «Qo'shish» bilan yangi lid kiriting.">Lidlar topilmadi</Empty>}
       </div>
       <div className="flex items-center justify-between border-t border-line px-4 py-2 text-sm text-muted">
         <span>Jami: {count}</span>

@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { RotateCcw, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { avatarColor, initials } from '../lib/format'
 
@@ -33,21 +33,75 @@ export function Spinner({ className = '' }: { className?: string }) {
   )
 }
 
-export function PageLoader() {
+/** Yuklanish bloki: kulrang chiziqlar (300ms dan keyin ko'rinadi — tez javobda miltillamaydi). */
+export function Skeleton({ lines = 3, className = '' }: { lines?: number; className?: string }) {
   return (
-    <div className="flex h-full min-h-40 items-center justify-center">
-      <Spinner />
+    <div className={`skeleton-delay space-y-2 ${className}`} role="status" aria-label="Yuklanmoqda">
+      {Array.from({ length: lines }).map((_, i) => (
+        <div key={i} className="h-4 animate-pulse rounded-lg bg-panel-2 motion-reduce:animate-none" style={{ width: `${90 - ((i * 23) % 40)}%` }} />
+      ))}
     </div>
   )
 }
 
-export function ErrorBox({ error }: { error: unknown }) {
-  const msg = error instanceof Error ? error.message : 'Xatolik yuz berdi'
-  return <div className="rounded-lg border border-danger/40 bg-danger/15 px-4 py-2 text-sm text-danger-text">{msg}</div>
+/** Sahifa birinchi ochilganda: sarlavha + kartalar shaklidagi skeleton. */
+export function PageLoader({ variant = 'cards' }: { variant?: 'cards' | 'columns' | 'list' }) {
+  const block = 'animate-pulse rounded-lg border border-line bg-panel motion-reduce:animate-none'
+  return (
+    <div className="skeleton-delay p-4 md:p-6" role="status" aria-label="Yuklanmoqda">
+      <div className="mb-4 h-6 w-48 animate-pulse rounded-lg bg-panel-2 motion-reduce:animate-none" />
+      {variant === 'columns' ? (
+        <div className="flex gap-4 overflow-hidden">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="w-[280px] shrink-0 space-y-2">
+              <div className={`h-14 ${block}`} />
+              <div className={`h-28 ${block}`} />
+              <div className={`h-28 ${block}`} />
+            </div>
+          ))}
+        </div>
+      ) : variant === 'list' ? (
+        <div className="space-y-2">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className={`h-16 ${block}`} />
+          ))}
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+            <div key={i} className={`h-28 ${block}`} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }
 
-export function Empty({ children }: { children: ReactNode }) {
-  return <div className="py-8 text-center text-sm text-muted">{children}</div>
+/** Xato bloki; `onRetry` berilsa — "Qayta urinish" tugmasi. */
+export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  const msg = error instanceof Error ? error.message : 'Xatolik yuz berdi'
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-danger/40 bg-danger/15 px-4 py-2 text-sm text-danger-text" role="alert">
+      <span className="min-w-0 flex-1">{msg}</span>
+      {onRetry && (
+        <button className="btn-outline h-8 shrink-0" onClick={onRetry}>
+          <RotateCcw size={14} /> Qayta urinish
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** Bo'sh holat: nima bo'ldi + nima qilish kerak (`hint`) + tugma (`action`). */
+export function Empty({ children, hint, action, icon: Icon }: { children: ReactNode; hint?: ReactNode; action?: ReactNode; icon?: LucideIcon }) {
+  return (
+    <div className="flex flex-col items-center gap-2 py-8 text-center text-sm">
+      {Icon && <Icon size={24} className="text-faint" aria-hidden />}
+      <div className="text-muted">{children}</div>
+      {hint && <div className="max-w-sm text-xs text-muted">{hint}</div>}
+      {action && <div className="mt-1">{action}</div>}
+    </div>
+  )
 }
 
 export function Modal({
