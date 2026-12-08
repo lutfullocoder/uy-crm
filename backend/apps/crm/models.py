@@ -132,6 +132,11 @@ class EventKind(models.TextChoices):
     TASK_CREATED = "task_created", "Vazifa qo'yildi"
     TASK_COMPLETED = "task_completed", "Vazifa bajarildi"
     NOTE_ADDED = "note_added", "Izoh yozildi"
+    MEETING_SCHEDULED = "meeting_scheduled", "Uchrashuv belgilandi"
+    MEETING_RESCHEDULED = "meeting_rescheduled", "Uchrashuv vaqti ko'chirildi"
+    MEETING_ARRIVED = "meeting_arrived", "Mijoz keldi"
+    MEETING_NO_SHOW = "meeting_no_show", "Mijoz kelmadi"
+    MEETING_CANCELLED = "meeting_cancelled", "Uchrashuv bekor qilindi"
     CALL = "call", "Qo'ng'iroq"
     MESSAGE = "message", "Xabar"
 

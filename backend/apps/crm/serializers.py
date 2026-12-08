@@ -125,9 +125,11 @@ class LeadMoveSerializer(LeadUpdateSerializer):
 
     def get_fields(self):
         from apps.activity.serializers import MoveTaskSerializer  # aylana importdan qochish
+        from apps.meetings.serializers import MoveMeetingSerializer
 
         fields = super().get_fields()
         fields["task"] = MoveTaskSerializer(required=False, help_text="O'tish bilan birga qo'yiladigan vazifa")
+        fields["meeting"] = MoveMeetingSerializer(required=False, help_text="O'tish bilan birga belgilanadigan uchrashuv")
         return fields
 
 

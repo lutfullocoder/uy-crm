@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -56,9 +57,12 @@ class UserViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Creat
     @transaction.atomic
     def deactivate(self, request, pk=None):
         """Xodimni o'chiradi. `transfer_to` berilsa, uning lidlari shu xodimga o'tadi (TZ 3.5).
-        Berilmasa lidlar 'taqsimlanmagan' bo'lib qoladi. Uchrashuvlar meetings modulida qo'shiladi."""
+        Berilmasa lidlar 'taqsimlanmagan' bo'lib qoladi. Ofis menejerining kelajakdagi uchrashuvlari ham
+        `transfer_to` ga o'tadi; u holda `transfer_to` majburiy."""
         from apps.crm.models import Lead
         from apps.crm.services import reassign_leads
+        from apps.meetings.models import Meeting, MeetingStatus
+        from apps.meetings.services import transfer_future_meetings
 
         user = self.get_object()
         if user == request.user:
@@ -68,9 +72,16 @@ class UserViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Creat
         target = ser.validated_data.get("transfer_to")
         field = "office_manager" if user.role == Role.OFFICE_MANAGER else "responsible"
         leads = Lead.objects.filter(**{field: user}, closed_at__isnull=True)
+        has_meetings = Meeting.objects.filter(office_manager=user, status=MeetingStatus.SCHEDULED,
+                                              starts_at__gte=timezone.now()).exists()
+        if has_meetings and target is None:
+            return Response({"transfer_to": "Ofis menejerining belgilangan uchrashuvlari bor — kimga o'tkazilsin?"},
+                            status=status.HTTP_400_BAD_REQUEST)
         if target is not None:
             if target == user:
                 return Response({"transfer_to": "Boshqa xodimni tanlang."}, status=status.HTTP_400_BAD_REQUEST)
+            if field == "office_manager":
+                transfer_future_meetings(user, target, request.user)
             reassign_leads(leads, target, request.user, as_office=field == "office_manager")
         elif field == "responsible":
             leads.update(responsible=None)

@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "apps.configurator",
     "apps.crm",
     "apps.activity",
+    "apps.meetings",
 ]
 
 MIDDLEWARE = [

@@ -99,6 +99,14 @@ class Command(BaseCommand):
                 if created:
                     user.set_password("demo12345")
                     user.save()
+            from datetime import time
+
+            from apps.meetings.models import WorkSchedule
+
+            ofis = User.objects.get(username="ofis")
+            for weekday in range(6):  # dushanba–shanba, 09:00–18:00, uchrashuv 1 soat
+                WorkSchedule.objects.get_or_create(office_manager=ofis, weekday=weekday, start_time=time(9),
+                                                   defaults={"end_time": time(18), "slot_minutes": 60})
             self.stdout.write(self.style.WARNING("Demo xodimlar: rop / operator / ofis, parol: demo12345 "
                                                  "(faqat lokal ishlab chiqish uchun)"))
         self.stdout.write(self.style.SUCCESS("Boshlang'ich sozlamalar tayyor."))

@@ -186,15 +186,12 @@ def test_failed_move_does_not_save_partial_updates(funnel, operator, new_lead, c
     assert Lead.objects.get(id=lead["id"]).custom_data == {}
 
 
-def test_meeting_stage_requires_office_manager(funnel, operator, office, new_lead, client_for):
+def test_meeting_stage_needs_real_meeting_not_just_manager(funnel, operator, office, new_lead, client_for):
+    """Ofis menejerini tanlash yetmaydi — aniq kun va soatli uchrashuv kerak (meetings moduli)."""
     lead = new_lead(operator)
-    c = client_for(operator)
-    assert c.post(f"/api/leads/{lead['id']}/move/", {"stage": funnel["stages"]["meeting"].id},
-                  format="json").status_code == 400
-    res = c.post(f"/api/leads/{lead['id']}/move/", {"stage": funnel["stages"]["meeting"].id,
-                                                    "office_manager": office.id}, format="json")
-    assert res.status_code == 200
-    assert client_for(office).get(f"/api/leads/{lead['id']}/").status_code == 200
+    res = client_for(operator).post(f"/api/leads/{lead['id']}/move/", {"stage": funnel["stages"]["meeting"].id,
+                                                                       "office_manager": office.id}, format="json")
+    assert res.status_code == 400 and "meeting" in res.data
 
 
 def test_office_manager_must_have_office_role(funnel, operator, make_user, new_lead, client_for):

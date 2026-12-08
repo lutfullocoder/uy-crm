@@ -191,16 +191,11 @@ def _check_loss_reason(lead: Lead) -> str | None:
     return None if lead.loss_reason_id else "Yo'qotish sababini tanlang."
 
 
-def _check_meeting(lead: Lead) -> str | None:
-    # Vaqtinchalik: meetings moduli qo'shilganda haqiqiy uchrashuv (kun, soat) tekshiriladi.
-    return None if lead.office_manager_id else "Ofis menejerini tanlang."
-
-
-# Kalit — StageRequirement kodi. activity moduli "task" va "note" ni AppConfig.ready() da qo'shadi.
+# Kalit — StageRequirement kodi. "task", "note" (activity) va "meeting" (meetings) shu yerga
+# o'sha modullarning AppConfig.ready() ida qo'shiladi.
 REQUIREMENT_CHECKERS = {
     "quality": _check_quality,
     "loss_reason": _check_loss_reason,
-    "meeting": _check_meeting,
 }
 
 # Etapga o'tishdan oldin, tekshiruvdan avval chaqiriladi: fn(lead, extras: dict, by).

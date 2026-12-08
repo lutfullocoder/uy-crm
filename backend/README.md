@@ -34,7 +34,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 | `configurator` | tayyor | `config/pipelines`, `config/stages` (+`reorder`, `archive`), `config/fields`, `config/references`, `config/tags`, `config/task-types`, `config/settings` |
 | `crm` | tayyor | `leads` (+`move`, `history`, `check-phone`, `summary`, `bulk`), `contacts` (+`phones`) |
 | `activity` | tayyor | `tasks` (+`complete`, `counts`), `notes` (+`revisions`, `file`), `leads/{id}/feed` |
-| `meetings`, `realty`, … | keyingi | |
+| `meetings` | tayyor | `meetings` (+`slots`, `arrived`, `no-show`, `reschedule`, `cancel`), `work-schedules`, `days-off` |
+| `realty`, … | keyingi | |
 
 ## Qoidalar
 
@@ -65,3 +66,16 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 - Etapga o'tishda vazifa va izoh shu so'rovda: `{"stage": 3, "task": {"due_preset": "1h"}, "note": "..."}`.
 - Lid lentasi: `GET /leads/{id}/feed/?limit=50&before=...` — voqealar, izohlar, vazifalar + mahkamlanganlar.
 - Lidda `has_open_task=false` — "vazifasiz lid" qizil belgisi; filtr `?task_status=none|overdue|today|has`.
+
+## Uchrashuvlar (meetings)
+
+- ROP ofis menejerlari uchun ish jadvali (`work-schedules`) va dam olish kunlarini (`days-off`) kiritadi.
+- `GET /meetings/slots/?date=2026-12-09&days=7` — bo'sh soatlar. Operator faqat shu ro'yxatdagi bo'sh slotni oladi;
+  ofis menejeri va ROP `outside_schedule=true` bilan jadvaldan tashqari yoza oladi.
+- Bitta ofis menejerida ikki faol uchrashuv vaqti ustma-ust tushmaydi — baza darajasida qulf
+  (PostgreSQL exclusion constraint). Band slotga yozish — 409.
+- Kalendar: `GET /meetings/?date=` yoki `?date_from=&date_to=`; ofis menejeriga sukut bo'yicha bugungi uchrashuvlar.
+- `arrived` (Keldi), `no-show` (Kelmadi — mas'ul operatorga vazifa), `reschedule` (vaqt yoki menejerni ko'chirish),
+  `cancel` (sabab majburiy). Bir mijozning har bir uchrashuvi tarixda alohida qoladi.
+- "Uchrashuv belgilandi" etapiga o'tish uchun kelajakdagi uchrashuv shart; o'tish oynasida
+  `{"stage": 5, "meeting": {"office_manager": 3, "starts_at": "..."}}` bilan birga yaratiladi.

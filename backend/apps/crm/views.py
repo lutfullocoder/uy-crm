@@ -104,7 +104,7 @@ class LeadViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Creat
         ser.is_valid(raise_exception=True)
         data = dict(ser.validated_data)
         stage = data.pop("stage")
-        extras = {k: data.pop(k) for k in ("task", "note") if k in data}
+        extras = {k: data.pop(k) for k in ("task", "note", "meeting") if k in data}
         services.move_lead(lead, stage, request.user, data, extras)
         return self._out(lead)
 
