@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",
     # uchinchi tomon
     "rest_framework",
     "rest_framework_simplejwt",
@@ -36,6 +37,7 @@ INSTALLED_APPS = [
     "apps.common",
     "apps.accounts",
     "apps.configurator",
+    "apps.crm",
 ]
 
 MIDDLEWARE = [
@@ -119,4 +121,8 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
+    "ENUM_NAME_OVERRIDES": {
+        "StageKindEnum": "apps.configurator.models.StageKind",
+        "ReferenceKindEnum": "apps.configurator.models.ReferenceKind",
+    },
 }

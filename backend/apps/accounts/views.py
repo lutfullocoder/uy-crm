@@ -1,3 +1,5 @@
+from django.db import transaction
+from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -8,7 +10,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from apps.common.permissions import IsRop
 
 from .models import Role, Team, User
-from .serializers import LoginSerializer, TeamSerializer, UserSerializer, UserShortSerializer
+from .serializers import DeactivateSerializer, LoginSerializer, TeamSerializer, UserSerializer, UserShortSerializer
 
 
 class LoginView(TokenObtainPairView):
@@ -49,14 +51,31 @@ class UserViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Creat
             return UserShortSerializer
         return UserSerializer
 
+    @extend_schema(request=DeactivateSerializer, responses=UserSerializer)
     @action(detail=True, methods=["post"])
+    @transaction.atomic
     def deactivate(self, request, pk=None):
+        """Xodimni o'chiradi. `transfer_to` berilsa, uning lidlari shu xodimga o'tadi (TZ 3.5).
+        Berilmasa lidlar 'taqsimlanmagan' bo'lib qoladi. Uchrashuvlar meetings modulida qo'shiladi."""
+        from apps.crm.models import Lead
+        from apps.crm.services import reassign_leads
+
         user = self.get_object()
         if user == request.user:
             return Response({"detail": "O'zingizni o'chira olmaysiz."}, status=status.HTTP_400_BAD_REQUEST)
+        ser = DeactivateSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        target = ser.validated_data.get("transfer_to")
+        field = "office_manager" if user.role == Role.OFFICE_MANAGER else "responsible"
+        leads = Lead.objects.filter(**{field: user}, closed_at__isnull=True)
+        if target is not None:
+            if target == user:
+                return Response({"transfer_to": "Boshqa xodimni tanlang."}, status=status.HTTP_400_BAD_REQUEST)
+            reassign_leads(leads, target, request.user, as_office=field == "office_manager")
+        elif field == "responsible":
+            leads.update(responsible=None)
         user.is_active = False
         user.save(update_fields=["is_active"])
-        # Lid va uchrashuvlarni boshqa xodimga o'tkazish crm/meetings modullarida qo'shiladi.
         return Response(UserSerializer(user).data)
 
 

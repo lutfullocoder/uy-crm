@@ -113,7 +113,7 @@ def reorder(model, ids: list[int], **scope) -> None:
 
 
 @transaction.atomic
-def archive_stage(stage: Stage, move_to: Stage) -> Stage:
+def archive_stage(stage: Stage, move_to: Stage, by=None) -> Stage:
     """Etapni o'chiradi (soft). Undagi lidlar `move_to` ga ko'chiriladi — TZ 3.6."""
     if move_to.id == stage.id:
         raise ValidationError({"move_to": "Boshqa etapni tanlang."})
@@ -121,7 +121,9 @@ def archive_stage(stage: Stage, move_to: Stage) -> Stage:
         raise ValidationError({"move_to": "Etap shu voronkadagi faol etap bo'lishi kerak."})
     if not stage.pipeline.stages.filter(is_active=True).exclude(id=stage.id).exists():
         raise ValidationError({"detail": "Voronkada kamida bitta faol etap qolishi kerak."})
-    # crm moduli ulanganda: Lead.objects.filter(stage=stage).update(stage=move_to) + stage_history yozuvi.
+    from apps.crm.services import move_leads_out_of_stage  # aylana importdan qochish
+
+    move_leads_out_of_stage(stage, move_to, by)
     stage.is_active = False
     stage.save(update_fields=["is_active", "updated_at"])
     return stage

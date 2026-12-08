@@ -1,0 +1,166 @@
+from django.utils import timezone
+from drf_spectacular.utils import extend_schema_field
+from rest_framework import serializers
+
+from apps.accounts.models import User
+from apps.configurator.models import CardSection, CustomField, Pipeline, ReferenceItem, Stage, Tag
+from apps.configurator.services import visible_sections
+
+from .models import Contact, ContactPhone, Currency, Lead, Quality, StageHistory
+from .services import LeadState
+
+
+def hidden_field_codes(role: str) -> set[str]:
+    """Rolga ko'rinmaydigan maydon kodlari (operator — ofis kartochkasini ko'rmaydi)."""
+    hidden = {CardSection.OPERATOR, CardSection.OFFICE} - visible_sections(role)
+    return set(CustomField.objects.filter(section__in=hidden).values_list("code", flat=True))
+
+
+class UserRefSerializer(serializers.ModelSerializer):
+    full_name = serializers.CharField(source="get_full_name")
+
+    class Meta:
+        model = User
+        fields = ["id", "full_name"]
+
+
+class RefSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+
+
+class TagRefSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Tag
+        fields = ["id", "name", "color"]
+
+
+class StageRefSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Stage
+        fields = ["id", "name", "color", "kind"]
+
+
+class ContactSerializer(serializers.ModelSerializer):
+    phones = serializers.SlugRelatedField(many=True, read_only=True, slug_field="phone")
+
+    class Meta:
+        model = Contact
+        fields = ["id", "full_name", "phones", "created_at"]
+        read_only_fields = ["created_at"]
+
+
+class LeadSerializer(serializers.ModelSerializer):
+    contact = ContactSerializer(read_only=True)
+    stage = StageRefSerializer(read_only=True)
+    responsible = UserRefSerializer(read_only=True)
+    office_manager = UserRefSerializer(read_only=True)
+    source = RefSerializer(read_only=True)
+    loss_reason = RefSerializer(read_only=True)
+    tags = TagRefSerializer(many=True, read_only=True)
+    state = serializers.ChoiceField(choices=LeadState.CHOICES, read_only=True)
+    days_in_stage = serializers.SerializerMethodField()
+    custom_data = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Lead
+        fields = [
+            "id", "contact", "pipeline", "stage", "state", "responsible", "office_manager", "source",
+            "campaign", "utm", "amount", "currency", "quality", "loss_reason", "loss_comment", "custom_data",
+            "tags", "days_in_stage", "stage_changed_at", "last_activity_at", "returned_at", "repeat_count",
+            "closed_at", "created_at", "updated_at",
+        ]
+
+    @extend_schema_field(serializers.IntegerField())
+    def get_days_in_stage(self, obj):
+        return (timezone.now() - obj.stage_changed_at).days
+
+    @extend_schema_field(serializers.DictField())
+    def get_custom_data(self, obj):
+        hidden = self.context.get("hidden_codes", set())
+        return {k: v for k, v in obj.custom_data.items() if k not in hidden}
+
+
+class LeadCreateSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    phone = serializers.CharField(max_length=32)
+    pipeline = serializers.PrimaryKeyRelatedField(queryset=Pipeline.objects.all(), required=False)
+    source = serializers.PrimaryKeyRelatedField(queryset=ReferenceItem.objects.all(), required=False,
+                                                allow_null=True)
+    campaign = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    custom_data = serializers.DictField(required=False)
+    responsible = serializers.PrimaryKeyRelatedField(queryset=User.objects.all(), required=False,
+                                                     allow_null=True, help_text="Faqat ROP beradi")
+
+
+class LeadUpdateSerializer(serializers.Serializer):
+    """Faqat yuborilgan maydonlar o'zgaradi. Etap bu yerda emas — POST /leads/{id}/move/."""
+
+    name = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    amount = serializers.DecimalField(max_digits=18, decimal_places=2, required=False, allow_null=True,
+                                      min_value=0)
+    currency = serializers.ChoiceField(Currency.choices, required=False)
+    quality = serializers.ChoiceField(Quality.choices, required=False, allow_blank=True)
+    loss_reason = serializers.PrimaryKeyRelatedField(queryset=ReferenceItem.objects.all(), required=False,
+                                                     allow_null=True)
+    loss_comment = serializers.CharField(required=False, allow_blank=True)
+    campaign = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    source = serializers.PrimaryKeyRelatedField(queryset=ReferenceItem.objects.all(), required=False,
+                                                allow_null=True)
+    responsible = serializers.PrimaryKeyRelatedField(queryset=User.objects.all(), required=False,
+                                                     allow_null=True)
+    office_manager = serializers.PrimaryKeyRelatedField(queryset=User.objects.all(), required=False,
+                                                        allow_null=True)
+    custom_data = serializers.DictField(required=False)
+    tags = serializers.PrimaryKeyRelatedField(queryset=Tag.objects.filter(is_active=True), many=True,
+                                              required=False)
+
+
+class LeadMoveSerializer(LeadUpdateSerializer):
+    stage = serializers.PrimaryKeyRelatedField(queryset=Stage.objects.all())
+
+
+class BulkSerializer(serializers.Serializer):
+    ACTIONS = [("assign", "Mas'ul operatorni almashtirish"), ("assign_office", "Ofis menejerini almashtirish"),
+               ("add_tag", "Teg qo'shish"), ("remove_tag", "Tegni olib tashlash")]
+    ids = serializers.ListField(child=serializers.IntegerField(), allow_empty=False, max_length=1000)
+    action = serializers.ChoiceField(ACTIONS)
+    user = serializers.PrimaryKeyRelatedField(queryset=User.objects.all(), required=False)
+    tag = serializers.PrimaryKeyRelatedField(queryset=Tag.objects.filter(is_active=True), required=False)
+
+    def validate(self, attrs):
+        if attrs["action"].startswith("assign") and "user" not in attrs:
+            raise serializers.ValidationError({"user": "Xodimni tanlang."})
+        if attrs["action"].endswith("tag") and "tag" not in attrs:
+            raise serializers.ValidationError({"tag": "Tegni tanlang."})
+        return attrs
+
+
+class StageHistorySerializer(serializers.ModelSerializer):
+    from_stage = StageRefSerializer(read_only=True)
+    to_stage = StageRefSerializer(read_only=True)
+    changed_by = UserRefSerializer(read_only=True)
+
+    class Meta:
+        model = StageHistory
+        fields = ["id", "from_stage", "to_stage", "changed_by", "changed_at", "seconds_in_previous", "note"]
+
+
+class PhoneCheckSerializer(serializers.Serializer):
+    exists = serializers.BooleanField()
+    lead_id = serializers.IntegerField(allow_null=True)
+    contact_name = serializers.CharField(allow_blank=True)
+    stage = serializers.CharField(allow_blank=True)
+    responsible = serializers.CharField(allow_blank=True)
+    can_open = serializers.BooleanField()
+
+
+class StageSummarySerializer(serializers.Serializer):
+    stage = serializers.IntegerField()
+    count = serializers.IntegerField()
+    amount_usd = serializers.DecimalField(max_digits=20, decimal_places=2)
+    amount_uzs = serializers.DecimalField(max_digits=20, decimal_places=2)
+
+
+class AddPhoneSerializer(serializers.Serializer):
+    phone = serializers.CharField(max_length=32)

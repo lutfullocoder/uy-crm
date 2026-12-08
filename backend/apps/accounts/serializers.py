@@ -59,3 +59,8 @@ class LoginSerializer(TokenObtainPairSerializer):
         data = super().validate(attrs)
         data["user"] = UserSerializer(self.user).data
         return data
+
+
+class DeactivateSerializer(serializers.Serializer):
+    transfer_to = serializers.PrimaryKeyRelatedField(queryset=User.objects.filter(is_active=True), required=False,
+                                                     help_text="Lidlarni qabul qiladigan xodim")

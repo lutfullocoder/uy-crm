@@ -8,9 +8,9 @@ from apps.accounts.models import Role
 from apps.common.permissions import IsRopOrReadOnly
 
 from . import services
-from .models import CustomField, Pipeline, ReferenceItem, Stage, Tag, TaskType
+from .models import CompanySettings, CustomField, Pipeline, ReferenceItem, Stage, Tag, TaskType
 from .serializers import (
-    ArchiveStageSerializer, CustomFieldSerializer, PipelineSerializer, ReferenceItemSerializer,
+    ArchiveStageSerializer, CompanySettingsSerializer, CustomFieldSerializer, PipelineSerializer, ReferenceItemSerializer,
     ReorderSerializer, StageSerializer, TagSerializer, TaskTypeSerializer,
 )
 
@@ -84,7 +84,7 @@ class StageViewSet(ConfigViewSet):
         stage = self.get_object()
         ser = ArchiveStageSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
-        services.archive_stage(stage, ser.validated_data["move_to"])
+        services.archive_stage(stage, ser.validated_data["move_to"], request.user)
         return Response(StageSerializer(stage).data)
 
 
@@ -115,3 +115,21 @@ class TagViewSet(ConfigViewSet):
 class TaskTypeViewSet(ConfigViewSet):
     model = TaskType
     serializer_class = TaskTypeSerializer
+
+
+class CompanySettingsView(viewsets.GenericViewSet):
+    """GET/PATCH /config/settings/ — umumiy sozlamalar (o'zgartirish — ROP)."""
+
+    permission_classes = [IsRopOrReadOnly]
+    serializer_class = CompanySettingsSerializer
+    queryset = CompanySettings.objects.none()
+
+    def list(self, request):
+        return Response(self.get_serializer(CompanySettings.get()).data)
+
+    @extend_schema(request=CompanySettingsSerializer, responses=CompanySettingsSerializer)
+    def partial_update_settings(self, request):
+        ser = self.get_serializer(CompanySettings.get(), data=request.data, partial=True)
+        ser.is_valid(raise_exception=True)
+        ser.save()
+        return Response(ser.data)

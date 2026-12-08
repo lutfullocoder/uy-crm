@@ -150,3 +150,23 @@ class TaskType(OrderedActiveModel):
 
     def __str__(self):
         return self.name
+
+
+class CompanySettings(models.Model):
+    """Bitta qatorli umumiy sozlamalar (ROP o'zgartiradi)."""
+
+    stale_lead_days = models.PositiveSmallIntegerField(
+        "eski lid (kun)", default=14, help_text="Shuncha kun harakat bo'lmasa lid 'Eski' hisoblanadi")
+
+    class Meta:
+        verbose_name = "umumiy sozlamalar"
+        verbose_name_plural = "umumiy sozlamalar"
+
+    @classmethod
+    def get(cls) -> "CompanySettings":
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)

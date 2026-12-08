@@ -1,7 +1,7 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from .models import CustomField, Pipeline, ReferenceItem, Stage, StageRequirement, Tag, TaskType
+from .models import CompanySettings, CustomField, Pipeline, ReferenceItem, Stage, StageRequirement, Tag, TaskType
 
 HEX_RE = r"^#[0-9A-Fa-f]{6}$"
 
@@ -96,3 +96,11 @@ class ReorderSerializer(serializers.Serializer):
 
 class ArchiveStageSerializer(serializers.Serializer):
     move_to = serializers.PrimaryKeyRelatedField(queryset=Stage.objects.all())
+
+
+class CompanySettingsSerializer(serializers.ModelSerializer):
+    stale_lead_days = serializers.IntegerField(min_value=1, max_value=365)
+
+    class Meta:
+        model = CompanySettings
+        fields = ["stale_lead_days"]

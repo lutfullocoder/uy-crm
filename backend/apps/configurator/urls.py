@@ -2,6 +2,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from .views import (
+    CompanySettingsView,
     CustomFieldViewSet, PipelineViewSet, ReferenceItemViewSet, StageViewSet, TagViewSet, TaskTypeViewSet,
 )
 
@@ -13,4 +14,8 @@ router.register("references", ReferenceItemViewSet, basename="reference")
 router.register("tags", TagViewSet, basename="tag")
 router.register("task-types", TaskTypeViewSet, basename="task-type")
 
-urlpatterns = [path("", include(router.urls))]
+urlpatterns = [
+    path("settings/", CompanySettingsView.as_view({"get": "list", "patch": "partial_update_settings"}),
+         name="company-settings"),
+    path("", include(router.urls)),
+]
