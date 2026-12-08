@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "apps.integrations",
     "apps.telephony",
     "apps.dashboard",
+    "apps.contracts",
 ]
 
 MIDDLEWARE = [
@@ -140,6 +141,9 @@ SPECTACULAR_SETTINGS = {
         "UnitStatusEnum": "apps.realty.models.UnitStatus",
         "DealStatusEnum": "apps.realty.models.DealStatus",
         "CallStatusEnum": "apps.telephony.models.CallStatus",
+        "ContractStatusEnum": "apps.contracts.models.ContractStatus",
+        "PaymentStatusEnum": "apps.contracts.models.PaymentStatus",
+        "CurrencyEnum": "apps.realty.models.Currency",
     },
 }
 
@@ -157,6 +161,7 @@ CELERY_BEAT_SCHEDULE = {
     "remind-meetings": {"task": "apps.automation.tasks.remind_meetings", "schedule": 120},
     "expire-bookings": {"task": "apps.automation.tasks.expire_bookings", "schedule": 300},
     "report-stale-leads": {"task": "apps.automation.tasks.report_stale_leads", "schedule": 6 * 3600},
+    "payment-reminders": {"task": "apps.contracts.tasks.payment_reminders", "schedule": 3600},
     "daily-report": {"task": "apps.dashboard.tasks.daily_report", "schedule": 600},
 }
 

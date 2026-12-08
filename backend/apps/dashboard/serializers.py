@@ -138,6 +138,15 @@ class SalesBlockSerializer(serializers.Serializer):
     plan = PlanFactSerializer(allow_null=True)
 
 
+class FinanceBlockSerializer(serializers.Serializer):
+    contracts_signed = serializers.IntegerField()
+    received = MoneyField()
+    expected = MoneyField()
+    overdue = MoneyField()
+    debtors = serializers.IntegerField()
+    pending_approval = serializers.IntegerField()
+
+
 class LossesBlockSerializer(serializers.Serializer):
     total = serializers.IntegerField()
     by_reason = ReasonCountSerializer(many=True)
@@ -158,6 +167,7 @@ class DashboardSerializer(serializers.Serializer):
     calls = CallsBlockSerializer()
     funnel = FunnelBlockSerializer()
     sales = SalesBlockSerializer()
+    finance = FinanceBlockSerializer()
     losses = LossesBlockSerializer()
 
 

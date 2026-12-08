@@ -179,6 +179,8 @@ class CompanySettings(models.Model):
     overdue_alert_minutes = models.PositiveSmallIntegerField(
         "kechikish ROP'ga (daqiqa)", default=30, help_text="Vazifa shuncha kechiksa ROP'ga xabar boradi")
     meeting_reminder_minutes = models.PositiveSmallIntegerField("uchrashuvdan oldin eslatma (daqiqa)", default=60)
+    payment_reminder_days = models.PositiveSmallIntegerField(
+        "to'lovdan oldin eslatma (kun)", default=3, help_text="To'lov sanasidan shuncha kun oldin eslatiladi")
     daily_report_time = models.TimeField("kunlik hisobot vaqti", default=time(19),
                                          help_text="Shu vaqtdan keyin ROP'ga Telegram'da kunlik hisobot boradi")
 

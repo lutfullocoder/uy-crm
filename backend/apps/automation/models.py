@@ -17,6 +17,10 @@ class NotificationKind(models.TextChoices):
     INCOMING_CALL = "incoming_call", "Kiruvchi qo'ng'iroq"
     MISSED_CALL = "missed_call", "Javobsiz qo'ng'iroq"
     DAILY_REPORT = "daily_report", "Kunlik hisobot"
+    PAYMENT_PENDING = "payment_pending", "To'lov tasdiqni kutmoqda"
+    PAYMENT_REVIEWED = "payment_reviewed", "To'lov ko'rib chiqildi"
+    PAYMENT_DUE = "payment_due", "To'lov muddati yaqin"
+    PAYMENT_OVERDUE = "payment_overdue", "To'lov kechikdi"
 
 
 class Notification(models.Model):

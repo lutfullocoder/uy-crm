@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
-from django.db.models import (Avg, Count, DurationField, ExpressionWrapper, F, Max, OuterRef, Q, QuerySet,
+from django.db.models import (Avg, Count, DecimalField, DurationField, ExpressionWrapper, F, Max, OuterRef, Q, QuerySet,
                               Subquery, Sum)
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
@@ -242,6 +242,36 @@ def sales_block(scope: Scope) -> dict:
     return fact
 
 
+def finance_block(scope: Scope) -> dict:
+    """TZ 5 'Moliya': davrda tushgan (tasdiqlangan) pul, davrda kutilgan to'lovlar va muddati o'tgan qarz
+    (hozirgi holat). Hammasi valyuta bo'yicha alohida."""
+    from apps.contracts.models import Contract, ContractStatus, Payment, PaymentStatus, ScheduleItem
+
+    contracts = Contract.objects.filter(lead__in=scope.leads())
+    if scope.project_id:
+        contracts = contracts.filter(sale__apartment__building__project_id=scope.project_id)
+    received = Payment.objects.filter(contract__in=contracts, status=PaymentStatus.APPROVED,
+                                      paid_at__gte=scope.date_from, paid_at__lte=scope.date_to)
+    open_items = ScheduleItem.objects.filter(contract__in=contracts.filter(status=ContractStatus.SIGNED),
+                                             paid_amount__lt=F("amount"))
+    remaining = ExpressionWrapper(F("amount") - F("paid_amount"), output_field=DecimalField())
+
+    def by_currency(qs) -> dict[str, str]:
+        rows = qs.values("contract__currency").annotate(t=Sum(remaining)).order_by("contract__currency")
+        return {r["contract__currency"]: str(r["t"]) for r in rows}
+
+    today = timezone.localdate()
+    overdue = open_items.filter(due_date__lt=today)
+    return {
+        "contracts_signed": contracts.filter(signed_at__gte=scope.start, signed_at__lt=scope.end).count(),
+        "received": _money(received, "amount"),
+        "expected": by_currency(open_items.filter(due_date__gte=scope.date_from, due_date__lte=scope.date_to)),
+        "overdue": by_currency(overdue),
+        "debtors": overdue.values("contract").distinct().count(),
+        "pending_approval": Payment.objects.filter(contract__in=contracts, status=PaymentStatus.PENDING).count(),
+    }
+
+
 def losses_block(scope: Scope) -> dict:
     lost = scope.leads().filter(scope.in_period("closed_at"), stage__kind=StageKind.LOST)
     by_reason = lost.values("loss_reason__name").annotate(count=Count("id")).order_by("-count")
@@ -264,6 +294,7 @@ def dashboard(scope: Scope) -> dict:
         "calls": calls_block(scope),
         "funnel": funnel_block(scope),
         "sales": sales_block(scope),
+        "finance": finance_block(scope),
         "losses": losses_block(scope),
     }
 
@@ -333,6 +364,11 @@ def daily_report_text(day: date | None = None) -> str:
         + (" (" + ", ".join(f"{v} {k}" for k, v in sales["revenue"].items()) + ")" if sales["revenue"] else ""),
         f"Vazifalar: {tasks['overdue']} muddati o'tgan, {tasks['leads_without_task']} lid vazifasiz",
     ]
+    finance = finance_block(scope)
+    if finance["received"] or finance["overdue"]:
+        fmt = lambda d: ", ".join(f"{v} {k}" for k, v in d.items()) or "0"  # noqa: E731
+        lines.append(f"To'lovlar: tushdi {fmt(finance['received'])}; muddati o'tgan qarz {fmt(finance['overdue'])} "
+                     f"({finance['debtors']} shartnoma)")
     top = [r for r in staff_rating(scope) if r["sales"] or r["meetings"] or r["calls_answered"]][:3]
     if top:
         lines.append("Eng faol: " + "; ".join(

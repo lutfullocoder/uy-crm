@@ -146,6 +146,13 @@ class EventKind(models.TextChoices):
     CANCEL_REQUESTED = "cancel_requested", "Bekor qilish so'raldi"
     CANCEL_REJECTED = "cancel_rejected", "Bekor qilish rad etildi"
     FORM_SUBMITTED = "form_submitted", "Forma to'ldirildi"
+    CONTRACT_CREATED = "contract_created", "Shartnoma tuzildi"
+    CONTRACT_SIGNED = "contract_signed", "Shartnoma imzolandi"
+    CONTRACT_COMPLETED = "contract_completed", "Shartnoma yakunlandi"
+    CONTRACT_CANCELLED = "contract_cancelled", "Shartnoma bekor qilindi"
+    PAYMENT_ADDED = "payment_added", "To'lov kiritildi"
+    PAYMENT_APPROVED = "payment_approved", "To'lov tasdiqlandi"
+    PAYMENT_REJECTED = "payment_rejected", "To'lov rad etildi"
     CALL = "call", "Qo'ng'iroq"
     MESSAGE = "message", "Xabar"
 

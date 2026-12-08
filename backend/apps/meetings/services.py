@@ -121,7 +121,10 @@ def _resolve_time(office_manager: User, starts_at: datetime, by: User, ends_at: 
 
 
 def _save_meeting(meeting: Meeting) -> None:
-    """ExclusionConstraint ikki so'rov bir vaqtda kelganda ham ikkinchisini to'xtatadi."""
+    """ExclusionConstraint ikki so'rov bir vaqtda kelganda ham ikkinchisini to'xtatadi.
+    Oldin ofis menejeri qatori qulflanadi: bir menejerga yozish navbat bilan bo'ladi, aks holda parallel
+    yozuvlar constraint tekshiruvida bir-birini kutib 'deadlock' (500) beradi."""
+    User.objects.select_for_update().filter(pk=meeting.office_manager_id).exists()
     try:
         with transaction.atomic():
             meeting.save()

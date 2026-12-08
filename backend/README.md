@@ -40,7 +40,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 | `integrations` | tayyor | `integrations/forms` (+`regenerate-token`, ochiq `submit`), `integrations/meta/pages`, `integrations/meta/leads` (+`retry`), `meta/webhook`, `telegram/webhook` |
 | `telephony` | tayyor | `telephony/calls` (+`originate`, `recording`), `telephony/onlinepbx/<token>` (webhook) |
 | `dashboard` | tayyor | `dashboard`, `dashboard/staff`, `dashboard/plans` |
-| shartnoma va to'lovlar, hisobotlar (Excel/PDF), chat | keyingi | |
+| `contracts` | tayyor | `contracts` (+`sign`, `generate`, `document`, `schedule`), `payments` (+`approve`, `reject`, `receipt`), `contract-templates` (+`placeholders`, `default`) |
+| hisobotlar (Excel/PDF), SMS, chat, Payme/Click | keyingi | |
 
 ## Qoidalar
 
@@ -171,6 +172,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
   - `funnel` — har etapda hozir nechta lid va summa (valyuta bo'yicha alohida), davrda yaratilgan lidlar qaysi
     etapgacha yetgani va konversiya, etapda o'rtacha necha kun. Etap tashlab o'tilsa ham oldingisi "o'tilgan" sanaladi.
   - `sales` — uchrashuv (belgilangan, kelgan, kelmagan), bron, sotuv, sotilgan m², summa; oylik reja va bajarilish %.
+  - `finance` — davrda tushgan pul, davrda kutilgan to'lovlar, muddati o'tgan qarz (valyuta bo'yicha),
+    qarzdor shartnomalar soni, tasdiq kutayotgan to'lovlar.
   - `losses` — yo'qotish sabablari va qaysi etapdan chiqib ketgani.
 - Operator va ofis menejeri faqat o'z ko'rsatkichini ko'radi (`user` parametri e'tiborsiz). ROP — hammasini yoki
   `?user=` bo'yicha.
@@ -179,3 +182,27 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
   Xodim o'z rejasini va kompaniya rejasini ko'radi.
 - Kunlik hisobot: sozlamadagi `daily_report_time` (sukut bo'yicha 19:00) dan keyin har ROP'ga kuniga bir marta
   tizim ichida va Telegram'da qisqa hisobot.
+
+## Shartnoma va to'lovlar (contracts)
+
+- Shartnoma faol sotuvdan tuziladi: bitta sotuv — bitta shartnoma. Narx va valyuta sotuvdan olinadi.
+  Valyuta bo'yicha qayta hisoblash yo'q; to'lovdagi `exchange_rate` faqat ma'lumot uchun.
+- Raqam yil bo'yicha ketma-ket: `2026-0001` (parallel so'rovda ham takrorlanmaydi).
+- Holatlar: loyiha → imzolandi → yakunlandi (hammasi to'langanda o'zi). Sotuv bekor qilinsa (ROP tasdig'i bilan)
+  shartnoma ham "bekor qilindi" bo'ladi.
+- Grafik: boshlang'ich to'lov (shartnoma kuni) + N oy. Oylik summa yaxlitlanadi, oxirgi oy qoldiqni yopadi.
+  31-yanvardan boshlansa: 28-fevral, 31-mart, ... (oy oxiri siljimaydi). Notekis grafik:
+  `PUT contracts/{id}/schedule` (jami summaga teng bo'lishi shart). Imzolangandan keyin shartlar o'zgarmaydi.
+- To'lov: ofis menejeri chek bilan kiritadi (PDF/JPG/PNG, 10 MB gacha, fayl turi ichidan tekshiriladi),
+  ROP tasdiqlaydi yoki sabab bilan rad etadi. ROP kiritsa darhol tasdiqlanadi.
+  Tasdiq kutayotganlar bilan birga shartnoma summasidan oshib ketish mumkin emas.
+  Tasdiqlangan to'lovlar grafik qatorlariga muddat tartibida taqsimlanadi.
+- Word shablon: ROP `.docx` yuklaydi, matnda `{{client_name}}` kabi belgilar (ro'yxati —
+  `contract-templates/placeholders`). Noma'lum belgili shablon qabul qilinmaydi. Shablon yuklanmagan bo'lsa
+  namuna shablon ishlatiladi (`contract-templates/default` dan yuklab olib, tahrirlab qaytarish mumkin).
+  Loyihaga biriktirilgan shablon umumiysidan ustun.
+- Eslatmalar (Celery, har soat): to'lovdan `payment_reminder_days` (sukut 3) kun oldin mas'ul ofis menejeriga
+  xabar; kechiksa unga "To'lov eslatmasi" vazifasi (har grafik qatoriga bir marta). Mijozga SMS — SMS integratsiyasi
+  bilan keyingi bosqichda.
+- Ruxsat: operator faqat ko'radi (o'z lidlari); ofis menejeri o'z mijozlari bo'yicha tuzadi va kiritadi;
+  tasdiqlash — faqat ROP. Chek va shartnoma fayli faqat ruxsat bilan yuklab olinadi.
