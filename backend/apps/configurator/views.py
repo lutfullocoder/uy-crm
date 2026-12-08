@@ -1,0 +1,117 @@
+from django.db.models import Prefetch
+from drf_spectacular.utils import extend_schema
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
+
+from apps.accounts.models import Role
+from apps.common.permissions import IsRopOrReadOnly
+
+from . import services
+from .models import CustomField, Pipeline, ReferenceItem, Stage, Tag, TaskType
+from .serializers import (
+    ArchiveStageSerializer, CustomFieldSerializer, PipelineSerializer, ReferenceItemSerializer,
+    ReorderSerializer, StageSerializer, TagSerializer, TaskTypeSerializer,
+)
+
+
+class ConfigViewSet(viewsets.ModelViewSet):
+    """Umumiy qoidalar: o'qish — hamma, o'zgartirish — ROP.
+    DELETE haqiqiy o'chirmaydi, `is_active=False` qiladi. O'chirilganlarni faqat ROP
+    `?include_inactive=1` bilan ko'radi va PATCH {"is_active": true} bilan tiklaydi."""
+
+    permission_classes = [IsRopOrReadOnly]
+    pagination_class = None
+    model = None
+
+    def get_queryset(self):
+        qs = self.model.objects.all()
+        include_inactive = self.request.query_params.get("include_inactive") in ("1", "true")
+        if not (include_inactive and getattr(self.request.user, "role", None) == Role.ROP) and self.action == "list":
+            qs = qs.filter(is_active=True)
+        return qs
+
+    def perform_destroy(self, instance):
+        instance.is_active = False
+        instance.save(update_fields=["is_active", "updated_at"])
+
+    def reorder_scope(self, data) -> dict:
+        return {}
+
+    @extend_schema(request=ReorderSerializer, responses={204: None})
+    @action(detail=False, methods=["post"])
+    def reorder(self, request):
+        ser = ReorderSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        services.reorder(self.model, ser.validated_data["ids"], **self.reorder_scope(ser.validated_data))
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PipelineViewSet(ConfigViewSet):
+    model = Pipeline
+    serializer_class = PipelineSerializer
+
+    def get_queryset(self):
+        return super().get_queryset().prefetch_related(
+            Prefetch("stages", queryset=Stage.objects.order_by("order", "id").prefetch_related("required_fields")))
+
+    def perform_destroy(self, instance):
+        super().perform_destroy(instance)
+        # Lidlari bor voronkani o'chirish qoidasi crm moduli bilan qo'shiladi.
+
+
+class StageViewSet(ConfigViewSet):
+    model = Stage
+    serializer_class = StageSerializer
+    filterset_fields = ["pipeline", "kind"]
+
+    def get_queryset(self):
+        return super().get_queryset().select_related("pipeline").prefetch_related("required_fields")
+
+    def reorder_scope(self, data):
+        if "pipeline" not in data:
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError({"pipeline": "Etaplarni tartiblash uchun voronka id kerak."})
+        return {"pipeline_id": data["pipeline"]}
+
+    def destroy(self, request, *args, **kwargs):
+        return Response({"detail": "Etapni o'chirish uchun POST /stages/{id}/archive/ {\"move_to\": id} ishlating."},
+                        status=status.HTTP_405_METHOD_NOT_ALLOWED)
+
+    @extend_schema(request=ArchiveStageSerializer, responses=StageSerializer)
+    @action(detail=True, methods=["post"])
+    def archive(self, request, pk=None):
+        stage = self.get_object()
+        ser = ArchiveStageSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        services.archive_stage(stage, ser.validated_data["move_to"])
+        return Response(StageSerializer(stage).data)
+
+
+class CustomFieldViewSet(ConfigViewSet):
+    model = CustomField
+    serializer_class = CustomFieldSerializer
+    filterset_fields = ["section", "field_type"]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        return qs.filter(section__in=services.visible_sections(getattr(self.request.user, "role", "")))
+
+
+class ReferenceItemViewSet(ConfigViewSet):
+    model = ReferenceItem
+    serializer_class = ReferenceItemSerializer
+    filterset_fields = ["kind"]
+
+    def reorder_scope(self, data):
+        return {}
+
+
+class TagViewSet(ConfigViewSet):
+    model = Tag
+    serializer_class = TagSerializer
+
+
+class TaskTypeViewSet(ConfigViewSet):
+    model = TaskType
+    serializer_class = TaskTypeSerializer

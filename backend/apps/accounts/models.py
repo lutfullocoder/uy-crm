@@ -1,0 +1,38 @@
+from django.contrib.auth.models import AbstractUser
+from django.db import models
+
+
+class Role(models.TextChoices):
+    OPERATOR = "operator", "Operator"
+    OFFICE_MANAGER = "office_manager", "Ofis menejeri"
+    ROP = "rop", "ROP"
+
+
+class Team(models.Model):
+    name = models.CharField("nomi", max_length=120, unique=True)
+
+    class Meta:
+        verbose_name = "jamoa"
+        verbose_name_plural = "jamoalar"
+
+    def __str__(self):
+        return self.name
+
+
+class User(AbstractUser):
+    role = models.CharField("rol", max_length=20, choices=Role.choices, default=Role.OPERATOR)
+    phone = models.CharField("telefon", max_length=20, blank=True)
+    team = models.ForeignKey(Team, verbose_name="jamoa", null=True, blank=True, on_delete=models.SET_NULL)
+    telegram_chat_id = models.CharField("Telegram chat id", max_length=32, blank=True)
+
+    class Meta:
+        verbose_name = "xodim"
+        verbose_name_plural = "xodimlar"
+        indexes = [models.Index(fields=["role", "is_active"])]
+
+    @property
+    def is_rop(self) -> bool:
+        return self.role == Role.ROP
+
+    def __str__(self):
+        return self.get_full_name() or self.username

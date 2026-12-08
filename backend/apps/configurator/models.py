@@ -1,0 +1,152 @@
+"""Sozlamalar konstruktori. TZ 3.6: etap, maydon va sabablar kodga yozilmaydi — shu jadvallarda turadi,
+ROP ularni dasturchisiz qo'shadi, nomini o'zgartiradi, tartiblaydi va o'chiradi (soft delete)."""
+from django.core.exceptions import ValidationError
+from django.db import models
+
+from apps.common.models import OrderedActiveModel
+
+HEX_COLOR_HELP = "#RRGGBB ko'rinishida"
+
+
+class Pipeline(OrderedActiveModel):
+    name = models.CharField("nomi", max_length=120)
+
+    class Meta(OrderedActiveModel.Meta):
+        verbose_name = "voronka"
+        verbose_name_plural = "voronkalar"
+
+    def __str__(self):
+        return self.name
+
+
+class FieldType(models.TextChoices):
+    TEXT = "text", "Matn"
+    NUMBER = "number", "Son"
+    DATE = "date", "Sana"
+    SELECT = "select", "Ro'yxat (bitta)"
+    MULTISELECT = "multiselect", "Ro'yxat (bir nechta)"
+    CHECKBOX = "checkbox", "Belgi"
+
+
+class CardSection(models.TextChoices):
+    """Maydon qaysi kartochkada turadi. Ofis bo'limini operator ko'rmaydi (TZ 12)."""
+
+    OPERATOR = "operator", "Operator kartochkasi"
+    OFFICE = "office", "Ofis kartochkasi"
+
+
+class CustomField(OrderedActiveModel):
+    name = models.CharField("nomi", max_length=120)
+    code = models.SlugField("kod", max_length=60, unique=True,
+                            help_text="API va custom_data ichidagi kalit. Yaratilgandan keyin o'zgarmaydi.")
+    field_type = models.CharField("turi", max_length=20, choices=FieldType.choices)
+    section = models.CharField("bo'lim", max_length=20, choices=CardSection.choices, default=CardSection.OPERATOR)
+    group = models.CharField("guruh", max_length=60, blank=True, help_text="Masalan: Mijoz, Qidirayotgan uy, Oila")
+    options = models.JSONField("variantlar", default=list, blank=True,
+                               help_text="select / multiselect uchun satrlar ro'yxati")
+    is_required = models.BooleanField("har doim majburiy", default=False)
+
+    class Meta(OrderedActiveModel.Meta):
+        verbose_name = "qo'shimcha maydon"
+        verbose_name_plural = "qo'shimcha maydonlar"
+
+    def clean(self):
+        if self.field_type in (FieldType.SELECT, FieldType.MULTISELECT):
+            if not self.options or not all(isinstance(o, str) and o.strip() for o in self.options):
+                raise ValidationError({"options": "Ro'yxat turidagi maydonga kamida bitta variant kerak."})
+        elif self.options:
+            raise ValidationError({"options": "Variantlar faqat ro'yxat turidagi maydonga beriladi."})
+
+    def __str__(self):
+        return self.name
+
+
+class StageKind(models.TextChoices):
+    OPEN = "open", "Ochiq"
+    WON = "won", "Muvaffaqiyatli yopildi"
+    LOST = "lost", "Yopildi (yo'qotildi)"
+
+
+class StageRequirement(models.TextChoices):
+    """Maydon bo'lmagan majburiy shartlar. Tekshiruvi crm/activity/meetings modullarida."""
+
+    TASK = "task", "Ochiq vazifa (sana, soat)"
+    NOTE = "note", "Izoh"
+    LOSS_REASON = "loss_reason", "Yo'qotish sababi"
+    QUALITY = "quality", "Sifatli yoki sifatsiz belgisi"
+    MEETING = "meeting", "Uchrashuv (kun, soat, ofis menejeri)"
+
+
+class Stage(OrderedActiveModel):
+    pipeline = models.ForeignKey(Pipeline, verbose_name="voronka", related_name="stages", on_delete=models.PROTECT)
+    name = models.CharField("nomi", max_length=120)
+    color = models.CharField("rang", max_length=7, default="#2F80ED", help_text=HEX_COLOR_HELP)
+    kind = models.CharField("turi", max_length=10, choices=StageKind.choices, default=StageKind.OPEN)
+    instruction = models.TextField("yo'riqnoma", blank=True, help_text="Etap ichida xodimga ko'rinadigan matn")
+    required_fields = models.ManyToManyField(CustomField, verbose_name="majburiy maydonlar", blank=True,
+                                             related_name="required_in_stages")
+    requirements = models.JSONField("majburiy shartlar", default=list, blank=True,
+                                    help_text=f"Variantlar: {', '.join(StageRequirement.values)}")
+
+    class Meta(OrderedActiveModel.Meta):
+        verbose_name = "etap"
+        verbose_name_plural = "etaplar"
+        indexes = [models.Index(fields=["pipeline", "is_active", "order"])]
+
+    def clean(self):
+        bad = [r for r in self.requirements if r not in StageRequirement.values]
+        if bad:
+            raise ValidationError({"requirements": f"Noma'lum shart: {', '.join(map(str, bad))}"})
+
+    def __str__(self):
+        return f"{self.pipeline} / {self.name}"
+
+
+class ReferenceKind(models.TextChoices):
+    SOURCE = "source", "Manba"
+    OBJECTION = "objection", "E'tiroz"
+    REFUSE_REASON = "refuse_reason", "Rad etish sababi"
+    UNQUALIFIED_REASON = "unqualified_reason", "Sifatsizlik sababi"
+    BUY_REASON = "buy_reason", "Sotib olish sababi"
+    NO_BUY_REASON = "no_buy_reason", "Sotib olmaslik sababi"
+    CANCEL_REASON = "cancel_reason", "Bron/sotuv bekor qilish sababi"
+
+
+class ReferenceItem(OrderedActiveModel):
+    """Sozlanadigan ro'yxatlar: manbalar, e'tirozlar, sabablar."""
+
+    kind = models.CharField("ro'yxat", max_length=30, choices=ReferenceKind.choices, db_index=True)
+    name = models.CharField("nomi", max_length=160)
+    color = models.CharField("rang", max_length=7, blank=True, help_text=HEX_COLOR_HELP)
+
+    class Meta(OrderedActiveModel.Meta):
+        verbose_name = "ro'yxat varianti"
+        verbose_name_plural = "ro'yxat variantlari"
+        constraints = [models.UniqueConstraint(fields=["kind", "name"], name="uniq_reference_kind_name")]
+
+    def __str__(self):
+        return f"{self.get_kind_display()}: {self.name}"
+
+
+class Tag(OrderedActiveModel):
+    name = models.CharField("nomi", max_length=60, unique=True)
+    color = models.CharField("rang", max_length=7, default="#F2B233", help_text=HEX_COLOR_HELP)
+
+    class Meta(OrderedActiveModel.Meta):
+        verbose_name = "teg"
+        verbose_name_plural = "teglar"
+
+    def __str__(self):
+        return self.name
+
+
+class TaskType(OrderedActiveModel):
+    name = models.CharField("nomi", max_length=80, unique=True)
+    color = models.CharField("rang", max_length=7, default="#2F80ED", help_text=HEX_COLOR_HELP)
+
+    class Meta(OrderedActiveModel.Meta):
+        verbose_name = "vazifa turi"
+        verbose_name_plural = "vazifa turlari"
+
+    def __str__(self):
+        return self.name
