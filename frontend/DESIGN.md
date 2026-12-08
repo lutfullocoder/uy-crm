@@ -16,15 +16,17 @@ Kodda faqat token nomi ishlatiladi (`bg-panel`, `text-muted`), xom hex yoki `sla
 | `line` | `#2A3D52` | `#DDE3EA` | chegara, ajratuvchi |
 | `text` | `#E8EEF4` (TZ) | `#0F1A24` | asosiy matn |
 | `muted` | `#9FB0C2` | `#5B6B7C` | ikkinchi darajali matn (≥4.5:1) |
-| `faint` | `#7A8B9C` | `#6B7A8A` | faqat ≥12px yordamchi matn, placeholder |
+| `faint` | `#8C9DB0` | `#5F6E7E` | placeholder, yordamchi matn (≥4.5:1 `panel` va `panel-2` ustida; 08.12.2026 tuzatildi: eski `#7A8B9C`/`#6B7A8A` 3.6–4.3:1 edi). Lid kartochkasida (`.lead-scope`, maydon foni `#1F3D53`) `#9FB0C2` |
 | `primary` | `#2671D9` (TZ `#2F80ED` dan to'qroq, 08.12.2026 qaror) | `#2671D9` | asosiy tugma, faol menyu |
-| `primary-hover` | `#1E6FD9` | `#1E6FD9` | hover/pressed |
+| `primary-hover` | `#1D5FBF` | `#1D5FBF` | hover/pressed (buyurtmachi tasdiqlagan) |
 | `primary-text` | `#5B9BF5` | `#1E6FD9` | fondagi havola va faol ikonka matni |
-| `success` | `#27AE60` (TZ) | `#1F8A4C` | yaxshi, bo'sh kvartira, bugungi vazifa |
+| `success` | `#27AE60` (TZ) | `#27AE60` (fon) | yaxshi, bo'sh kvartira, bugungi vazifa (fon/chiziq/nuqta) |
+| `success-text` | `#4CC27F` | `#1B7A43` | yashil **matn** (ochda `#1F8A4C` oqda 4.38:1 — yetmaydi) |
 | `warning` | `#F2B233` (TZ) | `#8A6100` (matn) / `#F2B233` (fon) | ogohlantirish, bron, "vazifa yo'q" |
-| `danger` | `#E5484D` (TZ) | `#C9353A` | xato, muddati o'tgan, sotilgan, belgi-hisoblagich |
+| `danger` | `#E5484D` (TZ) | `#C9353A` | xato, muddati o'tgan: chiziq, nuqta, chegara, `bg-danger/15` |
+| `danger-solid` | `#D93A40` | `#C9353A` | **ustida oq matn bo'lgan** qizil fon: menyu hisoblagichi, sotilgan katak, xavfli tugma (oq 4.5:1+). `#E5484D` + oq = 3.9:1, 12–14px semibold ham "katta matn" emas |
 | `danger-text` | `#FF6B6F` | `#C9353A` | to'q fonda qizil **matn** (`#E5484D` matnda 3.8:1 — yetmaydi) |
-| `neutral` | `#5B6B7C` | `#A9B4C0` | sotuvda emas, keyingi vazifa |
+| `neutral` | `#5B6B7C` | `#A9B4C0` | sotuvda emas, keyingi vazifa; ustidagi matn **`text-text`** (to'q 4.7:1, och 8.4:1), oq emas (ochda 2.1:1) |
 
 Lid kartochkasi (TZ 12, ikkala rejimda ham to'q qoladi — bu kartochkaning o'z uslubi):
 
@@ -37,7 +39,7 @@ Lid kartochkasi (TZ 12, ikkala rejimda ham to'q qoladi — bu kartochkaning o'z 
 | `stage` | `#FFC861` | etap belgisi; ustidagi matn `#111C28` (11.2:1) |
 
 Holat juftliklari (fon / ustidagi matn): `primary`/oq (4.7:1; hover `#1D5FBF` — 6.1:1). TZ'dagi `#2F80ED` oq matn bilan 3.87:1 bergani uchun buyurtmachi qarori bilan `#2671D9` olindi,
-`success` fon ustida matn `#111C28` yoki to'q `#1F7A47` fon + oq; `danger` fon + oq (3.9:1, faqat semibold/ikonka);
+`success` fon ustida matn `#111C28` (6:1), oq emas (2.9:1); qizil fon + oq matn faqat `danger-solid` bilan; `neutral` fon + `text-text`; `stage` fon + `on-stage` (`#111C28`), hech qachon `text-text` (to'qda 1.3:1);
 `warning` fon + `#111C28`. Yumshoq fon: `color-mix(in oklab, <token> 16%, transparent)` → Tailwind `bg-danger/15`.
 
 ## 2. Shrift
@@ -71,22 +73,25 @@ Holat juftliklari (fon / ustidagi matn): `primary`/oq (4.7:1; hover `#1D5FBF` �
 :root {               /* to'q — sukut */
   color-scheme: dark;
   --bg:#111C28; --panel:#1A2836; --panel-2:#22344A; --line:#2A3D52;
-  --text:#E8EEF4; --muted:#9FB0C2; --faint:#7A8B9C;
+  --text:#E8EEF4; --muted:#9FB0C2; --faint:#8C9DB0;
   --primary:#2671D9; --primary-hover:#1D5FBF; --primary-text:#5B9BF5;
-  --success:#27AE60; --warning:#F2B233; --danger:#E5484D; --danger-text:#FF6B6F; --neutral:#5B6B7C;
+  --success:#27AE60; --success-text:#4CC27F; --warning:#F2B233; --warning-text:#F2B233;
+  --danger:#E5484D; --danger-solid:#D93A40; --danger-text:#FF6B6F; --neutral:#5B6B7C;
 }
 [data-theme="light"] {
   color-scheme: light;
   --bg:#F4F6F9; --panel:#FFFFFF; --panel-2:#EEF2F6; --line:#DDE3EA;
-  --text:#0F1A24; --muted:#5B6B7C; --faint:#6B7A8A; --primary-text:#1E6FD9;
-  --success:#1F8A4C; --danger:#C9353A; --danger-text:#C9353A; --neutral:#A9B4C0;
+  --text:#0F1A24; --muted:#5B6B7C; --faint:#5F6E7E; --primary-text:#1E6FD9;
+  --success-text:#1B7A43; --warning-text:#8A6100;
+  --danger:#C9353A; --danger-solid:#C9353A; --danger-text:#C9353A; --neutral:#A9B4C0;
 }
 @theme inline {
   --color-bg:var(--bg); --color-panel:var(--panel); --color-panel-2:var(--panel-2); --color-line:var(--line);
   --color-text:var(--text); --color-muted:var(--muted); --color-faint:var(--faint);
   --color-primary:var(--primary); --color-primary-hover:var(--primary-hover); --color-primary-text:var(--primary-text);
   --color-success:var(--success); --color-warning:var(--warning); --color-danger:var(--danger);
-  --color-danger-text:var(--danger-text); --color-neutral:var(--neutral);
+  --color-danger-text:var(--danger-text); --color-danger-solid:var(--danger-solid); --color-neutral:var(--neutral);
+  --color-success-text:var(--success-text); --color-warning-text:var(--warning-text); --color-on-stage:#111C28;
   --color-card-head:#04222F; --color-card-field:#173042; --color-card-feed:#0F2130;
   --color-accent:#4C8BF7; --color-stage:#FFC861;
   --font-sans:"Inter","PT Sans",ui-sans-serif,system-ui,sans-serif;
@@ -106,7 +111,7 @@ Rejim `<html data-theme>` da, `localStorage` ga yoziladi; birinchi kirishda — 
 | Tugma primary | `bg-primary text-white font-semibold` | `bg-primary-hover` | `bg-primary-hover scale-[.98]` | `ring-2 ring-primary-text ring-offset-2 ring-offset-bg` | `opacity-50 cursor-not-allowed` | — | spinner + matn ("Saqlanmoqda…"), `disabled`, kenglik o'zgarmaydi |
 | Tugma outline | `border-line bg-panel text-text` | `bg-panel-2` | `bg-panel-2 border-muted` | yuqoridagi ring | shu | — | shu |
 | Tugma ghost/ikonka | `text-muted`, min 40×40 (tel 44×44), `aria-label` majburiy | `bg-panel-2 text-text` | shu | shu | shu | — | shu |
-| Xavfli tugma | `bg-danger text-white` | `brightness-110` | — | shu | shu | — | shu |
+| Xavfli tugma | `bg-danger-solid text-white` | `brightness-110` | — | shu | shu | — | shu |
 | Maydon | `bg-panel-2 border-line h-10` | `border-muted` | — | `border-primary ring-2 ring-primary/30` | `opacity-60` | `border-danger` + ostida `text-danger-text text-xs` xabar, `aria-invalid`, `aria-describedby` | o'ng ichida spinner |
 | Joyida tahrirlash | matn + hover'da qalamcha | `bg-panel-2` | → maydon | Enter saqlaydi, Esc bekor | — | maydon ostida xato | "Saqlandi ✓" 2s |
 | Karta | `bg-panel border-line rounded-lg` | `border-primary/50` | — | ring | — | — | skeleton (`bg-panel-2 animate-pulse`) |
@@ -124,7 +129,7 @@ Rejim `<html data-theme>` da, `localStorage` ga yoziladi; birinchi kirishda — 
 - **Chap menyu (≥768px)**: kengligi 224px (`w-56`), `bg-panel border-r border-line`. Tartib (TZ, o'zgarmas):
   Ish stoli · Lidlar · Uchrashuvlar · Vazifalar · Mijozlar · Shaxmatka · Hisobotlar · Chat · Sozlamalar.
   Qo'shimcha bo'limlar (Shartnomalar, To'lovlar) — Shaxmatka va Hisobotlar orasida yoki Hisobotlar ichida; TZ tartibini buzmaydi.
-  Har band: Lucide ikonka 20px + nom; faol: `bg-primary/15 text-primary-text` + chapda 3px `accent` chiziq; yangi son — `bg-danger text-white text-xs rounded-full min-w-5` o'ngda.
+  Har band: Lucide ikonka 20px + nom; faol: `bg-primary/15 text-primary-text` + chapda 3px `accent` chiziq; yangi son — `bg-danger-solid text-white text-xs rounded-full min-w-5` o'ngda.
   Rolga ruxsat yo'q band umuman ko'rsatilmaydi. 1024px dan tor ekranda menyu 64px ikonka rejimiga yig'iladi (tooltip bilan).
 - **Top bar (56px)**: chapda bo'lim/voronka nomi (18px) · kanban/ro'yxat almashtirgich · qidiruv (min 240px) · filtr tugmasi (faol son bilan) · jami son va summa (`text-muted tabular-nums`) · o'ngda `+ Qo'shish` (primary). Qo'ng'iroqcha va profil — eng o'ngda.
 - **Telefon (<768px)**: pastki menyu 56px + `env(safe-area-inset-bottom)`, ko'pi bilan 5 band (Ish stoli, Lidlar, Vazifalar, Uchrashuvlar, "Yana" → qolganlari pastdan ochiladigan ro'yxatda). Yorliq 12px, teginish maydoni ≥44px. Yangi son belgisi ikonkada.
@@ -149,7 +154,7 @@ Rejim `<html data-theme>` da, `localStorage` ga yoziladi; birinchi kirishda — 
 
 **Uchrashuvlar (kalendar).** Kun ko'rinishi: chapda soat o'qi (08:00–20:00, 1 soat = 64px), har ofis menejeriga ustun (min 200px). Uchrashuv kartasi `bg-primary/20 border-l-4 border-primary`, sudrab boshqa soat/ustunga; band soat ustida nishon `bg-danger/15` va tashlash rad etiladi. Bo'sh soat bosilsa — yangi uchrashuv. Hafta ko'rinishi — 7 ustun. Telefonda bitta menejer, kun ro'yxati.
 
-**Shaxmatka.** Satr = qavat (yuqoridan pastga kamayadi), katak 80×56 (kompakt 56×44), podyezd orasida 16px. Ranglar (TZ): bo'sh `success` (matn `#111C28`), bron `warning` (matn `#111C28`), sotilgan `danger` (oq, 600), sotuvda emas `neutral`. Rang bilan birga holat `aria-label`da va afsonada. Bosilganda o'ngdan 400px yon panel: planirovka rasmi, narx, m², 12/24/36 oylik hisob, "Bron qilish". Filtrga mos kelmagan katak `opacity-30`. Telefonda grid yonga suriladi, panel pastdan varaq.
+**Shaxmatka.** Satr = qavat (yuqoridan pastga kamayadi), katak 80×56 (kompakt 56×44), podyezd orasida 16px. Ranglar (TZ): bo'sh `success` (matn `#111C28`), bron `warning` (matn `#111C28`), sotilgan `danger-solid` (oq, 600), sotuvda emas `neutral` (matn `text-text`). Rang bilan birga holat `aria-label`da va afsonada. Bosilganda o'ngdan 400px yon panel: planirovka rasmi, narx, m², 12/24/36 oylik hisob, "Bron qilish". Filtrga mos kelmagan katak `opacity-30`. Telefonda grid yonga suriladi, panel pastdan varaq.
 
 ## 8. Accessibility
 

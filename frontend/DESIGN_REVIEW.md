@@ -1,5 +1,69 @@
 # Uy CRM — dizayn tekshiruvi
 
+## 2026-12-08 — qayta tekshiruv (tuzatishlardan keyin; kod + brauzer: 1440px va mobil 375px, to'q va och rejim, ROP roli)
+
+Format: `[muhim|o'rta|kichik] sahifa — muammo — fayl/komponent — tuzatish`. Asosiy tugma `#2671D9`/`#1D5FBF` — buyurtmachi qarori, topilma emas.
+DESIGN.md §1 tuzatildi: `faint` (`#8C9DB0`/`#5F6E7E`), `success-text` och `#1B7A43`, yangi `danger-solid` (`#D93A40`/`#C9353A`), `neutral` ustida `text-text`, `primary-hover` jadvalda `#1D5FBF`.
+
+### Oldingi 18 ta "muhim" holati — 12 tuzatilgan, 6 qisman, 0 ochiq
+
+- tuzatilgan — To'q ish muhiti sukut, och rejim `data-theme="light"` (`index.html` birinchi chizishdan oldin) — `src/index.css`.
+- tuzatilgan — TZ rang tokenlari (`success/warning/danger/neutral`, `card-*`, `accent`, `stage`) — `src/index.css`.
+- tuzatilgan — Xom `slate-*/red-*/green-*` yo'q (faqat avatar palitrasi va sozlamalardagi rang tanlagich sukuti) — barcha `.tsx`.
+- tuzatilgan — Menyu TZ tartibida, "Ish stoli/Uchrashuvlar/Shaxmatka" nomlari — `Layout.tsx` `NAV` (rollar bo'yicha ko'rinish — yangi topilma pastda).
+- qisman — Menyudagi qizil belgilar bor, lekin ROP uchun "Vazifalar" faqat o'z vazifalarini sanaydi: brauzerda Ish stoli "Muddati o'tgan 2", menyuda belgi yo'q — `Layout.tsx` `useBadges`.
+- qisman — Lid kartochkasi 3 ustun + TZ ranglari bor; o'ng ustunda "Qisqa ma'lumot" va "Skript" tugmalari yo'q — `LeadPage.tsx` `RAIL`.
+- tuzatilgan — Takror raqam qizil bloki (mijoz, etap, mas'ul, havola) — `lead/DuplicateWarning.tsx` (demo ma'lumotda takror yo'q, faqat kodda tekshirildi).
+- qisman — Sariq eslatma va vazifa doirasi bor (natija majburiy — TZ 154-qator bilan mos); lekin chap ustundagi "Ochiq vazifalar" bloki xuddi shu holatni qizil ko'rsatadi — `lead/QuickInfo.tsx:73`.
+- tuzatilgan — Teg chiplari, "+ teg", Enter/×/Esc — `lead/TagEditor.tsx`.
+- tuzatilgan — Vazifalar 3 ustun (telefonda 3 tab), rangli chiziq va son — `TasksPage.tsx`.
+- qisman — Filtr 3 ustunli; o'ng ustunda teglar sonisiz (TZ: "teglar va ularning soni") — `leads/FiltersPanel.tsx` — teg yonida `tabular-nums text-muted` son; API kerak bo'lsa `BACKEND_TODO.md` ga `/leads/summary/?by=tag`.
+- tuzatilgan — Kanban kartada vazifa holati chizig'i (qizil/yashil/kulrang/sariq) va 3 teg + "+N" — `leads/LeadMiniCard.tsx`.
+- tuzatilgan — Inter yuklanadi (`@fontsource-variable/inter`) — `src/index.css:1`.
+- qisman — Shaxmatka: bo'sh/bron to'q matn bilan tuzatildi; sotilgan to'q rejimda oq/`#E5484D` 3.9:1, "sotuvda emas" och rejimda oq/`#A9B4C0` 2.1:1 — `lib/realty.ts` (pastda).
+- tuzatilgan — Joriy etap `bg-stage text-on-stage` + `accent` tag chiziq + `aria-current="step"` — `LeadPage.tsx`.
+- tuzatilgan — Fokus halqasi: global `:focus-visible` + `btn` ring — `src/index.css`.
+- tuzatilgan — `text-slate-400` yo'q, ikkinchi darajali matn `muted` (to'q 6.8:1, och 5.5:1); `faint` faqat placeholderda (token qiymati DESIGN.md da tuzatildi).
+- qisman — `.btn*` telefonda 44px, etap tugmalari `h-11`, vazifa doirasi 44px; `.btn` bo'lmagan boshqaruvlar hali kichik: filtr `Chip` `h-8` va presetlar `h-9` (`FiltersPanel.tsx`), teg chipi `h-7` va × 24px (`TagEditor.tsx`), muddat presetlari `py-1` (`Composer.tsx`), Shartnomalar/To'lovlar segmentlari `py-1` (`ContractsPage.tsx:37`, `PaymentsPage.tsx:41`), Sozlamalar tablari `py-2` — telefonda `min-h-11`.
+
+Ma'lum ochiq bandlar (frontend ro'yxati) — hammasi hali ochiq: `window.confirm` 8 joyda; skeleton yo'q (to'liq yuklanishda 2–3 s bo'sh ekran + spinner); `Empty`da amal va `ErrorBox`da "Qayta urinish" yo'q (faqat Chat'da tugma bor); Uchrashuvlar soatlik to'r va sudrash yo'q; dashboard plitkalarini tartiblash yo'q; dialogda focus trap yo'q; kanban klaviatura bilan ko'chirilmaydi; matnlar kodda; logotip "U" harfi; Shaxmatka yon panel o'rniga oyna, planirovka rasmi yo'q.
+
+### Yangi topilmalar — TZ'ga zid
+
+- [muhim] Lidlar (kanban) — ustun sonlagichi to'q rejimda o'qilmaydi: `bg-stage text-text` = `#E8EEF4` / `#FFC861` ≈ 1.3:1 (brauzerda raqam ko'rinmaydi; och rejimda tasodifan ishlaydi) — `pages/leads/Kanban.tsx:50` — `text-on-stage`.
+- [muhim] Lid kartochkasi — o'ng tugmalar ustunida TZ 13 talab qilgan "Qisqa ma'lumot" va "Skript" yo'q (hozir Qo'ng'iroq, Uchrashuv, Kvartira, To'lov); Sozlamalarda skript tahriri ham yo'q (TZ: ROP tahrirlaydi, xodim o'qiydi) — `LeadPage.tsx` `RAIL`, `SettingsPage.tsx` `TABS` — `RAIL` boshiga `info` (Info ikonka, QuickInfo qisqasi) va `script` (FileText, skript + e'tirozlar `SidePanel`da); Sozlamalarga "Skript" tab; API yo'q bo'lsa `BACKEND_TODO.md` ga `/config/scripts/`.
+- [muhim] Rollar — TZ: Uchrashuvlar va To'lovlar faqat ofis menejeri + ROP; hozir operatorga ham menyuda ko'rinadi va marshrut himoyasiz (Shartnomalar ham) — `components/Layout.tsx` `NAV`, `App.tsx` — `roles: ['office_manager','rop']` va `<RequireAuth roles={…}>` (`/calendar`, `/payments`, `/contracts`).
+- [o'rta] Lid kartochkasi — "Ochiq vazifalar"da vazifa yo'q holati qizil `bg-danger/15` (TZ: sariq) va o'rtadagi sariq eslatmani takrorlaydi — `lead/QuickInfo.tsx:73` — blokni olib tashlash yoki `bg-warning/15 text-warning-text` + bosilsa `openComposer('task')`.
+- [o'rta] Lid kartochkasi — TZ 13 bloklari yo'q: Fayllar (pasport, shartnoma, chek), Statistika (bazada necha kun, etap o'zgarishlari, izoh/vazifa soni), etap chizig'ida voronka nomi; Mas'ul chap ustun tepasida emas, ro'yxat o'rtasida — `lead/QuickInfo.tsx`, `LeadPage.tsx` — Mas'ulni birinchi qatorga, "Fayllar" va "Statistika" `card` bloklari chap ustun oxiriga.
+- [o'rta] Uchrashuvlar — sahifa sarlavhasi "Kalendar", menyuda "Uchrashuvlar" — `CalendarPage.tsx:61` — `PageHeader title="Uchrashuvlar"`.
+- [o'rta] Top bar (TZ: jami son va summa, o'ngda "+ Qo'shish") — Shartnomalar faqat "1 ta" (summa/qoldiq jami yo'q), To'lovlar son/summasiz, Mijozlarda "+ Qo'shish" yo'q — `ContractsPage.tsx`, `PaymentsPage.tsx`, `ClientsPage.tsx` — `PageHeader` ichiga `text-sm text-muted tabular-nums` jami; Mijozlarga `btn-primary` "Qo'shish".
+- [o'rta] Kanban — summa 0 bo'lsa ustunda bo'sh qator (eski o'rta topilma, hali ochiq) — `Kanban.tsx:43` — `total || money(0,'USD')`.
+- [o'rta] Hisobotlar — faqat Ish stolidagi `StaffTable` takrori; diagramma va eksport (TZ: "Import va eksport — ROP") yo'q — `ReportsPage.tsx` — sotuv/konversiya bo'yicha ustunli diagramma va "Excel" tugmasi (`btn-outline`).
+
+### Yangi topilmalar — Accessibility
+
+- [muhim] To'q rejimda qizil fon + oq matn 3.9:1: menyu belgilari, qo'ng'iroqcha belgisi, sotilgan katak, `btn-danger`, filtr hisoblagichi, "Qarzdorlar" segmenti, Vazifalar "muddati o'tgan" soni — `index.css:103` (`btn-danger`), `Layout.tsx:85`, `NotificationBell.tsx:58`, `lib/realty.ts:5`, `LeadsPage.tsx:80`, `ContractsPage.tsx:38`, `TasksPage.tsx:128` — `index.css` ga `--danger-solid` (to'q `#D93A40`, och `#C9353A`) + `--color-danger-solid`, shu joylarda `bg-danger` → `bg-danger-solid` (chiziq/nuqtalar `danger`da qoladi).
+- [muhim] Shaxmatka — "Sotuvda emas" och rejimda oq matn `#A9B4C0` ustida 2.1:1 — `lib/realty.ts:6` — `bg-neutral text-text`.
+- [o'rta] `faint` (placeholder) to'qda `panel-2` ustida 3.6:1, ochda 3.9:1; `.lead-scope` maydonlarida 3.9:1 — `index.css` `:root`, `[data-theme="light"]`, `.lead-scope` — `--faint:#8C9DB0` / `#5F6E7E` / lid ichida `#9FB0C2`.
+- [o'rta] Och rejimda yashil matn `#1F8A4C` oqda 4.38:1 ("To'langan", "nusxa olindi", natija) — `index.css` `[data-theme="light"]` — `--success-text:#1B7A43`.
+- [o'rta] Kanban toast — `bg-panel-2 text-white`: och rejimda oq ustida oq (~1.1:1), `role` yo'q — `Kanban.tsx:146` — `bg-text text-bg` + `role="status"` (umumiy Toast).
+- [o'rta] Ko'rinadigan nomsiz tugmalar: "+ Qo'shish" telefonda matni `hidden` va `aria-label` yo'q; lid sarlavhasidagi Qo'ng'iroq/Vazifa/Izoh faqat `title`; "Tiklash", "Tokenni yangilash" faqat `title` — `LeadsPage.tsx:87`, `LeadPage.tsx:103,111,114`, `settings/SimpleListTab.tsx:64`, `settings/IntegrationsTab.tsx:62` — `aria-label`.
+- [o'rta] Tanlangan holat e'lon qilinmaydi: Shartnomalar "Hammasi/Qarzdorlar", To'lovlar status tablari, Kalendar "Kun/Hafta", Sozlamalar tablari, Composer "Izoh/Vazifa", filtr presetlari va `Chip` — `ContractsPage.tsx:37`, `PaymentsPage.tsx:40`, `CalendarPage.tsx:71`, `SettingsPage.tsx:57`, `lead/Composer.tsx:42`, `FiltersPanel.tsx:23,59` — `aria-pressed` yoki `role="tablist"`/`role="tab" aria-selected`.
+- [o'rta] Hisobotlar/Ish stoli — xodim qatori `<tr onClick>`, klaviatura bilan ochilmaydi — `dashboard/StaffTable.tsx:50` — ism katakchasida `<button>` (yoki `Link`), `tr` dagi `onClick` qoladi.
+- [o'rta] Shartnomalar — holat `select` va qidiruv `input` yorliqsiz (faqat placeholder) — `ContractsPage.tsx:41,48` — `aria-label="Holat"`, `aria-label="Shartnoma qidirish"`.
+- [kichik] Lid yon paneli ochilganda fokus panelga o'tmaydi, yopilganda tugmaga qaytmaydi — `LeadPage.tsx` `SidePanel` — ochilganda `h2`ga `tabIndex=-1` fokus, yopilganda tetik tugmaga.
+- [kichik] Sozlamalar — "Yuqoriga/Pastga/Tahrirlash/Arxivlash" har qatorda bir xil nom — `settings/StagesTab.tsx:32-35` — `aria-label={`${s.name} — yuqoriga`}`.
+
+### Yangi topilmalar — qolganlari
+
+- [o'rta] Telefon, lid kartasi — takror raqam ogohlantirishi, ochiq vazifalar va maydonlar uzun lentadan keyin, eng pastda — `LeadPage.tsx` grid areas — telefonda `DuplicateWarning`ni `rail` dan keyin, lentadan oldin (alohida `[grid-area:dup]`).
+- [kichik] Xavfli tugmalar `btn-primary bg-danger hover:bg-danger` — klass to'qnashuvi, hover `primary-hover` ga tushishi mumkin — `DealActions.tsx:77`, `settings/UsersTab.tsx:105`, `settings/StagesTab.tsx:122` — `btn-danger`.
+- [kichik] To'lovlar — "Hammasi" tabida bo'sh holat matni " to'lov yo'q" (bo'sh prefiks), nima qilish aytilmaydi — `PaymentsPage.tsx:56` — "To'lov yo'q. To'lov shartnoma oynasidan kiritiladi".
+- [kichik] Mijozlar — mijoz bosilsa (bitta lid bo'lsa ham) lidlar ro'yxati ochiladi, qo'shimcha bosish — `ClientsPage.tsx:47` — bitta lid bo'lsa to'g'ridan `/leads/:id`.
+- [kichik] Oraliq 8px qoidasidan tashqari: `top-2.5 left-2.5 pl-8` (`ContractsPage.tsx:47-48`), `-right-0.5 -top-0.5 min-w-4` (`NotificationBell.tsx:58`), `rounded` (`IntegrationsTab.tsx:66`) — `top-3 left-3 pl-10`, `rounded-lg`.
+- [kichik] Shartnoma oynasi — to'lov grafigida summalar valyutasiz ("1 152.79"), tepadagi kartalarda "$" bor — `components/contracts/ContractDetail.tsx` (grafik jadvali, ~158-qator) — ustun sarlavhasida valyuta ("Summa, $") yoki `moneyExact(s.amount, c.currency)`.
+
+
 ## 2026-12-08 — birinchi tekshiruv (kod + brauzer: 1440px va mobil 375px, ROP roli)
 
 Format: `[muhim|o'rta|kichik] sahifa — muammo — fayl/komponent — tuzatish`. Tokenlar: `frontend/DESIGN.md`.
