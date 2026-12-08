@@ -104,7 +104,8 @@ class LeadViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Creat
         ser.is_valid(raise_exception=True)
         data = dict(ser.validated_data)
         stage = data.pop("stage")
-        services.move_lead(lead, stage, request.user, data)
+        extras = {k: data.pop(k) for k in ("task", "note") if k in data}
+        services.move_lead(lead, stage, request.user, data, extras)
         return self._out(lead)
 
     @extend_schema(responses=StageHistorySerializer(many=True))
@@ -161,14 +162,8 @@ class LeadViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Creat
         qs = services.visible_leads(request.user).filter(id__in=d["ids"])
         if d["action"] in ("assign", "assign_office"):
             n = services.reassign_leads(qs, d["user"], request.user, as_office=d["action"] == "assign_office")
-        elif d["action"] == "add_tag":
-            leads = list(qs)
-            d["tag"].leads.add(*leads)
-            n = len(leads)
         else:
-            leads = list(qs)
-            d["tag"].leads.remove(*leads)
-            n = len(leads)
+            n = services.bulk_tag(qs, d["tag"], request.user, add=d["action"] == "add_tag")
         return Response({"updated": n})
 
 

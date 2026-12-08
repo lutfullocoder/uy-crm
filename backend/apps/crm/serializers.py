@@ -59,13 +59,15 @@ class LeadSerializer(serializers.ModelSerializer):
     loss_reason = RefSerializer(read_only=True)
     tags = TagRefSerializer(many=True, read_only=True)
     state = serializers.ChoiceField(choices=LeadState.CHOICES, read_only=True)
+    has_open_task = serializers.BooleanField(read_only=True, help_text="false — 'vazifasiz lid' qizil belgisi")
+    next_task_due = serializers.DateTimeField(read_only=True, allow_null=True)
     days_in_stage = serializers.SerializerMethodField()
     custom_data = serializers.SerializerMethodField()
 
     class Meta:
         model = Lead
         fields = [
-            "id", "contact", "pipeline", "stage", "state", "responsible", "office_manager", "source",
+            "id", "contact", "pipeline", "stage", "state", "has_open_task", "next_task_due", "responsible", "office_manager", "source",
             "campaign", "utm", "amount", "currency", "quality", "loss_reason", "loss_comment", "custom_data",
             "tags", "days_in_stage", "stage_changed_at", "last_activity_at", "returned_at", "repeat_count",
             "closed_at", "created_at", "updated_at",
@@ -118,6 +120,15 @@ class LeadUpdateSerializer(serializers.Serializer):
 
 class LeadMoveSerializer(LeadUpdateSerializer):
     stage = serializers.PrimaryKeyRelatedField(queryset=Stage.objects.all())
+    task = serializers.SerializerMethodField()  # get_fields() da almashtiriladi
+    note = serializers.CharField(required=False, allow_blank=True, help_text="O'tish bilan birga yoziladigan izoh")
+
+    def get_fields(self):
+        from apps.activity.serializers import MoveTaskSerializer  # aylana importdan qochish
+
+        fields = super().get_fields()
+        fields["task"] = MoveTaskSerializer(required=False, help_text="O'tish bilan birga qo'yiladigan vazifa")
+        return fields
 
 
 class BulkSerializer(serializers.Serializer):

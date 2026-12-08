@@ -118,3 +118,37 @@ class StageHistory(models.Model):
         verbose_name_plural = "etap tarixi"
         ordering = ["changed_at", "id"]
         indexes = [models.Index(fields=["lead", "changed_at"])]
+
+
+class EventKind(models.TextChoices):
+    LEAD_CREATED = "lead_created", "Lid yaratildi"
+    LEAD_RETURNED = "lead_returned", "Raqam qayta tushdi"
+    STAGE_CHANGED = "stage_changed", "Etap o'zgardi"
+    RESPONSIBLE_CHANGED = "responsible_changed", "Mas'ul almashdi"
+    OFFICE_MANAGER_CHANGED = "office_manager_changed", "Ofis menejeri belgilandi"
+    FIELD_CHANGED = "field_changed", "Maydon o'zgardi"
+    TAG_ADDED = "tag_added", "Teg qo'shildi"
+    TAG_REMOVED = "tag_removed", "Teg olib tashlandi"
+    TASK_CREATED = "task_created", "Vazifa qo'yildi"
+    TASK_COMPLETED = "task_completed", "Vazifa bajarildi"
+    NOTE_ADDED = "note_added", "Izoh yozildi"
+    CALL = "call", "Qo'ng'iroq"
+    MESSAGE = "message", "Xabar"
+
+
+class LeadEvent(models.Model):
+    """Voqealar lentasi (TZ 4): har birida kim va qachon. O'zgarmaydi va o'chirilmaydi.
+    `data` — o'zgarish tafsiloti, masalan {"field": "budget", "old": 1, "new": 2}."""
+
+    lead = models.ForeignKey(Lead, related_name="events", on_delete=models.CASCADE)
+    kind = models.CharField(max_length=30, choices=EventKind.choices)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                              related_name="+")
+    data = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = "voqea"
+        verbose_name_plural = "voqealar"
+        ordering = ["created_at", "id"]
+        indexes = [models.Index(fields=["lead", "created_at"]), models.Index(fields=["kind", "created_at"])]

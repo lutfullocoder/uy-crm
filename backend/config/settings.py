@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.configurator",
     "apps.crm",
+    "apps.activity",
 ]
 
 MIDDLEWARE = [
@@ -93,6 +94,11 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# Fayllar hozircha lokal diskda; serverda S3 turidagi saqlashga o'tkaziladi (django-storages).
+# Ochiq URL orqali berilmaydi: faqat /api/notes/{id}/file/ — ruxsat tekshirilgandan keyin.
+MEDIA_URL = "media/"
+MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", BASE_DIR / "media"))
+NOTE_MAX_UPLOAD_MB = 20
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {

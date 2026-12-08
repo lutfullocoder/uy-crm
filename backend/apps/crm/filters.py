@@ -30,6 +30,8 @@ class LeadFilter(df.FilterSet):
     created_to = df.DateFilter(field_name="created_at", lookup_expr="date__lte")
     state = df.MultipleChoiceFilter(choices=LeadState.CHOICES)
     is_closed = df.BooleanFilter(field_name="closed_at", lookup_expr="isnull", exclude=True)
+    task_status = df.ChoiceFilter(method="filter_task_status", label="Vazifa holati", choices=[
+        ("none", "Vazifasiz"), ("overdue", "Muddati o'tgan"), ("today", "Bugungi"), ("has", "Vazifasi bor")])
 
     class Meta:
         model = Lead
@@ -49,6 +51,17 @@ class LeadFilter(df.FilterSet):
         if not value.isdigit():
             raise ValidationError({name: "Xodim id yoki 'none' bo'lishi kerak."})
         return qs.filter(**{f"{name}_id": int(value)})
+
+    def filter_task_status(self, qs, name, value):
+        from apps.activity.models import Task
+        from apps.activity.services import bucket_filter
+
+        if value == "none":
+            return qs.filter(has_open_task=False)
+        if value == "has":
+            return qs.filter(has_open_task=True)
+        tasks = bucket_filter(Task.objects.all(), value)
+        return qs.filter(id__in=tasks.values("lead_id"))
 
     def filter_tags(self, qs, name, value):
         for tag_id in value:

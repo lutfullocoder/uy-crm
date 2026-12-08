@@ -33,7 +33,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 | `accounts` | tayyor | `auth/login`, `auth/refresh`, `auth/me`, `users` (+`deactivate`), `teams` |
 | `configurator` | tayyor | `config/pipelines`, `config/stages` (+`reorder`, `archive`), `config/fields`, `config/references`, `config/tags`, `config/task-types`, `config/settings` |
 | `crm` | tayyor | `leads` (+`move`, `history`, `check-phone`, `summary`, `bulk`), `contacts` (+`phones`) |
-| `activity`, `meetings`, `realty`, … | keyingi | |
+| `activity` | tayyor | `tasks` (+`complete`, `counts`), `notes` (+`revisions`, `file`), `leads/{id}/feed` |
+| `meetings`, `realty`, … | keyingi | |
 
 ## Qoidalar
 
@@ -52,3 +53,15 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 - Filtrlar: `q`, `stage`, `source`, `responsible` (`none` ham), `office_manager`, `quality`, `loss_reason`,
   `tag`, `created_from/to`, `state`, qo'shimcha maydonlar `cf_<kod>`, `cf_<kod>_min`, `cf_<kod>_max`.
 - 10 000 lidda qidiruv va filtrlar 70 ms dan tez (TZ talabi: 1 s).
+
+## Vazifa va izohlar (activity)
+
+- Vazifa muddati: `due_at` yoki `due_preset` (`15m`, `1h`, `today`, `tomorrow`, `week`).
+- `GET /tasks/?bucket=overdue|today|tomorrow|later|done` — sukut bo'yicha o'zimning vazifalarim;
+  ROP: `?responsible=all` yoki id. Kalendar: `?due_from=&due_to=`.
+- Yopish: `POST /tasks/{id}/complete/ {"result": "..."}` — natija majburiy; javobdagi
+  `lead_has_open_task=false` bo'lsa frontend yangi vazifa so'raydi.
+- Izoh o'chirilmaydi, tahrir tarixi saqlanadi. Fayllar faqat `/api/notes/{id}/file/` orqali, ruxsat bilan.
+- Etapga o'tishda vazifa va izoh shu so'rovda: `{"stage": 3, "task": {"due_preset": "1h"}, "note": "..."}`.
+- Lid lentasi: `GET /leads/{id}/feed/?limit=50&before=...` — voqealar, izohlar, vazifalar + mahkamlanganlar.
+- Lidda `has_open_task=false` — "vazifasiz lid" qizil belgisi; filtr `?task_status=none|overdue|today|has`.

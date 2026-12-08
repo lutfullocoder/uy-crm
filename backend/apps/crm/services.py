@@ -3,7 +3,7 @@ import re
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import Case, CharField, F, Q, QuerySet, Value, When
+from django.db.models import Case, CharField, Exists, F, Min, OuterRef, Q, QuerySet, Value, When
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
@@ -11,10 +11,31 @@ from apps.accounts.models import Role, User
 from apps.configurator.models import CompanySettings, Pipeline, ReferenceKind, Stage, StageKind
 from apps.configurator.services import missing_required_fields, validate_custom_data
 
-from .models import Contact, ContactPhone, Lead, StageHistory
+from .models import Contact, ContactPhone, EventKind, Lead, LeadEvent, StageHistory
 
 LOSS_REASON_KINDS = {ReferenceKind.REFUSE_REASON, ReferenceKind.UNQUALIFIED_REASON,
                      ReferenceKind.NO_BUY_REASON, ReferenceKind.OBJECTION}
+
+
+# ---------- voqealar ----------
+
+def log_event(lead: Lead, kind: str, actor: User | None = None, **data) -> LeadEvent:
+    return LeadEvent.objects.create(lead=lead, kind=kind, actor=actor, data=data)
+
+
+def touch(lead: Lead) -> None:
+    """Lidda harakat bo'ldi (izoh, vazifa, qo'ng'iroq) — 'Eski' hisoblagichi qaytadan boshlanadi."""
+    now = timezone.now()
+    Lead.objects.filter(pk=lead.pk).update(last_activity_at=now)
+    lead.last_activity_at = now
+
+
+def _user_ref(user) -> dict | None:
+    return {"id": user.id, "name": str(user)} if user else None
+
+
+def _ref(obj) -> dict | None:
+    return {"id": obj.id, "name": str(getattr(obj, "name", obj))} if obj else None
 
 
 # ---------- telefon ----------
@@ -64,16 +85,24 @@ class LeadState:
 
 
 def annotate_state(qs: QuerySet[Lead]) -> QuerySet[Lead]:
-    """TZ 3.5 lid holati. 'Ishda' hozircha = harakat bor va eski emas;
-    activity moduli qo'shilganda 'ochiq vazifasi bor' sharti qo'shiladi."""
+    """TZ 3.5 lid holati + vazifa ma'lumoti:
+    Yangi — hali harakat yo'q; Ishda — ochiq vazifasi bor yoki yaqinda harakat bo'lgan;
+    Eski — N kun harakat yo'q va ochiq vazifa ham yo'q; Qaytgan — raqam qayta tushgan, hali ishlanmagan."""
+    from apps.activity.models import Task  # aylana importdan qochish
+
     stale_before = timezone.now() - timedelta(days=CompanySettings.get().stale_lead_days)
+    open_tasks = Task.objects.filter(lead=OuterRef("pk"), completed_at__isnull=True)
+    qs = qs.annotate(
+        has_open_task=Exists(open_tasks),
+        next_task_due=open_tasks.order_by().values("lead").annotate(m=Min("due_at")).values("m")[:1],
+    )
     return qs.annotate(state=Case(
         When(closed_at__isnull=False, then=Value(LeadState.CLOSED)),
         When(Q(returned_at__isnull=False) & (Q(last_activity_at__isnull=True) |
                                              Q(last_activity_at__lt=F("returned_at"))),
              then=Value(LeadState.RETURNED)),
-        When(last_activity_at__isnull=True, created_at__lt=stale_before, then=Value(LeadState.STALE)),
         When(last_activity_at__isnull=True, then=Value(LeadState.NEW)),
+        When(has_open_task=True, then=Value(LeadState.IN_WORK)),
         When(last_activity_at__lt=stale_before, then=Value(LeadState.STALE)),
         default=Value(LeadState.IN_WORK),
         output_field=CharField(),
@@ -124,6 +153,7 @@ def intake_lead(*, phone: str, name: str = "", source=None, pipeline: Pipeline |
         if existing.stage.kind == StageKind.LOST:
             target = first_stage(existing.pipeline)
             _record_stage_change(existing, target, created_by, note="Qayta tushdi")
+            log_event(existing, EventKind.STAGE_CHANGED, created_by, old=_ref(existing.stage), new=_ref(target))
             existing.stage, existing.closed_at, existing.stage_changed_at = target, None, now
             existing.loss_reason, existing.loss_comment = None, ""
             fields += ["stage", "closed_at", "stage_changed_at", "loss_reason", "loss_comment"]
@@ -131,6 +161,8 @@ def intake_lead(*, phone: str, name: str = "", source=None, pipeline: Pipeline |
             existing.responsible = None
             fields.append("responsible")
         existing.save(update_fields=fields)
+        log_event(existing, EventKind.LEAD_RETURNED, created_by, phone=phone, source=_ref(source),
+                  campaign=campaign)
         return existing, False
 
     pipeline = pipeline or default_pipeline()
@@ -145,6 +177,7 @@ def intake_lead(*, phone: str, name: str = "", source=None, pipeline: Pipeline |
         custom_data=validate_custom_data(custom_data or {}, role=role),
     )
     StageHistory.objects.create(lead=lead, to_stage=stage, changed_by=created_by, note="Lid yaratildi")
+    log_event(lead, EventKind.LEAD_CREATED, created_by, source=_ref(source), campaign=campaign, utm=utm or {})
     return lead, True
 
 
@@ -163,12 +196,16 @@ def _check_meeting(lead: Lead) -> str | None:
     return None if lead.office_manager_id else "Ofis menejerini tanlang."
 
 
-# Kalit — StageRequirement kodi. activity moduli "task" va "note" ni shu yerga qo'shadi.
+# Kalit — StageRequirement kodi. activity moduli "task" va "note" ni AppConfig.ready() da qo'shadi.
 REQUIREMENT_CHECKERS = {
     "quality": _check_quality,
     "loss_reason": _check_loss_reason,
     "meeting": _check_meeting,
 }
+
+# Etapga o'tishdan oldin, tekshiruvdan avval chaqiriladi: fn(lead, extras: dict, by).
+# activity moduli shu orqali o'tish oynasida yozilgan vazifa va izohni yaratadi.
+PRE_MOVE_HOOKS: list = []
 
 
 def _record_stage_change(lead: Lead, to_stage: Stage, by: User | None, note: str = "") -> None:
@@ -178,10 +215,11 @@ def _record_stage_change(lead: Lead, to_stage: Stage, by: User | None, note: str
 
 
 @transaction.atomic
-def move_lead(lead: Lead, to_stage: Stage, by: User, updates: dict | None = None) -> Lead:
-    """Lidni etapga o'tkazadi. `updates` — shu so'rovda to'ldirilayotgan maydonlar
-    (kanbanda sudrab tashlaganda ochiladigan kichik oyna). Majburiy narsa yetishmasa — 400,
-    hech narsa saqlanmaydi."""
+def move_lead(lead: Lead, to_stage: Stage, by: User, updates: dict | None = None,
+              extras: dict | None = None) -> Lead:
+    """Lidni etapga o'tkazadi. `updates` — shu so'rovda to'ldirilayotgan maydonlar,
+    `extras` — yangi vazifa / izoh (kanbanda sudrab tashlaganda ochiladigan kichik oyna).
+    Majburiy narsa yetishmasa — 400 va hech narsa saqlanmaydi (tranzaksiya qaytariladi)."""
     lead = Lead.objects.select_for_update().get(pk=lead.pk)
     if to_stage.pipeline_id != lead.pipeline_id or not to_stage.is_active:
         raise ValidationError({"stage": "Etap shu voronkadagi faol etap bo'lishi kerak."})
@@ -189,6 +227,9 @@ def move_lead(lead: Lead, to_stage: Stage, by: User, updates: dict | None = None
         raise ValidationError({"stage": "Lid allaqachon shu etapda."})
 
     apply_updates(lead, updates or {}, by)
+    lead.save()
+    for hook in PRE_MOVE_HOOKS:
+        hook(lead, extras or {}, by)
 
     errors = {}
     missing = missing_required_fields(to_stage, lead.custom_data)
@@ -203,6 +244,7 @@ def move_lead(lead: Lead, to_stage: Stage, by: User, updates: dict | None = None
         raise ValidationError({"detail": "Etapga o'tish uchun majburiy ma'lumotlar to'ldirilmagan.", **errors})
 
     _record_stage_change(lead, to_stage, by)
+    log_event(lead, EventKind.STAGE_CHANGED, by, old=_ref(lead.stage), new=_ref(to_stage))
     lead.stage = to_stage
     lead.stage_changed_at = timezone.now()
     lead.closed_at = timezone.now() if to_stage.kind != StageKind.OPEN else None
@@ -236,16 +278,36 @@ def apply_updates(lead: Lead, updates: dict, by: User) -> None:
         if user is not None and (user.role != role or not user.is_active):
             raise ValidationError({role_field: "Bu xodim mos rolda emas yoki o'chirilgan."})
 
-    for field in EDITABLE_FIELDS & set(updates):
-        setattr(lead, field, updates[field])
+    for field in sorted(EDITABLE_FIELDS & set(updates)):
+        old, new = getattr(lead, field), updates[field]
+        if old == new:
+            continue
+        setattr(lead, field, new)
+        if field == "responsible":
+            log_event(lead, EventKind.RESPONSIBLE_CHANGED, by, old=_user_ref(old), new=_user_ref(new))
+        elif field == "office_manager":
+            log_event(lead, EventKind.OFFICE_MANAGER_CHANGED, by, old=_user_ref(old), new=_user_ref(new))
+        elif field in ("source", "loss_reason"):
+            log_event(lead, EventKind.FIELD_CHANGED, by, field=field, old=_ref(old), new=_ref(new))
+        else:
+            log_event(lead, EventKind.FIELD_CHANGED, by, field=field,
+                      old=None if old is None else str(old), new=None if new is None else str(new))
     if "custom_data" in updates:
+        before = dict(lead.custom_data)
         lead.custom_data = validate_custom_data(updates["custom_data"], role=by.role, current=lead.custom_data)
+        for code in sorted(set(before) | set(lead.custom_data)):
+            if before.get(code) != lead.custom_data.get(code):
+                log_event(lead, EventKind.FIELD_CHANGED, by, field=f"cf:{code}",
+                          old=before.get(code), new=lead.custom_data.get(code))
     if "name" in updates:
-        lead.contact.full_name = (updates["name"] or "").strip()
-        lead.contact.save(update_fields=["full_name", "updated_at"])
+        new_name = (updates["name"] or "").strip()
+        if new_name != lead.contact.full_name:
+            log_event(lead, EventKind.FIELD_CHANGED, by, field="name", old=lead.contact.full_name, new=new_name)
+            lead.contact.full_name = new_name
+            lead.contact.save(update_fields=["full_name", "updated_at"])
     if "tags" in updates:
         lead.save()
-        lead.tags.set(updates["tags"])
+        set_tags(lead, updates["tags"], by)
 
 
 @transaction.atomic
@@ -254,6 +316,28 @@ def update_lead(lead: Lead, updates: dict, by: User) -> Lead:
     apply_updates(lead, updates, by)
     lead.save()
     return lead
+
+
+def set_tags(lead: Lead, tags, by: User | None) -> None:
+    current = set(lead.tags.all())
+    new = set(tags)
+    for tag in sorted(new - current, key=lambda t: t.id):
+        log_event(lead, EventKind.TAG_ADDED, by, tag=_ref(tag))
+    for tag in sorted(current - new, key=lambda t: t.id):
+        log_event(lead, EventKind.TAG_REMOVED, by, tag=_ref(tag))
+    lead.tags.set(new)
+
+
+@transaction.atomic
+def bulk_tag(qs: QuerySet[Lead], tag, by: User, *, add: bool) -> int:
+    leads = list(qs)
+    has_tag = set(tag.leads.filter(id__in=[lead.id for lead in leads]).values_list("id", flat=True))
+    changed = [lead for lead in leads if (lead.id in has_tag) != add]
+    (tag.leads.add if add else tag.leads.remove)(*changed)
+    LeadEvent.objects.bulk_create([
+        LeadEvent(lead=lead, kind=EventKind.TAG_ADDED if add else EventKind.TAG_REMOVED, actor=by,
+                  data={"tag": _ref(tag)}) for lead in changed])
+    return len(leads)
 
 
 # ---------- ommaviy amallar ----------
@@ -266,7 +350,14 @@ def reassign_leads(qs: QuerySet[Lead], to_user: User, by: User, *, as_office: bo
         raise PermissionDenied("Mas'ulni faqat ROP almashtiradi.")
     if to_user.role != role or not to_user.is_active:
         raise ValidationError({"to_user": "Bu xodim mos rolda emas yoki o'chirilgan."})
-    return qs.update(**{field: to_user, "updated_at": timezone.now()})
+    leads = list(qs.select_related(field))
+    kind = EventKind.OFFICE_MANAGER_CHANGED if as_office else EventKind.RESPONSIBLE_CHANGED
+    LeadEvent.objects.bulk_create([
+        LeadEvent(lead=lead, kind=kind, actor=by,
+                  data={"old": _user_ref(getattr(lead, field)), "new": _user_ref(to_user)})
+        for lead in leads if getattr(lead, f"{field}_id") != to_user.id])
+    return Lead.objects.filter(id__in=[lead.id for lead in leads]).update(
+        **{field: to_user, "updated_at": timezone.now()})
 
 
 @transaction.atomic
@@ -278,6 +369,11 @@ def move_leads_out_of_stage(stage: Stage, move_to: Stage, by: User | None = None
         StageHistory(lead=lead, from_stage=stage, to_stage=move_to, changed_by=by,
                      seconds_in_previous=int((now - lead.stage_changed_at).total_seconds()),
                      note="Etap o'chirildi")
+        for lead in leads
+    ])
+    LeadEvent.objects.bulk_create([
+        LeadEvent(lead=lead, kind=EventKind.STAGE_CHANGED, actor=by,
+                  data={"old": _ref(stage), "new": _ref(move_to), "reason": "Etap o'chirildi"})
         for lead in leads
     ])
     closed_at = None if move_to.kind == StageKind.OPEN else now
