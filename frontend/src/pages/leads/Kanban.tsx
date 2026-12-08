@@ -1,0 +1,154 @@
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  TouchSensor,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+} from '@dnd-kit/core'
+import { useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { ApiError } from '../../api/client'
+import { useLeadSummary, useMoveLead, useStageLeads, type LeadFilters } from '../../api/queries'
+import type { Lead, Paginated, Stage, StageSummary } from '../../api/types'
+import { MoveDialog } from '../../components/MoveDialog'
+import { needsDialog } from '../../lib/stageRules'
+import { Spinner } from '../../components/ui'
+import { shortMoney } from '../../lib/format'
+import { LeadMiniCard } from './LeadMiniCard'
+
+type Pages = InfiniteData<Paginated<Lead>>
+
+function DraggableLead({ lead }: { lead: Lead }) {
+  const { setNodeRef, listeners, attributes, isDragging } = useDraggable({ id: lead.id, data: { lead } })
+  return (
+    <div ref={setNodeRef} {...listeners} {...attributes} className={isDragging ? 'opacity-30' : ''}>
+      <Link to={`/leads/${lead.id}`} draggable={false} className="block">
+        <LeadMiniCard lead={lead} />
+      </Link>
+    </div>
+  )
+}
+
+function Column({ stage, summary, filters }: { stage: Stage; summary?: StageSummary; filters: LeadFilters }) {
+  const { setNodeRef, isOver } = useDroppable({ id: `stage-${stage.id}`, data: { stage } })
+  const q = useStageLeads(stage.id, filters)
+  const leads = q.data?.pages.flatMap((p) => p.results) ?? []
+  const total = [summary && shortMoney(summary.amount_usd, 'USD'), summary && shortMoney(summary.amount_uzs, 'UZS')]
+    .filter(Boolean)
+    .join(' · ')
+
+  return (
+    <div className="flex w-[280px] shrink-0 flex-col md:w-72">
+      <div className="mb-2 rounded-lg border-t-4 bg-panel px-4 py-2 shadow-xs" style={{ borderTopColor: stage.color || 'var(--color-stage)' }}>
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-sm font-semibold">{stage.name}</span>
+          <span className="rounded-full bg-stage px-2 py-1 text-xs font-semibold text-text">
+            {summary?.count ?? q.data?.pages[0]?.count ?? 0}
+          </span>
+        </div>
+        <div className="mt-1 h-4 truncate text-xs text-muted">{total}</div>
+      </div>
+      <div
+        ref={setNodeRef}
+        className={`flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto rounded-lg p-1 transition ${
+          isOver ? 'bg-primary/10 ring-2 ring-primary/30' : ''
+        }`}
+      >
+        {q.isPending && <Spinner className="mx-auto my-4" />}
+        {leads.map((l) => (
+          <DraggableLead key={l.id} lead={l} />
+        ))}
+        {q.hasNextPage && (
+          <button className="btn-ghost text-xs" onClick={() => q.fetchNextPage()} disabled={q.isFetchingNextPage}>
+            {q.isFetchingNextPage ? 'Yuklanmoqda…' : "Ko'proq ko'rsatish"}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export function Kanban({ stages, pipeline, filters }: { stages: Stage[]; pipeline: number; filters: LeadFilters }) {
+  const qc = useQueryClient()
+  const summary = useLeadSummary(pipeline, filters)
+  const move = useMoveLead()
+  const [active, setActive] = useState<Lead | null>(null)
+  const [dialog, setDialog] = useState<{ lead: Lead; stage: Stage; error?: unknown } | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
+  )
+
+  /** Optimistik ko'chirish: kartani darhol yangi ustunga o'tkazamiz, xato bo'lsa qayta yuklanadi. */
+  function moveLocally(lead: Lead, to: Stage) {
+    qc.setQueriesData<Pages>({ queryKey: ['leads', 'stage', lead.stage.id] }, (d) =>
+      d && { ...d, pages: d.pages.map((p) => ({ ...p, results: p.results.filter((l) => l.id !== lead.id) })) },
+    )
+    qc.setQueriesData<Pages>({ queryKey: ['leads', 'stage', to.id] }, (d) =>
+      d && {
+        ...d,
+        pages: d.pages.map((p, i) =>
+          i === 0 ? { ...p, results: [{ ...lead, stage: { ...lead.stage, id: to.id, name: to.name }, days_in_stage: 0 }, ...p.results] } : p,
+        ),
+      },
+    )
+  }
+
+  function onDragStart(e: DragStartEvent) {
+    setActive((e.active.data.current as { lead: Lead }).lead)
+  }
+
+  function onDragEnd(e: DragEndEvent) {
+    setActive(null)
+    const lead = (e.active.data.current as { lead: Lead } | undefined)?.lead
+    const stage = (e.over?.data.current as { stage: Stage } | undefined)?.stage
+    if (!lead || !stage || stage.id === lead.stage.id) return
+    if (needsDialog(stage, lead)) {
+      setDialog({ lead, stage })
+      return
+    }
+    moveLocally(lead, stage)
+    move.mutate(
+      { id: lead.id, body: { stage: stage.id } },
+      {
+        onError: (err) => {
+          // Talab bajarilmagan bo'lsa (400) — to'ldirish oynasini ochamiz, aks holda xabar
+          if (err instanceof ApiError && err.status === 400) setDialog({ lead, stage, error: err })
+          else {
+            setToast(err.message)
+            setTimeout(() => setToast(null), 5000)
+          }
+        },
+      },
+    )
+  }
+
+  const summaryBy = new Map(summary.data?.map((s) => [s.stage, s]))
+
+  return (
+    <>
+      <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setActive(null)}>
+        <div className="flex h-full gap-4 overflow-x-auto px-4 pb-4 md:px-6">
+          {stages.map((s) => (
+            <Column key={s.id} stage={s} summary={summaryBy.get(s.id)} filters={filters} />
+          ))}
+        </div>
+        <DragOverlay>{active && <LeadMiniCard lead={active} dragging />}</DragOverlay>
+      </DndContext>
+      {dialog && <MoveDialog lead={dialog.lead} stage={dialog.stage} initialError={dialog.error} onClose={() => setDialog(null)} />}
+      {toast && (
+        <div className="fixed bottom-20 left-1/2 z-50 max-w-sm -translate-x-1/2 rounded-lg bg-panel-2 px-4 py-2 text-sm text-white shadow-lg md:bottom-6">
+          {toast}
+        </div>
+      )}
+    </>
+  )
+}

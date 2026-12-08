@@ -1,0 +1,130 @@
+import { Download, Upload } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { downloadFile } from '../../api/client'
+import { usePlaceholders, useTemplateMutations, useTemplates } from '../../api/contracts'
+import { useProjects } from '../../api/queries'
+import { ErrorBox, PageLoader } from '../../components/ui'
+import { dateTime } from '../../lib/format'
+
+/** Shartnoma shablonlari (.docx): yuklash, almashtirish, o'chirib-yoqish, belgilar ro'yxati. */
+export function TemplatesTab() {
+  const list = useTemplates()
+  const ph = usePlaceholders()
+  const projects = useProjects()
+  const { upload, toggle } = useTemplateMutations()
+  const [name, setName] = useState('')
+  const [project, setProject] = useState('')
+  const [file, setFile] = useState<File | null>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const replaceRef = useRef<HTMLInputElement>(null)
+  const [replaceId, setReplaceId] = useState<number | null>(null)
+  const projectName = (id?: number | null) => (id ? (projects.data?.find((p) => p.id === id)?.name ?? `#${id}`) : 'Hamma loyihalar')
+
+  const create = (e: React.FormEvent) => {
+    e.preventDefault()
+    const fd = new FormData()
+    fd.append('name', name)
+    fd.append('file', file!)
+    if (project) fd.append('project', project)
+    upload.mutate(
+      { fd },
+      {
+        onSuccess: () => {
+          setName('')
+          setFile(null)
+          if (fileRef.current) fileRef.current.value = ''
+        },
+      },
+    )
+  }
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
+      <div className="space-y-4">
+        <form onSubmit={create} className="card space-y-4 p-4 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-semibold">Yangi shablon</h3>
+            <button type="button" className="btn-outline px-2 py-1 text-xs" onClick={() => downloadFile('/contract-templates/default/')}>
+              <Download size={13} /> Namuna .docx
+            </button>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <input className="input" required placeholder="Nomi" value={name} onChange={(e) => setName(e.target.value)} />
+            <select className="input" value={project} onChange={(e) => setProject(e.target.value)}>
+              <option value="">Hamma loyihalar</option>
+              {projects.data?.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
+            </select>
+          </div>
+          <input ref={fileRef} type="file" accept=".docx" required className="block w-full text-sm" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          {upload.isError && <ErrorBox error={upload.error} />}
+          <button className="btn-primary" disabled={upload.isPending || !file}>
+            <Upload size={15} /> Yuklash
+          </button>
+        </form>
+
+        {list.isLoading && <PageLoader />}
+        {toggle.isError && <ErrorBox error={toggle.error} />}
+        <div className="card divide-y divide-line">
+          {list.data?.map((t) => (
+            <div key={t.id} className={`p-4 text-sm ${t.is_active === false ? 'opacity-50' : ''}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="font-medium">{t.name}</div>
+                  <div className="text-xs text-muted">{projectName(t.project)} · {dateTime(t.updated_at)}</div>
+                </div>
+                <div className="flex gap-1">
+                  <button className="btn-outline px-2 py-1 text-xs" onClick={() => { setReplaceId(t.id); replaceRef.current?.click() }}>
+                    Faylni almashtirish
+                  </button>
+                  <button className="btn-ghost px-2 py-1 text-xs" onClick={() => toggle.mutate({ id: t.id, is_active: t.is_active === false })}>
+                    {t.is_active === false ? 'Yoqish' : "O'chirish"}
+                  </button>
+                </div>
+              </div>
+              {t.placeholders.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1">
+                  {t.placeholders.map((k) => (
+                    <code key={k} className="rounded bg-panel-2 px-2 py-1 text-xs">{k}</code>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+          {list.data && !list.data.length && <div className="p-4 text-sm text-muted">Shablon yo'q — namuna shablon ishlatiladi.</div>}
+        </div>
+        <input
+          ref={replaceRef}
+          type="file"
+          accept=".docx"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            if (f && replaceId) {
+              const fd = new FormData()
+              fd.append('file', f)
+              upload.mutate({ id: replaceId, fd })
+            }
+            e.target.value = ''
+          }}
+        />
+      </div>
+
+      <div className="card h-fit p-4 text-sm">
+        <h3 className="mb-1 font-semibold">Belgilar</h3>
+        <p className="mb-2 text-xs text-muted">
+          Word faylda <code>{'{{belgi}}'}</code> ko'rinishida yozing — shartnoma yaratilganda o'rniga ma'lumot qo'yiladi.
+        </p>
+        <div className="max-h-[60vh] space-y-1 overflow-y-auto">
+          {ph.data?.map((p) => (
+            <div key={p.key} className="flex justify-between gap-2 text-xs">
+              <code className="text-primary-text">{p.key}</code>
+              <span className="text-right text-muted">{p.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,86 @@
+import { AlertCircle } from 'lucide-react'
+import { useNavigate } from 'react-router'
+import { useLeadList, type LeadFilters } from '../../api/queries'
+import { Avatar, Empty, ErrorBox, PageLoader, StageBadge } from '../../components/ui'
+import { dateTime, isPast, money, phone, STATE_LABELS } from '../../lib/format'
+
+const PAGE_SIZE = 50 // backend PAGE_SIZE
+
+export function LeadList({ filters, page, setPage }: { filters: LeadFilters; page: number; setPage: (p: number) => void }) {
+  const q = useLeadList(filters, page)
+  const nav = useNavigate()
+  if (q.isPending) return <PageLoader />
+  if (q.isError) return <ErrorBox error={q.error} />
+  const { results, count } = q.data
+  const pages = Math.max(1, Math.ceil(count / PAGE_SIZE))
+
+  return (
+    <div className="card overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[760px] text-sm">
+          <thead className="bg-panel-2 text-left text-xs text-muted">
+            <tr>
+              <th className="px-4 py-2 font-medium">Mijoz</th>
+              <th className="px-4 py-2 font-medium">Etap</th>
+              <th className="px-4 py-2 font-medium">Holat</th>
+              <th className="px-4 py-2 font-medium">Mas'ul</th>
+              <th className="px-4 py-2 font-medium">Manba</th>
+              <th className="px-4 py-2 text-right font-medium">Summa</th>
+              <th className="px-4 py-2 font-medium">Keyingi vazifa</th>
+              <th className="px-4 py-2 font-medium">Yaratilgan</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {results.map((l) => (
+              <tr key={l.id} className="cursor-pointer hover:bg-panel-2" onClick={() => nav(`/leads/${l.id}`)}>
+                <td className="px-4 py-2">
+                  <div className="flex items-center gap-2">
+                    <Avatar name={l.contact.full_name || '?'} seed={l.contact.id} size={30} />
+                    <div className="min-w-0">
+                      <div className="truncate font-medium">{l.contact.full_name || 'Nomsiz mijoz'}</div>
+                      <div className="text-xs text-muted">{phone(l.contact.phones[0])}</div>
+                    </div>
+                  </div>
+                </td>
+                <td className="px-4 py-2">
+                  <StageBadge name={l.stage.name} color={l.stage.color} />
+                </td>
+                <td className="px-4 py-2 text-muted">{STATE_LABELS[l.state] ?? l.state}</td>
+                <td className="px-4 py-2 text-muted">{l.responsible?.full_name ?? '—'}</td>
+                <td className="px-4 py-2 text-muted">{l.source?.name ?? '—'}</td>
+                <td className="px-4 py-2 text-right font-medium">{money(l.amount, l.currency)}</td>
+                <td className="px-4 py-2">
+                  {l.has_open_task ? (
+                    <span className={isPast(l.next_task_due) ? 'text-danger-text' : 'text-muted'}>
+                      {dateTime(l.next_task_due)}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-danger-text">
+                      <AlertCircle size={14} /> Vazifasiz
+                    </span>
+                  )}
+                </td>
+                <td className="px-4 py-2 text-muted">{dateTime(l.created_at)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {!results.length && <Empty>Lidlar topilmadi</Empty>}
+      </div>
+      <div className="flex items-center justify-between border-t border-line px-4 py-2 text-sm text-muted">
+        <span>Jami: {count}</span>
+        <div className="flex items-center gap-2">
+          <button className="btn-outline px-2 py-1" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            ←
+          </button>
+          <span>
+            {page} / {pages}
+          </span>
+          <button className="btn-outline px-2 py-1" disabled={!q.data.next} onClick={() => setPage(page + 1)}>
+            →
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

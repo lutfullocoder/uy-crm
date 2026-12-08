@@ -1,0 +1,70 @@
+import { useSearchParams } from 'react-router'
+import { PageHeader } from '../components/ui'
+import { FieldsTab } from './settings/FieldsTab'
+import { GeneralTab } from './settings/GeneralTab'
+import { IntegrationsTab } from './settings/IntegrationsTab'
+import { SimpleListTab } from './settings/SimpleListTab'
+import { StagesTab } from './settings/StagesTab'
+import { TemplatesTab } from './settings/TemplatesTab'
+import { UsersTab } from './settings/UsersTab'
+import { useState } from 'react'
+
+const REF_KINDS: { key: string; label: string }[] = [
+  { key: 'source', label: 'Manbalar' },
+  { key: 'refuse_reason', label: 'Rad etish sabablari' },
+  { key: 'unqualified_reason', label: 'Sifatsizlik sabablari' },
+  { key: 'no_buy_reason', label: 'Sotib olmaslik sabablari' },
+  { key: 'buy_reason', label: 'Sotib olish sabablari' },
+  { key: 'objection', label: "E'tirozlar" },
+  { key: 'cancel_reason', label: 'Bekor qilish sabablari' },
+]
+
+function ReferencesTab() {
+  const [kind, setKind] = useState('source')
+  return (
+    <div className="grid gap-4 md:grid-cols-[220px_1fr]">
+      <div className="flex gap-1 overflow-x-auto md:flex-col">
+        {REF_KINDS.map((k) => (
+          <button key={k.key} onClick={() => setKind(k.key)} className={`btn shrink-0 justify-start ${kind === k.key ? 'bg-primary/10 text-primary-text' : 'text-muted hover:bg-panel-2'}`}>
+            {k.label}
+          </button>
+        ))}
+      </div>
+      <SimpleListTab key={kind} path="/config/references/" extra={{ kind }} />
+    </div>
+  )
+}
+
+const TABS = [
+  { key: 'stages', label: 'Voronka', el: <StagesTab /> },
+  { key: 'fields', label: 'Maydonlar', el: <FieldsTab /> },
+  { key: 'references', label: "Ro'yxatlar", el: <ReferencesTab /> },
+  { key: 'tags', label: 'Teglar', el: <SimpleListTab path="/config/tags/" /> },
+  { key: 'task-types', label: 'Vazifa turlari', el: <SimpleListTab path="/config/task-types/" /> },
+  { key: 'users', label: 'Xodimlar', el: <UsersTab /> },
+  { key: 'general', label: 'Umumiy', el: <GeneralTab /> },
+  { key: 'integrations', label: 'Integratsiyalar', el: <IntegrationsTab /> },
+  { key: 'templates', label: 'Shartnoma shablonlari', el: <TemplatesTab /> },
+]
+
+export function SettingsPage() {
+  const [sp, setSp] = useSearchParams()
+  const tab = TABS.find((t) => t.key === sp.get('tab')) ?? TABS[0]
+  return (
+    <div className="p-4 md:p-6">
+      <PageHeader title="Sozlamalar" />
+      <div className="mb-4 flex gap-1 overflow-x-auto border-b border-line">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            onClick={() => setSp({ tab: t.key }, { replace: true })}
+            className={`shrink-0 border-b-2 px-4 py-2 text-sm font-medium ${tab.key === t.key ? 'border-primary text-primary-text' : 'border-transparent text-muted hover:text-text'}`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div key={tab.key}>{tab.el}</div>
+    </div>
+  )
+}

@@ -1,0 +1,54 @@
+/** Sozlamalar (ROP): ro'yxatlar, etaplar, maydonlar, xodimlar, integratsiyalar. */
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { api, listOf } from './client'
+import type { Paginated } from './types'
+
+export const configKey = (path: string, query?: object) => ['config', path, query ?? {}]
+
+export function useConfigList<T>(path: string, query?: Record<string, string | number | undefined>) {
+  return useQuery({
+    queryKey: configKey(path, query),
+    queryFn: () => api<T[] | Paginated<T>>(path, { query }),
+    select: (d) => listOf(d),
+  })
+}
+
+/** Har qanday sozlama o'zgarganda: ro'yxatlar, voronka, foydalanuvchilar keshini yangilaymiz. */
+function useInvalidateConfig() {
+  const qc = useQueryClient()
+  return () => {
+    for (const k of ['config', 'pipelines', 'references', 'task-types', 'users', 'distribution']) qc.invalidateQueries({ queryKey: [k] })
+  }
+}
+
+export function useConfigMutations<T>(path: string) {
+  const inv = useInvalidateConfig()
+  const base = path.replace(/\/$/, '')
+  return {
+    create: useMutation({ mutationFn: (body: unknown) => api<T>(`${base}/`, { method: 'POST', body }), onSuccess: inv }),
+    update: useMutation({
+      mutationFn: ({ id, body }: { id: number; body: unknown }) => api<T>(`${base}/${id}/`, { method: 'PATCH', body }),
+      onSuccess: inv,
+    }),
+    remove: useMutation({ mutationFn: (id: number) => api(`${base}/${id}/`, { method: 'DELETE' }), onSuccess: inv }),
+    reorder: useMutation({
+      mutationFn: (body: { ids: number[]; pipeline?: number }) => api(`${base}/reorder/`, { method: 'POST', body }),
+      onSuccess: inv,
+    }),
+    action: useMutation({
+      mutationFn: ({ id, action, body }: { id: number; action: string; body?: unknown }) =>
+        api<T>(`${base}/${id}/${action}/`, { method: 'POST', body: body ?? {} }),
+      onSuccess: inv,
+    }),
+  }
+}
+
+/** Ro'yxatda elementni yuqoriga/pastga surish uchun yangi tartib. */
+export function moved(ids: number[], id: number, dir: -1 | 1): number[] | null {
+  const i = ids.indexOf(id)
+  const j = i + dir
+  if (i < 0 || j < 0 || j >= ids.length) return null
+  const r = [...ids]
+  ;[r[i], r[j]] = [r[j], r[i]]
+  return r
+}

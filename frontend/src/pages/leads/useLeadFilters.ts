@@ -1,0 +1,59 @@
+import { useMemo } from 'react'
+import { useSearchParams } from 'react-router'
+import type { LeadFilters } from '../../api/queries'
+
+const nums = (v: string | null) => (v ? v.split(',').map(Number).filter(Boolean) : undefined)
+const strs = (v: string | null) => (v ? v.split(',').filter(Boolean) : undefined)
+
+/** Filtrlar URL'da saqlanadi — havolani ulashsa ham shu ko'rinish ochiladi. */
+export function useLeadFilters() {
+  const [sp, setSp] = useSearchParams()
+  const filters = useMemo<LeadFilters>(
+    () => ({
+      q: sp.get('q') || undefined,
+      stage: nums(sp.get('stage')),
+      source: nums(sp.get('source')),
+      responsible: sp.get('responsible') || undefined,
+      office_manager: sp.get('office_manager') || undefined,
+      state: strs(sp.get('state')),
+      tag: nums(sp.get('tag')),
+      task_status: sp.get('task_status') || undefined,
+      created_from: sp.get('created_from') || undefined,
+      created_to: sp.get('created_to') || undefined,
+      ordering: sp.get('ordering') || undefined,
+    }),
+    [sp],
+  )
+  const view = (sp.get('view') === 'list' ? 'list' : 'kanban') as 'list' | 'kanban'
+  const page = Number(sp.get('page')) || 1
+
+  function update(patch: Record<string, string | number[] | string[] | number | undefined>) {
+    setSp(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        for (const [k, v] of Object.entries(patch)) {
+          const s = Array.isArray(v) ? v.join(',') : v === undefined ? '' : String(v)
+          if (s) next.set(k, s)
+          else next.delete(k)
+        }
+        if (!('page' in patch)) next.delete('page')
+        return next
+      },
+      { replace: true },
+    )
+  }
+
+  const activeCount = [
+    filters.stage?.length,
+    filters.source?.length,
+    filters.responsible,
+    filters.office_manager,
+    filters.state?.length,
+    filters.tag?.length,
+    filters.task_status,
+    filters.created_from,
+    filters.created_to,
+  ].filter(Boolean).length
+
+  return { filters, view, page, update, activeCount }
+}

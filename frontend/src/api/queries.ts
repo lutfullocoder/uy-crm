@@ -1,0 +1,294 @@
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { api, listOf } from './client'
+import type {
+  Building,
+  Dashboard,
+  DashboardPeriod,
+  Chessboard,
+  Contact,
+  Feed,
+  Lead,
+  LeadMoveRequest,
+  Note,
+  Paginated,
+  Pipeline,
+  Project,
+  ReferenceItem,
+  StageSummary,
+  SalesPlan,
+  SalesPlanRequest,
+  StaffRow,
+  Task,
+  TaskCounts,
+  TaskCreateRequest,
+  TaskType,
+  User,
+} from './types'
+
+export interface LeadFilters {
+  q?: string
+  stage?: number[]
+  source?: number[]
+  responsible?: string
+  office_manager?: string
+  state?: string[]
+  tag?: number[]
+  task_status?: string
+  created_from?: string
+  created_to?: string
+  ordering?: string
+}
+
+// ---- Ma'lumotnomalar ----
+
+export const usePipelines = () =>
+  useQuery({ queryKey: ['pipelines'], queryFn: () => api<Pipeline[]>('/config/pipelines/'), staleTime: 5 * 60_000 })
+
+export const useSources = () =>
+  useQuery({
+    queryKey: ['references', 'source'],
+    queryFn: () => api<ReferenceItem[]>('/config/references/', { query: { kind: 'source' } }),
+    staleTime: 5 * 60_000,
+  })
+
+/** Yo'qotish sabablari (backend LOSS_REASON_KINDS bilan bir xil turlar). */
+export const useLossReasons = () =>
+  useQuery({
+    queryKey: ['references', 'loss'],
+    queryFn: () => api<ReferenceItem[]>('/config/references/'),
+    staleTime: 5 * 60_000,
+    select: (d) =>
+      d.filter((r) => r.is_active !== false && ['refuse_reason', 'unqualified_reason', 'no_buy_reason'].includes(r.kind)),
+  })
+
+export const useOfficeManagers = () =>
+  useQuery({
+    queryKey: ['users', 'office_manager'],
+    queryFn: () => api<Paginated<User>>('/users/', { query: { role: 'office_manager', is_active: true } }),
+    staleTime: 5 * 60_000,
+    select: (d) => d.results,
+  })
+
+export const useTaskTypes = () =>
+  useQuery({ queryKey: ['task-types'], queryFn: () => api<TaskType[]>('/config/task-types/'), staleTime: 5 * 60_000 })
+
+/** Faqat ROP uchun: boshqa rollarga /users/ yopiq bo'lishi mumkin. */
+export const useUsers = (enabled: boolean) =>
+  useQuery({
+    queryKey: ['users'],
+    queryFn: () => api<Paginated<User>>('/users/', { query: { is_active: true } }),
+    enabled,
+    staleTime: 5 * 60_000,
+  })
+
+// ---- Lidlar ----
+
+export const useLeadSummary = (pipeline: number | undefined, filters: LeadFilters) =>
+  useQuery({
+    queryKey: ['leads', 'summary', pipeline, filters],
+    queryFn: () => api<StageSummary[] | Paginated<StageSummary>>('/leads/summary/', { query: { pipeline, ...filters } }),
+    enabled: !!pipeline,
+    placeholderData: keepPreviousData,
+    select: (d) => (Array.isArray(d) ? d : d.results),
+  })
+
+/** Bitta kanban ustuni: etap bo'yicha sahifalab yuklash. */
+export const useStageLeads = (stage: number, filters: LeadFilters) =>
+  useInfiniteQuery({
+    queryKey: ['leads', 'stage', stage, filters],
+    queryFn: ({ pageParam }) =>
+      api<Paginated<Lead>>('/leads/', {
+        query: { ...filters, stage: [stage], page: pageParam, ordering: filters.ordering || '-stage_changed_at' },
+      }),
+    initialPageParam: 1,
+    getNextPageParam: (last, all) => (last.next ? all.length + 1 : undefined),
+    placeholderData: keepPreviousData,
+  })
+
+export const useLeadList = (filters: LeadFilters, page: number) =>
+  useQuery({
+    queryKey: ['leads', 'list', filters, page],
+    queryFn: () => api<Paginated<Lead>>('/leads/', { query: { ...filters, page } }),
+    placeholderData: keepPreviousData,
+  })
+
+export const useLead = (id: number) =>
+  useQuery({ queryKey: ['lead', id], queryFn: () => api<Lead>(`/leads/${id}/`) })
+
+export const useLeadFeed = (id: number) =>
+  useInfiniteQuery({
+    queryKey: ['lead', id, 'feed'],
+    queryFn: ({ pageParam }) => api<Feed>(`/leads/${id}/feed/`, { query: { before: pageParam, limit: 30 } }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.next_before ?? undefined,
+  })
+
+export const useLeadTasks = (id: number) =>
+  useQuery({
+    queryKey: ['lead', id, 'tasks'],
+    queryFn: () => api<Paginated<Task>>('/tasks/', { query: { lead: id, bucket: 'open' } }),
+  })
+
+function useInvalidateLead() {
+  const qc = useQueryClient()
+  return (id: number) => {
+    qc.invalidateQueries({ queryKey: ['lead', id] })
+    qc.invalidateQueries({ queryKey: ['leads'] })
+    qc.invalidateQueries({ queryKey: ['tasks'] })
+  }
+}
+
+export function useMoveLead() {
+  const invalidate = useInvalidateLead()
+  return useMutation({
+    mutationFn: ({ id, body }: { id: number; body: LeadMoveRequest }) =>
+      api<Lead>(`/leads/${id}/move/`, { method: 'POST', body }),
+    onSettled: (_d, _e, v) => invalidate(v.id),
+  })
+}
+
+export function useUpdateLead(id: number) {
+  const invalidate = useInvalidateLead()
+  return useMutation({
+    mutationFn: (body: Record<string, unknown>) => api<Lead>(`/leads/${id}/`, { method: 'PATCH', body }),
+    onSuccess: () => invalidate(id),
+  })
+}
+
+export function useUpdateContact(leadId: number) {
+  const invalidate = useInvalidateLead()
+  return useMutation({
+    mutationFn: ({ id, full_name }: { id: number; full_name: string }) =>
+      api<Contact>(`/contacts/${id}/`, { method: 'PATCH', body: { full_name } }),
+    onSuccess: () => invalidate(leadId),
+  })
+}
+
+export function useAddPhone(leadId: number) {
+  const invalidate = useInvalidateLead()
+  return useMutation({
+    mutationFn: ({ id, phone }: { id: number; phone: string }) =>
+      api<Contact>(`/contacts/${id}/phones/`, { method: 'POST', body: { phone } }),
+    onSuccess: () => invalidate(leadId),
+  })
+}
+
+export function useAddNote(leadId: number) {
+  const invalidate = useInvalidateLead()
+  return useMutation({
+    mutationFn: (body: { text: string; is_pinned?: boolean }) =>
+      api<Note>('/notes/', { method: 'POST', body: { lead: leadId, ...body } }),
+    onSuccess: () => invalidate(leadId),
+  })
+}
+
+export function useAddTask(leadId?: number) {
+  const invalidate = useInvalidateLead()
+  return useMutation({
+    mutationFn: (body: TaskCreateRequest) => api<Task>('/tasks/', { method: 'POST', body }),
+    onSuccess: (_d, v) => invalidate(leadId ?? v.lead),
+  })
+}
+
+export function useCompleteTask() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, result }: { id: number; result: string }) =>
+      api(`/tasks/${id}/complete/`, { method: 'POST', body: { result } }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['tasks'] })
+      qc.invalidateQueries({ queryKey: ['lead'] })
+      qc.invalidateQueries({ queryKey: ['leads'] })
+    },
+  })
+}
+
+// ---- Vazifalar ----
+
+export type TaskBucket = 'overdue' | 'today' | 'tomorrow' | 'later' | 'done'
+
+export const useTaskCounts = () =>
+  useQuery({ queryKey: ['tasks', 'counts'], queryFn: () => api<TaskCounts>('/tasks/counts/') })
+
+/** ROP `all` bersa — hamma xodimlarning vazifalari. */
+export const useTasks = (bucket: TaskBucket, page: number, all: boolean) =>
+  useQuery({
+    queryKey: ['tasks', bucket, page, all],
+    queryFn: () => api<Paginated<Task>>('/tasks/', { query: { bucket, page, responsible: all ? 'all' : undefined } }),
+    placeholderData: keepPreviousData,
+  })
+
+// ---- Uylar ----
+
+export const useProjects = () =>
+  useQuery({ queryKey: ['projects'], queryFn: () => api<Project[]>('/realty/projects/') })
+
+export const useBuildings = (project?: number) =>
+  useQuery({
+    queryKey: ['buildings', project],
+    queryFn: () => api<Building[]>('/realty/buildings/', { query: { project } }),
+  })
+
+export const useChessboard = (building: number | undefined, filters: Record<string, string>) =>
+  useQuery({
+    queryKey: ['chessboard', building, filters],
+    queryFn: () => api<Chessboard>(`/realty/buildings/${building}/chessboard/`, { query: filters }),
+    enabled: !!building,
+    placeholderData: keepPreviousData,
+  })
+
+// ---- Dashboard ----
+
+export interface DashboardParams {
+  period: DashboardPeriod
+  date_from?: string
+  date_to?: string
+  user?: string
+  project?: string
+}
+
+export const useDashboard = (params: DashboardParams) =>
+  useQuery({
+    queryKey: ['dashboard', params],
+    queryFn: () => api<Dashboard>('/dashboard/', { query: { ...params } }),
+    enabled: params.period !== 'custom' || (!!params.date_from && !!params.date_to),
+    placeholderData: keepPreviousData,
+  })
+
+export const useDashboardStaff = (params: DashboardParams, enabled: boolean) =>
+  useQuery({
+    queryKey: ['dashboard', 'staff', params],
+    queryFn: () => api<StaffRow[]>('/dashboard/staff/', { query: { ...params } }),
+    enabled: enabled && (params.period !== 'custom' || (!!params.date_from && !!params.date_to)),
+    placeholderData: keepPreviousData,
+  })
+
+export const usePlans = (month: string) =>
+  useQuery({
+    queryKey: ['plans', month],
+    queryFn: () => api<Paginated<SalesPlan> | SalesPlan[]>('/dashboard/plans/', { query: { month } }),
+    select: (d) => listOf(d),
+  })
+
+export function useSavePlan() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, body }: { id?: number; body: SalesPlanRequest }) =>
+      id ? api<SalesPlan>(`/dashboard/plans/${id}/`, { method: 'PATCH', body }) : api<SalesPlan>('/dashboard/plans/', { method: 'POST', body }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['plans'] })
+      qc.invalidateQueries({ queryKey: ['dashboard'] })
+    },
+  })
+}
+
+export function useDeletePlan() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => api(`/dashboard/plans/${id}/`, { method: 'DELETE' }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['plans'] })
+      qc.invalidateQueries({ queryKey: ['dashboard'] })
+    },
+  })
+}

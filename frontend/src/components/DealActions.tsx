@@ -1,0 +1,84 @@
+import { useState, type FormEvent } from 'react'
+import { useDealAction, type DealKind } from '../api/deals'
+import type { Booking, Sale } from '../api/types'
+import { useAuth } from '../auth/AuthContext'
+import { ErrorBox, Modal } from './ui'
+
+/** Bron/sotuv uchun amallar: uzaytirish, bekor qilish (so'rov), ROP tasdig'i. */
+export function DealActions({ kind, deal }: { kind: DealKind; deal: Booking | Sale }) {
+  const { hasRole } = useAuth()
+  const isRop = hasRole('rop')
+  const canSell = hasRole('rop', 'office_manager')
+  const act = useDealAction()
+  const [cancelOpen, setCancelOpen] = useState(false)
+  const [reason, setReason] = useState('')
+  const [refund, setRefund] = useState('')
+  const pendingCancel = !!deal.cancel_requested_at && deal.status === 'active'
+
+  function cancel(e: FormEvent) {
+    e.preventDefault()
+    act.mutate(
+      { kind, id: deal.id, action: 'cancel', body: { reason, refund_amount: refund || null } },
+      { onSuccess: () => setCancelOpen(false) },
+    )
+  }
+
+  if (deal.status !== 'active' || !canSell) return null
+  return (
+    <div className="mt-2 flex flex-wrap gap-2">
+      {pendingCancel ? (
+        isRop ? (
+          <>
+            <button className="btn-primary px-2 py-1 text-xs" disabled={act.isPending} onClick={() => act.mutate({ kind, id: deal.id, action: 'approve-cancel' })}>
+              Bekor qilishni tasdiqlash
+            </button>
+            <button className="btn-outline px-2 py-1 text-xs" disabled={act.isPending} onClick={() => act.mutate({ kind, id: deal.id, action: 'reject-cancel' })}>
+              Rad etish
+            </button>
+          </>
+        ) : (
+          <span className="text-xs text-warning-text">Bekor qilish ROP tasdig'ini kutmoqda</span>
+        )
+      ) : (
+        <>
+          {kind === 'bookings' && (
+            <button
+              className="btn-outline px-2 py-1 text-xs"
+              disabled={act.isPending}
+              onClick={() => {
+                const days = prompt('Necha kunga uzaytirilsin?', '3')
+                if (days && Number(days) > 0) act.mutate({ kind, id: deal.id, action: 'extend', body: { days: Number(days) } })
+              }}
+            >
+              Uzaytirish
+            </button>
+          )}
+          <button className="btn-outline px-2 py-1 text-xs text-danger-text" onClick={() => setCancelOpen(true)}>
+            Bekor qilish
+          </button>
+        </>
+      )}
+      {act.isError && !cancelOpen && <div className="w-full"><ErrorBox error={act.error} /></div>}
+      {cancelOpen && (
+        <Modal title={kind === 'bookings' ? 'Bronni bekor qilish' : 'Sotuvni bekor qilish'} onClose={() => setCancelOpen(false)}>
+          <form onSubmit={cancel} className="space-y-4">
+            {!isRop && <p className="text-xs text-muted">So'rov ROP'ga yuboriladi, u tasdiqlagach bekor bo'ladi.</p>}
+            <div>
+              <label className="label" htmlFor="cn-reason">Sabab *</label>
+              <textarea id="cn-reason" className="input min-h-16" value={reason} onChange={(e) => setReason(e.target.value)} required />
+            </div>
+            <div>
+              <label className="label" htmlFor="cn-refund">Qaytariladigan summa</label>
+              <input id="cn-refund" className="input" inputMode="decimal" value={refund} onChange={(e) => setRefund(e.target.value)} />
+            </div>
+            {act.isError && <ErrorBox error={act.error} />}
+            <div className="flex justify-end gap-2">
+              <button type="button" className="btn-ghost" onClick={() => setCancelOpen(false)}>Yopish</button>
+              <button className="btn-primary bg-danger hover:bg-danger" disabled={act.isPending}>Bekor qilish</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+    </div>
+  )
+}
