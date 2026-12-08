@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "apps.crm",
     "apps.activity",
     "apps.meetings",
+    "apps.realty",
 ]
 
 MIDDLEWARE = [
@@ -131,5 +132,7 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "StageKindEnum": "apps.configurator.models.StageKind",
         "ReferenceKindEnum": "apps.configurator.models.ReferenceKind",
+        "UnitStatusEnum": "apps.realty.models.UnitStatus",
+        "DealStatusEnum": "apps.realty.models.DealStatus",
     },
 }

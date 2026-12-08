@@ -75,6 +75,8 @@ class StageRequirement(models.TextChoices):
     LOSS_REASON = "loss_reason", "Yo'qotish sababi"
     QUALITY = "quality", "Sifatli yoki sifatsiz belgisi"
     MEETING = "meeting", "Uchrashuv (kun, soat, ofis menejeri)"
+    BOOKING = "booking", "Faol bron (kvartira, summa, muddat)"
+    SALE = "sale", "Sotuv (kvartira, narx)"
 
 
 class Stage(OrderedActiveModel):
@@ -157,6 +159,10 @@ class CompanySettings(models.Model):
 
     stale_lead_days = models.PositiveSmallIntegerField(
         "eski lid (kun)", default=14, help_text="Shuncha kun harakat bo'lmasa lid 'Eski' hisoblanadi")
+    booking_days = models.PositiveSmallIntegerField("bron muddati (kun)", default=3)
+    max_discount_percent = models.DecimalField(
+        "chegirma limiti (%)", max_digits=5, decimal_places=2, default=0,
+        help_text="Ofis menejeri shu foizgacha chegirma bera oladi; undan oshsa — faqat ROP")
 
     class Meta:
         verbose_name = "umumiy sozlamalar"

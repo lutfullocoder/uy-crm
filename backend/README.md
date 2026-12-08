@@ -35,7 +35,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 | `crm` | tayyor | `leads` (+`move`, `history`, `check-phone`, `summary`, `bulk`), `contacts` (+`phones`) |
 | `activity` | tayyor | `tasks` (+`complete`, `counts`), `notes` (+`revisions`, `file`), `leads/{id}/feed` |
 | `meetings` | tayyor | `meetings` (+`slots`, `arrived`, `no-show`, `reschedule`, `cancel`), `work-schedules`, `days-off` |
-| `realty`, … | keyingi | |
+| `realty` | tayyor | `realty/projects`, `realty/buildings` (+`chessboard`), `realty/entrances`, `realty/apartments` (+`installment`, `layout`), `realty/bookings` (+`extend`, `cancel`, `approve-cancel`, `reject-cancel`), `realty/sales` (+ bekor qilish), `realty/import`, `realty/import-template` |
+| integratsiya, avtomatika, … | keyingi | |
 
 ## Qoidalar
 
@@ -79,3 +80,25 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
   `cancel` (sabab majburiy). Bir mijozning har bir uchrashuvi tarixda alohida qoladi.
 - "Uchrashuv belgilandi" etapiga o'tish uchun kelajakdagi uchrashuv shart; o'tish oynasida
   `{"stage": 5, "meeting": {"office_manager": 3, "starts_at": "..."}}` bilan birga yaratiladi.
+
+## Uylar, bron va sotuv (realty)
+
+- Tuzilma: loyiha → blok → podyezd → qavat → kvartira. Hamma ko'radi, qo'shish va narxni faqat ROP o'zgartiradi.
+  Umumiy narx bo'sh qoldirilsa `maydon × m² narxi`.
+- Shaxmatka: `GET /realty/buildings/{id}/chessboard/?rooms=1,2&price_max=60000` — qavatlar yuqoridan pastga,
+  filtrga mos kelmagan kvartiralar ham qaytadi (`matches: false`), frontend ularni xira ko'rsatadi.
+- Excel: `GET /realty/import-template/` shablon, `POST /realty/import/` (`dry_run=true` — faqat tekshiradi).
+  Bitta xato bo'lsa hech narsa saqlanmaydi, xatolar qator raqami bilan qaytadi. Qayta yuklash mavjud
+  kvartirani yangilaydi (loyiha + blok + raqam bo'yicha). Bron/sotilgan holatni Excel o'zgartira olmaydi.
+- Bo'lib to'lash: `GET /realty/apartments/{id}/installment/?down_payment=&months=12,24,36`. Oxirgi oy qoldiqni yopadi.
+- Bron: ofis menejeri yoki ROP. Bitta kvartirada bitta faol bron — baza darajasida qulf, band bo'lsa 409.
+  Muddat sozlamalardagi `booking_days` (sukut 3 kun); uzoqroq muddat va uzaytirish — faqat ROP.
+  Muddati o'tgan bron avtomatik yopiladi va kvartira bo'shaydi (`manage.py expire_bookings` — zaxira cron).
+- Sotuv: shu mijozning broni bo'lsa bron sotuvga aylanadi. Chegirma `max_discount_percent` dan oshsa faqat ROP.
+  Summa va valyuta kvartiraniki bo'yicha (so'mda bo'lsa so'mda, dollarda bo'lsa dollarda).
+- Bekor qilish: ofis menejeri sabab va qaytariladigan summa bilan so'raydi → ROP tasdiqlaydi yoki rad etadi
+  (`?cancel_requested=1` — kutilayotganlar). ROP o'zi bekor qilsa darhol.
+- Voronka: "Bron qildi" faol bron, "Sotib oldi" sotuv talab qiladi; o'tish oynasida birga yaratiladi:
+  `{"stage": 7, "booking": {"apartment": 12, "amount": "1000"}}`. O'tish rad etilsa bron ham saqlanmaydi.
+- Demo: `seed_defaults --demo` 2 blok × 9 qavat × 36 kvartira qo'shadi.
+

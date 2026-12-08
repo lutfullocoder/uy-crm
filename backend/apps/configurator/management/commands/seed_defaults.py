@@ -17,9 +17,9 @@ OPERATOR_STAGES = [
     ("Keyinroq aloqa", "#F2B233", StageKind.OPEN, [R.TASK, R.NOTE], [], "Mijoz aytgan vaqtga vazifa qo'ying."),
     ("Uchrashuv belgilandi", "#8E6CF0", StageKind.OPEN, [R.MEETING], [], "Mijoz ofis menejeriga o'tadi."),
     ("Ofisga keldi", "#00A3BF", StageKind.OPEN, [], [], "Ofis kartochkasini to'ldiring."),
-    ("Bron qildi", "#FFC861", StageKind.OPEN, [], ["apartment", "booking_amount"], "Bron muddatini nazorat qiling."),
+    ("Bron qildi", "#FFC861", StageKind.OPEN, [R.BOOKING], [], "Shaxmatkadan kvartira tanlab bron qiling."),
     ("Kutilmoqda", "#F2994A", StageKind.OPEN, [R.TASK], ["waiting_for"], "To'lov kuniga vazifa qo'ying."),
-    ("Sotib oldi", "#27AE60", StageKind.WON, [], ["apartment", "deal_amount", "buy_reason"], ""),
+    ("Sotib oldi", "#27AE60", StageKind.WON, [R.SALE], ["buy_reason"], "Sotuv shaxmatkada rasmiylashtiriladi."),
     ("Sotib olmadi", "#E5484D", StageKind.LOST, [R.LOSS_REASON, R.NOTE], [], ""),
     ("Rad etdi", "#E5484D", StageKind.LOST, [R.LOSS_REASON, R.NOTE], [], ""),
     ("Sifatsiz", "#6B7785", StageKind.LOST, [R.LOSS_REASON], [], ""),
@@ -107,6 +107,31 @@ class Command(BaseCommand):
             for weekday in range(6):  # dushanba–shanba, 09:00–18:00, uchrashuv 1 soat
                 WorkSchedule.objects.get_or_create(office_manager=ofis, weekday=weekday, start_time=time(9),
                                                    defaults={"end_time": time(18), "slot_minutes": 60})
+            self._demo_realty()
             self.stdout.write(self.style.WARNING("Demo xodimlar: rop / operator / ofis, parol: demo12345 "
                                                  "(faqat lokal ishlab chiqish uchun)"))
         self.stdout.write(self.style.SUCCESS("Boshlang'ich sozlamalar tayyor."))
+
+    def _demo_realty(self):
+        """Namunaviy loyiha: 2 blok, 9 qavat, 2 podyezd, har qavatda podyezdiga 2 tadan kvartira."""
+        from datetime import date
+        from decimal import Decimal
+
+        from apps.realty.models import Apartment, Building, Entrance, Project
+
+        project, _ = Project.objects.get_or_create(name="Demo turar-joy majmuasi",
+                                                   defaults={"address": "Toshkent, namunaviy manzil"})
+        layouts = [(1, Decimal("42.5")), (2, Decimal("61.0")), (3, Decimal("84.3")), (2, Decimal("58.7"))]
+        for b_order, (name, ppm) in enumerate([("A blok", Decimal("850")), ("B blok", Decimal("790"))]):
+            building, _ = Building.objects.get_or_create(
+                project=project, name=name, defaults={"floors": 9, "order": b_order, "delivery_date": date(2027, 12, 1)})
+            for ent_no in (1, 2):
+                entrance, _ = Entrance.objects.get_or_create(building=building, number=ent_no)
+                for floor in range(1, 10):
+                    for i in range(2):
+                        rooms, area = layouts[(ent_no - 1) * 2 + i]
+                        number = f"{ent_no}{floor:02d}{i + 1}"
+                        price = ppm + (floor - 1) * 10
+                        Apartment.objects.get_or_create(building=building, number=number, defaults=dict(
+                            entrance=entrance, floor=floor, rooms=rooms, area=area, price_per_m2=price,
+                            total_price=(area * price).quantize(Decimal("0.01")), currency="USD"))

@@ -100,7 +100,9 @@ class ArchiveStageSerializer(serializers.Serializer):
 
 class CompanySettingsSerializer(serializers.ModelSerializer):
     stale_lead_days = serializers.IntegerField(min_value=1, max_value=365)
+    booking_days = serializers.IntegerField(min_value=1, max_value=90)
+    max_discount_percent = serializers.DecimalField(max_digits=5, decimal_places=2, min_value=0, max_value=100)
 
     class Meta:
         model = CompanySettings
-        fields = ["stale_lead_days"]
+        fields = ["stale_lead_days", "booking_days", "max_discount_percent"]
