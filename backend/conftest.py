@@ -70,3 +70,37 @@ def fields(db):
         "visit": CustomField.objects.create(name="Kelgan sana", code="visit", field_type=FieldType.DATE),
         "age": CustomField.objects.create(name="Yoshi", code="age", field_type=FieldType.NUMBER, section="office"),
     }
+
+
+@pytest.fixture(autouse=True)
+def _no_auto_distribution_by_default(monkeypatch):
+    """Taqsimlash soatga bog'liq — testlar barqaror bo'lishi uchun sukut bo'yicha 'ish vaqti emas'.
+    Taqsimlashni tekshiradigan test `work_hours` fixture'ini oladi."""
+    from apps.automation import services
+
+    monkeypatch.setattr(services, "is_work_time", lambda now=None: False)
+
+
+@pytest.fixture
+def work_hours(monkeypatch):
+    from apps.automation import services
+
+    monkeypatch.setattr(services, "is_work_time", lambda now=None: True)
+
+
+@pytest.fixture(autouse=True)
+def _no_external_calls(monkeypatch, settings):
+    """Hech bir test tashqi servisga (Telegram, Meta) so'rov yubormasin."""
+    from apps.automation import telegram
+    from apps.integrations import services as integrations
+
+    def blocked(*args, **kwargs):
+        raise AssertionError("Testda tashqi so'rov: mock qiling")
+
+    monkeypatch.setattr(telegram, "api_call", blocked)
+    monkeypatch.setattr(integrations, "graph_get", blocked)
+    settings.TELEGRAM_BOT_TOKEN = ""
+    settings.CELERY_TASK_ALWAYS_EAGER = True
+    from django.core.cache import cache
+
+    cache.clear()

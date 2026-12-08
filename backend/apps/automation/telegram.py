@@ -1,0 +1,59 @@
+"""Telegram Bot API bilan ishlash. Token faqat muhit o'zgaruvchisida (TELEGRAM_BOT_TOKEN)."""
+import json
+import logging
+import urllib.error
+import urllib.request
+
+from django.conf import settings
+from django.core import signing
+
+log = logging.getLogger(__name__)
+LINK_SALT = "telegram-link"
+LINK_MAX_AGE = 24 * 3600
+
+
+class TelegramError(Exception):
+    pass
+
+
+def enabled() -> bool:
+    return bool(settings.TELEGRAM_BOT_TOKEN)
+
+
+def api_call(method: str, payload: dict, timeout: int = 10) -> dict:
+    """Testlarda shu funksiya almashtiriladi — tashqariga so'rov ketmaydi."""
+    url = f"https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/{method}"
+    req = urllib.request.Request(url, data=json.dumps(payload).encode(), method="POST",
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 — URL o'zimizniki
+            data = json.loads(resp.read())
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode(errors="replace")[:200]
+        raise TelegramError(f"HTTP {exc.code}: {body}") from None
+    except (urllib.error.URLError, TimeoutError) as exc:
+        raise TelegramError(str(exc)) from None
+    if not data.get("ok"):
+        raise TelegramError(str(data.get("description", "Noma'lum xato"))[:200])
+    return data
+
+
+def send_message(chat_id: str, text: str) -> None:
+    api_call("sendMessage", {"chat_id": chat_id, "text": text[:4000], "disable_web_page_preview": True})
+
+
+def make_link_code(user) -> str:
+    return signing.dumps(user.pk, salt=LINK_SALT, compress=True)
+
+
+def read_link_code(code: str) -> int | None:
+    try:
+        return signing.loads(code, salt=LINK_SALT, max_age=LINK_MAX_AGE)
+    except signing.BadSignature:
+        return None
+
+
+def link_url(user) -> str | None:
+    if not settings.TELEGRAM_BOT_USERNAME:
+        return None
+    return f"https://t.me/{settings.TELEGRAM_BOT_USERNAME}?start={make_link_code(user)}"

@@ -19,8 +19,16 @@ LOSS_REASON_KINDS = {ReferenceKind.REFUSE_REASON, ReferenceKind.UNQUALIFIED_REAS
 
 # ---------- voqealar ----------
 
+# Boshqa modullar AppConfig.ready() da qo'shadi (automation: xabarlar, taqsimlash).
+EVENT_HOOKS: list = []   # fn(event)
+INTAKE_HOOKS: list = []  # fn(lead, created, by) — lid tushgandan keyin (taqsimlash)
+
+
 def log_event(lead: Lead, kind: str, actor: User | None = None, **data) -> LeadEvent:
-    return LeadEvent.objects.create(lead=lead, kind=kind, actor=actor, data=data)
+    event = LeadEvent.objects.create(lead=lead, kind=kind, actor=actor, data=data)
+    for hook in EVENT_HOOKS:
+        hook(event)
+    return event
 
 
 def touch(lead: Lead) -> None:
@@ -163,6 +171,7 @@ def intake_lead(*, phone: str, name: str = "", source=None, pipeline: Pipeline |
         existing.save(update_fields=fields)
         log_event(existing, EventKind.LEAD_RETURNED, created_by, phone=phone, source=_ref(source),
                   campaign=campaign)
+        _run_intake_hooks(existing, False, created_by)
         return existing, False
 
     pipeline = pipeline or default_pipeline()
@@ -178,7 +187,13 @@ def intake_lead(*, phone: str, name: str = "", source=None, pipeline: Pipeline |
     )
     StageHistory.objects.create(lead=lead, to_stage=stage, changed_by=created_by, note="Lid yaratildi")
     log_event(lead, EventKind.LEAD_CREATED, created_by, source=_ref(source), campaign=campaign, utm=utm or {})
+    _run_intake_hooks(lead, True, created_by)
     return lead, True
+
+
+def _run_intake_hooks(lead: Lead, created: bool, by: User | None) -> None:
+    for hook in INTAKE_HOOKS:
+        hook(lead, created, by)
 
 
 # ---------- etapga o'tish ----------

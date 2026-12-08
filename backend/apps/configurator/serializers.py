@@ -105,4 +105,17 @@ class CompanySettingsSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CompanySettings
-        fields = ["stale_lead_days", "booking_days", "max_discount_percent"]
+        fields = ["stale_lead_days", "booking_days", "max_discount_percent", "work_start", "work_end", "work_days",
+                  "first_call_minutes", "task_reminder_minutes", "overdue_alert_minutes", "meeting_reminder_minutes"]
+
+    def validate_work_days(self, value):
+        if not isinstance(value, list) or any(not isinstance(d, int) or not 0 <= d <= 6 for d in value):
+            raise serializers.ValidationError("0 dan 6 gacha sonlar ro'yxati.")
+        return sorted(set(value))
+
+    def validate(self, attrs):
+        start = attrs.get("work_start", getattr(self.instance, "work_start", None))
+        end = attrs.get("work_end", getattr(self.instance, "work_end", None))
+        if start and end and start >= end:
+            raise serializers.ValidationError({"work_end": "Ish tugashi boshlanishidan keyin bo'lsin."})
+        return attrs

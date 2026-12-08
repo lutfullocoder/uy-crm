@@ -120,6 +120,9 @@ def update_task(task: Task, by: User, data: dict) -> Task:
         _check_responsible(task.lead, data["responsible"], by)
     if "due_at" in data and data["due_at"] < timezone.now() - timedelta(minutes=1):
         raise ValidationError({"due_at": "Muddat o'tgan vaqt bo'lishi mumkin emas."})
+    if ("due_at" in data and data["due_at"] != task.due_at) or \
+            ("responsible" in data and data["responsible"] != task.responsible):
+        task.reminded_at = task.escalated_at = None  # yangi muddat/mas'ulga eslatma qaytadan boradi
     for field in ("text", "due_at", "task_type", "responsible"):
         if field in data:
             setattr(task, field, data[field])

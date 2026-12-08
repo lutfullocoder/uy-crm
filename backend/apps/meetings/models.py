@@ -76,6 +76,7 @@ class Meeting(TimeStampedModel):
                                           on_delete=models.SET_NULL, related_name="+")
     cancel_reason = models.CharField("bekor qilish sababi", max_length=300, blank=True)
     reschedule_count = models.PositiveSmallIntegerField(default=0)
+    reminded_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         verbose_name = "uchrashuv"

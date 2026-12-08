@@ -240,6 +240,7 @@ def reschedule(meeting: Meeting, by: User, *, starts_at: datetime, office_manage
     new_end = _resolve_time(target, starts_at, by, ends_at, outside_schedule)
     meeting.status = MeetingStatus.SCHEDULED
     meeting.office_manager, meeting.starts_at, meeting.ends_at = target, starts_at, new_end
+    meeting.reminded_at = None
     meeting.reschedule_count += 1
     _save_meeting(meeting)
     lead = meeting.lead

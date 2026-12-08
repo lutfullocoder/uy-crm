@@ -41,6 +41,8 @@ INSTALLED_APPS = [
     "apps.activity",
     "apps.meetings",
     "apps.realty",
+    "apps.automation",
+    "apps.integrations",
 ]
 
 MIDDLEWARE = [
@@ -104,6 +106,7 @@ NOTE_MAX_UPLOAD_MB = 20
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
+    "DEFAULT_THROTTLE_RATES": {"lead_form": os.environ.get("LEAD_FORM_RATE", "20/min")},
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ],
@@ -136,3 +139,28 @@ SPECTACULAR_SETTINGS = {
         "DealStatusEnum": "apps.realty.models.DealStatus",
     },
 }
+
+# ---------- Celery (fon vazifalari) ----------
+# REDIS_URL berilmasa vazifalar shu jarayonning o'zida bajariladi (lokal ishlab chiqish, testlar).
+REDIS_URL = os.environ.get("REDIS_URL", "")
+CELERY_BROKER_URL = REDIS_URL or "memory://"
+CELERY_TASK_ALWAYS_EAGER = env_bool("CELERY_EAGER", not REDIS_URL)
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE = {
+    "distribute-waiting-leads": {"task": "apps.automation.tasks.distribute_waiting_leads", "schedule": 120},
+    "remind-due-tasks": {"task": "apps.automation.tasks.remind_due_tasks", "schedule": 60},
+    "escalate-overdue-tasks": {"task": "apps.automation.tasks.escalate_overdue_tasks", "schedule": 120},
+    "remind-meetings": {"task": "apps.automation.tasks.remind_meetings", "schedule": 120},
+    "expire-bookings": {"task": "apps.automation.tasks.expire_bookings", "schedule": 300},
+    "report-stale-leads": {"task": "apps.automation.tasks.report_stale_leads", "schedule": 6 * 3600},
+}
+
+# ---------- Integratsiyalar (maxfiy qiymatlar faqat muhitdan) ----------
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+TELEGRAM_BOT_USERNAME = os.environ.get("TELEGRAM_BOT_USERNAME", "")
+TELEGRAM_WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
+META_APP_SECRET = os.environ.get("META_APP_SECRET", "")
+META_VERIFY_TOKEN = os.environ.get("META_VERIFY_TOKEN", "")
+META_GRAPH_VERSION = os.environ.get("META_GRAPH_VERSION", "v21.0")
+

@@ -19,9 +19,9 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             "id", "username", "first_name", "last_name", "full_name", "role",
-            "phone", "team", "telegram_chat_id", "is_active", "last_login", "password",
+            "phone", "team", "telegram_chat_id", "accepts_leads", "is_active", "last_login", "password",
         ]
-        read_only_fields = ["last_login"]
+        read_only_fields = ["last_login", "telegram_chat_id"]
 
     def create(self, validated_data):
         password = validated_data.pop("password", None)

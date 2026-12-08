@@ -36,7 +36,9 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 | `activity` | tayyor | `tasks` (+`complete`, `counts`), `notes` (+`revisions`, `file`), `leads/{id}/feed` |
 | `meetings` | tayyor | `meetings` (+`slots`, `arrived`, `no-show`, `reschedule`, `cancel`), `work-schedules`, `days-off` |
 | `realty` | tayyor | `realty/projects`, `realty/buildings` (+`chessboard`), `realty/entrances`, `realty/apartments` (+`installment`, `layout`), `realty/bookings` (+`extend`, `cancel`, `approve-cancel`, `reject-cancel`), `realty/sales` (+ bekor qilish), `realty/import`, `realty/import-template` |
-| integratsiya, avtomatika, … | keyingi | |
+| `automation` | tayyor | `notifications` (+`read`, `read-all`, `unread-count`, `telegram-link`), `distribution` |
+| `integrations` | tayyor | `integrations/forms` (+`regenerate-token`, ochiq `submit`), `integrations/meta/pages`, `integrations/meta/leads` (+`retry`), `meta/webhook`, `telegram/webhook` |
+| telefoniya, dashboard, … | keyingi | |
 
 ## Qoidalar
 
@@ -101,4 +103,37 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 - Voronka: "Bron qildi" faol bron, "Sotib oldi" sotuv talab qiladi; o'tish oynasida birga yaratiladi:
   `{"stage": 7, "booking": {"apartment": 12, "amount": "1000"}}`. O'tish rad etilsa bron ham saqlanmaydi.
 - Demo: `seed_defaults --demo` 2 blok × 9 qavat × 36 kvartira qo'shadi.
+
+## Avtomatika (automation)
+
+- **Taqsimlash:** mas'ulsiz tushgan lid (sayt, Meta, ROP qo'lda) ish vaqtida darhol operatorga beriladi.
+  Tanlov: eng kam ishlanmagan (1-etapdagi) lidi bor operator, teng bo'lsa eng uzoq lid olmagan.
+  Bir vaqtda kelgan lidlar bir odamga yig'ilmaydi (nomzodlar qatori qulflanadi).
+  Operatorga `first_call_minutes` (sukut 5) daqiqalik "Qo'ng'iroq" vazifasi va xabar boradi.
+- **Ish vaqtidan tashqari** lid navbatda turadi va ish boshlanganda eskisidan boshlab taqsimlanadi.
+  Ish vaqti: `config/settings` → `work_start`, `work_end`, `work_days`. Ta'tildagi operator: `accepts_leads=false`.
+  Faol operator bo'lmasa ROP'ga soatiga bir marta xabar. `GET/POST /distribution/` — navbat holati, qo'lda taqsimlash.
+- **Xabarlar** tizim ichida (`/notifications/`) va Telegram'da: yangi lid, qayta murojaat, vazifadan 15 daqiqa oldin,
+  vazifa 30 daqiqa kechiksa — ROP'ga (TZ 3.6), uchrashuvdan 1 soat oldin, bron muddati tugadi,
+  bekor qilish so'rovi (ROP'ga), harakatsiz lidlar (kuniga bir marta ROP'ga). Daqiqalar sozlamalarda.
+- **Telegram ulash:** xodim `GET /notifications/telegram-link/` havolasini ochib Start bosadi (24 soat amal qiladi).
+  Chat id ni qo'lda kiritib bo'lmaydi — begona chatga xabar ketmasin.
+- **Celery:** `worker` va `beat` docker-compose'da. `REDIS_URL` berilmasa vazifalar shu jarayonda bajariladi.
+
+## Integratsiyalar (integrations)
+
+- **Sayt formasi:** ROP forma yaratadi → `POST /api/integrations/forms/{token}/submit/` (autentifikatsiyasiz, CORS ochiq,
+  IP bo'yicha 20/daqiqa). Maydonlar: `phone`, `name`, `comment`, `page_url`, `utm_*`, `fields{}`.
+  `website` — bot tuzog'i (to'ldirilsa jim o'tkazib yuboriladi). Javobda lid ma'lumoti qaytmaydi. Token sizsa — `regenerate-token`.
+  ```js
+  fetch(URL, {method: "POST", headers: {"Content-Type": "application/json"},
+              body: JSON.stringify({phone, name, utm_source, utm_campaign, page_url: location.href})})
+  ```
+- **Meta lid formalari:** webhook `GET/POST /api/integrations/meta/webhook/` (`META_VERIFY_TOKEN`, imzo `META_APP_SECRET`
+  bilan tekshiriladi). Sahifa tokeni `meta/pages` ga yoziladi (API'da qaytmaydi). Lid fon vazifasida Graph API'dan o'qiladi;
+  tarmoq xatosida 6 martagacha qayta urinadi, `meta/leads/?status=failed` — jurnal, `retry` — qo'lda.
+  Bir leadgen ikki marta kelsa ikkinchi lid yaratilmaydi.
+- **Telegram bot:** `setWebhook` da `url=.../api/integrations/telegram/webhook/` va `secret_token=TELEGRAM_WEBHOOK_SECRET`.
+- Kalitlar faqat muhitda: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, `META_APP_SECRET`,
+  `META_VERIFY_TOKEN` (`.env` faylga, u gitga tushmaydi).
 

@@ -1,5 +1,7 @@
 """Sozlamalar konstruktori. TZ 3.6: etap, maydon va sabablar kodga yozilmaydi — shu jadvallarda turadi,
 ROP ularni dasturchisiz qo'shadi, nomini o'zgartiradi, tartiblaydi va o'chiradi (soft delete)."""
+from datetime import time
+
 from django.core.exceptions import ValidationError
 from django.db import models
 
@@ -154,6 +156,10 @@ class TaskType(OrderedActiveModel):
         return self.name
 
 
+def default_work_days():
+    return [0, 1, 2, 3, 4, 5]
+
+
 class CompanySettings(models.Model):
     """Bitta qatorli umumiy sozlamalar (ROP o'zgartiradi)."""
 
@@ -163,6 +169,16 @@ class CompanySettings(models.Model):
     max_discount_percent = models.DecimalField(
         "chegirma limiti (%)", max_digits=5, decimal_places=2, default=0,
         help_text="Ofis menejeri shu foizgacha chegirma bera oladi; undan oshsa — faqat ROP")
+    work_start = models.TimeField("ish boshlanishi", default=time(9))
+    work_end = models.TimeField("ish tugashi", default=time(18))
+    work_days = models.JSONField("ish kunlari", default=default_work_days,
+                                 help_text="0 — dushanba ... 6 — yakshanba")
+    first_call_minutes = models.PositiveSmallIntegerField(
+        "yangi lidga qo'ng'iroq (daqiqa)", default=5, help_text="Taqsimlangan lidga shuncha daqiqalik vazifa qo'yiladi")
+    task_reminder_minutes = models.PositiveSmallIntegerField("vazifadan oldin eslatma (daqiqa)", default=15)
+    overdue_alert_minutes = models.PositiveSmallIntegerField(
+        "kechikish ROP'ga (daqiqa)", default=30, help_text="Vazifa shuncha kechiksa ROP'ga xabar boradi")
+    meeting_reminder_minutes = models.PositiveSmallIntegerField("uchrashuvdan oldin eslatma (daqiqa)", default=60)
 
     class Meta:
         verbose_name = "umumiy sozlamalar"

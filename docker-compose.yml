@@ -16,16 +16,34 @@ services:
     image: redis:7-alpine
     ports: ["6379:6379"]
 
-  api:
+  api: &app
     build: ./backend
     environment:
       DATABASE_URL: postgres://uycrm:uycrm@db:5432/uycrm
+      REDIS_URL: redis://redis:6379/0
       DJANGO_DEBUG: "1"
       DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,api"
+      # Telegram/Meta kalitlari: .env faylga yozing (gitga tushmaydi)
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      META_APP_SECRET: ${META_APP_SECRET:-}
+      META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:-}
     ports: ["8000:8000"]
     volumes: ["./backend:/app"]
     depends_on:
       db: {condition: service_healthy}
+      redis: {condition: service_started}
+
+  worker:  # fon vazifalari: Telegram, Meta lidlarini o'qish
+    <<: *app
+    command: celery -A config worker -l info --concurrency 2
+    ports: []
+
+  beat:  # jadval: taqsimlash, eslatmalar, kechikish, bron muddati
+    <<: *app
+    command: celery -A config beat -l info --schedule /tmp/celerybeat-schedule
+    ports: []
 
 volumes:
   pgdata:

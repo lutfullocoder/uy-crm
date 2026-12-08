@@ -24,6 +24,9 @@ class User(AbstractUser):
     phone = models.CharField("telefon", max_length=20, blank=True)
     team = models.ForeignKey(Team, verbose_name="jamoa", null=True, blank=True, on_delete=models.SET_NULL)
     telegram_chat_id = models.CharField("Telegram chat id", max_length=32, blank=True)
+    accepts_leads = models.BooleanField("yangi lid oladi", default=True,
+                                        help_text="O'chirilsa navbat bilan taqsimlashda qatnashmaydi (ta'til, kasal)")
+    last_lead_assigned_at = models.DateTimeField("oxirgi lid berilgan vaqt", null=True, blank=True, editable=False)
 
     class Meta:
         verbose_name = "xodim"
