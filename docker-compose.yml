@@ -23,12 +23,15 @@ services:
       REDIS_URL: redis://redis:6379/0
       DJANGO_DEBUG: "1"
       DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,api"
-      # Telegram/Meta kalitlari: .env faylga yozing (gitga tushmaydi)
+      # Telegram/Meta/onlinePBX kalitlari: .env faylga yozing (gitga tushmaydi)
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
       TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
       META_APP_SECRET: ${META_APP_SECRET:-}
       META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:-}
+      ONLINEPBX_DOMAIN: ${ONLINEPBX_DOMAIN:-}
+      ONLINEPBX_API_KEY: ${ONLINEPBX_API_KEY:-}
+      ONLINEPBX_WEBHOOK_TOKEN: ${ONLINEPBX_WEBHOOK_TOKEN:-}
     ports: ["8000:8000"]
     volumes: ["./backend:/app"]
     depends_on:

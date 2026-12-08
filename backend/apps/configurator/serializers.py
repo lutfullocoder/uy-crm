@@ -106,7 +106,8 @@ class CompanySettingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = CompanySettings
         fields = ["stale_lead_days", "booking_days", "max_discount_percent", "work_start", "work_end", "work_days",
-                  "first_call_minutes", "task_reminder_minutes", "overdue_alert_minutes", "meeting_reminder_minutes"]
+                  "first_call_minutes", "task_reminder_minutes", "overdue_alert_minutes", "meeting_reminder_minutes",
+                  "daily_report_time"]
 
     def validate_work_days(self, value):
         if not isinstance(value, list) or any(not isinstance(d, int) or not 0 <= d <= 6 for d in value):

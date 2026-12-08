@@ -43,6 +43,8 @@ INSTALLED_APPS = [
     "apps.realty",
     "apps.automation",
     "apps.integrations",
+    "apps.telephony",
+    "apps.dashboard",
 ]
 
 MIDDLEWARE = [
@@ -137,6 +139,7 @@ SPECTACULAR_SETTINGS = {
         "ReferenceKindEnum": "apps.configurator.models.ReferenceKind",
         "UnitStatusEnum": "apps.realty.models.UnitStatus",
         "DealStatusEnum": "apps.realty.models.DealStatus",
+        "CallStatusEnum": "apps.telephony.models.CallStatus",
     },
 }
 
@@ -154,6 +157,7 @@ CELERY_BEAT_SCHEDULE = {
     "remind-meetings": {"task": "apps.automation.tasks.remind_meetings", "schedule": 120},
     "expire-bookings": {"task": "apps.automation.tasks.expire_bookings", "schedule": 300},
     "report-stale-leads": {"task": "apps.automation.tasks.report_stale_leads", "schedule": 6 * 3600},
+    "daily-report": {"task": "apps.dashboard.tasks.daily_report", "schedule": 600},
 }
 
 # ---------- Integratsiyalar (maxfiy qiymatlar faqat muhitdan) ----------
@@ -163,4 +167,8 @@ TELEGRAM_WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
 META_APP_SECRET = os.environ.get("META_APP_SECRET", "")
 META_VERIFY_TOKEN = os.environ.get("META_VERIFY_TOKEN", "")
 META_GRAPH_VERSION = os.environ.get("META_GRAPH_VERSION", "v21.0")
+# onlinePBX: domen (masalan company.onpbx.ru), API kalit, webhook manzilidagi maxfiy token
+ONLINEPBX_DOMAIN = os.environ.get("ONLINEPBX_DOMAIN", "")
+ONLINEPBX_API_KEY = os.environ.get("ONLINEPBX_API_KEY", "")
+ONLINEPBX_WEBHOOK_TOKEN = os.environ.get("ONLINEPBX_WEBHOOK_TOKEN", "")
 

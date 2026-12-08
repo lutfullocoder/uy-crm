@@ -38,7 +38,9 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 | `realty` | tayyor | `realty/projects`, `realty/buildings` (+`chessboard`), `realty/entrances`, `realty/apartments` (+`installment`, `layout`), `realty/bookings` (+`extend`, `cancel`, `approve-cancel`, `reject-cancel`), `realty/sales` (+ bekor qilish), `realty/import`, `realty/import-template` |
 | `automation` | tayyor | `notifications` (+`read`, `read-all`, `unread-count`, `telegram-link`), `distribution` |
 | `integrations` | tayyor | `integrations/forms` (+`regenerate-token`, ochiq `submit`), `integrations/meta/pages`, `integrations/meta/leads` (+`retry`), `meta/webhook`, `telegram/webhook` |
-| telefoniya, dashboard, … | keyingi | |
+| `telephony` | tayyor | `telephony/calls` (+`originate`, `recording`), `telephony/onlinepbx/<token>` (webhook) |
+| `dashboard` | tayyor | `dashboard`, `dashboard/staff`, `dashboard/plans` |
+| shartnoma va to'lovlar, hisobotlar (Excel/PDF), chat | keyingi | |
 
 ## Qoidalar
 
@@ -137,3 +139,43 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 - Kalitlar faqat muhitda: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, `META_APP_SECRET`,
   `META_VERIFY_TOKEN` (`.env` faylga, u gitga tushmaydi).
 
+
+## Telefoniya (telephony)
+
+- onlinePBX'da HTTP-bildirishnoma manzili: `https://<domen>/api/telephony/onlinepbx/<ONLINEPBX_WEBHOOK_TOKEN>/`.
+  Token noto'g'ri yoki sozlanmagan bo'lsa 403 qaytadi.
+- Bitta qo'ng'iroqning hamma voqealari (boshlandi, javob berildi, tugadi) bitta yozuvga yig'iladi (`uuid` bo'yicha).
+  Tugagan qo'ng'iroq qayta kelsa e'tiborsiz qoldiriladi.
+- Xodim ichki raqam bo'yicha aniqlanadi: ROP xodim kartasida `pbx_extension` ni to'ldiradi (yagona, faqat raqam).
+- Kiruvchi qo'ng'iroq:
+  - raqam bazada bo'lsa mas'ulga "Qo'ng'iroq: ..." xabari boradi (frontend lid kartasini ochadi);
+  - notanish raqam bo'lsa "Kiruvchi qo'ng'iroq" manbasi bilan yangi lid ochiladi va navbat bilan taqsimlanadi.
+- Javobsiz kiruvchi qo'ng'iroq: mas'ulga "qayta qo'ng'iroq" vazifasi va xabar. Ochiq qo'ng'iroq vazifasi bo'lsa
+  ikkinchisi qo'yilmaydi. Ish vaqtidan tashqarida vazifa ertalabki ish boshlanishiga qo'yiladi.
+- Gaplashilgan yoki chiquvchi qo'ng'iroq lidni "ishlangan" qiladi (`last_activity_at`). Javobsiz kiruvchi — yo'q.
+- Kartadan qo'ng'iroq: `POST telephony/calls/originate {lead}` — avval xodimning telefoni jiringlaydi.
+  Faqat o'ziga biriktirilgan lid va mijozning o'z raqamiga.
+- Yozuv: ro'yxatda havola ko'rinmaydi; `GET telephony/calls/{id}/recording` ruxsatni tekshirib havolani beradi.
+  Faqat `https://` havolalar saqlanadi.
+- Muhit o'zgaruvchilari: `ONLINEPBX_DOMAIN`, `ONLINEPBX_API_KEY`, `ONLINEPBX_WEBHOOK_TOKEN`.
+- **Ulashdan oldin:** onlinePBX webhook maydon nomlari (`uuid`, `direction`, `caller`, `callee`, `event`,
+  `call_duration`, `dialog_duration`, `download_url`) va `call/now.json` so'rovini haqiqiy akkauntda bir marta
+  tekshirish kerak — rasmiy hujjat ochiq emas, nomlar uchinchi tomon manbalaridan olingan.
+
+## Dashboard va reja (dashboard)
+
+- `GET dashboard?period=today|yesterday|week|month|custom&date_from&date_to&user&pipeline&project`
+  - `leads` — davrda yaratilgan, qaytgan, manba va sifat bo'yicha; hozirgi holat: yangi, ishda, eski.
+  - `tasks` — muddati o'tgan, bugungi, davrda bajarilgan, vazifasiz lidlar.
+  - `calls` — kiruvchi, chiquvchi, javobsiz, gaplashilgan daqiqa, birinchi javob tezligi (soniya).
+  - `funnel` — har etapda hozir nechta lid va summa (valyuta bo'yicha alohida), davrda yaratilgan lidlar qaysi
+    etapgacha yetgani va konversiya, etapda o'rtacha necha kun. Etap tashlab o'tilsa ham oldingisi "o'tilgan" sanaladi.
+  - `sales` — uchrashuv (belgilangan, kelgan, kelmagan), bron, sotuv, sotilgan m², summa; oylik reja va bajarilish %.
+  - `losses` — yo'qotish sabablari va qaysi etapdan chiqib ketgani.
+- Operator va ofis menejeri faqat o'z ko'rsatkichini ko'radi (`user` parametri e'tiborsiz). ROP — hammasini yoki
+  `?user=` bo'yicha.
+- `GET dashboard/staff` — xodimlar reytingi: lid, qo'ng'iroq, uchrashuv, bron, sotuv, konversiya, reja %.
+- `dashboard/plans` — oylik reja (uchrashuv, sotuv, summa). ROP qo'yadi; `user` bo'sh — kompaniya rejasi.
+  Xodim o'z rejasini va kompaniya rejasini ko'radi.
+- Kunlik hisobot: sozlamadagi `daily_report_time` (sukut bo'yicha 19:00) dan keyin har ROP'ga kuniga bir marta
+  tizim ichida va Telegram'da qisqa hisobot.

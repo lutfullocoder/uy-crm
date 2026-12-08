@@ -19,9 +19,16 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             "id", "username", "first_name", "last_name", "full_name", "role",
-            "phone", "team", "telegram_chat_id", "accepts_leads", "is_active", "last_login", "password",
+            "phone", "team", "telegram_chat_id", "accepts_leads", "pbx_extension", "is_active", "last_login",
+            "password",
         ]
         read_only_fields = ["last_login", "telegram_chat_id"]
+
+    def validate_pbx_extension(self, value):
+        value = value.strip()
+        if value and not value.isdigit():
+            raise serializers.ValidationError("Ichki raqam faqat raqamlardan iborat bo'lsin, masalan 101.")
+        return value
 
     def create(self, validated_data):
         password = validated_data.pop("password", None)

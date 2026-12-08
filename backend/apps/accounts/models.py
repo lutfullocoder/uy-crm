@@ -27,11 +27,15 @@ class User(AbstractUser):
     accepts_leads = models.BooleanField("yangi lid oladi", default=True,
                                         help_text="O'chirilsa navbat bilan taqsimlashda qatnashmaydi (ta'til, kasal)")
     last_lead_assigned_at = models.DateTimeField("oxirgi lid berilgan vaqt", null=True, blank=True, editable=False)
+    pbx_extension = models.CharField("ichki raqam (onlinePBX)", max_length=10, blank=True,
+                                     help_text="Qo'ng'iroqni xodimga bog'lash va kartadan qo'ng'iroq qilish uchun")
 
     class Meta:
         verbose_name = "xodim"
         verbose_name_plural = "xodimlar"
         indexes = [models.Index(fields=["role", "is_active"])]
+        constraints = [models.UniqueConstraint(fields=["pbx_extension"], condition=~models.Q(pbx_extension=""),
+                                               name="unique_pbx_extension")]
 
     @property
     def is_rop(self) -> bool:

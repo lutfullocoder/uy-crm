@@ -68,6 +68,23 @@ def is_work_time(now: datetime | None = None) -> bool:
     return local.weekday() in (s.work_days or []) and s.work_start <= local.time() < s.work_end
 
 
+def next_work_moment(now: datetime | None = None) -> datetime:
+    """Hozir ish vaqti bo'lsa — hozir; aks holda keyingi ish kunining boshlanishi (kechasi qo'yilgan
+    vazifa kechasi 'kechikdi' bo'lib ROP'ni bezovta qilmasin)."""
+    s = CompanySettings.get()
+    now = now or timezone.now()
+    local = timezone.localtime(now)
+    days = s.work_days or []
+    if local.weekday() in days and s.work_start <= local.time() < s.work_end:
+        return now
+    for offset in range(8):
+        day = local.date() + timedelta(days=offset)
+        start = timezone.make_aware(datetime.combine(day, s.work_start), local.tzinfo)
+        if day.weekday() in days and start > now:
+            return start
+    return now
+
+
 # ---------- taqsimlash ----------
 
 def candidate_operators() -> QuerySet[User]:

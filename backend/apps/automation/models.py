@@ -14,6 +14,9 @@ class NotificationKind(models.TextChoices):
     CANCEL_REQUESTED = "cancel_requested", "Bekor qilish so'rovi"
     UNASSIGNED_LEADS = "unassigned_leads", "Taqsimlanmagan lidlar"
     STALE_LEADS = "stale_leads", "Harakatsiz lidlar"
+    INCOMING_CALL = "incoming_call", "Kiruvchi qo'ng'iroq"
+    MISSED_CALL = "missed_call", "Javobsiz qo'ng'iroq"
+    DAILY_REPORT = "daily_report", "Kunlik hisobot"
 
 
 class Notification(models.Model):

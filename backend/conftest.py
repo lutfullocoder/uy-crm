@@ -90,15 +90,17 @@ def work_hours(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _no_external_calls(monkeypatch, settings):
-    """Hech bir test tashqi servisga (Telegram, Meta) so'rov yubormasin."""
+    """Hech bir test tashqi servisga (Telegram, Meta, onlinePBX) so'rov yubormasin."""
     from apps.automation import telegram
     from apps.integrations import services as integrations
+    from apps.telephony import pbx
 
     def blocked(*args, **kwargs):
         raise AssertionError("Testda tashqi so'rov: mock qiling")
 
     monkeypatch.setattr(telegram, "api_call", blocked)
     monkeypatch.setattr(integrations, "graph_get", blocked)
+    monkeypatch.setattr(pbx, "api_call", blocked)
     settings.TELEGRAM_BOT_TOKEN = ""
     settings.CELERY_TASK_ALWAYS_EAGER = True
     from django.core.cache import cache

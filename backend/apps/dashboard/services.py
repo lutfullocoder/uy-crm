@@ -1,0 +1,341 @@
+"""Dashboard ko'rsatkichlari (TZ 5). Hamma hisob bazada (aggregate) — lidlar ro'yxati xotiraga olinmaydi.
+
+Ikki xil son bor:
+- davr soni — tanlangan davrda bo'lgan voqea (yaratilgan lid, qo'ng'iroq, sotuv);
+- holat soni — hozirgi holat (ishdagi lidlar, muddati o'tgan vazifalar); davr filtriga bog'liq emas.
+"""
+from collections import Counter
+from dataclasses import dataclass
+from datetime import date, datetime, time, timedelta
+from decimal import Decimal
+
+from django.db.models import (Avg, Count, DurationField, ExpressionWrapper, F, Max, OuterRef, Q, QuerySet,
+                              Subquery, Sum)
+from django.utils import timezone
+from rest_framework.exceptions import ValidationError
+
+from apps.accounts.models import Role, User
+from apps.activity.models import Task
+from apps.activity.services import bucket_filter
+from apps.configurator.models import Pipeline, StageKind
+from apps.crm.models import Lead, Quality, StageHistory
+from apps.crm.services import LeadState, annotate_state, default_pipeline, visible_leads
+from apps.meetings.models import Meeting, MeetingStatus
+from apps.realty.models import Booking, DealStatus, Sale
+from apps.telephony.models import Call, CallDirection, CallStatus
+
+from .models import SalesPlan
+
+PERIODS = ("today", "yesterday", "week", "month", "custom")
+
+
+@dataclass
+class Scope:
+    """Kim uchun va qaysi davr: dashboard'ning hamma bloklari shu bilan filtrlanadi."""
+
+    viewer: User
+    start: datetime
+    end: datetime  # [start, end)
+    date_from: date
+    date_to: date
+    user: User | None = None  # ROP tanlagan xodim yoki o'zi (operator/ofis)
+    pipeline: Pipeline | None = None
+    project_id: int | None = None
+
+    def leads(self) -> QuerySet[Lead]:
+        qs = visible_leads(self.viewer)
+        if self.user is not None:
+            qs = qs.filter(Q(responsible=self.user) | Q(office_manager=self.user))
+        if self.pipeline is not None:
+            qs = qs.filter(pipeline=self.pipeline)
+        return qs
+
+    def in_period(self, field: str) -> Q:
+        return Q(**{f"{field}__gte": self.start, f"{field}__lt": self.end})
+
+
+def _local_start(d: date) -> datetime:
+    return timezone.make_aware(datetime.combine(d, time.min))
+
+
+def resolve_period(period: str = "today", date_from: date | None = None, date_to: date | None = None
+                   ) -> tuple[date, date]:
+    today = timezone.localdate()
+    if period == "today":
+        return today, today
+    if period == "yesterday":
+        return today - timedelta(days=1), today - timedelta(days=1)
+    if period == "week":
+        return today - timedelta(days=today.weekday()), today
+    if period == "month":
+        return today.replace(day=1), today
+    if period == "custom":
+        if not date_from or not date_to:
+            raise ValidationError({"date_from": "Ixtiyoriy davr uchun date_from va date_to kerak."})
+        if date_from > date_to:
+            raise ValidationError({"date_to": "Tugash sanasi boshlanishidan oldin bo'lmasin."})
+        if (date_to - date_from).days > 366:
+            raise ValidationError({"date_to": "Davr ko'pi bilan 1 yil."})
+        return date_from, date_to
+    raise ValidationError({"period": f"Mumkin bo'lgan qiymatlar: {', '.join(PERIODS)}"})
+
+
+def build_scope(viewer: User, *, period: str = "today", date_from=None, date_to=None, user: User | None = None,
+                pipeline: Pipeline | None = None, project_id: int | None = None) -> Scope:
+    d1, d2 = resolve_period(period, date_from, date_to)
+    if not viewer.is_rop:
+        user = viewer  # operator va ofis menejeri faqat o'z ko'rsatkichini ko'radi
+    return Scope(viewer=viewer, start=_local_start(d1), end=_local_start(d2 + timedelta(days=1)),
+                 date_from=d1, date_to=d2, user=user, pipeline=pipeline, project_id=project_id)
+
+
+def _pct(part, whole) -> float | None:
+    return round(part * 100 / whole, 1) if whole else None
+
+
+def _money(qs: QuerySet, field: str) -> dict[str, str]:
+    """Valyuta bo'yicha alohida yig'indi — so'm va dollar qo'shilmaydi."""
+    rows = qs.values("currency").annotate(total=Sum(field)).order_by("currency")
+    return {r["currency"]: str(r["total"] or Decimal(0)) for r in rows}
+
+
+# ---------- bloklar ----------
+
+def leads_block(scope: Scope) -> dict:
+    leads = scope.leads()
+    created = leads.filter(scope.in_period("created_at"))
+    states = Counter(annotate_state(leads.filter(closed_at__isnull=True)).values_list("state", flat=True))
+    by_source = (created.values("source__name").annotate(count=Count("id")).order_by("-count"))
+    quality = Counter(created.exclude(quality="").values_list("quality", flat=True))
+    return {
+        "created": created.count(),
+        "returned": leads.filter(scope.in_period("returned_at")).count(),
+        "new": states.get(LeadState.NEW, 0),
+        "in_work": states.get(LeadState.IN_WORK, 0),
+        "stale": states.get(LeadState.STALE, 0),
+        "waiting_return": states.get(LeadState.RETURNED, 0),
+        "by_source": [{"source": r["source__name"] or "Ko'rsatilmagan", "count": r["count"]} for r in by_source],
+        "qualified": quality.get(Quality.QUALIFIED, 0),
+        "unqualified": quality.get(Quality.UNQUALIFIED, 0),
+    }
+
+
+def tasks_block(scope: Scope) -> dict:
+    tasks = Task.objects.filter(lead__in=scope.leads())
+    if scope.user is not None:
+        tasks = tasks.filter(responsible=scope.user)
+    open_leads = annotate_state(scope.leads().filter(closed_at__isnull=True))
+    return {
+        "overdue": bucket_filter(tasks, "overdue").count(),
+        "today": bucket_filter(tasks, "today").count(),
+        "completed": tasks.filter(scope.in_period("completed_at")).count(),
+        "leads_without_task": open_leads.filter(has_open_task=False).count(),
+    }
+
+
+def _calls(scope: Scope) -> QuerySet[Call]:
+    calls = Call.objects.filter(scope.in_period("started_at"))
+    if scope.user is not None:
+        return calls.filter(Q(user=scope.user) | Q(lead__in=scope.leads()))
+    if scope.pipeline is not None:
+        return calls.filter(lead__pipeline=scope.pipeline)
+    return calls
+
+
+def first_response_seconds(scope: Scope) -> int | None:
+    """Birinchi javob tezligi: lid yaratilgandan birinchi chiquvchi yoki gaplashilgan qo'ng'iroqqacha (o'rtacha)."""
+    first_call = (Call.objects.filter(lead=OuterRef("pk"), started_at__gte=OuterRef("created_at"))
+                  .filter(Q(direction=CallDirection.OUTBOUND) | Q(status=CallStatus.ANSWERED))
+                  .order_by("started_at").values("started_at")[:1])
+    avg = (scope.leads().filter(scope.in_period("created_at"))
+           .annotate(first_call=Subquery(first_call)).filter(first_call__isnull=False)
+           .aggregate(avg=Avg(ExpressionWrapper(F("first_call") - F("created_at"), output_field=DurationField()))))
+    return int(avg["avg"].total_seconds()) if avg["avg"] is not None else None
+
+
+def calls_block(scope: Scope) -> dict:
+    calls = _calls(scope)
+    agg = calls.aggregate(
+        inbound=Count("id", filter=Q(direction=CallDirection.INBOUND)),
+        outbound=Count("id", filter=Q(direction=CallDirection.OUTBOUND)),
+        missed=Count("id", filter=Q(direction=CallDirection.INBOUND, status=CallStatus.MISSED)),
+        answered=Count("id", filter=Q(status=CallStatus.ANSWERED)),
+        talk=Sum("talk_seconds"),
+    )
+    talk = agg.pop("talk") or 0
+    return {**agg, "talk_minutes": round(talk / 60), "first_response_seconds": first_response_seconds(scope)}
+
+
+def funnel_block(scope: Scope) -> dict:
+    """Har etapdagi hozirgi son va summa; davrda yaratilgan lidlar qaysi etapgacha yetgani va konversiya;
+    etapda o'rtacha necha kun turgani (davrda etapdan chiqqanlar bo'yicha)."""
+    pipeline = scope.pipeline or default_pipeline()
+    leads = scope.leads().filter(pipeline=pipeline)
+    stages = list(pipeline.stages.filter(is_active=True).order_by("order", "id"))
+    current = {r["stage"]: r for r in leads.filter(closed_at__isnull=True).values("stage")
+               .annotate(count=Count("id")).order_by()}
+    amounts: dict[int, dict[str, str]] = {}
+    for r in (leads.filter(closed_at__isnull=True, amount__isnull=False).values("stage", "currency")
+              .annotate(total=Sum("amount")).order_by()):
+        amounts.setdefault(r["stage"], {})[r["currency"]] = str(r["total"])
+
+    # Har lid erishgan eng uzoq (yo'qotilmagan) etap — etap tashlab o'tilsa ham oldingilari 'o'tilgan' sanaladi.
+    cohort = leads.filter(scope.in_period("created_at"))
+    max_order = (StageHistory.objects.filter(lead__in=cohort).exclude(to_stage__kind=StageKind.LOST)
+                 .values("lead").annotate(m=Max("to_stage__order")).values_list("m", flat=True))
+    max_orders = list(max_order)
+    avg_secs = dict(StageHistory.objects.filter(lead__in=leads, from_stage__isnull=False,
+                                                seconds_in_previous__isnull=False)
+                    .filter(scope.in_period("changed_at")).values("from_stage")
+                    .annotate(a=Avg("seconds_in_previous")).values_list("from_stage", "a").order_by())
+    lost_counts = dict(leads.filter(scope.in_period("closed_at"), stage__kind=StageKind.LOST)
+                       .values("stage").annotate(c=Count("id")).values_list("stage", "c").order_by())
+
+    rows, prev_reached = [], None
+    for st in stages:
+        row = {"stage": st.id, "name": st.name, "kind": st.kind, "color": st.color,
+               "count": current.get(st.id, {}).get("count", 0), "amount": amounts.get(st.id, {}),
+               "avg_days": round(avg_secs[st.id] / 86400, 1) if avg_secs.get(st.id) is not None else None}
+        if st.kind == StageKind.LOST:
+            row.update(count=lost_counts.get(st.id, 0), reached=None, conversion=None)
+        else:
+            reached = sum(1 for m in max_orders if m is not None and m >= st.order)
+            row.update(reached=reached, conversion=_pct(reached, prev_reached) if prev_reached is not None else None)
+            prev_reached = reached
+        rows.append(row)
+    return {"pipeline": pipeline.id, "cohort": cohort.count(), "stages": rows}
+
+
+def _deals(model, scope: Scope) -> QuerySet:
+    qs = model.objects.filter(lead__in=scope.leads())
+    if scope.project_id:
+        qs = qs.filter(apartment__building__project_id=scope.project_id)
+    return qs
+
+
+def plan_for(scope: Scope) -> SalesPlan | None:
+    """Davr bitta oy ichida bo'lsa — o'sha oyning rejasi (xodim tanlangan bo'lsa uniki, aks holda umumiy)."""
+    if (scope.date_from.year, scope.date_from.month) != (scope.date_to.year, scope.date_to.month):
+        return None
+    return SalesPlan.objects.filter(month=scope.date_from.replace(day=1), user=scope.user).first()
+
+
+def sales_block(scope: Scope) -> dict:
+    meetings = Meeting.objects.filter(lead__in=scope.leads())
+    sales = _deals(Sale, scope).filter(scope.in_period("created_at")).exclude(status=DealStatus.CANCELLED)
+    fact = {
+        "meetings_booked": meetings.filter(scope.in_period("created_at")).count(),
+        "meetings_held": meetings.filter(scope.in_period("starts_at"), status=MeetingStatus.ARRIVED).count(),
+        "no_show": meetings.filter(scope.in_period("starts_at"), status=MeetingStatus.NO_SHOW).count(),
+        "bookings": _deals(Booking, scope).filter(scope.in_period("created_at")).count(),
+        "sales": sales.count(),
+        "sold_area": str(sales.aggregate(a=Sum("apartment__area"))["a"] or Decimal(0)),
+        "revenue": _money(sales, "price"),
+    }
+    plan = plan_for(scope)
+    fact["plan"] = None if plan is None else {
+        "meetings": plan.meetings, "sales": plan.sales, "revenue": str(plan.revenue), "currency": plan.currency,
+        "meetings_pct": _pct(fact["meetings_held"], plan.meetings),
+        "sales_pct": _pct(fact["sales"], plan.sales),
+        "revenue_pct": _pct(Decimal(fact["revenue"].get(plan.currency, "0")), plan.revenue),
+    }
+    return fact
+
+
+def losses_block(scope: Scope) -> dict:
+    lost = scope.leads().filter(scope.in_period("closed_at"), stage__kind=StageKind.LOST)
+    by_reason = lost.values("loss_reason__name").annotate(count=Count("id")).order_by("-count")
+    from_stage = (StageHistory.objects.filter(lead__in=scope.leads(), to_stage__kind=StageKind.LOST)
+                  .filter(scope.in_period("changed_at")).values("from_stage__name")
+                  .annotate(count=Count("id")).order_by("-count"))
+    return {
+        "total": lost.count(),
+        "by_reason": [{"reason": r["loss_reason__name"] or "Ko'rsatilmagan", "count": r["count"]} for r in by_reason],
+        "by_stage": [{"stage": r["from_stage__name"] or "—", "count": r["count"]} for r in from_stage],
+    }
+
+
+def dashboard(scope: Scope) -> dict:
+    return {
+        "period": {"from": scope.date_from, "to": scope.date_to},
+        "user": scope.user.id if scope.user else None,
+        "leads": leads_block(scope),
+        "tasks": tasks_block(scope),
+        "calls": calls_block(scope),
+        "funnel": funnel_block(scope),
+        "sales": sales_block(scope),
+        "losses": losses_block(scope),
+    }
+
+
+# ---------- xodimlar reytingi ----------
+
+def staff_rating(scope: Scope) -> list[dict]:
+    """TZ 5 'Xodimlar': qo'ng'iroq, uchrashuv, sotuv, konversiya, reja bajarilishi."""
+    users = User.objects.filter(is_active=True, role__in=[Role.OPERATOR, Role.OFFICE_MANAGER])
+    if scope.user is not None:
+        users = users.filter(pk=scope.user.pk)
+    month = scope.date_from.replace(day=1) if scope.date_from.month == scope.date_to.month else None
+    plans = {p.user_id: p for p in SalesPlan.objects.filter(month=month, user__in=users)} if month else {}
+    period = Q(created_at__gte=scope.start, created_at__lt=scope.end)
+    call_period = Q(started_at__gte=scope.start, started_at__lt=scope.end)
+    rows = []
+    for u in users.order_by("role", "first_name", "id"):
+        owner = Q(office_manager=u) if u.role == Role.OFFICE_MANAGER else Q(responsible=u)
+        leads = Lead.objects.filter(owner)
+        calls = Call.objects.filter(call_period, user=u).aggregate(
+            outbound=Count("id", filter=Q(direction=CallDirection.OUTBOUND)),
+            answered=Count("id", filter=Q(status=CallStatus.ANSWERED)),
+            talk=Sum("talk_seconds"))
+        if u.role == Role.OFFICE_MANAGER:
+            meetings = Meeting.objects.filter(office_manager=u, starts_at__gte=scope.start, starts_at__lt=scope.end,
+                                              status=MeetingStatus.ARRIVED).count()
+        else:
+            meetings = Meeting.objects.filter(period, booked_by=u).exclude(status=MeetingStatus.CANCELLED).count()
+        new_leads = leads.filter(period).count()
+        sales = Sale.objects.filter(period, lead__in=leads).exclude(status=DealStatus.CANCELLED)
+        sales_count = sales.count()
+        plan = plans.get(u.id)
+        rows.append({
+            "user": u.id, "name": str(u), "role": u.role,
+            "leads": new_leads,
+            "calls_outbound": calls["outbound"], "calls_answered": calls["answered"],
+            "talk_minutes": round((calls["talk"] or 0) / 60),
+            "meetings": meetings,
+            "bookings": Booking.objects.filter(period, lead__in=leads).count(),
+            "sales": sales_count,
+            "revenue": _money(sales, "price"),
+            "conversion": _pct(sales_count, new_leads),
+            "overdue_tasks": bucket_filter(Task.objects.filter(responsible=u), "overdue").count(),
+            "plan_sales": plan.sales if plan else None,
+            "plan_pct": _pct(sales_count, plan.sales) if plan else None,
+        })
+    rows.sort(key=lambda r: (-r["sales"], -r["meetings"], -r["calls_answered"]))
+    return rows
+
+
+# ---------- kunlik hisobot (Telegram) ----------
+
+def daily_report_text(day: date | None = None) -> str:
+    day = day or timezone.localdate()
+    rop = User(role=Role.ROP)
+    scope = Scope(viewer=rop, start=_local_start(day), end=_local_start(day + timedelta(days=1)),
+                  date_from=day, date_to=day)
+    leads, calls, tasks, sales = leads_block(scope), calls_block(scope), tasks_block(scope), sales_block(scope)
+    lines = [
+        f"Kunlik hisobot — {day:%d.%m.%Y}",
+        f"Lidlar: {leads['created']} yangi, {leads['returned']} qayta murojaat",
+        f"Qo'ng'iroqlar: {calls['inbound']} kiruvchi, {calls['outbound']} chiquvchi, {calls['missed']} javobsiz, "
+        f"{calls['talk_minutes']} daqiqa",
+        f"Uchrashuvlar: {sales['meetings_booked']} belgilandi, {sales['meetings_held']} keldi, "
+        f"{sales['no_show']} kelmadi",
+        f"Bron: {sales['bookings']}, sotuv: {sales['sales']}"
+        + (" (" + ", ".join(f"{v} {k}" for k, v in sales["revenue"].items()) + ")" if sales["revenue"] else ""),
+        f"Vazifalar: {tasks['overdue']} muddati o'tgan, {tasks['leads_without_task']} lid vazifasiz",
+    ]
+    top = [r for r in staff_rating(scope) if r["sales"] or r["meetings"] or r["calls_answered"]][:3]
+    if top:
+        lines.append("Eng faol: " + "; ".join(
+            f"{r['name']} — {r['sales']} sotuv, {r['meetings']} uchrashuv, {r['calls_answered']} qo'ng'iroq"
+            for r in top))
+    return "\n".join(lines)
