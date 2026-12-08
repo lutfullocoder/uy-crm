@@ -89,6 +89,7 @@ Loyiha papkasida `.claude/agents/` ichida saqlanadi. Har biri o'z ishiga tor fok
 | `db-architect` | Jadval sxemasi, indekslar, constraint'lar, so'rov tezligi (EXPLAIN) | Yangi modul boshlanishidan oldin, sekin so'rov chiqsa |
 | `backend-tester` | pytest testlar: rol ruxsatlari, etap qoidalari, bron/uchrashuv poygasi (race), pul hisobi | Har bir modul tugagach |
 | `integrations` | Webhooklar: Meta, onlinePBX, Telegram, SMS, Payme/Click; Celery vazifalari | 1-bosqich oxiri, 2- va 4-bosqich |
+| `ui-ux-designer` | `frontend/DESIGN.md` (dizayn tizimi) va `frontend/DESIGN_REVIEW.md` (tuzatishlar) ni TZ 11–13 va `ui-ux-pro-max` qoidalari bo'yicha yuritadi; kod yozmaydi | Har yangi sahifadan keyin, dizayn savolida |
 | `nextjs-frontend` | Sahifalar, kanban, kartochka, shaxmatka; OpenAPI'dan tiplar | Frontend ishlari |
 | `security-reviewer` | Faqat o'qiydi: ruxsat teshiklari, ma'lumot sizishi, pasport shifrlash, eksport cheklovi | Har bosqich yakunida |
 
