@@ -33,8 +33,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 | `accounts` | tayyor | `auth/login` (limit: IP bo'yicha `LOGIN_IP_RATE`, login bo'yicha `LOGIN_USER_RATE` → 429), `auth/refresh`, `auth/me`, `users` (+`deactivate`), `teams` |
 | `common` | tayyor | `health` — ochiq, baza va Redis holati (200 / 503), uptime monitoring uchun |
 | `configurator` | tayyor | `config/pipelines`, `config/stages` (+`reorder`, `archive`), `config/fields`, `config/references`, `config/tags`, `config/task-types`, `config/settings` |
-| `crm` | tayyor | `leads` (+`move`, `history`, `check-phone`, `summary`, `bulk`), `contacts` (+`phones`) |
-| `activity` | tayyor | `tasks` (+`complete`, `counts`), `notes` (+`revisions`, `file`), `leads/{id}/feed` |
+| `crm` | tayyor | `leads` (+`move`, `history`, `check-phone`, `summary`, `bulk` — mas'ul, teg, etap: har lid shartlari alohida tekshiriladi, o'tmaganlari `failed` da; `import-template`, `import` — faqat ROP, Excel, `dry_run`, bazada/faylda takror raqam o'tkazib yuboriladi, bitta xato — hech narsa saqlanmaydi, taqsimlash ishga tushmaydi), `contacts` (+`phones`) |
+| `activity` | tayyor | `tasks` (+`complete`, `counts`, `bulk` — vazifa har lidning mas'uliga), `notes` (+`revisions`, `file`; `?has_file=true` — kartadagi «Fayllar»), `leads/{id}/feed` |
 | `meetings` | tayyor | `meetings` (+`slots`, `arrived`, `no-show`, `reschedule`, `cancel`), `work-schedules`, `days-off` |
 | `realty` | tayyor | `realty/projects`, `realty/buildings` (+`chessboard`), `realty/entrances`, `realty/apartments` (+`installment`, `layout`), `realty/bookings` (+`extend`, `cancel`, `approve-cancel`, `reject-cancel`), `realty/sales` (+ bekor qilish), `realty/import`, `realty/import-template` |
 | `automation` | tayyor | `notifications` (+`read`, `read-all`, `unread-count`, `telegram-link`), `distribution` |

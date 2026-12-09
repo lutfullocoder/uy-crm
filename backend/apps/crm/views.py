@@ -1,11 +1,12 @@
 from decimal import Decimal
 
 from django.db import IntegrityError
+from django.http import HttpResponse
 from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import mixins, status, viewsets
+from rest_framework import mixins, parsers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
@@ -14,15 +15,23 @@ from apps.accounts.models import Role
 from apps.configurator.models import Stage, Tag
 from apps.configurator.services import hidden_field_codes
 
-from . import services
+from . import excel, services
 from .filters import LeadFilter
 from .models import Contact, ContactPhone, Currency, Lead
 from .serializers import (
     AddPhoneSerializer, BulkResultSerializer, BulkSerializer, ContactSerializer, LeadCreateSerializer,
-    LeadMoveSerializer,
+    LeadImportResultSerializer, LeadImportSerializer, LeadMoveSerializer,
     LeadSerializer, LeadUpdateSerializer, PhoneCheckSerializer, StageHistorySerializer, StageSummarySerializer,
     TagCountSerializer,
 )
+
+
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+def _only_rop(user):
+    if user.role != Role.ROP:
+        raise PermissionDenied("Import faqat ROP uchun.")
 
 
 class LeadViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.CreateModelMixin,
@@ -176,11 +185,39 @@ class LeadViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Creat
         ser.is_valid(raise_exception=True)
         d = ser.validated_data
         qs = services.visible_leads(request.user).filter(id__in=d["ids"])
+        if d["action"] == "move":
+            n, failed = services.bulk_move(qs, d["stage"], request.user)
+            return Response({"updated": n, "failed": failed})
         if d["action"] in ("assign", "assign_office"):
             n = services.reassign_leads(qs, d["user"], request.user, as_office=d["action"] == "assign_office")
         else:
             n = services.bulk_tag(qs, d["tag"], request.user, add=d["action"] == "add_tag")
         return Response({"updated": n})
+
+    @extend_schema(responses={(200, XLSX): bytes})
+    @action(detail=False, methods=["get"], url_path="import-template")
+    def import_template(self, request):
+        """Lidlar importi uchun namuna Excel (qo'shimcha maydonlar ustunlari bilan)."""
+        _only_rop(request.user)
+        resp = HttpResponse(excel.template_bytes(), content_type=XLSX)
+        resp["Content-Disposition"] = 'attachment; filename="lidlar_shablon.xlsx"'
+        return resp
+
+    @extend_schema(request={"multipart/form-data": LeadImportSerializer}, responses=LeadImportResultSerializer)
+    @action(detail=False, methods=["post"], url_path="import", parser_classes=[parsers.MultiPartParser])
+    def import_leads(self, request):
+        """Eski bazani Excel'dan yuklash (faqat ROP). Avval dry_run=true bilan tekshiring.
+        Bazada bor raqam o'tkazib yuboriladi; biror qatorda xato bo'lsa hech narsa saqlanmaydi (400)."""
+        _only_rop(request.user)
+        ser = LeadImportSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        try:
+            result = excel.import_leads(ser.validated_data["file"], request.user,
+                                        dry_run=ser.validated_data["dry_run"])
+        except ValueError as exc:
+            raise ValidationError({"file": str(exc)}) from None
+        code = status.HTTP_400_BAD_REQUEST if result["errors"] else status.HTTP_200_OK
+        return Response(LeadImportResultSerializer(result).data, status=code)
 
 
 class ContactViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.UpdateModelMixin,

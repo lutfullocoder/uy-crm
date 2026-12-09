@@ -18,6 +18,8 @@ Belgilar: ✅ tayyor · 🔄 jarayonda · ⏳ navbatda · ❓ qaror kutilmoqda
 ## Yaqin navbat
 
 ### A. Frontendni yakunlash — ✅
+- [x] TZ bilan solishtirishdan keyin: izohga fayl/rasm/ovozli xabar, kartada «Fayllar» (izoh fayllari, shartnoma, cheklar),
+      ro'yxatda ommaviy amallar (mas'ul, ofis menejeri, teg, etap, vazifa), lidlarni Excel'dan import (faqat ROP).
 - [x] `frontend/BACKEND_TODO.md` jadvalidagi o'zgarishlarni frontendga olish (`36b4d79`).
 - [x] Operator va ofis menejeri rollarida brauzerda sinov (sahifalar, teg, izoh, skript, bekor qilish so'rovi).
 - [x] Lid kartasida qo'shimcha maydonlarni chizish va etapning majburiy maydonlarini o'tish oynasida so'rash (TODO #10).

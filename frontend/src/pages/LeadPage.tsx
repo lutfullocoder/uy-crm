@@ -19,6 +19,7 @@ import { MeetingsCard } from './lead/MeetingsCard'
 import { PurchaseCard } from './lead/PurchaseCard'
 import { QuickInfo } from './lead/QuickInfo'
 import { CustomFieldsCard } from './lead/CustomFieldsCard'
+import { FilesCard } from './lead/FilesCard'
 import { DuplicateWarning } from './lead/DuplicateWarning'
 import { LeadStats } from './lead/LeadStats'
 import { ScriptPanel } from './lead/ScriptPanel'
@@ -178,6 +179,7 @@ export function LeadPage() {
           <ContactBlock lead={l} />
           <QuickInfo lead={l} />
           <CustomFieldsCard lead={l} />
+          <FilesCard leadId={l.id} />
         </div>
         <div className="space-y-4 [grid-area:feed]">
           {!l.has_open_task && (

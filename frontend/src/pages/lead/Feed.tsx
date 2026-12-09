@@ -1,8 +1,9 @@
-import { CheckSquare, History, MessageSquare, Paperclip, Pin } from 'lucide-react'
+import { CheckSquare, History, MessageSquare, Pin } from 'lucide-react'
 import { useCustomFields } from '../../api/config'
 import { useLeadFeed } from '../../api/queries'
 import type { FeedItem, LeadEvent, Note, Task } from '../../api/types'
 import { Empty, ErrorBox, Spinner } from '../../components/ui'
+import { Attachment } from '../../components/Attachment'
 import { formatFieldValue } from '../../lib/customFields'
 import { dateTime, money } from '../../lib/format'
 
@@ -88,11 +89,7 @@ export function NoteRow({ n }: { n: Note }) {
           {n.is_pinned && <Pin size={12} className="text-warning-text" />}
         </div>
         {n.text && <div className="whitespace-pre-wrap break-words">{n.text}</div>}
-        {n.file_url && (
-          <a href={n.file_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs text-primary-text">
-            <Paperclip size={12} /> {n.file_name ?? 'Fayl'}
-          </a>
-        )}
+        {n.file_url && <Attachment path={n.file_url} name={n.file_name} kind={n.kind} />}
       </div>
     </div>
   )

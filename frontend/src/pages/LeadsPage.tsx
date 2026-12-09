@@ -1,10 +1,13 @@
-import { Columns3, List, Plus, Search, SlidersHorizontal } from 'lucide-react'
+import { Columns3, List, Plus, Search, SlidersHorizontal, Upload } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLeadSummary, usePipelines } from '../api/queries'
 import { money } from '../lib/format'
 import { ErrorBox, PageLoader } from '../components/ui'
 import { FiltersPanel } from './leads/FiltersPanel'
 import { Kanban } from './leads/Kanban'
+import { useAuth } from '../auth/AuthContext'
+import { BulkBar } from './leads/BulkBar'
+import { LeadImportDialog } from './leads/LeadImportDialog'
 import { LeadList } from './leads/LeadList'
 import { NewLeadDialog } from './leads/NewLeadDialog'
 import { useLeadFilters } from './leads/useLeadFilters'
@@ -14,6 +17,15 @@ export function LeadsPage() {
   const pipelines = usePipelines()
   const [showFilters, setShowFilters] = useState(activeCount > 0)
   const [creating, setCreating] = useState(false)
+  const [importing, setImporting] = useState(false)
+  const { hasRole } = useAuth()
+  const [selected, setSelected] = useState<Set<number>>(new Set())
+  const toggle = (ids: number[], on: boolean) =>
+    setSelected((prev) => {
+      const next = new Set(prev)
+      ids.forEach((id) => (on ? next.add(id) : next.delete(id)))
+      return next
+    })
   const [search, setSearch] = useState(filters.q ?? '')
   const firstPipeline = pipelines.data?.find((p) => p.is_active) ?? pipelines.data?.[0]
   const summary = useLeadSummary(firstPipeline?.id, { ...filters, stage: undefined })
@@ -82,6 +94,11 @@ export function LeadsPage() {
         <span className="ml-auto text-sm text-muted tabular-nums" aria-live="polite">
           {total} ta lid · {amountText}
         </span>
+        {hasRole('rop') && (
+          <button className="btn-outline" onClick={() => setImporting(true)} aria-label="Excel'dan import" title="Eski lidlar bazasini Excel'dan yuklash">
+            <Upload size={16} /> <span className="hidden lg:inline">Import</span>
+          </button>
+        )}
         <button className="btn-primary" onClick={() => setCreating(true)} aria-label="Yangi lid qo'shish">
           <Plus size={16} /> <span className="hidden sm:inline">Qo'shish</span>
         </button>
@@ -100,10 +117,12 @@ export function LeadsPage() {
           )
         ) : (
           <div className="px-4 pb-6 md:px-6">
-            <LeadList filters={filters} page={page} setPage={(p) => update({ page: p })} />
+            {selected.size > 0 && <BulkBar ids={[...selected]} stages={stages} onClear={() => setSelected(new Set())} />}
+            <LeadList filters={filters} page={page} setPage={(p) => update({ page: p })} selection={{ ids: selected, toggle }} />
           </div>
         )}
       </div>
+      {importing && <LeadImportDialog onClose={() => setImporting(false)} />}
       {creating && <NewLeadDialog pipeline={pipeline?.id} onClose={() => setCreating(false)} />}
     </div>
   )

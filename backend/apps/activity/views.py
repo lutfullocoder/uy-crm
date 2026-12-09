@@ -18,8 +18,9 @@ from .models import Note, Task
 from .serializers import (
     EventSerializer, FeedSerializer, NoteCreateSerializer, NoteRevisionSerializer, NoteSerializer,
     NoteUpdateSerializer, TaskCompleteResponseSerializer, TaskCompleteSerializer, TaskCountsSerializer,
-    TaskCreateSerializer, TaskSerializer, TaskUpdateSerializer,
+    TaskBulkCreateSerializer, TaskCreateSerializer, TaskSerializer, TaskUpdateSerializer,
 )
+from apps.crm.serializers import BulkResultSerializer
 
 BUCKETS = ["overdue", "today", "tomorrow", "later", "open", "done"]
 
@@ -121,6 +122,19 @@ class TaskViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
         return Response({"task": TaskSerializer(task).data,
                          "lead_has_open_task": services.lead_has_open_task(task.lead)})
 
+    @extend_schema(request=TaskBulkCreateSerializer, responses=BulkResultSerializer)
+    @action(detail=False, methods=["post"])
+    def bulk(self, request):
+        """Bir nechta lidga bir xil vazifa (lidlar ro'yxatidagi ommaviy amal)."""
+        ser = TaskBulkCreateSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        data = _due(ser.validated_data)
+        ids = data.pop("leads")
+        leads = visible_leads(request.user).filter(id__in=ids).select_related(
+            "contact", "responsible", "office_manager").order_by("id")
+        n, failed = services.bulk_create_tasks(leads, request.user, **data)
+        return Response({"updated": n, "failed": failed})
+
     @extend_schema(parameters=[RESPONSIBLE_PARAM], responses=TaskCountsSerializer)
     @action(detail=False, methods=["get"])
     def counts(self, request):
@@ -136,7 +150,9 @@ class TaskViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
         return Response(data)
 
 
-@extend_schema_view(list=extend_schema(parameters=[OpenApiParameter("lead", int, required=True)]))
+@extend_schema_view(list=extend_schema(parameters=[
+    OpenApiParameter("lead", int, required=True),
+    OpenApiParameter("has_file", bool, description="Faqat fayli bor izohlar (lid kartasidagi Fayllar)")]))
 class NoteViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     """Izohlar. O'chirish yo'q. ?lead= majburiy ro'yxat uchun."""
 
@@ -154,6 +170,8 @@ class NoteViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
             if not lead.isdigit():
                 raise ValidationError({"lead": "Lid id kerak."})
             qs = qs.filter(lead_id=int(lead))
+            if self.request.query_params.get("has_file") in ("1", "true"):
+                qs = qs.exclude(attachment="")
         return qs
 
     @extend_schema(request={"multipart/form-data": NoteCreateSerializer, "application/json": NoteCreateSerializer},

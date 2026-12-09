@@ -62,6 +62,15 @@ class TaskCreateSerializer(TaskInputMixin):
         return attrs
 
 
+class TaskBulkCreateSerializer(TaskInputMixin):
+    leads = serializers.ListField(child=serializers.IntegerField(), allow_empty=False, max_length=1000)
+
+    def validate(self, attrs):
+        if "due_at" not in attrs and "due_preset" not in attrs:
+            raise serializers.ValidationError({"due_at": "Muddatni kiriting yoki tez tugmani tanlang."})
+        return attrs
+
+
 class TaskUpdateSerializer(TaskInputMixin):
     responsible = serializers.PrimaryKeyRelatedField(queryset=User.objects.all(), required=False)
 

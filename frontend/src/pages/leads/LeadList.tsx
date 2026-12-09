@@ -6,13 +6,17 @@ import { dateTime, isPast, money, phone, STATE_LABELS } from '../../lib/format'
 
 const PAGE_SIZE = 50 // backend PAGE_SIZE
 
-export function LeadList({ filters, page, setPage }: { filters: LeadFilters; page: number; setPage: (p: number) => void }) {
+type Selection = { ids: Set<number>; toggle: (ids: number[], on: boolean) => void }
+
+export function LeadList({ filters, page, setPage, selection }: { filters: LeadFilters; page: number; setPage: (p: number) => void; selection?: Selection }) {
   const q = useLeadList(filters, page)
   const nav = useNavigate()
   if (q.isPending) return <PageLoader variant="list" />
   if (q.isError) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />
   const { results, count } = q.data
   const pages = Math.max(1, Math.ceil(count / PAGE_SIZE))
+  const pageIds = results.map((l) => l.id)
+  const allOn = !!selection && pageIds.length > 0 && pageIds.every((id) => selection.ids.has(id))
 
   return (
     <div className="card overflow-hidden">
@@ -20,6 +24,17 @@ export function LeadList({ filters, page, setPage }: { filters: LeadFilters; pag
         <table className="w-full min-w-[760px] text-sm">
           <thead className="bg-panel-2 text-left text-xs text-muted">
             <tr>
+              {selection && (
+                <th className="w-10 pl-4">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4"
+                    checked={allOn}
+                    onChange={(e) => selection.toggle(pageIds, e.target.checked)}
+                    aria-label="Sahifadagi hamma lidni tanlash"
+                  />
+                </th>
+              )}
               <th className="px-4 py-2 font-medium">Mijoz</th>
               <th className="px-4 py-2 font-medium">Etap</th>
               <th className="px-4 py-2 font-medium">Holat</th>
@@ -32,7 +47,18 @@ export function LeadList({ filters, page, setPage }: { filters: LeadFilters; pag
           </thead>
           <tbody className="divide-y divide-line">
             {results.map((l) => (
-              <tr key={l.id} className="cursor-pointer hover:bg-panel-2" onClick={() => nav(`/leads/${l.id}`)}>
+              <tr key={l.id} className={`cursor-pointer hover:bg-panel-2 ${selection?.ids.has(l.id) ? 'bg-primary/5' : ''}`} onClick={() => nav(`/leads/${l.id}`)}>
+                {selection && (
+                  <td className="w-10 pl-4" onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4"
+                      checked={selection.ids.has(l.id)}
+                      onChange={(e) => selection.toggle([l.id], e.target.checked)}
+                      aria-label={`${l.name || 'Nomsiz mijoz'} — tanlash`}
+                    />
+                  </td>
+                )}
                 <td className="px-4 py-2">
                   <div className="flex items-center gap-2">
                     <Avatar name={l.name || '?'} seed={l.contact.id} size={30} />

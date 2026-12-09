@@ -18,7 +18,7 @@ Repo: https://github.com/lutfullocoder/uy-crm (`main` shoxchasi).
 
 ## 2. Hozir nima tayyor
 
-**Backend — MVP + 2- va 3-bosqich to'liq, hisobotlar API tayyor.** 12 ta Django app, 319 ta test (hammasi o'tadi), OpenAPI sxema
+**Backend — MVP + 2- va 3-bosqich to'liq, hisobotlar API tayyor.** 12 ta Django app, 331 ta test (hammasi o'tadi), OpenAPI sxema
 ogohlantirishsiz (`spectacular --validate --fail-on-warn`).
 
 | Modul | Nima bor |
@@ -105,7 +105,9 @@ Qachon qaysi biri — [../PLAN.md](../PLAN.md) §4.
 
 ## 7. Keyingi qadam
 
-1. ROADMAP A tugadi (qo'shimcha maydonlar, telefoniya UI). onlinePBX webhook maydon nomlarini haqiqiy akkauntda
+1. ROADMAP A tugadi (qo'shimcha maydonlar, telefoniya UI, fayllar, ommaviy amallar, lid importi). TZ bilan farqlar
+   ro'yxatidan qolganlari: vazifa yopilgach yangi vazifa so'rash, vazifalar kalendari, uchrashuvni sudrash, dashboard
+   plitkalarini sozlash, shaxmatka maydon/qavat filtri, robot konstruktori, rus tili. onlinePBX webhook maydon nomlarini haqiqiy akkauntda
    bir marta tekshirish kerak (backend/README «Telefoniya»).
 2. Production: to'plam tayyor va lokal sinovdan o'tgan (nginx + HTTPS, gunicorn, Celery, zaxira va tiklash,
    login limiti, health, CI). Qolgani — [DEPLOYMENT.md](DEPLOYMENT.md) dagi ❗ bandlar: Meta token va pasportni

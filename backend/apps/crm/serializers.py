@@ -139,17 +139,20 @@ class LeadMoveSerializer(LeadUpdateSerializer):
 
 class BulkSerializer(serializers.Serializer):
     ACTIONS = [("assign", "Mas'ul operatorni almashtirish"), ("assign_office", "Ofis menejerini almashtirish"),
-               ("add_tag", "Teg qo'shish"), ("remove_tag", "Tegni olib tashlash")]
+               ("add_tag", "Teg qo'shish"), ("remove_tag", "Tegni olib tashlash"), ("move", "Etapni o'zgartirish")]
     ids = serializers.ListField(child=serializers.IntegerField(), allow_empty=False, max_length=1000)
     action = serializers.ChoiceField(ACTIONS)
     user = serializers.PrimaryKeyRelatedField(queryset=User.objects.all(), required=False)
     tag = serializers.PrimaryKeyRelatedField(queryset=Tag.objects.filter(is_active=True), required=False)
+    stage = serializers.PrimaryKeyRelatedField(queryset=Stage.objects.filter(is_active=True), required=False)
 
     def validate(self, attrs):
         if attrs["action"].startswith("assign") and "user" not in attrs:
             raise serializers.ValidationError({"user": "Xodimni tanlang."})
         if attrs["action"].endswith("tag") and "tag" not in attrs:
             raise serializers.ValidationError({"tag": "Tegni tanlang."})
+        if attrs["action"] == "move" and "stage" not in attrs:
+            raise serializers.ValidationError({"stage": "Etapni tanlang."})
         return attrs
 
 
@@ -172,8 +175,40 @@ class PhoneCheckSerializer(serializers.Serializer):
     can_open = serializers.BooleanField()
 
 
+class BulkFailureSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    title = serializers.CharField()
+    detail = serializers.CharField()
+
+
 class BulkResultSerializer(serializers.Serializer):
     updated = serializers.IntegerField()
+    failed = BulkFailureSerializer(many=True, required=False,
+                                   help_text="Etapga o'tmagan lidlar va sababi (majburiy shart yetishmaydi)")
+
+
+class LeadImportSerializer(serializers.Serializer):
+    file = serializers.FileField()
+    dry_run = serializers.BooleanField(required=False, default=False)
+
+
+class LeadImportSkipSerializer(serializers.Serializer):
+    row = serializers.IntegerField()
+    phone = serializers.CharField()
+    reason = serializers.CharField()
+
+
+class LeadImportErrorSerializer(serializers.Serializer):
+    row = serializers.IntegerField()
+    error = serializers.CharField()
+
+
+class LeadImportResultSerializer(serializers.Serializer):
+    created = serializers.IntegerField()
+    total_rows = serializers.IntegerField()
+    dry_run = serializers.BooleanField()
+    skipped = LeadImportSkipSerializer(many=True)
+    errors = LeadImportErrorSerializer(many=True)
 
 
 class TagCountSerializer(serializers.Serializer):

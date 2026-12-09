@@ -359,6 +359,30 @@ def bulk_tag(qs: QuerySet[Lead], tag, by: User, *, add: bool) -> int:
 
 # ---------- ommaviy amallar ----------
 
+def bulk_move(qs: QuerySet[Lead], stage: Stage, by: User) -> tuple[int, list[dict]]:
+    """Har lid alohida move_lead orqali — etap shartlari har biri uchun tekshiriladi.
+    Shart yetishmagan lid o'tmaydi va sababi bilan qaytadi, qolganlari o'tadi."""
+    moved, failed = 0, []
+    for lead in qs.select_related("contact").order_by("id"):
+        if lead.stage_id == stage.id:
+            continue
+        try:
+            move_lead(lead, stage, by)
+            moved += 1
+        except (ValidationError, PermissionDenied) as exc:
+            failed.append({"id": lead.id, "title": lead.contact.full_name or f"Lid #{lead.id}",
+                           "detail": _flat_detail(exc.detail)})
+    return moved, failed
+
+
+def _flat_detail(detail) -> str:
+    if isinstance(detail, dict):
+        return " ".join(_flat_detail(v) for v in detail.values())
+    if isinstance(detail, list):
+        return " ".join(_flat_detail(v) for v in detail)
+    return str(detail)
+
+
 @transaction.atomic
 def reassign_leads(qs: QuerySet[Lead], to_user: User, by: User, *, as_office: bool = False) -> int:
     field = "office_manager" if as_office else "responsible"

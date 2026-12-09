@@ -205,10 +205,21 @@ export function useAddPhone(leadId: number) {
 
 export function useAddNote(leadId: number) {
   const invalidate = useInvalidateLead()
+  const qc = useQueryClient()
   return useMutation({
-    mutationFn: (body: { text: string; is_pinned?: boolean }) =>
-      api<Note>('/notes/', { method: 'POST', body: { lead: leadId, ...body } }),
-    onSuccess: () => invalidate(leadId),
+    mutationFn: ({ file, ...body }: { text: string; is_pinned?: boolean; file?: File | null }) => {
+      if (!file) return api<Note>('/notes/', { method: 'POST', body: { lead: leadId, ...body } })
+      const fd = new FormData()
+      fd.append('lead', String(leadId))
+      fd.append('text', body.text)
+      fd.append('is_pinned', body.is_pinned ? 'true' : 'false')
+      fd.append('attachment', file)
+      return api<Note>('/notes/', { method: 'POST', body: fd })
+    },
+    onSuccess: () => {
+      invalidate(leadId)
+      qc.invalidateQueries({ queryKey: ['lead-files', leadId] })
+    },
   })
 }
 

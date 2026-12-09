@@ -90,6 +90,25 @@ def _check_responsible(lead: Lead, responsible: User, by: User) -> None:
         raise PermissionDenied("Vazifani faqat o'zingizga qo'ya olasiz.")
 
 
+
+def bulk_create_tasks(leads, by: User, *, due_at: datetime, text: str = "", task_type=None) -> tuple[int, list[dict]]:
+    """Ommaviy vazifa (TZ 3.5). Vazifa lidning mas'uliga qo'yiladi (ROP qo'yganda), boshqalar — o'zlariga.
+    Yopilgan lid o'tkazib yuboriladi va sababi bilan qaytadi."""
+    created, failed = 0, []
+    for lead in leads:
+        responsible = (lead.responsible or lead.office_manager or by) if by.role == Role.ROP else by
+        if not responsible.is_active:
+            responsible = by
+        try:
+            create_task(lead, by, due_at=due_at, text=text, task_type=task_type, responsible=responsible)
+            created += 1
+        except (ValidationError, PermissionDenied) as exc:
+            detail = exc.detail
+            if isinstance(detail, dict):
+                detail = "; ".join(str(v[0] if isinstance(v, list) else v) for v in detail.values())
+            failed.append({"id": lead.id, "title": lead.contact.full_name or f"Lid #{lead.id}", "detail": str(detail)})
+    return created, failed
+
 @transaction.atomic
 def create_task(lead: Lead, by: User, *, due_at: datetime, text: str = "", task_type=None,
                 responsible: User | None = None) -> Task:

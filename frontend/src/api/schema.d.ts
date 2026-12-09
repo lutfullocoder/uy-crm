@@ -1391,6 +1391,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/leads/import/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Eski bazani Excel'dan yuklash (faqat ROP). Avval dry_run=true bilan tekshiring.
+         *     Bazada bor raqam o'tkazib yuboriladi; biror qatorda xato bo'lsa hech narsa saqlanmaydi (400).
+         */
+        post: operations["leads_import_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/import-template/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Lidlar importi uchun namuna Excel (qo'shimcha maydonlar ustunlari bilan). */
+        get: operations["leads_import_template_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/leads/summary/": {
         parameters: {
             query?: never;
@@ -2488,6 +2525,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tasks/bulk/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Bir nechta lidga bir xil vazifa (lidlar ro'yxatidagi ommaviy amal). */
+        post: operations["tasks_bulk_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tasks/counts/": {
         parameters: {
             query?: never;
@@ -2765,9 +2819,10 @@ export interface components {
          *     * `assign_office` - Ofis menejerini almashtirish
          *     * `add_tag` - Teg qo'shish
          *     * `remove_tag` - Tegni olib tashlash
+         *     * `move` - Etapni o'zgartirish
          * @enum {string}
          */
-        ActionEnum: "assign" | "assign_office" | "add_tag" | "remove_tag";
+        ActionEnum: "assign" | "assign_office" | "add_tag" | "remove_tag" | "move";
         AdSpend: {
             readonly id: number;
             /**
@@ -3055,14 +3110,22 @@ export interface components {
             order?: number;
             is_active?: boolean;
         };
+        BulkFailure: {
+            id: number;
+            title: string;
+            detail: string;
+        };
         BulkRequest: {
             ids: number[];
             action: components["schemas"]["ActionEnum"];
             user?: number;
             tag?: number;
+            stage?: number;
         };
         BulkResult: {
             updated: number;
+            /** @description Etapga o'tmagan lidlar va sababi (majburiy shart yetishmaydi) */
+            failed?: components["schemas"]["BulkFailure"][];
         };
         Call: {
             readonly id: number;
@@ -3969,6 +4032,28 @@ export interface components {
             /** @description Bo'sh bo'lsa asosiy voronka */
             pipeline?: number | null;
             is_active?: boolean;
+        };
+        LeadImportError: {
+            row: number;
+            error: string;
+        };
+        LeadImportRequest: {
+            /** Format: binary */
+            file: string;
+            /** @default false */
+            dry_run: boolean;
+        };
+        LeadImportResult: {
+            created: number;
+            total_rows: number;
+            dry_run: boolean;
+            skipped: components["schemas"]["LeadImportSkip"][];
+            errors: components["schemas"]["LeadImportError"][];
+        };
+        LeadImportSkip: {
+            row: number;
+            phone: string;
+            reason: string;
         };
         /** @description Faqat yuborilgan maydonlar o'zgaradi. Etap bu yerda emas — POST /leads/{id}/move/. */
         LeadMoveRequest: {
@@ -5834,6 +5919,23 @@ export interface components {
              * Format: date-time
              */
             readonly created_at: string;
+        };
+        TaskBulkCreateRequest: {
+            task_type?: number | null;
+            text?: string;
+            /** Format: date-time */
+            due_at?: string;
+            /**
+             * @description due_at o'rniga: 15m, 1h, today, tomorrow, week
+             *
+             *     * `15m` - 15 daqiqa
+             *     * `1h` - 1 soat
+             *     * `today` - Bugun
+             *     * `tomorrow` - Ertaga
+             *     * `week` - 1 hafta
+             */
+            due_preset?: components["schemas"]["DuePresetEnum"];
+            leads: number[];
         };
         TaskCompleteRequest: {
             result: string;
@@ -9306,6 +9408,48 @@ export interface operations {
             };
         };
     };
+    leads_import_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["LeadImportRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadImportResult"];
+                };
+            };
+        };
+    };
+    leads_import_template_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
     leads_summary_list: {
         parameters: {
             query: {
@@ -9653,6 +9797,8 @@ export interface operations {
     notes_list: {
         parameters: {
             query: {
+                /** @description Faqat fayli bor izohlar (lid kartasidagi Fayllar) */
+                has_file?: boolean;
                 lead: number;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
@@ -11779,6 +11925,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaskCompleteResponse"];
+                };
+            };
+        };
+    };
+    tasks_bulk_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskBulkCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TaskBulkCreateRequest"];
+                "multipart/form-data": components["schemas"]["TaskBulkCreateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkResult"];
                 };
             };
         };
