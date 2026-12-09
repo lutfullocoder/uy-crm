@@ -9,7 +9,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.accounts.models import Role, User
 from apps.configurator.models import CompanySettings, Pipeline, ReferenceKind, Stage, StageKind
-from apps.configurator.services import missing_required_fields, validate_custom_data
+from apps.configurator.services import hidden_field_codes, missing_required_fields, validate_custom_data
 
 from .models import Contact, ContactPhone, EventKind, Lead, LeadEvent, StageHistory
 
@@ -246,6 +246,12 @@ def move_lead(lead: Lead, to_stage: Stage, by: User, updates: dict | None = None
     missing = missing_required_fields(to_stage, lead.custom_data)
     if missing:
         errors["custom_data"] = {m["code"]: f"{m['name']} majburiy." for m in missing}
+        hidden = hidden_field_codes(by.role)
+        unseen = [m["name"] for m in missing if m["code"] in hidden]
+        if unseen:
+            # Xodim bu maydonlarni ko'rmaydi va to'ldira olmaydi — kimga murojaat qilishni aytamiz.
+            errors["detail"] = (f"Bu etapga o'tkazish uchun ofis kartochkasi to'ldirilishi kerak "
+                                f"({', '.join(unseen)}). Ofis menejeri yoki ROP o'tkazadi.")
     for req in to_stage.requirements:
         checker = REQUIREMENT_CHECKERS.get(req)
         msg = checker(lead) if checker else None

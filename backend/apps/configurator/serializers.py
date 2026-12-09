@@ -30,8 +30,8 @@ class CustomFieldSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
-        instance = CustomField(**{**({f: getattr(self.instance, f) for f in ("field_type", "options")}
-                                     if self.instance else {}), **attrs})
+        kept = ("field_type", "options", "section", "is_required")  # qisman yangilashda ham to'liq tekshiruv
+        instance = CustomField(**{**({f: getattr(self.instance, f) for f in kept} if self.instance else {}), **attrs})
         try:
             instance.clean()
         except Exception as exc:  # django ValidationError -> DRF

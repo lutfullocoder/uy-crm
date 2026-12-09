@@ -117,6 +117,18 @@ def test_select_field_needs_options(client_for, rop):
     assert res.status_code == 400
 
 
+def test_office_field_cannot_be_always_required(client_for, rop, fields):
+    c = client_for(rop)
+    res = c.post("/api/config/fields/", {"name": "Kasbi", "code": "kasb", "field_type": "text", "section": "office",
+                                          "is_required": True}, format="json")
+    assert res.status_code == 400 and "is_required" in res.data
+    # Qisman yangilash ham tekshiriladi: mavjud ofis maydonini majburiy qilish va majburiyni ofisga ko'chirish
+    assert c.patch(f"/api/config/fields/{fields['age'].id}/", {"is_required": True}, format="json").status_code == 400
+    c.patch(f"/api/config/fields/{fields['budget'].id}/", {"is_required": True}, format="json")
+    assert c.patch(f"/api/config/fields/{fields['budget'].id}/", {"section": "office"},
+                   format="json").status_code == 400
+
+
 def test_field_code_and_type_are_immutable(client_for, rop, fields):
     c = client_for(rop)
     fid = fields["budget"].id

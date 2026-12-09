@@ -85,9 +85,15 @@ function StageForm({ stage, pipeline, onClose }: { stage?: Stage; pipeline: numb
                   className={`rounded-full border px-4 py-1 text-xs ${f.required_fields.includes(fl.id) ? 'border-primary bg-primary/10 text-primary-text' : 'border-line text-muted'}`}
                 >
                   {fl.name}
+                  {fl.section === 'office' && <span className="ml-1 text-muted">· ofis</span>}
                 </button>
               ))}
             </div>
+            {fields.data.some((fl) => fl.section === 'office' && f.required_fields.includes(fl.id)) && (
+              <p className="mt-2 rounded-lg bg-warning/15 px-4 py-2 text-xs text-warning-text">
+                Ofis maydoni tanlangan: operator uni ko'rmaydi, shuning uchun bu etapga lidni faqat ofis menejeri yoki ROP o'tkaza oladi.
+              </p>
+            )}
           </div>
         )}
         <div>

@@ -47,7 +47,7 @@ function FieldForm({ field, onClose }: { field?: CustomField; onClose: () => voi
               <option key={k} value={k}>{v}</option>
             ))}
           </select>
-          <select className="input" value={f.section} onChange={(e) => setF({ ...f, section: e.target.value as typeof f.section })} aria-label="Bo'lim">
+          <select className="input" value={f.section} onChange={(e) => setF({ ...f, section: e.target.value as typeof f.section, is_required: e.target.value === 'office' ? false : f.is_required })} aria-label="Bo'lim">
             {Object.entries(SECTIONS).map(([k, v]) => (
               <option key={k} value={k}>{v} bo'limi</option>
             ))}
@@ -57,9 +57,16 @@ function FieldForm({ field, onClose }: { field?: CustomField; onClose: () => voi
         {isList && (
           <textarea className="input min-h-24" placeholder={'Variantlar — har biri yangi qatorda'} value={f.options} onChange={(e) => setF({ ...f, options: e.target.value })} />
         )}
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={f.is_required} onChange={(e) => setF({ ...f, is_required: e.target.checked })} /> Majburiy
+        <label className={`flex items-center gap-2 text-sm ${f.section === 'office' ? 'text-muted' : ''}`}>
+          <input type="checkbox" checked={f.is_required} disabled={f.section === 'office'} onChange={(e) => setF({ ...f, is_required: e.target.checked })} />{' '}
+          Har doim majburiy (har qanday etapga o'tishda)
         </label>
+        {f.section === 'office' && (
+          <p className="text-xs text-muted">
+            Ofis maydoni har doim majburiy bo'la olmaydi — operator uni ko'rmaydi. Kerak bo'lsa, Etaplar bo'limida ofis menejeri
+            ishlaydigan etapga majburiy qiling.
+          </p>
+        )}
         {save.isError && <ErrorBox error={save.error} />}
         <div className="flex justify-end gap-2">
           <button type="button" className="btn-ghost" onClick={onClose}>Bekor</button>

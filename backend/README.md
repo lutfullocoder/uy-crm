@@ -56,7 +56,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 - Telefon `+998XXXXXXXXX` ko'rinishiga keltiriladi va yagona. Raqam qayta tushsa yangi lid ochilmaydi:
   eski lidga "Qaytgan" belgisi qo'yiladi, yo'qotilgan bo'lsa voronka boshiga qaytadi.
 - Etap faqat `POST /leads/{id}/move/` orqali o'zgaradi. Majburiy maydonlar shu so'rovda yuboriladi;
-  yetishmasa 400 va hech narsa saqlanmaydi.
+  yetishmasa 400 va hech narsa saqlanmaydi. Xodim ko'rmaydigan (ofis) maydon yetishmasa, `detail` da kim o'tkazishi aytiladi.
+  Ofis kartochkasi maydoni `is_required` bo'la olmaydi (DECISIONS T21).
 - Ko'rinish: operator — `responsible=o'zi`, ofis menejeri — `office_manager=o'zi`, ROP — hammasi.
 - Filtrlar: `q`, `stage`, `source`, `responsible` (`none` ham), `office_manager`, `quality`, `loss_reason`,
   `tag`, `created_from/to`, `closed_from/to` (yopilgan sana), `stage_kind` (`lost`, `won`…), `is_closed`, `state`, qo'shimcha maydonlar `cf_<kod>`, `cf_<kod>_min`, `cf_<kod>_max`.

@@ -4,7 +4,7 @@ import pytest
 from django.utils import timezone
 
 from apps.accounts.models import Role
-from apps.configurator.models import CompanySettings, Tag
+from apps.configurator.models import CompanySettings, CustomField, Tag
 from apps.crm.models import Lead, StageHistory
 
 pytestmark = pytest.mark.django_db
@@ -114,6 +114,18 @@ def test_operator_does_not_see_office_fields(funnel, operator, office, rop, new_
                                               office_manager=office)
     assert client_for(operator).get(f"/api/leads/{lead['id']}/").data["custom_data"] == {"budget": 5}
     assert client_for(office).get(f"/api/leads/{lead['id']}/").data["custom_data"]["profession"] == "Shifokor"
+
+
+def test_operator_told_who_fills_office_field_for_stage(funnel, operator, new_lead, client_for):
+    profession = CustomField.objects.get(code="profession")
+    meeting = funnel["stages"]["meeting"]
+    meeting.required_fields.set([profession])
+    meeting.requirements = []
+    meeting.save()
+    lead = new_lead(operator)
+    res = client_for(operator).post(f"/api/leads/{lead['id']}/move/", {"stage": meeting.id}, format="json")
+    assert res.status_code == 400
+    assert "Kasbi" in str(res.data["detail"]) and "Ofis menejeri" in str(res.data["detail"])
 
 
 def test_feed_hides_office_field_changes_from_operator(funnel, operator, office, new_lead, client_for):

@@ -58,6 +58,10 @@ class CustomField(OrderedActiveModel):
                 raise ValidationError({"options": "Ro'yxat turidagi maydonga kamida bitta variant kerak."})
         elif self.options:
             raise ValidationError({"options": "Variantlar faqat ro'yxat turidagi maydonga beriladi."})
+        if self.is_required and self.section == CardSection.OFFICE:
+            # Operator ofis maydonini ko'rmaydi — "har doim majburiy" bo'lsa, u lidni hech qayerga o'tkaza olmaydi.
+            raise ValidationError({"is_required": "Ofis kartochkasi maydoni «har doim majburiy» bo'la olmaydi: "
+                                                  "operator uni ko'rmaydi. Kerakli etapda majburiy qiling."})
 
     def __str__(self):
         return self.name
