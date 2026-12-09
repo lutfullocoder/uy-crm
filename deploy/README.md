@@ -9,6 +9,15 @@ nginx (80/443, HTTPS, frontend) ─► api (gunicorn) ─► db (PostgreSQL 16)
 certbot (sertifikatni yangilash) · backup (kunlik pg_dump -> ./backups)
 ```
 
+## 0. Kichik server (2 GB RAM)
+
+2 GB xotirada ishlaydi, lekin `.env.prod` da `GUNICORN_WORKERS=2`, `CELERY_CONCURRENCY=1` qiling va swap oching:
+
+```bash
+sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+```
+
 ## 1. Birinchi o'rnatish
 
 ```bash
@@ -85,7 +94,19 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod logs -f api worke
 
 Har xizmat logi 5 × 20 MB bilan cheklangan (eskisi o'chadi).
 
-## 5. Xavfsizlik eslatmalari
+## 5. Frontend Vercel'da bo'lsa
+
+Frontend `frontend/vercel.json` bilan Vercel'ga yuklanadi (loyiha: `uy-crm`). Backend shu serverda qoladi.
+Server domeni tayyor bo'lgach `frontend/vercel.json` dagi `rewrites` boshiga qo'shing:
+
+```json
+{ "source": "/api/:path*", "destination": "https://<backend-domen>/api/:path*" }
+```
+
+Shunda brauzer faqat Vercel domeniga murojaat qiladi (CORS kerak emas). Backend `.env.prod` da
+`DJANGO_NUM_PROXIES=2` (Vercel + nginx) va `DJANGO_CSRF_TRUSTED_ORIGINS` ga Vercel domeni ham yoziladi.
+
+## 6. Xavfsizlik eslatmalari
 
 - `/media/` nginx orqali berilmaydi — fayllar faqat ruxsat tekshiradigan API orqali.
 - `/admin/` kerak bo'lmasa `DJANGO_ADMIN=0`. API hujjati (`/api/docs/`) sukut bo'yicha faqat kirgan foydalanuvchiga.

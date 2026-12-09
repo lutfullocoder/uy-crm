@@ -9,3 +9,4 @@ node_modules/
 backend/media/
 .env.prod
 backups/
+.vercel/

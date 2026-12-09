@@ -63,7 +63,7 @@ services:
   # Fon vazifalari: Telegram, Meta lidlari, eslatmalar
   worker:
     <<: *app
-    command: ["celery", "-A", "config", "worker", "-l", "info", "--concurrency", "2"]
+    command: ["sh", "-c", "celery -A config worker -l info --concurrency $${CELERY_CONCURRENCY:-2}"]
     healthcheck: {disable: true}
     depends_on:
       migrate: {condition: service_completed_successfully}
