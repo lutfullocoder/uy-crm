@@ -1,11 +1,11 @@
-import { Search } from 'lucide-react'
+import { Phone, Search } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { listOf } from '../api/client'
-import { CONTRACT_STATUS, totalsOf, useContracts } from '../api/contracts'
+import { CONTRACT_STATUS, useContracts } from '../api/contracts'
 import { ContractDetail, ContractStatusBadge, PaidBar } from '../components/contracts/ContractDetail'
 import { Empty, ErrorBox, PageHeader, Spinner } from '../components/ui'
-import { dateOnly, moneyExact as money } from '../lib/format'
+import { dateOnly, moneyExact as money, phone } from '../lib/format'
 
 /** Shartnomalar ro'yxati: qidiruv, holat, qarzdorlar (?debt=true). */
 export function ContractsPage() {
@@ -53,9 +53,10 @@ export function ContractsPage() {
       {list.isError && <ErrorBox error={list.error} onRetry={() => list.refetch()} />}
       <div className="card divide-y divide-line">
         {rows.map((c) => {
-          const t = totalsOf(c)
+          const t = c.totals
           return (
-            <button key={c.id} className="block w-full p-4 text-left text-sm hover:bg-panel-2" onClick={() => set('open', String(c.id))}>
+            <div key={c.id} className="hover:bg-panel-2">
+            <button className="block w-full p-4 text-left text-sm" onClick={() => set('open', String(c.id))}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <span className="font-semibold">{c.number}</span> · {c.client_name}
@@ -74,7 +75,14 @@ export function ContractsPage() {
                 {Number(t.overdue) > 0 && <span className="text-xs font-medium text-danger-text">Muddati o'tgan {money(t.overdue, c.currency)}</span>}
                 {Number(t.overdue) === 0 && t.next_due_date && <span className="text-xs text-muted">Keyingi {dateOnly(t.next_due_date)}</span>}
               </div>
+              {c.cancel_requested && c.status !== 'cancelled' && <div className="mt-1 text-xs text-warning-text">Bekor qilish — ROP tasdig'i kutilmoqda</div>}
             </button>
+            {c.client_phone && (
+              <a href={`tel:${c.client_phone}`} className="mx-4 mb-3 inline-flex min-h-11 items-center gap-1 text-xs text-primary-text hover:underline md:min-h-0" aria-label={`${c.client_name}ga qo'ng'iroq: ${c.client_phone}`}>
+                <Phone size={12} /> {phone(c.client_phone)}
+              </a>
+            )}
+            </div>
           )
         })}
         {list.data && !rows.length && <Empty hint={debt ? "Muddati o'tgan to'lov yo'q." : "Shartnoma lid kartasidagi «To'lov» bo'limidan, faol sotuvdan tuziladi."} action={!debt && <Link to="/leads" className="btn-outline">Lidlarga o'tish</Link>}>{debt ? "Qarzdor yo'q" : "Shartnoma yo'q"}</Empty>}

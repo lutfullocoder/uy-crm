@@ -6,6 +6,8 @@ Frontend birinchi versiyasini yozishda topilgan kamchiliklar.
 
 `npm run gen:api` bilan tiplarni yangilang va vaqtinchalik yechimlarni olib tashlang.
 
+**Frontend moslashtirildi (2026-12-09):** tiplar qayta yaratildi, 1–19 va 21–23 bandlar uchun vaqtinchalik yechimlar olib tashlandi. 10-band (maxsus maydonlarni chizish) frontend vazifasi sifatida ochiq, 20-band (chat) backendda ochiq.
+
 | # | Yechim |
 |---|---|
 | 1 | `?page_size=` (max 200) — barcha sahifalangan ro'yxatlarda |

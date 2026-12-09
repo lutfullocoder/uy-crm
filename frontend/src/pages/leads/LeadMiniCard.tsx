@@ -14,7 +14,7 @@ function taskTone(lead: Lead): { bar: string; label: string } {
 
 /** Kanbandagi lid kartochkasi. */
 export function LeadMiniCard({ lead, dragging = false }: { lead: Lead; dragging?: boolean }) {
-  const name = lead.contact.full_name || 'Nomsiz mijoz'
+  const name = lead.name || 'Nomsiz mijoz'
   const tone = taskTone(lead)
   const overdue = isPast(lead.next_task_due)
   const extraTags = lead.tags.length - 3

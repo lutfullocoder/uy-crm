@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, Building2, CalendarDays, Info, CheckSquare, MessageSquare, Phone, PhoneCall, Wallet, X, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Building2, CalendarDays, Info, CheckSquare, MessageSquare, Phone, PhoneCall, ScrollText, Wallet, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { ApiError } from '../api/client'
@@ -19,11 +19,13 @@ import { PurchaseCard } from './lead/PurchaseCard'
 import { QuickInfo } from './lead/QuickInfo'
 import { DuplicateWarning } from './lead/DuplicateWarning'
 import { LeadStats } from './lead/LeadStats'
+import { ScriptPanel } from './lead/ScriptPanel'
 
-type PanelKey = 'info' | 'calls' | 'meetings' | 'realty' | 'payments'
+type PanelKey = 'info' | 'script' | 'calls' | 'meetings' | 'realty' | 'payments'
 
 const RAIL: { key: PanelKey; label: string; icon: LucideIcon }[] = [
   { key: 'info', label: 'Qisqa', icon: Info },
+  { key: 'script', label: 'Skript', icon: ScrollText },
   { key: 'calls', label: "Qo'ng'iroq", icon: PhoneCall },
   { key: 'meetings', label: 'Uchrashuv', icon: CalendarDays },
   { key: 'realty', label: 'Kvartira', icon: Building2 },
@@ -107,7 +109,7 @@ export function LeadPage() {
             <ArrowLeft size={18} />
           </Link>
           <div className="min-w-0 flex-1">
-            <div className="truncate font-semibold">{l.contact.full_name || 'Nomsiz mijoz'}</div>
+            <div className="truncate font-semibold">{l.name || 'Nomsiz mijoz'}</div>
             <div className="text-xs text-muted">
               Lid #{l.id} {mainPhone && `· ${phone(mainPhone)}`}
             </div>
@@ -208,6 +210,7 @@ export function LeadPage() {
       </div>
 
       {panel === 'info' && <SidePanel title="Qisqa ma'lumot" onClose={() => setPanel(null)}><LeadStats lead={l} /></SidePanel>}
+      {panel === 'script' && <SidePanel title="Skript" onClose={() => setPanel(null)}><ScriptPanel stageId={l.stage.id} /></SidePanel>}
       {panel === 'calls' && <SidePanel title="Qo'ng'iroqlar" onClose={() => setPanel(null)}><CallsCard leadId={l.id} /></SidePanel>}
       {panel === 'meetings' && <SidePanel title="Uchrashuvlar" onClose={() => setPanel(null)}><MeetingsCard leadId={l.id} /></SidePanel>}
       {panel === 'realty' && <SidePanel title="Kvartira" onClose={() => setPanel(null)}><DealsCard leadId={l.id} /></SidePanel>}

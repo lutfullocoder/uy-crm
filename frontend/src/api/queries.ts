@@ -23,6 +23,7 @@ import type {
   TaskCreateRequest,
   TaskType,
   User,
+  TagCount,
 } from './types'
 
 export interface LeadFilters {
@@ -86,19 +87,31 @@ export const useUsers = (enabled: boolean) =>
 export const useLeadSummary = (pipeline: number | undefined, filters: LeadFilters) =>
   useQuery({
     queryKey: ['leads', 'summary', pipeline, filters],
-    queryFn: () => api<StageSummary[] | Paginated<StageSummary>>('/leads/summary/', { query: { pipeline, ...filters } }),
+    queryFn: () => api<StageSummary[]>('/leads/summary/', { query: { pipeline, ...filters } }),
     enabled: !!pipeline,
     placeholderData: keepPreviousData,
-    select: (d) => (Array.isArray(d) ? d : d.results),
   })
 
-/** Bitta kanban ustuni: etap bo'yicha sahifalab yuklash. */
-export const useStageLeads = (stage: number, filters: LeadFilters) =>
+/** Kanban: butun voronka bitta so'rov bilan (200 tagacha). Ko'p lidli ustun keyin o'zi sahifalanadi. */
+export const BOARD_PAGE = 200
+export const useBoardLeads = (pipeline: number, filters: LeadFilters) =>
+  useQuery({
+    queryKey: ['leads', 'board', pipeline, filters],
+    queryFn: () =>
+      api<Paginated<Lead>>('/leads/', {
+        query: { ...filters, pipeline, page_size: BOARD_PAGE, ordering: filters.ordering || '-stage_changed_at' },
+      }),
+    placeholderData: keepPreviousData,
+  })
+
+/** Bitta kanban ustuni: etap bo'yicha sahifalab yuklash ("Ko'proq ko'rsatish" bosilgandan keyin). */
+export const useStageLeads = (stage: number, filters: LeadFilters, enabled = true) =>
   useInfiniteQuery({
+    enabled,
     queryKey: ['leads', 'stage', stage, filters],
     queryFn: ({ pageParam }) =>
       api<Paginated<Lead>>('/leads/', {
-        query: { ...filters, stage: [stage], page: pageParam, ordering: filters.ordering || '-stage_changed_at' },
+        query: { ...filters, stage: [stage], page: pageParam, page_size: 100, ordering: filters.ordering || '-stage_changed_at' },
       }),
     initialPageParam: 1,
     getNextPageParam: (last, all) => (last.next ? all.length + 1 : undefined),
@@ -110,6 +123,15 @@ export const useLeadList = (filters: LeadFilters, page: number) =>
     queryKey: ['leads', 'list', filters, page],
     queryFn: () => api<Paginated<Lead>>('/leads/', { query: { ...filters, page } }),
     placeholderData: keepPreviousData,
+  })
+
+/** Har teg bo'yicha lidlar soni — joriy filtrlar bilan (tanlangan teglarning o'zisiz). */
+export const useTagCounts = (pipeline: number | undefined, filters: LeadFilters) =>
+  useQuery({
+    queryKey: ['leads', 'tag-counts', pipeline, filters],
+    queryFn: () => api<TagCount[]>('/leads/tag-counts/', { query: { pipeline, ...filters, tag: undefined, ordering: undefined } }),
+    placeholderData: keepPreviousData,
+    select: (d) => new Map(d.map((r) => [r.tag, r.count])),
   })
 
 export const useLead = (id: number) =>
@@ -207,8 +229,13 @@ export function useCompleteTask() {
 
 export type TaskBucket = 'overdue' | 'today' | 'tomorrow' | 'later' | 'done'
 
-export const useTaskCounts = () =>
-  useQuery({ queryKey: ['tasks', 'counts'], queryFn: () => api<TaskCounts>('/tasks/counts/') })
+/** `responsible`: 'all' (ROP — hamma xodimlar) yoki xodim id; bo'sh — shaxsiy. */
+export const useTaskCounts = (responsible?: 'all' | number, refetchInterval?: number) =>
+  useQuery({
+    queryKey: ['tasks', 'counts', responsible ?? 'me'],
+    queryFn: () => api<TaskCounts>('/tasks/counts/', { query: { responsible } }),
+    refetchInterval,
+  })
 
 /** ROP `all` bersa — hamma xodimlarning vazifalari. */
 export const useTasks = (bucket: TaskBucket, page: number, all: boolean) =>

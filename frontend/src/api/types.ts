@@ -33,15 +33,8 @@ export interface Paginated<T> {
   results: T[]
 }
 
-/** /api/leads/{id}/feed/ dagi "event" elementining data qismi (sxemada umumiy obyekt). */
-export interface LeadEvent {
-  id: number
-  kind: string
-  kind_display: string
-  actor: UserRef | null
-  data: Record<string, unknown>
-  created_at: string
-}
+export type LeadEvent = S['Event']
+export type FeedData = S['FeedData']
 
 export type Dashboard = S['Dashboard']
 export type StaffRow = S['StaffRow']
@@ -75,12 +68,9 @@ export type Payment = S['Payment']
 export type ContractTemplate = S['ContractTemplate']
 export type Placeholder = S['Placeholder']
 
-/** Contract.totals (sxemada umumiy obyekt). */
-export interface ContractTotals {
-  paid: string
-  pending: string
-  remaining: string
-  overdue: string
-  next_due_date: string | null
-  next_due_amount: string | null
-}
+export type ContractCancelRequest = S['ContractCancelRequest']
+export type ChessDeal = S['ChessDeal']
+export type Script = S['Script']
+export type ScriptRequest = S['ScriptRequest']
+export type TagCount = S['TagCount']
+export type SourceCount = S['SourceCount']

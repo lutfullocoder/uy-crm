@@ -12,6 +12,7 @@ export function TemplatesTab() {
   const ph = usePlaceholders()
   const projects = useProjects()
   const { upload, toggle } = useTemplateMutations()
+  const [dlError, setDlError] = useState<unknown>(null)
   const [name, setName] = useState('')
   const [project, setProject] = useState('')
   const [file, setFile] = useState<File | null>(null)
@@ -66,6 +67,7 @@ export function TemplatesTab() {
 
         {list.isLoading && <Skeleton lines={3} />}
         {toggle.isError && <ErrorBox error={toggle.error} />}
+        {dlError != null && <ErrorBox error={dlError} />}
         <div className="card divide-y divide-line">
           {list.data?.map((t) => (
             <div key={t.id} className={`p-4 text-sm ${t.is_active === false ? 'opacity-50' : ''}`}>
@@ -75,6 +77,15 @@ export function TemplatesTab() {
                   <div className="text-xs text-muted">{projectName(t.project)} · {dateTime(t.updated_at)}</div>
                 </div>
                 <div className="flex gap-1">
+                  {t.file_name && (
+                    <button
+                      className="btn-outline px-2 py-1 text-xs"
+                      aria-label={`${t.name} shablonini yuklab olish (${t.file_name})`}
+                      onClick={() => downloadFile(`/contract-templates/${t.id}/file/`).catch((e) => setDlError(e))}
+                    >
+                      <Download size={13} /> {t.file_name}
+                    </button>
+                  )}
                   <button className="btn-outline px-2 py-1 text-xs" onClick={() => { setReplaceId(t.id); replaceRef.current?.click() }}>
                     Faylni almashtirish
                   </button>

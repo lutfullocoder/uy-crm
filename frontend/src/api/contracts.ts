@@ -1,7 +1,7 @@
 /** Shartnomalar, to'lovlar va shartnoma shablonlari. */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, listOf } from './client'
-import type { Contract, ContractTemplate, ContractTotals, Paginated, Payment, Placeholder } from './types'
+import type { Contract, ContractCancelRequest, ContractTemplate, Paginated, Payment, Placeholder } from './types'
 
 type Q = Record<string, string | number | boolean | undefined>
 
@@ -11,8 +11,6 @@ function useInvalidate() {
   const qc = useQueryClient()
   return () => KEYS.forEach((k) => qc.invalidateQueries({ queryKey: [k] }))
 }
-
-export const totalsOf = (c: Contract) => c.totals as unknown as ContractTotals
 
 export const CONTRACT_STATUS: Record<string, { label: string; cls: string }> = {
   draft: { label: 'Loyiha', cls: 'bg-panel-2 text-muted' },
@@ -80,6 +78,20 @@ export function useContractAction() {
   })
 }
 
+/** Sotuvni (va shartnomani) bekor qilish. ROP — darhol, ofis menejeri — so'rov (`cancel_requested`). */
+export function useCancelContract() {
+  const qc = useQueryClient()
+  const inv = useInvalidate()
+  return useMutation({
+    mutationFn: ({ id, body }: { id: number; body: ContractCancelRequest }) =>
+      api<Contract>(`/contracts/${id}/cancel/`, { method: 'POST', body }),
+    onSuccess: () => {
+      inv()
+      ;['sales', 'bookings', 'chessboard', 'apartment', 'lead'].forEach((k) => qc.invalidateQueries({ queryKey: [k] }))
+    },
+  })
+}
+
 export function useDeleteContract() {
   const inv = useInvalidate()
   return useMutation({
@@ -140,8 +152,7 @@ export const useTemplates = () =>
 export const usePlaceholders = () =>
   useQuery({
     queryKey: ['contract-placeholders'],
-    queryFn: () => api<Placeholder[] | Paginated<Placeholder>>('/contract-templates/placeholders/'),
-    select: (d) => listOf(d),
+    queryFn: () => api<Placeholder[]>('/contract-templates/placeholders/'),
     staleTime: Infinity,
   })
 

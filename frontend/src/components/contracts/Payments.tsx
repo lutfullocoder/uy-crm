@@ -1,7 +1,7 @@
 import { Check, Paperclip, X } from 'lucide-react'
 import { useState } from 'react'
 import { downloadFile } from '../../api/client'
-import { PAYMENT_METHODS, PAYMENT_STATUS, totalsOf, useAddPayment, usePaymentReview } from '../../api/contracts'
+import { PAYMENT_METHODS, PAYMENT_STATUS, useAddPayment, usePaymentReview } from '../../api/contracts'
 import type { Contract, Payment } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
 import { dateOnly, moneyExact as money } from '../../lib/format'
@@ -12,7 +12,7 @@ import { ErrorBox, Modal } from '../ui'
 export function PaymentDialog({ contract, onClose }: { contract: Contract; onClose: () => void }) {
   const { hasRole } = useAuth()
   const add = useAddPayment()
-  const t = totalsOf(contract)
+  const t = contract.totals
   const [amount, setAmount] = useState(t.next_due_amount ?? '')
   const [paidAt, setPaidAt] = useState(todayYmd())
   const [method, setMethod] = useState('cash')

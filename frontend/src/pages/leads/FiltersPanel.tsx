@@ -1,6 +1,6 @@
 import { useConfigList } from '../../api/config'
 import type { LeadFilters } from '../../api/queries'
-import { useSources, useUsers } from '../../api/queries'
+import { useSources, useTagCounts, useUsers } from '../../api/queries'
 import type { Stage, Tag } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
 import { todayYmd } from '../../lib/dates'
@@ -10,6 +10,7 @@ interface Props {
   filters: LeadFilters
   stages: Stage[]
   showStage: boolean
+  pipeline?: number
   update: (patch: Record<string, string | number[] | string[] | undefined>) => void
 }
 
@@ -34,13 +35,14 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   )
 }
 
-export function FiltersPanel({ filters, stages, showStage, update }: Props) {
+export function FiltersPanel({ filters, stages, showStage, pipeline, update }: Props) {
   const { hasRole } = useAuth()
   const isRop = hasRole('rop')
   const sources = useSources()
   const users = useUsers(isRop)
   const operators = users.data?.results.filter((u) => u.role === 'operator') ?? []
   const tags = useConfigList<Tag>('/config/tags/')
+  const counts = useTagCounts(pipeline, filters)
   const { user } = useAuth()
   const today = todayYmd()
   const CLEAR = { stage: undefined, source: undefined, responsible: undefined, office_manager: undefined, state: undefined, tag: undefined, task_status: undefined, created_from: undefined, created_to: undefined }
@@ -161,6 +163,9 @@ export function FiltersPanel({ filters, stages, showStage, update }: Props) {
               >
                 <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: t.color || 'var(--color-neutral)' }} aria-hidden />
                 <span className="truncate">{t.name}</span>
+                <span className="ml-auto pl-2 text-xs text-muted tabular-nums" aria-label={`${counts.data?.get(t.id) ?? 0} ta lid`}>
+                  {counts.data ? (counts.data.get(t.id) ?? 0) : ''}
+                </span>
               </button>
             )
           })}

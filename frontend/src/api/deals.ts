@@ -45,7 +45,7 @@ export const useSales = (query: Record<string, string | number | undefined>, ena
     enabled,
   })
 
-const DEAL_KEYS = ['bookings', 'sales', 'chessboard', 'buildings', 'apartment', 'lead', 'leads', 'contracts']
+const DEAL_KEYS = ['bookings', 'sales', 'chessboard', 'buildings', 'apartment', 'lead', 'leads', 'contracts', 'contract']
 
 export function useCreateDeal(kind: DealKind) {
   const inv = useInvalidate()
@@ -75,10 +75,9 @@ export const useInstallment = (id: number | undefined, downPayment: string, mont
   useQuery({
     queryKey: ['apartment', id, 'installment', downPayment, months],
     queryFn: () =>
-      api<Installment[] | Paginated<Installment>>(`/realty/apartments/${id}/installment/`, {
+      api<Installment[]>(`/realty/apartments/${id}/installment/`, {
         query: { down_payment: downPayment || undefined, months },
       }),
-    select: (d) => listOf(d),
     enabled: !!id,
     placeholderData: keepPreviousData,
   })

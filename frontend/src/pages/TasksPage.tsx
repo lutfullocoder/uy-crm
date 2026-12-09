@@ -54,7 +54,7 @@ export function TasksPage() {
   const all = isRop && sp.get('all') === '1'
   const showDone = sp.get('done') === '1'
   const mobileCol = (COLS.find((c) => c.key === sp.get('col'))?.key ?? 'today') as ColKey
-  const counts = useTaskCounts()
+  const counts = useTaskCounts(all ? 'all' : undefined)
 
   function set(patch: Record<string, string | undefined>) {
     const next = new URLSearchParams(sp)
@@ -65,9 +65,8 @@ export function TasksPage() {
     setSp(next, { replace: true })
   }
 
-  // Hisoblagich faqat shaxsiy vazifalar uchun (BACKEND_TODO 4).
   const countOf = (c: ColKey) => {
-    if (!counts.data || all) return null
+    if (!counts.data) return null
     return c === 'next' ? counts.data.tomorrow + counts.data.later : counts.data[c]
   }
 
@@ -85,7 +84,7 @@ export function TasksPage() {
         </button>
       </PageHeader>
 
-      {counts.data && !all && counts.data.leads_without_task > 0 && (
+      {counts.data && counts.data.leads_without_task > 0 && (
         <Link to="/leads?view=list&task_status=none" className="mb-4 block rounded-lg border border-warning/40 bg-warning/15 px-4 py-2 text-sm text-warning-text">
           {counts.data.leads_without_task} ta lidda vazifa yo'q — ko'rish
         </Link>

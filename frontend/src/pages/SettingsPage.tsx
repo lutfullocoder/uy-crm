@@ -3,6 +3,7 @@ import { PageHeader } from '../components/ui'
 import { FieldsTab } from './settings/FieldsTab'
 import { GeneralTab } from './settings/GeneralTab'
 import { IntegrationsTab } from './settings/IntegrationsTab'
+import { ScriptsTab } from './settings/ScriptsTab'
 import { SimpleListTab } from './settings/SimpleListTab'
 import { StagesTab } from './settings/StagesTab'
 import { TemplatesTab } from './settings/TemplatesTab'
@@ -40,6 +41,7 @@ const TABS = [
   { key: 'fields', label: 'Maydonlar', el: <FieldsTab /> },
   { key: 'references', label: "Ro'yxatlar", el: <ReferencesTab /> },
   { key: 'tags', label: 'Teglar', el: <SimpleListTab path="/config/tags/" /> },
+  { key: 'scripts', label: 'Skriptlar', el: <ScriptsTab /> },
   { key: 'task-types', label: 'Vazifa turlari', el: <SimpleListTab path="/config/task-types/" /> },
   { key: 'users', label: 'Xodimlar', el: <UsersTab /> },
   { key: 'general', label: 'Umumiy', el: <GeneralTab /> },

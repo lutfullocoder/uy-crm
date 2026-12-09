@@ -1,12 +1,12 @@
-import { CalendarRange, Download, FileText, Pencil, PenLine, Plus, Trash2, Wallet } from 'lucide-react'
-import { useState } from 'react'
+import { Ban, CalendarRange, Download, FileText, Pencil, PenLine, Phone, Plus, Trash2, Wallet } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { downloadFile, listOf } from '../../api/client'
 import {
   CONTRACT_STATUS,
   SCHEDULE_STATE,
-  totalsOf,
   useContract,
+  useCancelContract,
   useContractAction,
   useDeleteContract,
   usePayments,
@@ -14,7 +14,8 @@ import {
 } from '../../api/contracts'
 import type { Contract } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
-import { dateOnly, dateTime, moneyExact as money } from '../../lib/format'
+import { useDealAction } from '../../api/deals'
+import { dateOnly, dateTime, moneyExact as money, phone } from '../../lib/format'
 import { ErrorBox, Modal, Skeleton } from '../ui'
 import { ContractForm } from './ContractForm'
 import { PaymentDialog, PaymentRow } from './Payments'
@@ -27,7 +28,7 @@ export function ContractStatusBadge({ status }: { status: string }) {
 
 /** To'langan ulush chizig'i. */
 export function PaidBar({ c }: { c: Contract }) {
-  const t = totalsOf(c)
+  const t = c.totals
   const price = Number(c.price) || 1
   const paid = (Number(t.paid) / price) * 100
   const pending = (Number(t.pending) / price) * 100
@@ -51,6 +52,9 @@ export function ContractDetail({ id, onClose }: { id: number; onClose: () => voi
   const [edit, setEdit] = useState(false)
   const [schedule, setSchedule] = useState(false)
   const [pay, setPay] = useState(false)
+  const [cancel, setCancel] = useState(false)
+  const isRop = hasRole('rop')
+  const deal = useDealAction()
 
   const c = q.data
   if (!c) {
@@ -60,7 +64,7 @@ export function ContractDetail({ id, onClose }: { id: number; onClose: () => voi
       </Modal>
     )
   }
-  const t = totalsOf(c)
+  const t = c.totals
   const draft = c.status === 'draft'
   const plist = listOf(payments.data)
   const hasPayments = plist.length > 0
@@ -71,13 +75,23 @@ export function ContractDetail({ id, onClose }: { id: number; onClose: () => voi
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <div className="font-semibold">{c.client_name}</div>
+            {c.client_phone && (
+              <a href={`tel:${c.client_phone}`} className="inline-flex items-center gap-1 text-xs text-primary-text hover:underline">
+                <Phone size={12} /> {phone(c.client_phone)}
+              </a>
+            )}
             <div className="text-xs text-muted">{c.apartment}</div>
             <div className="text-xs text-muted">
               {dateOnly(c.contract_date)} · {c.months ? `${c.months} oyga bo'lib` : "To'liq to'lov"}
               {' '}· <Link to={`/leads/${c.lead}`} className="text-primary-text hover:underline" onClick={onClose}>Lid kartasi</Link>
             </div>
           </div>
-          <ContractStatusBadge status={c.status} />
+          <div className="flex flex-col items-end gap-1">
+            <ContractStatusBadge status={c.status} />
+            {c.cancel_requested && c.status !== 'cancelled' && (
+              <span className="rounded-full bg-warning/15 px-2 py-1 text-xs font-medium text-warning-text">ROP tasdig'i kutilmoqda</span>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -123,6 +137,11 @@ export function ContractDetail({ id, onClose }: { id: number; onClose: () => voi
                 <PenLine size={15} /> Imzolandi
               </button>
             )}
+            {c.status !== 'cancelled' && !c.cancel_requested && (
+              <button className="btn-ghost text-danger-text" onClick={() => setCancel(true)}>
+                <Ban size={15} /> Bekor qilish
+              </button>
+            )}
             {draft && !hasPayments && (
               <button
                 className="btn-ghost text-danger-text"
@@ -134,6 +153,18 @@ export function ContractDetail({ id, onClose }: { id: number; onClose: () => voi
             )}
           </div>
         )}
+        {c.cancel_requested && c.status !== 'cancelled' && isRop && (
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-warning/40 bg-warning/15 p-2 text-xs">
+            <span className="flex-1 text-warning-text">Ofis menejeri sotuvni bekor qilishni so'radi{c.cancel_reason ? `: ${c.cancel_reason}` : ''}</span>
+            <button className="btn-danger" disabled={deal.isPending} onClick={async () => (await confirm({ title: 'Bekor qilish tasdiqlansinmi?', message: "Sotuv va shartnoma bekor bo'ladi, kvartira bo'shaydi. Qaytarib bo'lmaydi.", confirmLabel: 'Tasdiqlash', danger: true })) && deal.mutate({ kind: 'sales', id: c.sale, action: 'approve-cancel' })}>
+              Tasdiqlash
+            </button>
+            <button className="btn-outline" disabled={deal.isPending} onClick={() => deal.mutate({ kind: 'sales', id: c.sale, action: 'reject-cancel' })}>
+              Rad etish
+            </button>
+          </div>
+        )}
+        {deal.isError && <ErrorBox error={deal.error} />}
         {c.has_document && (
           <button className="inline-flex items-center gap-1 text-primary-text hover:underline" onClick={() => downloadFile(`/contracts/${c.id}/document/`)}>
             <Download size={14} /> Shartnoma (.docx) · {dateTime(c.document_generated_at)}
@@ -187,6 +218,7 @@ export function ContractDetail({ id, onClose }: { id: number; onClose: () => voi
       {edit && <ContractForm contract={c} onClose={() => setEdit(false)} />}
       {schedule && <ScheduleEditor c={c} onClose={() => setSchedule(false)} />}
       {pay && <PaymentDialog contract={c} onClose={() => setPay(false)} />}
+      {cancel && <CancelDialog c={c} rop={isRop} onClose={() => setCancel(false)} />}
     </Modal>
   )
 }
@@ -245,6 +277,44 @@ function ScheduleEditor({ c, onClose }: { c: Contract; onClose: () => void }) {
         <div className="flex justify-end gap-2">
           <button type="button" className="btn-outline" onClick={onClose}>Bekor</button>
           <button className="btn-primary" disabled={save.isPending || Math.abs(diff) >= 0.01 || !rows.length}>Saqlash</button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
+/** Sotuvni bekor qilish: ROP — darhol, ofis menejeri — ROP tasdig'iga so'rov. */
+function CancelDialog({ c, rop, onClose }: { c: Contract; rop: boolean; onClose: () => void }) {
+  const cancel = useCancelContract()
+  const [reason, setReason] = useState('')
+  const [refund, setRefund] = useState('')
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    cancel.mutate({ id: c.id, body: { reason: reason.trim(), refund_amount: refund || null } }, { onSuccess: onClose })
+  }
+  return (
+    <Modal title="Shartnomani bekor qilish" onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4 text-sm">
+        <p className="text-xs text-muted">
+          {rop
+            ? "Sotuv va shartnoma darhol bekor bo'ladi, kvartira bo'shaydi. Qaytarib bo'lmaydi."
+            : "So'rov ROP'ga yuboriladi. U tasdiqlagach sotuv va shartnoma bekor bo'ladi."}
+        </p>
+        <div>
+          <label className="label" htmlFor="cc-reason">Sabab *</label>
+          <textarea id="cc-reason" className="input min-h-16" value={reason} onChange={(e) => setReason(e.target.value)} required />
+        </div>
+        <div>
+          <label className="label" htmlFor="cc-refund">Qaytariladigan summa ({c.currency})</label>
+          <input id="cc-refund" className="input" inputMode="decimal" value={refund} onChange={(e) => setRefund(e.target.value.replace(',', '.'))} />
+          <div className="mt-1 text-xs text-muted">To'langan: {money(c.totals.paid, c.currency)}</div>
+        </div>
+        {cancel.isError && <ErrorBox error={cancel.error} />}
+        <div className="flex justify-end gap-2">
+          <button type="button" className="btn-ghost" onClick={onClose}>Yopish</button>
+          <button className="btn-danger" disabled={cancel.isPending || !reason.trim()}>
+            {rop ? 'Bekor qilish' : "So'rov yuborish"}
+          </button>
         </div>
       </form>
     </Modal>

@@ -14,7 +14,7 @@ import { useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError } from '../../api/client'
-import { useLeadSummary, useMoveLead, useStageLeads, type LeadFilters } from '../../api/queries'
+import { useBoardLeads, useLeadSummary, useMoveLead, useStageLeads, type LeadFilters } from '../../api/queries'
 import type { Lead, Paginated, Stage, StageSummary } from '../../api/types'
 import { MoveDialog } from '../../components/MoveDialog'
 import { needsDialog } from '../../lib/stageRules'
@@ -35,10 +35,15 @@ function DraggableLead({ lead }: { lead: Lead }) {
   )
 }
 
-function Column({ stage, summary, filters }: { stage: Stage; summary?: StageSummary; filters: LeadFilters }) {
+function Column({ stage, summary, filters, board, boardPending }: { stage: Stage; summary?: StageSummary; filters: LeadFilters; board: Lead[]; boardPending: boolean }) {
   const { setNodeRef, isOver } = useDroppable({ id: `stage-${stage.id}`, data: { stage } })
-  const q = useStageLeads(stage.id, filters)
-  const leads = q.data?.pages.flatMap((p) => p.results) ?? []
+  // Avval umumiy so'rovdagi lidlar; "Ko'proq" bosilsa — shu etap alohida sahifalanadi.
+  const [own, setOwn] = useState(false)
+  const q = useStageLeads(stage.id, filters, own)
+  const ownLeads = q.data?.pages.flatMap((p) => p.results)
+  const leads = own && ownLeads ? ownLeads : board
+  const hasMore = own ? q.hasNextPage : (summary?.count ?? 0) > board.length
+  const loadingMore = own && (q.isPending || q.isFetchingNextPage)
   const total = [summary && shortMoney(summary.amount_usd, 'USD'), summary && shortMoney(summary.amount_uzs, 'UZS')]
     .filter(Boolean)
     .join(' · ')
@@ -49,7 +54,7 @@ function Column({ stage, summary, filters }: { stage: Stage; summary?: StageSumm
         <div className="flex items-center justify-between gap-2">
           <span className="truncate text-sm font-semibold">{stage.name}</span>
           <span className="rounded-full bg-stage px-2 py-1 text-xs font-semibold text-on-stage">
-            {summary?.count ?? q.data?.pages[0]?.count ?? 0}
+            {summary?.count ?? board.length}
           </span>
         </div>
         <div className="mt-1 h-4 truncate text-xs text-muted tabular-nums">{total || money(0, 'USD')}</div>
@@ -60,13 +65,13 @@ function Column({ stage, summary, filters }: { stage: Stage; summary?: StageSumm
           isOver ? 'bg-primary/10 ring-2 ring-primary/30' : ''
         }`}
       >
-        {q.isPending && <Spinner className="mx-auto my-4" />}
+        {boardPending && <Spinner className="mx-auto my-4" />}
         {leads.map((l) => (
           <DraggableLead key={l.id} lead={l} />
         ))}
-        {q.hasNextPage && (
-          <button className="btn-ghost text-xs" onClick={() => q.fetchNextPage()} disabled={q.isFetchingNextPage}>
-            {q.isFetchingNextPage ? 'Yuklanmoqda…' : "Ko'proq ko'rsatish"}
+        {hasMore && (
+          <button className="btn-ghost text-xs" onClick={() => (own ? q.fetchNextPage() : setOwn(true))} disabled={loadingMore}>
+            {loadingMore ? 'Yuklanmoqda…' : "Ko'proq ko'rsatish"}
           </button>
         )}
       </div>
@@ -77,6 +82,7 @@ function Column({ stage, summary, filters }: { stage: Stage; summary?: StageSumm
 export function Kanban({ stages, pipeline, filters }: { stages: Stage[]; pipeline: number; filters: LeadFilters }) {
   const qc = useQueryClient()
   const summary = useLeadSummary(pipeline, filters)
+  const board = useBoardLeads(pipeline, filters)
   const move = useMoveLead()
   const [active, setActive] = useState<Lead | null>(null)
   const [dialog, setDialog] = useState<{ lead: Lead; stage: Stage; error?: unknown } | null>(null)
@@ -89,6 +95,10 @@ export function Kanban({ stages, pipeline, filters }: { stages: Stage[]; pipelin
 
   /** Optimistik ko'chirish: kartani darhol yangi ustunga o'tkazamiz, xato bo'lsa qayta yuklanadi. */
   function moveLocally(lead: Lead, to: Stage) {
+    const movedLead = { ...lead, stage: { ...lead.stage, id: to.id, name: to.name }, days_in_stage: 0 }
+    qc.setQueriesData<Paginated<Lead>>({ queryKey: ['leads', 'board'] }, (d) =>
+      d && { ...d, results: [movedLead, ...d.results.filter((l) => l.id !== lead.id)] },
+    )
     qc.setQueriesData<Pages>({ queryKey: ['leads', 'stage', lead.stage.id] }, (d) =>
       d && { ...d, pages: d.pages.map((p) => ({ ...p, results: p.results.filter((l) => l.id !== lead.id) })) },
     )
@@ -96,7 +106,7 @@ export function Kanban({ stages, pipeline, filters }: { stages: Stage[]; pipelin
       d && {
         ...d,
         pages: d.pages.map((p, i) =>
-          i === 0 ? { ...p, results: [{ ...lead, stage: { ...lead.stage, id: to.id, name: to.name }, days_in_stage: 0 }, ...p.results] } : p,
+          i === 0 ? { ...p, results: [movedLead, ...p.results] } : p,
         ),
       },
     )
@@ -132,13 +142,15 @@ export function Kanban({ stages, pipeline, filters }: { stages: Stage[]; pipelin
   }
 
   const summaryBy = new Map(summary.data?.map((s) => [s.stage, s]))
+  const byStage = new Map<number, Lead[]>()
+  for (const l of board.data?.results ?? []) byStage.set(l.stage.id, [...(byStage.get(l.stage.id) ?? []), l])
 
   return (
     <>
       <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setActive(null)}>
         <div className="flex h-full gap-4 overflow-x-auto px-4 pb-4 md:px-6">
           {stages.map((s) => (
-            <Column key={s.id} stage={s} summary={summaryBy.get(s.id)} filters={filters} />
+            <Column key={s.id} stage={s} summary={summaryBy.get(s.id)} filters={filters} board={byStage.get(s.id) ?? []} boardPending={board.isPending} />
           ))}
         </div>
         <DragOverlay>{active && <LeadMiniCard lead={active} dragging />}</DragOverlay>

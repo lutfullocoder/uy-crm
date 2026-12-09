@@ -24,7 +24,7 @@ export function DuplicateWarning({ lead }: { lead: Lead }) {
         {others.slice(0, 3).map((l) => (
           <li key={l.id}>
             <Link to={`/leads/${l.id}`} className="underline underline-offset-2 hover:no-underline">
-              {l.contact.full_name || `Lid #${l.id}`}
+              {l.name || `Lid #${l.id}`}
             </Link>{' '}
             · {l.stage.name}
             {l.responsible?.full_name && ` · ${l.responsible.full_name}`}

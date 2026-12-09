@@ -309,6 +309,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/config/scripts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Suhbat skriptlari. O'qish — hamma, o'zgartirish — ROP.
+         *     Lid kartasi uchun: ?for_stage=<etap id> — shu etapniki va umumiylari.
+         */
+        get: operations["config_scripts_list"];
+        put?: never;
+        /**
+         * @description Suhbat skriptlari. O'qish — hamma, o'zgartirish — ROP.
+         *     Lid kartasi uchun: ?for_stage=<etap id> — shu etapniki va umumiylari.
+         */
+        post: operations["config_scripts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/config/scripts/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Suhbat skriptlari. O'qish — hamma, o'zgartirish — ROP.
+         *     Lid kartasi uchun: ?for_stage=<etap id> — shu etapniki va umumiylari.
+         */
+        get: operations["config_scripts_retrieve"];
+        /**
+         * @description Suhbat skriptlari. O'qish — hamma, o'zgartirish — ROP.
+         *     Lid kartasi uchun: ?for_stage=<etap id> — shu etapniki va umumiylari.
+         */
+        put: operations["config_scripts_update"];
+        post?: never;
+        /**
+         * @description Suhbat skriptlari. O'qish — hamma, o'zgartirish — ROP.
+         *     Lid kartasi uchun: ?for_stage=<etap id> — shu etapniki va umumiylari.
+         */
+        delete: operations["config_scripts_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Suhbat skriptlari. O'qish — hamma, o'zgartirish — ROP.
+         *     Lid kartasi uchun: ?for_stage=<etap id> — shu etapniki va umumiylari.
+         */
+        patch: operations["config_scripts_partial_update"];
+        trace?: never;
+    };
+    "/api/config/scripts/reorder/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Suhbat skriptlari. O'qish — hamma, o'zgartirish — ROP.
+         *     Lid kartasi uchun: ?for_stage=<etap id> — shu etapniki va umumiylari.
+         */
+        post: operations["config_scripts_reorder_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/config/settings/": {
         parameters: {
             query?: never;
@@ -317,7 +393,7 @@ export interface paths {
             cookie?: never;
         };
         /** @description GET/PATCH /config/settings/ — umumiy sozlamalar (o'zgartirish — ROP). */
-        get: operations["config_settings_list"];
+        get: operations["config_settings_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -439,16 +515,14 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * @description Umumiy qoidalar: o'qish — hamma, o'zgartirish — ROP.
-         *     DELETE haqiqiy o'chirmaydi, `is_active=False` qiladi. O'chirilganlarni faqat ROP
-         *     `?include_inactive=1` bilan ko'radi va PATCH {"is_active": true} bilan tiklaydi.
+         * @description Teg yaratish — hamma xodim (lid kartasidagi "+ teg"); tahrirlash va o'chirish — ROP.
+         *     Shu nomli faol teg bo'lsa yangisi yaratilmaydi, borligi qaytadi (200).
          */
         get: operations["config_tags_list"];
         put?: never;
         /**
-         * @description Umumiy qoidalar: o'qish — hamma, o'zgartirish — ROP.
-         *     DELETE haqiqiy o'chirmaydi, `is_active=False` qiladi. O'chirilganlarni faqat ROP
-         *     `?include_inactive=1` bilan ko'radi va PATCH {"is_active": true} bilan tiklaydi.
+         * @description Teg yaratish — hamma xodim (lid kartasidagi "+ teg"); tahrirlash va o'chirish — ROP.
+         *     Shu nomli faol teg bo'lsa yangisi yaratilmaydi, borligi qaytadi (200).
          */
         post: operations["config_tags_create"];
         delete?: never;
@@ -465,30 +539,26 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * @description Umumiy qoidalar: o'qish — hamma, o'zgartirish — ROP.
-         *     DELETE haqiqiy o'chirmaydi, `is_active=False` qiladi. O'chirilganlarni faqat ROP
-         *     `?include_inactive=1` bilan ko'radi va PATCH {"is_active": true} bilan tiklaydi.
+         * @description Teg yaratish — hamma xodim (lid kartasidagi "+ teg"); tahrirlash va o'chirish — ROP.
+         *     Shu nomli faol teg bo'lsa yangisi yaratilmaydi, borligi qaytadi (200).
          */
         get: operations["config_tags_retrieve"];
         /**
-         * @description Umumiy qoidalar: o'qish — hamma, o'zgartirish — ROP.
-         *     DELETE haqiqiy o'chirmaydi, `is_active=False` qiladi. O'chirilganlarni faqat ROP
-         *     `?include_inactive=1` bilan ko'radi va PATCH {"is_active": true} bilan tiklaydi.
+         * @description Teg yaratish — hamma xodim (lid kartasidagi "+ teg"); tahrirlash va o'chirish — ROP.
+         *     Shu nomli faol teg bo'lsa yangisi yaratilmaydi, borligi qaytadi (200).
          */
         put: operations["config_tags_update"];
         post?: never;
         /**
-         * @description Umumiy qoidalar: o'qish — hamma, o'zgartirish — ROP.
-         *     DELETE haqiqiy o'chirmaydi, `is_active=False` qiladi. O'chirilganlarni faqat ROP
-         *     `?include_inactive=1` bilan ko'radi va PATCH {"is_active": true} bilan tiklaydi.
+         * @description Teg yaratish — hamma xodim (lid kartasidagi "+ teg"); tahrirlash va o'chirish — ROP.
+         *     Shu nomli faol teg bo'lsa yangisi yaratilmaydi, borligi qaytadi (200).
          */
         delete: operations["config_tags_destroy"];
         options?: never;
         head?: never;
         /**
-         * @description Umumiy qoidalar: o'qish — hamma, o'zgartirish — ROP.
-         *     DELETE haqiqiy o'chirmaydi, `is_active=False` qiladi. O'chirilganlarni faqat ROP
-         *     `?include_inactive=1` bilan ko'radi va PATCH {"is_active": true} bilan tiklaydi.
+         * @description Teg yaratish — hamma xodim (lid kartasidagi "+ teg"); tahrirlash va o'chirish — ROP.
+         *     Shu nomli faol teg bo'lsa yangisi yaratilmaydi, borligi qaytadi (200).
          */
         patch: operations["config_tags_partial_update"];
         trace?: never;
@@ -503,9 +573,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * @description Umumiy qoidalar: o'qish — hamma, o'zgartirish — ROP.
-         *     DELETE haqiqiy o'chirmaydi, `is_active=False` qiladi. O'chirilganlarni faqat ROP
-         *     `?include_inactive=1` bilan ko'radi va PATCH {"is_active": true} bilan tiklaydi.
+         * @description Teg yaratish — hamma xodim (lid kartasidagi "+ teg"); tahrirlash va o'chirish — ROP.
+         *     Shu nomli faol teg bo'lsa yangisi yaratilmaydi, borligi qaytadi (200).
          */
         post: operations["config_tags_reorder_create"];
         delete?: never;
@@ -687,6 +756,23 @@ export interface paths {
         patch: operations["contract_templates_partial_update"];
         trace?: never;
     };
+    "/api/contract-templates/{id}/file/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Yuklangan shablonni qayta yuklab olish (tahrirlash uchun). */
+        get: operations["contract_templates_file_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/contract-templates/default/": {
         parameters: {
             query?: never;
@@ -757,6 +843,27 @@ export interface paths {
         head?: never;
         /** @description Shartnomalar. Lid kartasi uchun: ?lead=<id>. Operator faqat ko'radi. */
         patch: operations["contracts_partial_update"];
+        trace?: never;
+    };
+    "/api/contracts/{id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Shartnomani bekor qilish = sotuvni bekor qilish (TZ: ROP tasdiqlaydi).
+         *     Ofis menejeri so'rov yuboradi (`cancel_requested`), ROP so'rasa yoki tasdiqlasa —
+         *     sotuv va shartnoma birga bekor bo'ladi. Loyiha holatidagini DELETE bilan o'chiring.
+         */
+        post: operations["contracts_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/contracts/{id}/document/": {
@@ -1276,6 +1383,26 @@ export interface paths {
         };
         /** @description Kanban ustunlari tepasidagi son va summa. Filtrlar ham ta'sir qiladi. */
         get: operations["leads_summary_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/tag-counts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Filtr panelidagi har teg yonidagi son: joriy filtrlar va xodim doirasidagi lidlar.
+         *     Lidi yo'q faol teglar ham 0 bilan qaytadi.
+         */
+        get: operations["leads_tag_counts_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2177,7 +2304,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Menyudagi qizil belgilar uchun: o'zimning vazifalarim soni + vazifasiz ochiq lidlarim. */
+        /**
+         * @description Menyudagi qizil belgilar va vazifalar sahifasi uchun. Sukut — o'zimniki;
+         *     ROP ?responsible=all|<id> bilan ro'yxatdagi tanlov bilan bir xil sonlarni oladi.
+         */
         get: operations["tasks_counts_retrieve"];
         put?: never;
         post?: never;
@@ -2654,6 +2784,9 @@ export interface components {
             user?: number;
             tag?: number;
         };
+        BulkResult: {
+            updated: number;
+        };
         Call: {
             readonly id: number;
             /** Yo'nalish */
@@ -2717,6 +2850,25 @@ export interface components {
         CancelRequest: {
             reason: string;
         };
+        ChessDeal: {
+            type: components["schemas"]["ChessDealTypeEnum"];
+            id: number;
+            /** @description false — boshqa xodimning mijozi, ism ko'rsatilmaydi */
+            can_open: boolean;
+            lead_id: number | null;
+            contact_name: string;
+            /**
+             * Format: date-time
+             * @description Faqat bron uchun
+             */
+            expires_at: string | null;
+        };
+        /**
+         * @description * `booking` - booking
+         *     * `sale` - sale
+         * @enum {string}
+         */
+        ChessDealTypeEnum: "booking" | "sale";
         ChessFloor: {
             floor: number;
             units: components["schemas"]["ChessUnit"][];
@@ -2735,6 +2887,8 @@ export interface components {
             status: string;
             /** @description Filtrga mos keladimi (mos kelmaganini xira ko'rsating) */
             matches: boolean;
+            /** @description Faol bron yoki sotuv (bo'lmasa null) */
+            deal: components["schemas"]["ChessDeal"] | null;
         };
         Chessboard: {
             building: components["schemas"]["Building"];
@@ -2850,7 +3004,11 @@ export interface components {
             /** Izoh */
             note?: string;
             readonly apartment: string;
+            /** @description Mijozning asosiy telefoni */
+            readonly client_phone: string;
             readonly has_document: boolean;
+            /** @description Sotuvni bekor qilish so'ralgan, ROP tasdig'i kutilmoqda */
+            readonly cancel_requested: boolean;
             /** Format: date-time */
             readonly document_generated_at: string | null;
             /** Format: date-time */
@@ -2861,15 +3019,21 @@ export interface components {
             readonly cancelled_at: string | null;
             /** Bekor qilish sababi */
             readonly cancel_reason: string;
-            readonly totals: {
-                [key: string]: unknown;
-            };
+            readonly totals: components["schemas"]["Totals"];
             readonly schedule: components["schemas"]["ScheduleItem"][];
             /**
              * Yaratilgan
              * Format: date-time
              */
             readonly created_at: string;
+        };
+        ContractCancelRequest: {
+            reason: string;
+            /**
+             * Format: decimal
+             * @description Mijozga qaytariladigan summa
+             */
+            refund_amount?: string | null;
         };
         ContractCreateRequest: {
             sale: number;
@@ -2957,6 +3121,8 @@ export interface components {
             readonly id: number;
             /** Nomi */
             name: string;
+            /** @description Yuklab olish: GET /contract-templates/{id}/file/ */
+            readonly file_name: string;
             /**
              * Loyiha
              * @description Bo'sh — hamma loyihalar uchun
@@ -3135,6 +3301,53 @@ export interface components {
             /** Podyezd */
             number: number;
         };
+        Event: {
+            readonly id: number;
+            kind: components["schemas"]["EventKindEnum"];
+            readonly kind_display: string;
+            readonly actor: components["schemas"]["UserRef"];
+            data?: unknown;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `lead_created` - Lid yaratildi
+         *     * `lead_returned` - Raqam qayta tushdi
+         *     * `stage_changed` - Etap o'zgardi
+         *     * `responsible_changed` - Mas'ul almashdi
+         *     * `office_manager_changed` - Ofis menejeri belgilandi
+         *     * `field_changed` - Maydon o'zgardi
+         *     * `tag_added` - Teg qo'shildi
+         *     * `tag_removed` - Teg olib tashlandi
+         *     * `task_created` - Vazifa qo'yildi
+         *     * `task_completed` - Vazifa bajarildi
+         *     * `note_added` - Izoh yozildi
+         *     * `meeting_scheduled` - Uchrashuv belgilandi
+         *     * `meeting_rescheduled` - Uchrashuv vaqti ko'chirildi
+         *     * `meeting_arrived` - Mijoz keldi
+         *     * `meeting_no_show` - Mijoz kelmadi
+         *     * `meeting_cancelled` - Uchrashuv bekor qilindi
+         *     * `booking_created` - Bron qilindi
+         *     * `booking_extended` - Bron uzaytirildi
+         *     * `booking_expired` - Bron muddati tugadi
+         *     * `booking_cancelled` - Bron bekor qilindi
+         *     * `sale_created` - Sotildi
+         *     * `sale_cancelled` - Sotuv bekor qilindi
+         *     * `cancel_requested` - Bekor qilish so'raldi
+         *     * `cancel_rejected` - Bekor qilish rad etildi
+         *     * `form_submitted` - Forma to'ldirildi
+         *     * `contract_created` - Shartnoma tuzildi
+         *     * `contract_signed` - Shartnoma imzolandi
+         *     * `contract_completed` - Shartnoma yakunlandi
+         *     * `contract_cancelled` - Shartnoma bekor qilindi
+         *     * `payment_added` - To'lov kiritildi
+         *     * `payment_approved` - To'lov tasdiqlandi
+         *     * `payment_rejected` - To'lov rad etildi
+         *     * `call` - Qo'ng'iroq
+         *     * `message` - Xabar
+         * @enum {string}
+         */
+        EventKindEnum: "lead_created" | "lead_returned" | "stage_changed" | "responsible_changed" | "office_manager_changed" | "field_changed" | "tag_added" | "tag_removed" | "task_created" | "task_completed" | "note_added" | "meeting_scheduled" | "meeting_rescheduled" | "meeting_arrived" | "meeting_no_show" | "meeting_cancelled" | "booking_created" | "booking_extended" | "booking_expired" | "booking_cancelled" | "sale_created" | "sale_cancelled" | "cancel_requested" | "cancel_rejected" | "form_submitted" | "contract_created" | "contract_signed" | "contract_completed" | "contract_cancelled" | "payment_added" | "payment_approved" | "payment_rejected" | "call" | "message";
         ExtendRequest: {
             days: number;
         };
@@ -3144,14 +3357,21 @@ export interface components {
             /** Format: date-time */
             next_before: string | null;
         };
+        FeedData: components["schemas"]["Event"] | components["schemas"]["Note"] | components["schemas"]["Task"];
         FeedItem: {
-            type: components["schemas"]["TypeEnum"];
+            type: components["schemas"]["FeedItemTypeEnum"];
             /** Format: date-time */
             at: string;
-            data: {
-                [key: string]: unknown;
-            };
+            /** @description type ga qarab: event → Event, note → Note, task → Task */
+            readonly data: components["schemas"]["FeedData"];
         };
+        /**
+         * @description * `event` - event
+         *     * `note` - note
+         *     * `task` - task
+         * @enum {string}
+         */
+        FeedItemTypeEnum: "event" | "note" | "task";
         /**
          * @description * `text` - Matn
          *     * `number` - Son
@@ -3253,6 +3473,8 @@ export interface components {
         };
         Lead: {
             readonly id: number;
+            /** @description Mijoz ismi (contact.full_name). PATCH/move dagi `name` shuni o'zgartiradi */
+            readonly name: string;
             readonly contact: components["schemas"]["Contact"];
             /** Voronka */
             pipeline: number;
@@ -3260,8 +3482,13 @@ export interface components {
             readonly state: components["schemas"]["StateEnum"];
             /** @description false — 'vazifasiz lid' qizil belgisi */
             readonly has_open_task: boolean;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Eng yaqin ochiq vazifa muddati (o'tgani ham)
+             */
             readonly next_task_due: string | null;
+            /** @description Muddati hali kelmagan ochiq vazifa bor — etapning 'vazifa' sharti bajarilgan */
+            readonly has_future_task: boolean;
             readonly responsible: components["schemas"]["UserRef"];
             readonly office_manager: components["schemas"]["UserRef"];
             readonly source: components["schemas"]["Ref"];
@@ -3359,6 +3586,7 @@ export interface components {
         };
         /** @description Faqat yuborilgan maydonlar o'zgaradi. Etap bu yerda emas — POST /leads/{id}/move/. */
         LeadMoveRequest: {
+            /** @description Mijoz ismi (contact.full_name) */
             name?: string;
             /** Format: decimal */
             amount?: string | null;
@@ -3405,6 +3633,11 @@ export interface components {
         LoginRequest: {
             username: string;
             password: string;
+        };
+        LoginResponse: {
+            access: string;
+            refresh: string;
+            user: components["schemas"]["User"];
         };
         LossesBlock: {
             total: number;
@@ -3708,21 +3941,6 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Call"][];
         };
-        PaginatedCompanySettingsList: {
-            /** @example 123 */
-            count: number;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=4
-             */
-            next?: string | null;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=2
-             */
-            previous?: string | null;
-            results: components["schemas"]["CompanySettings"][];
-        };
         PaginatedContactList: {
             /** @example 123 */
             count: number;
@@ -3767,21 +3985,6 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["ContractTemplate"][];
-        };
-        PaginatedInstallmentList: {
-            /** @example 123 */
-            count: number;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=4
-             */
-            next?: string | null;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=2
-             */
-            previous?: string | null;
-            results: components["schemas"]["Installment"][];
         };
         PaginatedLeadList: {
             /** @example 123 */
@@ -3873,21 +4076,6 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Payment"][];
         };
-        PaginatedPlaceholderList: {
-            /** @example 123 */
-            count: number;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=4
-             */
-            next?: string | null;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=2
-             */
-            previous?: string | null;
-            results: components["schemas"]["Placeholder"][];
-        };
         PaginatedSaleList: {
             /** @example 123 */
             count: number;
@@ -3932,21 +4120,6 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["StageHistory"][];
-        };
-        PaginatedStageSummaryList: {
-            /** @example 123 */
-            count: number;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=4
-             */
-            next?: string | null;
-            /**
-             * Format: uri
-             * @example http://api.example.org/accounts/?page=2
-             */
-            previous?: string | null;
-            results: components["schemas"]["StageSummary"][];
         };
         PaginatedTaskList: {
             /** @example 123 */
@@ -4202,6 +4375,7 @@ export interface components {
         };
         /** @description Faqat yuborilgan maydonlar o'zgaradi. Etap bu yerda emas — POST /leads/{id}/move/. */
         PatchedLeadUpdateRequest: {
+            /** @description Mijoz ismi (contact.full_name) */
             name?: string;
             /** Format: decimal */
             amount?: string | null;
@@ -4282,6 +4456,18 @@ export interface components {
             revenue?: string;
             /** Valyuta */
             currency?: components["schemas"]["CurrencyEnum"];
+        };
+        PatchedScriptRequest: {
+            /** Nomi */
+            title?: string;
+            /** Matn */
+            body?: string;
+            /** Etap */
+            stage?: number | null;
+            /** Tartib */
+            order?: number;
+            /** Faol */
+            is_active?: boolean;
         };
         PatchedStageRequest: {
             /** Voronka */
@@ -4799,6 +4985,31 @@ export interface components {
             /** Format: decimal */
             amount: string;
         };
+        Script: {
+            readonly id: number;
+            /** Nomi */
+            title: string;
+            /** Matn */
+            body: string;
+            /** Etap */
+            stage?: number | null;
+            /** Tartib */
+            order?: number;
+            /** Faol */
+            is_active?: boolean;
+        };
+        ScriptRequest: {
+            /** Nomi */
+            title: string;
+            /** Matn */
+            body: string;
+            /** Etap */
+            stage?: number | null;
+            /** Tartib */
+            order?: number;
+            /** Faol */
+            is_active?: boolean;
+        };
         /**
          * @description * `operator` - Operator kartochkasi
          *     * `office` - Ofis kartochkasi
@@ -4815,6 +5026,8 @@ export interface components {
         SourceCount: {
             count: number;
             source: string;
+            /** @description null — manba ko'rsatilmagan */
+            source_id: number | null;
         };
         StaffRow: {
             user: number;
@@ -4947,6 +5160,10 @@ export interface components {
             order?: number;
             /** Faol */
             is_active?: boolean;
+        };
+        TagCount: {
+            tag: number;
+            count: number;
         };
         TagRef: {
             readonly id: number;
@@ -5083,13 +5300,15 @@ export interface components {
         TokenRefreshRequest: {
             refresh: string;
         };
-        /**
-         * @description * `event` - event
-         *     * `note` - note
-         *     * `task` - task
-         * @enum {string}
-         */
-        TypeEnum: "event" | "note" | "task";
+        Totals: {
+            paid: string;
+            pending: string;
+            remaining: string;
+            overdue: string;
+            /** Format: date */
+            next_due_date: string | null;
+            next_due_amount: string | null;
+        };
         /**
          * @description * `available` - Bo'sh
          *     * `booked` - Bron
@@ -5238,12 +5457,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description No response body */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
             };
         };
     };
@@ -5303,6 +5523,8 @@ export interface operations {
                  *     * `checkbox` - Belgi
                  */
                 field_type?: "checkbox" | "date" | "multiselect" | "number" | "select" | "text";
+                /** @description ROP: o'chirilganlarni ham ko'rsatish */
+                include_inactive?: "1" | "true";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A search term. */
@@ -5480,6 +5702,8 @@ export interface operations {
     config_pipelines_list: {
         parameters: {
             query?: {
+                /** @description ROP: o'chirilganlarni ham ko'rsatish */
+                include_inactive?: "1" | "true";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A search term. */
@@ -5652,6 +5876,8 @@ export interface operations {
     config_references_list: {
         parameters: {
             query?: {
+                /** @description ROP: o'chirilganlarni ham ko'rsatish */
+                include_inactive?: "1" | "true";
                 /**
                  * @description * `source` - Manba
                  *     * `objection` - E'tiroz
@@ -5831,15 +6057,15 @@ export interface operations {
             };
         };
     };
-    config_settings_list: {
+    config_scripts_list: {
         parameters: {
             query?: {
+                for_stage?: number;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
-                /** @description A page number within the paginated result set. */
-                page?: number;
                 /** @description A search term. */
                 search?: string;
+                stage?: number;
             };
             header?: never;
             path?: never;
@@ -5852,7 +6078,174 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedCompanySettingsList"];
+                    "application/json": components["schemas"]["Script"][];
+                };
+            };
+        };
+    };
+    config_scripts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScriptRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScriptRequest"];
+                "multipart/form-data": components["schemas"]["ScriptRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Script"];
+                };
+            };
+        };
+    };
+    config_scripts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this skript. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Script"];
+                };
+            };
+        };
+    };
+    config_scripts_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this skript. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScriptRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScriptRequest"];
+                "multipart/form-data": components["schemas"]["ScriptRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Script"];
+                };
+            };
+        };
+    };
+    config_scripts_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this skript. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    config_scripts_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this skript. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedScriptRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedScriptRequest"];
+                "multipart/form-data": components["schemas"]["PatchedScriptRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Script"];
+                };
+            };
+        };
+    };
+    config_scripts_reorder_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReorderRequest"];
+                "multipart/form-data": components["schemas"]["ReorderRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    config_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanySettings"];
                 };
             };
         };
@@ -5885,6 +6278,8 @@ export interface operations {
     config_stages_list: {
         parameters: {
             query?: {
+                /** @description ROP: o'chirilganlarni ham ko'rsatish */
+                include_inactive?: "1" | "true";
                 /**
                  * @description * `open` - Ochiq
                  *     * `won` - Muvaffaqiyatli yopildi
@@ -6092,6 +6487,8 @@ export interface operations {
     config_tags_list: {
         parameters: {
             query?: {
+                /** @description ROP: o'chirilganlarni ham ko'rsatish */
+                include_inactive?: "1" | "true";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A search term. */
@@ -6128,6 +6525,14 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tag"];
+                };
+            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -6264,6 +6669,8 @@ export interface operations {
     config_task_types_list: {
         parameters: {
             query?: {
+                /** @description ROP: o'chirilganlarni ham ko'rsatish */
+                include_inactive?: "1" | "true";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A search term. */
@@ -6440,6 +6847,8 @@ export interface operations {
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
                 /** @description A search term. */
                 search?: string;
             };
@@ -6544,6 +6953,8 @@ export interface operations {
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
                 /** @description A search term. */
                 search?: string;
             };
@@ -6687,6 +7098,28 @@ export interface operations {
             };
         };
     };
+    contract_templates_file_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this shartnoma shabloni. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": string;
+                };
+            };
+        };
+    };
     contract_templates_default_retrieve: {
         parameters: {
             query?: never;
@@ -6708,14 +7141,7 @@ export interface operations {
     };
     contract_templates_placeholders_list: {
         parameters: {
-            query?: {
-                /** @description Which field to use when ordering the results. */
-                ordering?: string;
-                /** @description A page number within the paginated result set. */
-                page?: number;
-                /** @description A search term. */
-                search?: string;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -6727,7 +7153,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedPlaceholderList"];
+                    "application/json": components["schemas"]["Placeholder"][];
                 };
             };
         };
@@ -6742,6 +7168,8 @@ export interface operations {
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
                 /** @description Raqam yoki mijoz */
                 q?: string;
                 sale?: number;
@@ -6895,6 +7323,34 @@ export interface operations {
             };
         };
     };
+    contracts_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this shartnoma. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContractCancelRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ContractCancelRequest"];
+                "multipart/form-data": components["schemas"]["ContractCancelRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Contract"];
+                };
+            };
+        };
+    };
     contracts_document_retrieve: {
         parameters: {
             query?: never;
@@ -7032,6 +7488,8 @@ export interface operations {
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
                 /** @description A search term. */
                 search?: string;
                 user?: number;
@@ -7604,6 +8062,8 @@ export interface operations {
                 /** @description A page number within the paginated result set. */
                 page?: number;
                 page_id?: string;
+                /** @description Number of results to return per page. */
+                page_size?: number;
                 /** @description A search term. */
                 search?: string;
                 /**
@@ -7873,6 +8333,8 @@ export interface operations {
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
                 pipeline?: number;
                 /** @description Ism yoki telefon */
                 q?: string;
@@ -8046,6 +8508,8 @@ export interface operations {
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
                 pipeline?: number;
                 /** @description Ism yoki telefon */
                 q?: string;
@@ -8149,9 +8613,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["BulkResult"];
                 };
             };
         };
@@ -8187,10 +8649,6 @@ export interface operations {
                 loss_reason?: number[];
                 /** @description Ofis menejeri id yoki 'none' */
                 office_manager?: string;
-                /** @description Which field to use when ordering the results. */
-                ordering?: string;
-                /** @description A page number within the paginated result set. */
-                page?: number;
                 pipeline: number;
                 /** @description Ism yoki telefon */
                 q?: string;
@@ -8201,8 +8659,6 @@ export interface operations {
                 quality?: "qualified" | "unqualified";
                 /** @description Operator id yoki 'none' */
                 responsible?: string;
-                /** @description A search term. */
-                search?: string;
                 /** @description Multiple values may be separated by commas. */
                 source?: number[];
                 /** @description Multiple values may be separated by commas. */
@@ -8238,7 +8694,67 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedStageSummaryList"];
+                    "application/json": components["schemas"]["StageSummary"][];
+                };
+            };
+        };
+    };
+    leads_tag_counts_list: {
+        parameters: {
+            query?: {
+                created_from?: string;
+                created_to?: string;
+                is_closed?: boolean;
+                /** @description Multiple values may be separated by commas. */
+                loss_reason?: number[];
+                /** @description Ofis menejeri id yoki 'none' */
+                office_manager?: string;
+                pipeline?: number;
+                /** @description Ism yoki telefon */
+                q?: string;
+                /**
+                 * @description * `qualified` - Sifatli
+                 *     * `unqualified` - Sifatsiz
+                 */
+                quality?: "qualified" | "unqualified";
+                /** @description Operator id yoki 'none' */
+                responsible?: string;
+                /** @description Multiple values may be separated by commas. */
+                source?: number[];
+                /** @description Multiple values may be separated by commas. */
+                stage?: number[];
+                /**
+                 * @description * `new` - Yangi
+                 *     * `in_work` - Ishda
+                 *     * `stale` - Eski
+                 *     * `returned` - Qaytgan
+                 *     * `closed` - Yopilgan
+                 */
+                state?: ("closed" | "in_work" | "new" | "returned" | "stale")[];
+                /** @description Multiple values may be separated by commas. */
+                tag?: number[];
+                /**
+                 * @description Vazifa holati
+                 *
+                 *     * `none` - Vazifasiz
+                 *     * `overdue` - Muddati o'tgan
+                 *     * `today` - Bugungi
+                 *     * `has` - Vazifasi bor
+                 */
+                task_status?: "has" | "none" | "overdue" | "today";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagCount"][];
                 };
             };
         };
@@ -8449,11 +8965,14 @@ export interface operations {
     };
     notes_list: {
         parameters: {
-            query?: {
+            query: {
+                lead: number;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
                 /** @description A search term. */
                 search?: string;
             };
@@ -8576,6 +9095,8 @@ export interface operations {
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
                 /** @description A search term. */
                 search?: string;
             };
@@ -8603,6 +9124,9 @@ export interface operations {
             query?: {
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                unread?: "1";
             };
             header?: never;
             path?: never;
@@ -8728,6 +9252,8 @@ export interface operations {
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
                 /** @description A search term. */
                 search?: string;
                 /**
@@ -8879,6 +9405,8 @@ export interface operations {
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
                 /** @description A search term. */
                 search?: string;
             };
@@ -9027,12 +9555,6 @@ export interface operations {
             query?: {
                 down_payment?: string;
                 months?: string;
-                /** @description Which field to use when ordering the results. */
-                ordering?: string;
-                /** @description A page number within the paginated result set. */
-                page?: number;
-                /** @description A search term. */
-                search?: string;
             };
             header?: never;
             path: {
@@ -9048,7 +9570,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedInstallmentList"];
+                    "application/json": components["schemas"]["Installment"][];
                 };
             };
         };
@@ -9104,12 +9626,19 @@ export interface operations {
     realty_bookings_list: {
         parameters: {
             query?: {
+                apartment?: number;
+                /** @description Bekor qilish tasdig'ini kutayotganlar */
+                cancel_requested?: "1";
+                lead?: number;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
                 /** @description A search term. */
                 search?: string;
+                status?: "active" | "cancelled" | "converted" | "expired";
             };
             header?: never;
             path?: never;
@@ -9796,12 +10325,19 @@ export interface operations {
     realty_sales_list: {
         parameters: {
             query?: {
+                apartment?: number;
+                /** @description Bekor qilish tasdig'ini kutayotganlar */
+                cancel_requested?: "1";
+                lead?: number;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
                 /** @description A search term. */
                 search?: string;
+                status?: "active" | "cancelled" | "converted" | "expired";
             };
             header?: never;
             path?: never;
@@ -9941,12 +10477,19 @@ export interface operations {
     tasks_list: {
         parameters: {
             query?: {
-                /** @description Which field to use when ordering the results. */
-                ordering?: string;
+                bucket?: "done" | "later" | "open" | "overdue" | "today" | "tomorrow";
+                /** @description due_at >= (kalendar) */
+                due_from?: string;
+                /** @description due_at < (kalendar) */
+                due_to?: string;
+                /** @description Lid vazifalari (responsible e'tiborsiz qoladi) */
+                lead?: number;
                 /** @description A page number within the paginated result set. */
                 page?: number;
-                /** @description A search term. */
-                search?: string;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description ROP uchun: 'all' yoki xodim id. Boshqalar uchun e'tiborsiz — doim o'zimniki */
+                responsible?: string;
             };
             header?: never;
             path?: never;
@@ -10069,7 +10612,10 @@ export interface operations {
     };
     tasks_counts_retrieve: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description ROP uchun: 'all' yoki xodim id. Boshqalar uchun e'tiborsiz — doim o'zimniki */
+                responsible?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -10093,6 +10639,8 @@ export interface operations {
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
                 /** @description A search term. */
                 search?: string;
             };
@@ -10251,6 +10799,8 @@ export interface operations {
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
                 phone?: string;
                 /** @description A search term. */
                 search?: string;
@@ -10376,6 +10926,8 @@ export interface operations {
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
                 /**
                  * @description * `operator` - Operator
                  *     * `office_manager` - Ofis menejeri

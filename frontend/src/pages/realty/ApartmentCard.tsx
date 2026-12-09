@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { api, apiBlob } from '../../api/client'
 import { useApartment, useBookings, useSales } from '../../api/deals'
-import type { Apartment, ChessUnit } from '../../api/types'
+import type { Apartment, ChessDeal, ChessUnit } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
 import { DealActions } from '../../components/DealActions'
 import { DealDialog } from '../../components/DealDialog'
@@ -96,6 +96,24 @@ function RopEdit({ apt }: { apt: Apartment }) {
   )
 }
 
+/** Katakdagi bron/sotuv qisqacha. `can_open=false` bo'lsa mijoz ismi ko'rsatilmaydi (begona lid). */
+function DealInfo({ deal }: { deal: ChessDeal }) {
+  const booked = deal.type === 'booking'
+  return (
+    <div className={`rounded-lg border p-2 text-sm ${booked ? 'border-warning/40 bg-warning/15' : 'border-danger/40 bg-danger/15'}`}>
+      {booked ? 'Bron' : 'Sotilgan'}:{' '}
+      {deal.can_open && deal.lead_id ? (
+        <Link to={`/leads/${deal.lead_id}`} className="font-medium text-primary-text hover:underline">
+          {deal.contact_name || `Lid #${deal.lead_id}`}
+        </Link>
+      ) : (
+        <span className="text-muted">boshqa xodimning mijozi</span>
+      )}
+      {deal.expires_at && <div className="text-xs text-muted">Bron tugaydi: {dateTime(deal.expires_at)}</div>}
+    </div>
+  )
+}
+
 export function ApartmentCard({ unit, onClose }: { unit: ChessUnit; onClose: () => void }) {
   const { hasRole } = useAuth()
   const canSell = hasRole('rop', 'office_manager')
@@ -105,6 +123,8 @@ export function ApartmentCard({ unit, onClose }: { unit: ChessUnit; onClose: () 
   const [deal, setDeal] = useState<'bookings' | 'sales' | null>(null)
   const a = apt.data
   const status = a?.status ?? unit.status
+  // Begona lid: ism va bron/sotuv tafsilotlari ko'rsatilmaydi.
+  const hidden = unit.deal?.can_open === false
 
   return (
     <>
@@ -149,7 +169,8 @@ export function ApartmentCard({ unit, onClose }: { unit: ChessUnit; onClose: () 
               )}
             </dl>
 
-            {bookings.data?.map((b) => (
+            {unit.deal && (!unit.deal.can_open || (!bookings.data?.length && !sales.data?.length)) && <DealInfo deal={unit.deal} />}
+            {!hidden && bookings.data?.map((b) => (
               <div key={b.id} className="rounded-lg border border-warning/40 bg-warning/15 p-2 text-sm">
                 <div>
                   Bron: <Link to={`/leads/${b.lead}`} className="font-medium text-primary-text hover:underline">{b.lead_name || `Lid #${b.lead}`}</Link>
@@ -158,7 +179,7 @@ export function ApartmentCard({ unit, onClose }: { unit: ChessUnit; onClose: () 
                 <DealActions kind="bookings" deal={b} />
               </div>
             ))}
-            {sales.data?.map((s) => (
+            {!hidden && sales.data?.map((s) => (
               <div key={s.id} className="rounded-lg border border-danger/40 bg-danger/15 p-2 text-sm">
                 <div>
                   Sotilgan: <Link to={`/leads/${s.lead}`} className="font-medium text-primary-text hover:underline">{s.lead_name || `Lid #${s.lead}`}</Link>

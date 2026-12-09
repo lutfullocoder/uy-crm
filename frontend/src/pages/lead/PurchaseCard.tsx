@@ -1,7 +1,7 @@
 import { FilePlus2, ShoppingBag } from 'lucide-react'
 import { useState } from 'react'
 import { listOf } from '../../api/client'
-import { totalsOf, useContracts } from '../../api/contracts'
+import { useContracts } from '../../api/contracts'
 import { useSales } from '../../api/deals'
 import type { Sale } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
@@ -31,7 +31,7 @@ export function PurchaseCard({ leadId, empty = false }: { leadId: number; empty?
       </h3>
       <div className="space-y-2">
         {list.map((c) => {
-          const t = totalsOf(c)
+          const t = c.totals
           return (
             <button key={c.id} className="block w-full rounded-lg border border-line p-2 text-left text-sm hover:bg-panel-2" onClick={() => setOpen(c.id)}>
               <div className="flex items-center justify-between gap-2">

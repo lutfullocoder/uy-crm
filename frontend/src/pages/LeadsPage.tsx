@@ -88,7 +88,7 @@ export function LeadsPage() {
       </div>
       {showFilters && (
         <div className="px-4 md:px-6">
-          <FiltersPanel filters={filters} stages={stages} showStage={view === 'list'} update={update} />
+          <FiltersPanel filters={filters} stages={stages} showStage={view === 'list'} pipeline={pipeline?.id} update={update} />
         </div>
       )}
       <div className="min-h-0 flex-1">

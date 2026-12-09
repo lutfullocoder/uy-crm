@@ -1,11 +1,13 @@
 import { X } from 'lucide-react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { api } from '../../api/client'
 import { useConfigList } from '../../api/config'
 import { useUpdateLead } from '../../api/queries'
 import type { Lead, Tag } from '../../api/types'
 import { ErrorBox } from '../../components/ui'
 
-/** Teglar: "+ teg" — Enter qo'shadi (mavjud teglardan), × — olib tashlaydi. */
+/** Teglar: "+ teg" — Enter qo'shadi (yangi nom bo'lsa teg yaratiladi), × — olib tashlaydi. */
 export function TagEditor({ lead }: { lead: Lead }) {
   const all = useConfigList<Tag>('/config/tags/')
   const update = useUpdateLead(lead.id)
@@ -14,11 +16,20 @@ export function TagEditor({ lead }: { lead: Lead }) {
   const ids = lead.tags.map((t) => t.id)
   const free = (all.data ?? []).filter((t) => !ids.includes(t.id) && t.is_active !== false)
   const save = (next: number[]) => update.mutate({ tags: next })
+  const qc = useQueryClient()
+  // Hamma xodimga ochiq: nom bir xil bo'lsa backend mavjud tegni qaytaradi.
+  const create = useMutation({
+    mutationFn: (name: string) => api<Tag>('/config/tags/', { method: 'POST', body: { name } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['config'] }),
+  })
 
-  function add() {
-    const name = text.trim().toLowerCase()
-    const tag = free.find((t) => t.name.toLowerCase() === name) ?? free.find((t) => t.name.toLowerCase().includes(name))
-    if (!name || !tag) return
+  async function add() {
+    const name = text.trim()
+    if (!name) return
+    const lower = name.toLowerCase()
+    if (lead.tags.some((t) => t.name.toLowerCase() === lower)) return setText('')
+    const tag = free.find((t) => t.name.toLowerCase() === lower) ?? (await create.mutateAsync(name).catch(() => null))
+    if (!tag || ids.includes(tag.id)) return
     save([...ids, tag.id])
     setText('')
   }
@@ -47,6 +58,7 @@ export function TagEditor({ lead }: { lead: Lead }) {
               list={`tags-${lead.id}`}
               autoFocus
               placeholder="Teg nomi"
+              disabled={create.isPending}
               aria-label="Teg qo'shish"
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -68,7 +80,7 @@ export function TagEditor({ lead }: { lead: Lead }) {
           </button>
         )}
       </div>
-      {update.isError && <div className="mt-1"><ErrorBox error={update.error} /></div>}
+      {(update.isError || create.isError) && <div className="mt-1"><ErrorBox error={update.error ?? create.error} /></div>}
     </div>
   )
 }

@@ -66,21 +66,15 @@ function useBadges(isRop: boolean): Record<BadgeKey, number> {
     queryFn: () => api<Paginated<unknown>>('/leads/', { query: { state: 'new' } }),
     ...opts,
   })
-  const tasks = useTaskCounts()
-  // ROP uchun — hamma xodimlarning muddati o'tgan vazifalari (counts faqat shaxsiy, BACKEND_TODO 4).
-  const allOverdue = useQuery({
-    queryKey: ['tasks', 'badge-overdue-all'],
-    queryFn: () => api<Paginated<unknown>>('/tasks/', { query: { bucket: 'overdue', responsible: 'all' } }),
-    enabled: isRop,
-    ...opts,
-  })
+  // ROP — hamma xodimlarning muddati o'tgan vazifalari, boshqalar — o'ziniki.
+  const tasks = useTaskCounts(isRop ? 'all' : undefined, opts.refetchInterval)
   const payments = useQuery({
     queryKey: ['payments', 'badge-pending'],
     queryFn: () => api<Paginated<unknown>>('/payments/', { query: { status: 'pending' } }),
     enabled: isRop,
     ...opts,
   })
-  return { leads: countOf(leads.data), tasks: isRop ? countOf(allOverdue.data) : (tasks.data?.overdue ?? 0), payments: countOf(payments.data) }
+  return { leads: countOf(leads.data), tasks: tasks.data?.overdue ?? 0, payments: countOf(payments.data) }
 }
 
 const BADGE_LABEL: Record<BadgeKey, string> = { leads: 'yangi', tasks: "muddati o'tgan", payments: 'tasdiq kutmoqda' }

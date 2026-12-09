@@ -2,7 +2,7 @@ import { Target } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { buildQuery } from '../api/client'
-import { useDashboard, useDashboardStaff, useProjects, useSources, useUsers, type DashboardParams } from '../api/queries'
+import { useDashboard, useDashboardStaff, useProjects, useUsers, type DashboardParams } from '../api/queries'
 import type { DashboardPeriod, User } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { Empty, ErrorBox, PageHeader, PageLoader } from '../components/ui'
@@ -101,7 +101,6 @@ export function DashboardPage() {
   const staff = useDashboardStaff(params, isRop)
   const users = useUsers(isRop)
   const projects = useProjects()
-  const sources = useSources()
 
   function set(patch: Record<string, string | undefined>) {
     const next = new URLSearchParams(sp)
@@ -270,10 +269,11 @@ export function DashboardPage() {
               </div>
               <Bars
                 title="Manbalar"
-                rows={data.leads.by_source.map((r) => {
-                  const src = sources.data?.find((s) => s.name === r.source)
-                  return { label: r.source || 'Manbasiz', count: r.count, to: src ? leads({ source: [src.id] }) : undefined }
-                })}
+                rows={data.leads.by_source.map((r) => ({
+                  label: r.source || 'Manbasiz',
+                  count: r.count,
+                  to: r.source_id != null ? leads({ source: [r.source_id] }) : undefined,
+                }))}
               />
             </div>
           </div>

@@ -12,7 +12,7 @@ function show(v: unknown): string {
 }
 
 function EventRow({ e }: { e: LeadEvent }) {
-  const d = e.data ?? {}
+  const d = (e.data ?? {}) as Record<string, unknown>
   const change = 'old' in d || 'new' in d ? `${show(d.old)} → ${show(d.new)}` : ''
   const extra = typeof d.field === 'string' ? `${d.field}: ` : ''
   const call =
@@ -96,9 +96,9 @@ function TaskRow({ t }: { t: Task }) {
 }
 
 function Item({ item }: { item: FeedItem }) {
-  if (item.type === 'note') return <NoteRow n={item.data as unknown as Note} />
-  if (item.type === 'task') return <TaskRow t={item.data as unknown as Task} />
-  return <EventRow e={item.data as unknown as LeadEvent} />
+  if (item.type === 'note') return <NoteRow n={item.data as Note} />
+  if (item.type === 'task') return <TaskRow t={item.data as Task} />
+  return <EventRow e={item.data as LeadEvent} />
 }
 
 export function Feed({ leadId }: { leadId: number }) {
