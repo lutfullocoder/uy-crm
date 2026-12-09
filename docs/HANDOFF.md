@@ -40,15 +40,16 @@ Batafsil qoidalar va endpointlar: [backend/README.md](../backend/README.md).
 
 **Frontend — birinchi to'liq versiya.** React 19 + Vite + TanStack Query + Tailwind v4.
 Sahifalar: Dashboard, Lidlar (kanban + ro'yxat), Lid kartasi, Mijozlar, Vazifalar, Kalendar, Uylar (shaxmatka),
-Shartnomalar, To'lovlar, Hisobotlar (hozircha xodimlar reytingi), Chat (bo'sh holat), Sozlamalar (ROP). Ikki dizayn tekshiruvidan o'tgan
+Shartnomalar, To'lovlar, Hisobotlar (6 ta hisobot + Excel), Chat (bo'sh holat), Sozlamalar (ROP). Ikki dizayn tekshiruvidan o'tgan
 ([DESIGN.md](../frontend/DESIGN.md), [DESIGN_REVIEW.md](../frontend/DESIGN_REVIEW.md)).
 Batafsil: [frontend/README.md](../frontend/README.md).
 
 ## 3. Hozir jarayonda bo'lgan ish
 
-- **Hisobotlar moduli:** backend tayyor (`apps/reports`, 14 test; dashboard raqamlari bilan mosligi testda).
-  Frontend "Hisobotlar" sahifasi hali eski (faqat xodimlar reytingi) — yangi `reports/*` API'ga ulash va
-  sozlamalarga "Reklama xarajati" bo'limini qo'shish kerak. PDF eksport — keyin (kirill shrifti kerak).
+- **Hisobotlar moduli tayyor:** backend `apps/reports` (14 test; dashboard raqamlari bilan mosligi testda) va
+  frontend "Hisobotlar" sahifasi — 6 tab (Marketing, KPI, Moliya, Yo'qotishlar, Mijoz portreti, Prognoz), Excel
+  tugmasi, Marketing tabida "Reklama xarajati" oynasi. ROP sifatida demo ma'lumotda brauzerda ko'rilgan.
+  Qolgani: PDF eksport (kirill harfli ismlar uchun TTF shrift kerak); dizayn tekshiruvi (`ui-ux-designer`) o'tmagan.
 
 - Frontend backendning so'nggi API'siga o'tkazildi (commit `36b4d79`): shartnomani bekor qilish, skriptlar,
   teglar soni, kartadan teg yaratish, shaxmatka popup'ida bron/sotuv. Lint va build toza.
@@ -102,7 +103,7 @@ Qachon qaysi biri — [../PLAN.md](../PLAN.md) §4.
 ## 7. Keyingi qadam
 
 1. 3-bo'limdagi sinalmagan oqimlarni brauzerda tekshirish.
-2. **Hisobotlar moduli frontendi** (backend tayyor) va PDF eksport.
+2. Hisobotlar: PDF eksport va `ui-ux-designer` tekshiruvi.
 3. Productionga tayyorlash — [DEPLOYMENT.md](DEPLOYMENT.md).
 
 To'liq reja: [ROADMAP.md](ROADMAP.md). Ochiq savollar: [DECISIONS.md](DECISIONS.md) oxirida.

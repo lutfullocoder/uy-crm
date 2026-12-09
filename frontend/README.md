@@ -37,12 +37,12 @@ shu buyruqni ishga tushiring va `npm run lint` bilan tekshiring.
 src/
   api/        client.ts (fetch + JWT + 401 da refresh, fayl yuklab olish), queries.ts (lidlar, dashboard),
               deals.ts (qo'ng'iroq, bron/sotuv, uchrashuv), notifications.ts, config.ts (sozlamalar),
-              contracts.ts (shartnoma, to'lov, shablon), schema.d.ts (generatsiya), types.ts
+              contracts.ts (shartnoma, to'lov, shablon), reports.ts (hisobotlar, reklama xarajati), schema.d.ts (generatsiya), types.ts
   auth/       AuthContext — login/logout, joriy foydalanuvchi va rol
   components/ Layout (menyu, qo'ng'iroqcha), MoveDialog, DealDialog, MeetingDialog, contracts/, ui
   lib/        format (pul, sana, telefon), stageRules (etap talablari)
   pages/      Dashboard, Lidlar (kanban + ro'yxat), Lid kartasi, Vazifalar, Kalendar, Uylar (shaxmatka),
-              Shartnomalar, To'lovlar, Sozlamalar (faqat ROP)
+              Shartnomalar, To'lovlar, Hisobotlar (faqat ROP; tablari pages/reports/), Sozlamalar (faqat ROP)
 ```
 
 Telefonda pastki menyuda 6 ta bo'lim bor; To'lovlar va Sozlamalar faqat kompyuter menyusida
@@ -59,7 +59,8 @@ Lid kartochkasi `.lead-scope` ichida har doim to'q. Shrift — Inter (`@fontsour
 
 `/api/auth/me/` dagi `role`: `operator`, `office_manager`, `rop`. Sozlamalar menyusi va sahifasi faqat ROP uchun;
 ROP'ga qo'shimcha: mas'ulni almashtirish, mas'ul bo'yicha filtr, "barcha xodimlar" vazifalari, dashboarddagi xodimlar jadvali,
-rejalar, ish jadvali va dam olish kunlari, Excel import, to'lovlarni tasdiqlash/rad etish, bron bekor qilish so'rovini tasdiqlash.
+rejalar, hisobotlar (marketing, KPI, moliya, yo'qotishlar, mijoz portreti, prognoz) va Excel eksport, reklama xarajati,
+ish jadvali va dam olish kunlari, Excel import, to'lovlarni tasdiqlash/rad etish, bron bekor qilish so'rovini tasdiqlash.
 Bron, sotuv, shartnoma va to'lovni ofis menejeri yoki ROP kiritadi; operator faqat ko'radi.
 Ma'lumot doirasini (kim qaysi lidni ko'radi) backend cheklaydi.
 

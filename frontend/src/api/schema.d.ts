@@ -2229,6 +2229,180 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reports/ad-spend/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Oylik reklama xarajati (lid narxi hisobi uchun). Faqat ROP. */
+        get: operations["reports_ad_spend_list"];
+        put?: never;
+        /** @description Oylik reklama xarajati (lid narxi hisobi uchun). Faqat ROP. */
+        post: operations["reports_ad_spend_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/ad-spend/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Oylik reklama xarajati (lid narxi hisobi uchun). Faqat ROP. */
+        get: operations["reports_ad_spend_retrieve"];
+        /** @description Oylik reklama xarajati (lid narxi hisobi uchun). Faqat ROP. */
+        put: operations["reports_ad_spend_update"];
+        post?: never;
+        /** @description Oylik reklama xarajati (lid narxi hisobi uchun). Faqat ROP. */
+        delete: operations["reports_ad_spend_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Oylik reklama xarajati (lid narxi hisobi uchun). Faqat ROP. */
+        patch: operations["reports_ad_spend_partial_update"];
+        trace?: never;
+    };
+    "/api/reports/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Hisobotni Excel faylga yuklab olish. Faqat ROP; har yuklab olish eksport jurnaliga yoziladi. */
+        get: operations["reports_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/exports/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Eksport jurnali: kim qaysi hisobotni qachon yuklab oldi. Faqat o'qish, faqat ROP. */
+        get: operations["reports_exports_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/finance/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Moliya: tushum (oy, usul), kutilgan to'lovlar, qarz yoshi, qarzdorlar. Valyuta bo'yicha alohida. */
+        get: operations["reports_finance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/forecast/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Sotuv prognozi: ochiq bitimlar summasi × etapdan sotuvgacha yetish ehtimoli. */
+        get: operations["reports_forecast"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/kpi/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Xodimlar KPI: reja va fakt (uchrashuv, sotuv, summa). */
+        get: operations["reports_kpi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/losses/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Yo'qotishlar: sabab, etap, xodim, manba va sabab × etap. */
+        get: operations["reports_losses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/marketing/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Manba/kampaniya bo'yicha lid, sifatli lid, uchrashuv, sotuv va lid narxi (reklama xarajatidan). */
+        get: operations["reports_marketing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/portrait/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Mijoz portreti: manba va qo'shimcha maydonlar bo'yicha taqsimot; sotib olganlar uchun kvartiralar. */
+        get: operations["reports_portrait"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tasks/": {
         parameters: {
             query?: never;
@@ -2560,8 +2734,77 @@ export interface components {
          * @enum {string}
          */
         ActionEnum: "assign" | "assign_office" | "add_tag" | "remove_tag";
+        AdSpend: {
+            readonly id: number;
+            /**
+             * Oy
+             * Format: date
+             * @description Oyning 1-sanasi
+             */
+            month: string;
+            /** Manba */
+            source: number;
+            readonly source_name: string;
+            /**
+             * Kampaniya
+             * @description Bo'sh — manba bo'yicha umumiy xarajat. Lid kartasidagi kampaniya nomi bilan bir xil
+             */
+            campaign?: string;
+            /**
+             * Summa
+             * Format: decimal
+             */
+            amount: string;
+            /** Valyuta */
+            currency?: components["schemas"]["CurrencyEnum"];
+            /** Izoh */
+            note?: string;
+            /**
+             * O'zgartirilgan
+             * Format: date-time
+             */
+            readonly updated_at: string;
+        };
+        AdSpendRequest: {
+            /**
+             * Oy
+             * Format: date
+             * @description Oyning 1-sanasi
+             */
+            month: string;
+            /** Manba */
+            source: number;
+            /**
+             * Kampaniya
+             * @description Bo'sh — manba bo'yicha umumiy xarajat. Lid kartasidagi kampaniya nomi bilan bir xil
+             */
+            campaign?: string;
+            /**
+             * Summa
+             * Format: decimal
+             */
+            amount: string;
+            /** Valyuta */
+            currency?: components["schemas"]["CurrencyEnum"];
+            /** Izoh */
+            note?: string;
+        };
         AddPhoneRequest: {
             phone: string;
+        };
+        Aging: {
+            /** @description valyuta -> summa */
+            "1-30": {
+                [key: string]: string;
+            };
+            /** @description valyuta -> summa */
+            "31-60": {
+                [key: string]: string;
+            };
+            /** @description valyuta -> summa */
+            "60+": {
+                [key: string]: string;
+            };
         };
         Apartment: {
             readonly id: number;
@@ -3266,6 +3509,19 @@ export interface components {
          * @enum {string}
          */
         DealStatusEnum: "active" | "expired" | "cancelled" | "converted";
+        Debtor: {
+            contract: number;
+            number: string;
+            client: string;
+            lead: number;
+            office_manager: string;
+            currency: string;
+            overdue_amount: string;
+            overdue_items: number;
+            /** Format: date */
+            oldest_due: string;
+            days_overdue: number;
+        };
         /**
          * @description * `inbound` - Kiruvchi
          *     * `outbound` - Chiquvchi
@@ -3348,6 +3604,20 @@ export interface components {
          * @enum {string}
          */
         EventKindEnum: "lead_created" | "lead_returned" | "stage_changed" | "responsible_changed" | "office_manager_changed" | "field_changed" | "tag_added" | "tag_removed" | "task_created" | "task_completed" | "note_added" | "meeting_scheduled" | "meeting_rescheduled" | "meeting_arrived" | "meeting_no_show" | "meeting_cancelled" | "booking_created" | "booking_extended" | "booking_expired" | "booking_cancelled" | "sale_created" | "sale_cancelled" | "cancel_requested" | "cancel_rejected" | "form_submitted" | "contract_created" | "contract_signed" | "contract_completed" | "contract_cancelled" | "payment_added" | "payment_approved" | "payment_rejected" | "call" | "message";
+        ExportLog: {
+            readonly id: number;
+            user?: number | null;
+            readonly user_name: string;
+            /** Hisobot */
+            report: components["schemas"]["ReportEnum"];
+            /** Format */
+            file_format?: string;
+            /** Filtrlar */
+            params?: unknown;
+            ip?: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         ExtendRequest: {
             days: number;
         };
@@ -3398,6 +3668,50 @@ export interface components {
             };
             debtors: number;
             pending_approval: number;
+        };
+        FinanceReport: {
+            period: components["schemas"]["Period"];
+            /** @description Dashboard'dagi moliya bloki bilan bir xil */
+            summary: components["schemas"]["FinanceBlock"];
+            received_by_month: components["schemas"]["MonthAmount"][];
+            received_by_method: components["schemas"]["MethodAmount"][];
+            /** @description Muddati o'tgan qarz, kechikkan kun bo'yicha */
+            aging: components["schemas"]["Aging"];
+            debtors: components["schemas"]["Debtor"][];
+        };
+        ForecastReport: {
+            pipeline: number;
+            history_days: number;
+            closed_sample: number;
+            stages: components["schemas"]["ForecastStage"][];
+            /** @description valyuta -> summa */
+            total_amount: {
+                [key: string]: string;
+            };
+            /** @description valyuta -> summa */
+            total_expected: {
+                [key: string]: string;
+            };
+        };
+        ForecastStage: {
+            stage: number;
+            name: string;
+            color: string;
+            leads: number;
+            leads_with_amount: number;
+            /** @description valyuta -> summa */
+            amount: {
+                [key: string]: string;
+            };
+            /** @description Tarixda shu etapga yetib yopilgan lidlar */
+            sample: number;
+            won: number;
+            /** Format: double */
+            probability: number | null;
+            /** @description valyuta -> summa */
+            expected: {
+                [key: string]: string;
+            };
         };
         /** @description Sayt yuboradigan maydonlar. `website` — botlar uchun tuzoq (bo'sh bo'lishi kerak). */
         FormSubmitRequest: {
@@ -3466,6 +3780,39 @@ export interface components {
             monthly: string;
             /** Format: decimal */
             last_month: string;
+        };
+        KpiRow: {
+            user: number;
+            name: string;
+            role: string;
+            leads: number;
+            calls_outbound: number;
+            calls_answered: number;
+            talk_minutes: number;
+            meetings: number;
+            bookings: number;
+            sales: number;
+            /** @description valyuta -> summa */
+            revenue: {
+                [key: string]: string;
+            };
+            /** Format: double */
+            conversion: number | null;
+            overdue_tasks: number;
+            plan_sales: number | null;
+            /** Format: double */
+            plan_pct: number | null;
+            plan_meetings: number | null;
+            plan_revenue: string | null;
+            plan_currency: string | null;
+            /** Format: double */
+            meetings_pct: number | null;
+            /** Format: double */
+            revenue_pct: number | null;
+        };
+        LabelCount: {
+            label: string;
+            count: number;
         };
         LayoutUploadRequest: {
             /** Format: binary */
@@ -3639,10 +3986,111 @@ export interface components {
             refresh: string;
             user: components["schemas"]["User"];
         };
+        LossMatrix: {
+            stage: string;
+            reason: string;
+            count: number;
+        };
         LossesBlock: {
             total: number;
             by_reason: components["schemas"]["ReasonCount"][];
             by_stage: components["schemas"]["StageCount"][];
+        };
+        LossesReport: {
+            period: components["schemas"]["Period"];
+            total: number;
+            by_reason: components["schemas"]["ReasonCount"][];
+            by_stage: components["schemas"]["StageCount"][];
+            by_user: components["schemas"]["UserCount"][];
+            by_source: components["schemas"]["SourceLabelCount"][];
+            matrix: components["schemas"]["LossMatrix"][];
+        };
+        MarketingNumbers: {
+            leads: number;
+            qualified: number;
+            unqualified: number;
+            /** @description Uchrashuvga kelgan lidlar */
+            meetings: number;
+            sales: number;
+            /**
+             * Format: double
+             * @description sotuv / lid, %
+             */
+            conversion: number | null;
+            /** @description valyuta -> summa */
+            revenue: {
+                [key: string]: string;
+            };
+            /** @description valyuta -> summa */
+            spend: {
+                [key: string]: string;
+            };
+            /** @description valyuta -> summa */
+            cost_per_lead: {
+                [key: string]: string;
+            };
+            /** @description valyuta -> summa */
+            cost_per_qualified: {
+                [key: string]: string;
+            };
+            /** @description valyuta -> summa */
+            cost_per_meeting: {
+                [key: string]: string;
+            };
+            /** @description valyuta -> summa */
+            cost_per_sale: {
+                [key: string]: string;
+            };
+        };
+        MarketingReport: {
+            period: components["schemas"]["Period"];
+            group_by: string;
+            /** @description Xodim tanlansa xarajat ko'rsatilmaydi */
+            spend_included: boolean;
+            rows: components["schemas"]["MarketingRow"][];
+            total: components["schemas"]["MarketingNumbers"];
+        };
+        MarketingRow: {
+            leads: number;
+            qualified: number;
+            unqualified: number;
+            /** @description Uchrashuvga kelgan lidlar */
+            meetings: number;
+            sales: number;
+            /**
+             * Format: double
+             * @description sotuv / lid, %
+             */
+            conversion: number | null;
+            /** @description valyuta -> summa */
+            revenue: {
+                [key: string]: string;
+            };
+            /** @description valyuta -> summa */
+            spend: {
+                [key: string]: string;
+            };
+            /** @description valyuta -> summa */
+            cost_per_lead: {
+                [key: string]: string;
+            };
+            /** @description valyuta -> summa */
+            cost_per_qualified: {
+                [key: string]: string;
+            };
+            /** @description valyuta -> summa */
+            cost_per_meeting: {
+                [key: string]: string;
+            };
+            /** @description valyuta -> summa */
+            cost_per_sale: {
+                [key: string]: string;
+            };
+            /** @description null — manba ko'rsatilmagan */
+            source_id: number | null;
+            source: string;
+            /** @description Faqat group_by=campaign bo'lganda */
+            campaign: string | null;
         };
         /** @description Kalendar kartasi (TZ 3.3): soat, mijoz ismi, telefon, operator, qisqa talab. */
         Meeting: {
@@ -3755,6 +4203,11 @@ export interface components {
             pipeline?: number | null;
             is_active?: boolean;
         };
+        MethodAmount: {
+            method: string;
+            currency: string;
+            amount: string;
+        };
         /**
          * @description * `cash` - Naqd
          *     * `card` - Karta
@@ -3764,6 +4217,12 @@ export interface components {
          * @enum {string}
          */
         MethodEnum: "cash" | "card" | "transfer" | "payme" | "click";
+        MonthAmount: {
+            /** Format: date */
+            month: string;
+            currency: string;
+            amount: string;
+        };
         MoveBookingRequest: {
             apartment: number;
             /** Format: decimal */
@@ -3879,6 +4338,12 @@ export interface components {
          * @enum {string}
          */
         NotificationKindEnum: "new_lead" | "lead_returned" | "task_reminder" | "task_overdue" | "meeting_scheduled" | "meeting_reminder" | "booking_expired" | "cancel_requested" | "unassigned_leads" | "stale_leads" | "incoming_call" | "missed_call" | "daily_report" | "payment_pending" | "payment_reviewed" | "payment_due" | "payment_overdue";
+        NumberStats: {
+            min: string;
+            max: string;
+            avg: string;
+            median: string;
+        };
         OperatorQueue: {
             id: number;
             full_name: string;
@@ -3895,6 +4360,21 @@ export interface components {
         OriginateResult: {
             phone: string;
             extension: string;
+        };
+        PaginatedAdSpendList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["AdSpend"][];
         };
         PaginatedApartmentList: {
             /** @example 123 */
@@ -3985,6 +4465,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["ContractTemplate"][];
+        };
+        PaginatedExportLogList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ExportLog"][];
         };
         PaginatedLeadList: {
             /** @example 123 */
@@ -4165,6 +4660,30 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["User"][];
+        };
+        PatchedAdSpendRequest: {
+            /**
+             * Oy
+             * Format: date
+             * @description Oyning 1-sanasi
+             */
+            month?: string;
+            /** Manba */
+            source?: number;
+            /**
+             * Kampaniya
+             * @description Bo'sh — manba bo'yicha umumiy xarajat. Lid kartasidagi kampaniya nomi bilan bir xil
+             */
+            campaign?: string;
+            /**
+             * Summa
+             * Format: decimal
+             */
+            amount?: string;
+            /** Valyuta */
+            currency?: components["schemas"]["CurrencyEnum"];
+            /** Izoh */
+            note?: string;
         };
         PatchedApartmentRequest: {
             /** Blok */
@@ -4693,6 +5212,36 @@ export interface components {
             /** Format: double */
             revenue_pct: number | null;
         };
+        PortraitApartments: {
+            sales: number;
+            by_rooms: components["schemas"]["LabelCount"][];
+            avg_area: string | null;
+            /** @description valyuta -> summa */
+            avg_price: {
+                [key: string]: string;
+            };
+        };
+        PortraitField: {
+            field: number;
+            code: string;
+            name: string;
+            field_type: string;
+            filled: number;
+            empty: number;
+            /** @description Ro'yxat va belgi maydonlari uchun */
+            values: components["schemas"]["LabelCount"][];
+            /** @description Son maydonlari uchun */
+            stats: components["schemas"]["NumberStats"] | null;
+        };
+        PortraitReport: {
+            period: components["schemas"]["Period"];
+            basis: string;
+            count: number;
+            by_source: components["schemas"]["LabelCount"][];
+            fields: components["schemas"]["PortraitField"][];
+            /** @description Faqat basis=buyers */
+            apartments: components["schemas"]["PortraitApartments"] | null;
+        };
         Project: {
             readonly id: number;
             /** Nomi */
@@ -4781,6 +5330,16 @@ export interface components {
             /** @description Etaplarni tartiblashda majburiy */
             pipeline?: number;
         };
+        /**
+         * @description * `marketing` - Marketing
+         *     * `portrait` - Mijoz portreti
+         *     * `losses` - Yo'qotishlar
+         *     * `finance` - Moliya
+         *     * `kpi` - KPI
+         *     * `forecast` - Sotuv prognozi
+         * @enum {string}
+         */
+        ReportEnum: "marketing" | "portrait" | "losses" | "finance" | "kpi" | "forecast";
         /**
          * @description * `task` - Ochiq vazifa (sana, soat)
          *     * `note` - Izoh
@@ -5028,6 +5587,10 @@ export interface components {
             source: string;
             /** @description null — manba ko'rsatilmagan */
             source_id: number | null;
+        };
+        SourceLabelCount: {
+            source: string;
+            count: number;
         };
         StaffRow: {
             user: number;
@@ -5354,6 +5917,11 @@ export interface components {
              * Format: date-time
              */
             readonly last_login: string | null;
+        };
+        UserCount: {
+            user: number | null;
+            name: string;
+            count: number;
         };
         UserRef: {
             readonly id: number;
@@ -10470,6 +11038,488 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Sale"];
+                };
+            };
+        };
+    };
+    reports_ad_spend_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `USD` - Dollar
+                 *     * `UZS` - So'm
+                 */
+                currency?: "USD" | "UZS";
+                month?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+                source?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAdSpendList"];
+                };
+            };
+        };
+    };
+    reports_ad_spend_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdSpendRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdSpendRequest"];
+                "multipart/form-data": components["schemas"]["AdSpendRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdSpend"];
+                };
+            };
+        };
+    };
+    reports_ad_spend_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this reklama xarajati. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdSpend"];
+                };
+            };
+        };
+    };
+    reports_ad_spend_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this reklama xarajati. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdSpendRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdSpendRequest"];
+                "multipart/form-data": components["schemas"]["AdSpendRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdSpend"];
+                };
+            };
+        };
+    };
+    reports_ad_spend_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this reklama xarajati. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reports_ad_spend_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this reklama xarajati. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAdSpendRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAdSpendRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAdSpendRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdSpend"];
+                };
+            };
+        };
+    };
+    reports_export: {
+        parameters: {
+            query: {
+                /**
+                 * @description leads — davrda kelgan lidlar; buyers — davrda sotib olganlar
+                 *
+                 *     * `leads` - leads
+                 *     * `buyers` - buyers
+                 */
+                basis?: "leads" | "buyers";
+                date_from?: string;
+                date_to?: string;
+                /** @description * `xlsx` - xlsx */
+                file_format?: "xlsx";
+                /**
+                 * @description source — manba bo'yicha; campaign — manba + kampaniya
+                 *
+                 *     * `source` - source
+                 *     * `campaign` - campaign
+                 */
+                group_by?: "source" | "campaign";
+                /**
+                 * @description * `today` - today
+                 *     * `yesterday` - yesterday
+                 *     * `week` - week
+                 *     * `month` - month
+                 *     * `custom` - custom
+                 */
+                period?: "today" | "yesterday" | "week" | "month" | "custom";
+                pipeline?: number;
+                /** @description Obyekt: bron va sotuvlar shu loyiha bo'yicha */
+                project?: number;
+                /**
+                 * @description * `marketing` - Marketing
+                 *     * `portrait` - Mijoz portreti
+                 *     * `losses` - Yo'qotishlar
+                 *     * `finance` - Moliya
+                 *     * `kpi` - KPI
+                 *     * `forecast` - Sotuv prognozi
+                 */
+                report: "marketing" | "portrait" | "losses" | "finance" | "kpi" | "forecast";
+                /** @description Faqat ROP uchun: shu xodim bo'yicha */
+                user?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Excel fayl */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
+    reports_exports_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /**
+                 * @description * `marketing` - Marketing
+                 *     * `portrait` - Mijoz portreti
+                 *     * `losses` - Yo'qotishlar
+                 *     * `finance` - Moliya
+                 *     * `kpi` - KPI
+                 *     * `forecast` - Sotuv prognozi
+                 */
+                report?: "finance" | "forecast" | "kpi" | "losses" | "marketing" | "portrait";
+                /** @description A search term. */
+                search?: string;
+                user?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedExportLogList"];
+                };
+            };
+        };
+    };
+    reports_finance: {
+        parameters: {
+            query?: {
+                date_from?: string;
+                date_to?: string;
+                /**
+                 * @description * `today` - today
+                 *     * `yesterday` - yesterday
+                 *     * `week` - week
+                 *     * `month` - month
+                 *     * `custom` - custom
+                 */
+                period?: "today" | "yesterday" | "week" | "month" | "custom";
+                pipeline?: number;
+                /** @description Obyekt: bron va sotuvlar shu loyiha bo'yicha */
+                project?: number;
+                /** @description Faqat ROP uchun: shu xodim bo'yicha */
+                user?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceReport"];
+                };
+            };
+        };
+    };
+    reports_forecast: {
+        parameters: {
+            query?: {
+                date_from?: string;
+                date_to?: string;
+                /**
+                 * @description * `today` - today
+                 *     * `yesterday` - yesterday
+                 *     * `week` - week
+                 *     * `month` - month
+                 *     * `custom` - custom
+                 */
+                period?: "today" | "yesterday" | "week" | "month" | "custom";
+                pipeline?: number;
+                /** @description Obyekt: bron va sotuvlar shu loyiha bo'yicha */
+                project?: number;
+                /** @description Faqat ROP uchun: shu xodim bo'yicha */
+                user?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForecastReport"];
+                };
+            };
+        };
+    };
+    reports_kpi: {
+        parameters: {
+            query?: {
+                date_from?: string;
+                date_to?: string;
+                /**
+                 * @description * `today` - today
+                 *     * `yesterday` - yesterday
+                 *     * `week` - week
+                 *     * `month` - month
+                 *     * `custom` - custom
+                 */
+                period?: "today" | "yesterday" | "week" | "month" | "custom";
+                pipeline?: number;
+                /** @description Obyekt: bron va sotuvlar shu loyiha bo'yicha */
+                project?: number;
+                /** @description Faqat ROP uchun: shu xodim bo'yicha */
+                user?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiRow"][];
+                };
+            };
+        };
+    };
+    reports_losses: {
+        parameters: {
+            query?: {
+                date_from?: string;
+                date_to?: string;
+                /**
+                 * @description * `today` - today
+                 *     * `yesterday` - yesterday
+                 *     * `week` - week
+                 *     * `month` - month
+                 *     * `custom` - custom
+                 */
+                period?: "today" | "yesterday" | "week" | "month" | "custom";
+                pipeline?: number;
+                /** @description Obyekt: bron va sotuvlar shu loyiha bo'yicha */
+                project?: number;
+                /** @description Faqat ROP uchun: shu xodim bo'yicha */
+                user?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LossesReport"];
+                };
+            };
+        };
+    };
+    reports_marketing: {
+        parameters: {
+            query?: {
+                date_from?: string;
+                date_to?: string;
+                /**
+                 * @description source — manba bo'yicha; campaign — manba + kampaniya
+                 *
+                 *     * `source` - source
+                 *     * `campaign` - campaign
+                 */
+                group_by?: "source" | "campaign";
+                /**
+                 * @description * `today` - today
+                 *     * `yesterday` - yesterday
+                 *     * `week` - week
+                 *     * `month` - month
+                 *     * `custom` - custom
+                 */
+                period?: "today" | "yesterday" | "week" | "month" | "custom";
+                pipeline?: number;
+                /** @description Obyekt: bron va sotuvlar shu loyiha bo'yicha */
+                project?: number;
+                /** @description Faqat ROP uchun: shu xodim bo'yicha */
+                user?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketingReport"];
+                };
+            };
+        };
+    };
+    reports_portrait: {
+        parameters: {
+            query?: {
+                /**
+                 * @description leads — davrda kelgan lidlar; buyers — davrda sotib olganlar
+                 *
+                 *     * `leads` - leads
+                 *     * `buyers` - buyers
+                 */
+                basis?: "leads" | "buyers";
+                date_from?: string;
+                date_to?: string;
+                /**
+                 * @description * `today` - today
+                 *     * `yesterday` - yesterday
+                 *     * `week` - week
+                 *     * `month` - month
+                 *     * `custom` - custom
+                 */
+                period?: "today" | "yesterday" | "week" | "month" | "custom";
+                pipeline?: number;
+                /** @description Obyekt: bron va sotuvlar shu loyiha bo'yicha */
+                project?: number;
+                /** @description Faqat ROP uchun: shu xodim bo'yicha */
+                user?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortraitReport"];
                 };
             };
         };

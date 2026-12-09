@@ -12,7 +12,7 @@ Belgilar: ✅ tayyor · 🔄 jarayonda · ⏳ navbatda · ❓ qaror kutilmoqda
 | 1. MVP | Sozlamalar, lidlar, vazifa/izoh, uchrashuvlar, sayt/Meta, dashboard | ✅ | ✅ |
 | 2. Sotuv | Telefoniya, Telegram, taqsimlash, eslatmalar, Excel import | ✅ | ✅ (telefoniya UI qisman) |
 | 3. Qurilish | Shaxmatka, bron, sotuv, shartnoma, grafik, to'lovlar, qarzdorlik | ✅ | ✅ (rollar bo'yicha brauzer sinovi qoldi) |
-| 4. Kengaytirish | Hisobotlar, SMS, Payme/Click, yagona chat | 🔄 (hisobotlar API tayyor) | ⏳ |
+| 4. Kengaytirish | Hisobotlar, SMS, Payme/Click, yagona chat | 🔄 (hisobotlar tayyor) | 🔄 (hisobotlar tayyor) |
 | 5. Production | Server, xavfsizlik, zaxira, monitoring, CI | ⏳ | ⏳ |
 
 ## Yaqin navbat
@@ -25,7 +25,7 @@ Belgilar: ✅ tayyor · 🔄 jarayonda · ⏳ navbatda · ❓ qaror kutilmoqda
       qo'ng'iroqlar ro'yxati, yozuvni tinglash.
 - **Tayyor sharti:** har rol o'z kunlik ishini faqat brauzerda bajara oladi; lint/build toza.
 
-### B. Hisobotlar moduli (`reports`) — 🔄 backend tayyor, frontend navbatda
+### B. Hisobotlar moduli (`reports`) — 🔄 tayyor, PDF eksport qoldi
 Hozir frontendda "Hisobotlar" sahifasi faqat xodimlar reytingini (`dashboard/staff`) ko'rsatadi.
 - [x] Marketing: manba/kampaniya bo'yicha lid, sifatli lid, uchrashuv, sotuv; **lid narxi** — reklama xarajati jadvali
       (manba × oy × summa, ROP kiritadi).
@@ -36,7 +36,7 @@ Hozir frontendda "Hisobotlar" sahifasi faqat xodimlar reytingini (`dashboard/sta
 - [x] Sotuv prognozi: voronkadagi summa × etap konversiyasi.
 - [x] Eksport: Excel. Eksport faqat ROP; har eksport jurnalga (`reports/exports`).
 - [ ] Eksport: PDF (kirill harfli ismlar uchun shrift kerak — DejaVu kabi TTF repoga qo'shiladi).
-- [ ] Frontend: "Hisobotlar" sahifasida 6 ta hisobot, Excel tugmasi, sozlamalarda reklama xarajati.
+- [x] Frontend: "Hisobotlar" sahifasida 6 ta tab, Excel tugmasi, Marketing tabida "Reklama xarajati" oynasi.
 - **Tayyor sharti:** dashboard raqamlari bilan hisobot raqamlari bir xil chiqadi (test bilan).
 
 ### C. SMS — ⏳ (3–4 kun) — provayder ❓ (Eskiz yoki Play Mobile)
