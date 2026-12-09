@@ -27,7 +27,7 @@ class PortraitQuerySerializer(ReportQuerySerializer):
 
 class ExportQuerySerializer(MarketingQuerySerializer, PortraitQuerySerializer):
     report = serializers.ChoiceField(choices=ReportKind.choices)
-    file_format = serializers.ChoiceField(choices=["xlsx"], default="xlsx")
+    file_format = serializers.ChoiceField(choices=["xlsx", "pdf"], default="xlsx")
 
 
 # ---------- reklama xarajati va eksport jurnali ----------

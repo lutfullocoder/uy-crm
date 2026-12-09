@@ -54,8 +54,8 @@ export const useReport = <K extends ReportKind>(kind: K, params: ReportParams) =
   })
 }
 
-export const exportReport = (kind: ReportKind, params: ReportParams) =>
-  downloadFile(`/reports/export/${buildQuery({ report: kind, ...paramsFor(kind, params) })}`)
+export const exportReport = (kind: ReportKind, params: ReportParams, file_format: 'xlsx' | 'pdf' = 'xlsx') =>
+  downloadFile(`/reports/export/${buildQuery({ report: kind, file_format, ...paramsFor(kind, params) })}`)
 
 // ---- Reklama xarajati ----
 

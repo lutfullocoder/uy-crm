@@ -1,8 +1,9 @@
-"""Hisobotni Excel (.xlsx) fayliga aylantirish. Har hisobot bir nechta jadvalga (varaqqa) bo'linadi.
+"""Hisobotni Excel (.xlsx) yoki PDF fayliga aylantirish. Har hisobot bir nechta jadvalga (varaqqa) bo'linadi.
 Pul `{valyuta: summa}` ustunlari valyuta bo'yicha alohida ustunlarga yoyiladi: "Tushum (USD)", "Tushum (UZS)"."""
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from io import BytesIO
+from pathlib import Path
 
 from django.utils import timezone
 from openpyxl import Workbook
@@ -107,6 +108,12 @@ def losses_tables(data: dict) -> list[Table]:
     ]
 
 
+def _method_label(method: str) -> str:
+    from apps.contracts.models import PaymentMethod
+
+    return PaymentMethod(method).label if method in PaymentMethod.values else method
+
+
 def finance_tables(data: dict) -> list[Table]:
     s = data["summary"]
     summary = build_table("Umumiy", [Col("contracts_signed", "Imzolangan shartnomalar"),
@@ -121,7 +128,7 @@ def finance_tables(data: dict) -> list[Table]:
         build_table("Oylar", [Col("month", "Oy"), Col("currency", "Valyuta"), Col("amount", "Tushum")],
                     data["received_by_month"]),
         build_table("To'lov usuli", [Col("method", "Usul"), Col("currency", "Valyuta"), Col("amount", "Tushum")],
-                    data["received_by_method"]),
+                    [{**r, "method": _method_label(r["method"])} for r in data["received_by_method"]]),
         aging,
         build_table("Qarzdorlar", [Col("number", "Shartnoma"), Col("client", "Mijoz"),
                                    Col("office_manager", "Ofis menejeri"), Col("currency", "Valyuta"),
@@ -190,3 +197,113 @@ def to_xlsx(kind: str, data, info: list[tuple[str, str]]) -> bytes:
     buf = BytesIO()
     wb.save(buf)
     return buf.getvalue()
+
+
+# ---------- PDF ----------
+
+FONT_DIR = Path(__file__).resolve().parent / "fonts"
+_fonts_registered = False
+
+
+def _register_fonts() -> None:
+    """DejaVu Sans — lotin va kirill harflari (mijoz ismlari) uchun. Standart PDF shriftlarida kirill yo'q."""
+    global _fonts_registered
+    if _fonts_registered:
+        return
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+
+    pdfmetrics.registerFont(TTFont("DejaVu", FONT_DIR / "DejaVuSans.ttf"))
+    pdfmetrics.registerFont(TTFont("DejaVu-Bold", FONT_DIR / "DejaVuSans-Bold.ttf"))
+    _fonts_registered = True
+
+
+def _pdf_text(value) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, Decimal):
+        # 1234567.50 -> "1 234 567.50" (o'qishga qulay; Excel'da esa son bo'lib qoladi)
+        return f"{value:,.2f}".replace(",", " ").removesuffix(".00")
+    return str(value)
+
+
+def to_pdf(kind: str, data, info: list[tuple[str, str]]) -> bytes:
+    """Hisobotni A4 (yotiq) PDF ga: sarlavha, filtrlar, keyin har jadval. Keng jadvalda ustunlar matn uzunligiga
+    qarab bo'linadi va katakdagi matn qatorga o'raladi."""
+    from xml.sax.saxutils import escape
+
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.lib.units import mm
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+    from reportlab.platypus import Table as PdfTable
+    from reportlab.platypus import TableStyle
+
+    _register_fonts()
+    title_style = ParagraphStyle("t", fontName="DejaVu-Bold", fontSize=14, leading=18, spaceAfter=4)
+    h_style = ParagraphStyle("h", fontName="DejaVu-Bold", fontSize=11, leading=14, spaceBefore=10, spaceAfter=4)
+    info_style = ParagraphStyle("i", fontName="DejaVu", fontSize=8, leading=11, textColor=colors.HexColor("#5B6B7C"))
+    cell = ParagraphStyle("c", fontName="DejaVu", fontSize=7.5, leading=9.5)
+    cell_num = ParagraphStyle("cn", parent=cell, alignment=2)
+    head = ParagraphStyle("hd", parent=cell, fontName="DejaVu-Bold")
+    head_num = ParagraphStyle("hdn", parent=head, alignment=2)
+
+    buf = BytesIO()
+    page = landscape(A4)
+    margin = 12 * mm
+    doc = SimpleDocTemplate(buf, pagesize=page, leftMargin=margin, rightMargin=margin, topMargin=margin,
+                            bottomMargin=margin, title=f"{ReportKind(kind).label} hisoboti", author="Uy CRM")
+    width = page[0] - 2 * margin
+    story = [Paragraph(escape(f"{ReportKind(kind).label} hisoboti"), title_style)]
+    generated = ("Yaratilgan", timezone.localtime().strftime("%d.%m.%Y %H:%M"))
+    story.append(Paragraph(" · ".join(escape(f"{k}: {v}") for k, v in [*info, generated]), info_style))
+
+    for table in TABLES[kind](data):
+        story.append(Paragraph(escape(table.title), h_style))
+        if not table.rows:
+            story.append(Paragraph("Ma'lumot yo'q", info_style))
+            continue
+        numeric = [all(isinstance(r[i], (int, float, Decimal)) or r[i] is None for r in table.rows)
+                   for i in range(len(table.headers))]
+        texts = [[_pdf_text(v) for v in r] for r in table.rows]
+        # Ustun kengligi (belgi soni): sarlavhaning eng uzun so'zi va son butun sig'sin, matn 30 belgidan o'raladi.
+        need = [max([round(max(len(w) for w in h.split()) * 1.15) + 1, min(len(h), 14)]
+                    + [len(t[i]) if numeric[i] else min(len(t[i]), 30) for t in texts]) + 2
+                for i, h in enumerate(table.headers)]
+        size = 7.5 if sum(need) * 4.4 <= width else max(5.5, 7.5 * width / (sum(need) * 4.4))
+        char = size * 0.6
+        col_widths = [n * char + 8 for n in need]  # +8 — katak chekinishi (chap va o'ng 4pt)
+        if sum(col_widths) > width:  # eng kichik shriftda ham sig'masa — proporsional
+            col_widths = [w * width / sum(col_widths) for w in col_widths]
+        styles = {key: ParagraphStyle(f"{key}{size}", parent=base, fontSize=size, leading=size * 1.3)
+                  for key, base in (("c", cell), ("cn", cell_num), ("h", head), ("hn", head_num))}
+        rows = [[Paragraph(escape(h), styles["hn" if numeric[i] else "h"]) for i, h in enumerate(table.headers)]]
+        rows += [[Paragraph(escape(v), styles["cn" if numeric[i] else "c"]) for i, v in enumerate(t)] for t in texts]
+        t = PdfTable(rows, colWidths=col_widths, repeatRows=1, hAlign="LEFT")
+        t.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#EEF2F6")),
+            ("LINEBELOW", (0, 0), (-1, -1), 0.25, colors.HexColor("#DDE3EA")),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("TOPPADDING", (0, 0), (-1, -1), 3),
+            ("LEFTPADDING", (0, 0), (-1, -1), 4),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+        ]))
+        story += [t, Spacer(1, 2 * mm)]
+
+    def footer(canvas, document):
+        canvas.saveState()
+        canvas.setFont("DejaVu", 7)
+        canvas.setFillColor(colors.HexColor("#5B6B7C"))
+        canvas.drawRightString(page[0] - margin, 6 * mm, f"{document.page}-bet")
+        canvas.restoreState()
+
+    doc.build(story, onFirstPage=footer, onLaterPages=footer)
+    return buf.getvalue()
+
+
+FORMATS = {
+    "xlsx": (to_xlsx, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+    "pdf": (to_pdf, "application/pdf"),
+}

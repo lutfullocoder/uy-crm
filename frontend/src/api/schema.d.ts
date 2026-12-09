@@ -2274,7 +2274,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Hisobotni Excel faylga yuklab olish. Faqat ROP; har yuklab olish eksport jurnaliga yoziladi. */
+        /** @description Hisobotni Excel yoki PDF faylga yuklab olish. Faqat ROP; har yuklab olish eksport jurnaliga yoziladi. */
         get: operations["reports_export"];
         put?: never;
         post?: never;
@@ -11213,8 +11213,11 @@ export interface operations {
                 basis?: "leads" | "buyers";
                 date_from?: string;
                 date_to?: string;
-                /** @description * `xlsx` - xlsx */
-                file_format?: "xlsx";
+                /**
+                 * @description * `xlsx` - xlsx
+                 *     * `pdf` - pdf
+                 */
+                file_format?: "xlsx" | "pdf";
                 /**
                  * @description source — manba bo'yicha; campaign — manba + kampaniya
                  *
@@ -11251,13 +11254,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Excel fayl */
+            /** @description Fayl */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "application/pdf": string;
                 };
             };
         };

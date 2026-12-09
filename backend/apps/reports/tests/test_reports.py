@@ -358,3 +358,25 @@ def test_ad_spend_crud(client_for, rop, sources):
     assert c.patch(f"/api/reports/ad-spend/{r.data['id']}/", {"amount": "6000000"},
                    format="json").data["amount"] == "6000000.00"
     assert c.get("/api/reports/ad-spend/", {"month": "2026-06-01"}).data["count"] == 2
+
+
+def test_export_pdf_with_cyrillic_names(client_for, rop, office, make_lead, make_apartment):
+    from apps.realty.services import create_sale
+
+    lead = make_lead(name="Азиз Каримов")
+    lead.office_manager = office
+    lead.save(update_fields=["office_manager"])
+    sale = create_sale(make_apartment(), lead, rop, price=Decimal("60000"))
+    contract = contracts.create_contract(sale, office, down_payment=Decimal("10000"), months=10,
+                                         contract_date=timezone.localdate() - timedelta(days=70))
+    contracts.sign_contract(contract, rop)
+
+    c = client_for(rop)
+    for report in REPORTS:
+        r = c.get("/api/reports/export/", {"report": report, "file_format": "pdf"})
+        assert r.status_code == 200, report
+        assert r["Content-Type"] == "application/pdf" and r.content.startswith(b"%PDF")
+        assert f'filename="{report}_' in r["Content-Disposition"] and ".pdf" in r["Content-Disposition"]
+        assert b"DejaVu" in r.content  # kirill harflari uchun shrift ichiga joylangan
+    assert ExportLog.objects.filter(file_format="pdf").count() == len(REPORTS)
+    assert c.get("/api/reports/export/", {"report": "kpi", "file_format": "docx"}).status_code == 400

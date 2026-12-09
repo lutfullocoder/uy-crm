@@ -1,4 +1,4 @@
-import { Download } from 'lucide-react'
+import { Download, FileText } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useProjects, useUsers } from '../api/queries'
@@ -28,7 +28,7 @@ export function ReportsPage() {
   const [sp, setSp] = useSearchParams()
   const users = useUsers(true)
   const projects = useProjects()
-  const [exporting, setExporting] = useState(false)
+  const [exporting, setExporting] = useState<'xlsx' | 'pdf' | null>(null)
   const [exportError, setExportError] = useState<unknown>(null)
   const tab = TABS.find((t) => t.key === sp.get('tab'))?.key ?? 'marketing'
   const params: ReportParams = {
@@ -52,15 +52,15 @@ export function ReportsPage() {
     }, { replace: true })
   }
 
-  async function download() {
-    setExporting(true)
+  async function download(format: 'xlsx' | 'pdf') {
+    setExporting(format)
     setExportError(null)
     try {
-      await exportReport(tab, params)
+      await exportReport(tab, params, format)
     } catch (e) {
       setExportError(e)
     } finally {
-      setExporting(false)
+      setExporting(null)
     }
   }
 
@@ -72,8 +72,11 @@ export function ReportsPage() {
   return (
     <div className="p-4 md:p-6">
       <PageHeader title="Hisobotlar">
-        <button className="btn-outline" onClick={download} disabled={!ready || exporting}>
-          <Download size={16} /> {exporting ? 'Tayyorlanmoqda…' : 'Excel'}
+        <button className="btn-outline" onClick={() => download('xlsx')} disabled={!ready || exporting !== null}>
+          <Download size={16} /> {exporting === 'xlsx' ? 'Tayyorlanmoqda…' : 'Excel'}
+        </button>
+        <button className="btn-outline" onClick={() => download('pdf')} disabled={!ready || exporting !== null}>
+          <FileText size={16} /> {exporting === 'pdf' ? 'Tayyorlanmoqda…' : 'PDF'}
         </button>
       </PageHeader>
 

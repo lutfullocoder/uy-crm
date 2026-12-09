@@ -10,7 +10,7 @@ from apps.common.permissions import IsRop
 from apps.dashboard.services import build_scope
 
 from . import services
-from .export import to_xlsx
+from .export import FORMATS
 from .models import AdSpend, ExportLog, ReportKind
 from .serializers import (AdSpendSerializer, ExportLogSerializer, ExportQuerySerializer, FinanceReportSerializer,
                           ForecastReportSerializer, KpiRowSerializer, LossesReportSerializer,
@@ -84,13 +84,13 @@ ForecastReportView = _report_view(
 
 
 class ReportExportView(APIView):
-    """Hisobotni Excel faylga yuklab olish. Faqat ROP; har yuklab olish eksport jurnaliga yoziladi."""
+    """Hisobotni Excel yoki PDF faylga yuklab olish. Faqat ROP; har yuklab olish eksport jurnaliga yoziladi."""
 
     permission_classes = [IsRop]
 
     @extend_schema(parameters=[ExportQuerySerializer], operation_id="reports_export",
-                   responses={(200, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"):
-                              OpenApiResponse(OpenApiTypes.BINARY, description="Excel fayl")})
+                   responses={(200, content_type): OpenApiResponse(OpenApiTypes.BINARY, description="Fayl")
+                              for content_type in (FORMATS["xlsx"][1], FORMATS["pdf"][1])})
     def get(self, request):
         d = _params(request, ExportQuerySerializer)
         scope = _scope(request, d)
@@ -103,12 +103,12 @@ class ReportExportView(APIView):
                 ("Yuklab oldi", str(request.user))]
         if d.get("project"):
             info.append(("Loyiha", d["project"].name))
-        content = to_xlsx(kind, data, info)
+        render, content_type = FORMATS[d["file_format"]]
+        content = render(kind, data, info)
         ExportLog.objects.create(user=request.user, report=kind, file_format=d["file_format"], params=params,
                                  ip=request.META.get("REMOTE_ADDR") or None)
-        name = f"{kind}_{scope.date_from:%Y%m%d}_{scope.date_to:%Y%m%d}.xlsx"
-        response = HttpResponse(content,
-                                content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        name = f"{kind}_{scope.date_from:%Y%m%d}_{scope.date_to:%Y%m%d}.{d['file_format']}"
+        response = HttpResponse(content, content_type=content_type)
         response["Content-Disposition"] = f'attachment; filename="{name}"'
         return response
 

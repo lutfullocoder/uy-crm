@@ -25,7 +25,7 @@ Belgilar: ✅ tayyor · 🔄 jarayonda · ⏳ navbatda · ❓ qaror kutilmoqda
       qo'ng'iroqlar ro'yxati, yozuvni tinglash.
 - **Tayyor sharti:** har rol o'z kunlik ishini faqat brauzerda bajara oladi; lint/build toza.
 
-### B. Hisobotlar moduli (`reports`) — 🔄 tayyor, PDF eksport qoldi
+### B. Hisobotlar moduli (`reports`) — ✅ (dizayn tekshiruvi qoldi)
 Hozir frontendda "Hisobotlar" sahifasi faqat xodimlar reytingini (`dashboard/staff`) ko'rsatadi.
 - [x] Marketing: manba/kampaniya bo'yicha lid, sifatli lid, uchrashuv, sotuv; **lid narxi** — reklama xarajati jadvali
       (manba × oy × summa, ROP kiritadi).
@@ -34,9 +34,8 @@ Hozir frontendda "Hisobotlar" sahifasi faqat xodimlar reytingini (`dashboard/sta
 - [x] Moliya: tushum, kutilgan, qarzdorlik yoshi (1–30, 31–60, 60+ kun), valyuta bo'yicha alohida.
 - [x] KPI: xodim × davr, reja/fakt.
 - [x] Sotuv prognozi: voronkadagi summa × etap konversiyasi.
-- [x] Eksport: Excel. Eksport faqat ROP; har eksport jurnalga (`reports/exports`).
-- [ ] Eksport: PDF (kirill harfli ismlar uchun shrift kerak — DejaVu kabi TTF repoga qo'shiladi).
-- [x] Frontend: "Hisobotlar" sahifasida 6 ta tab, Excel tugmasi, Marketing tabida "Reklama xarajati" oynasi.
+- [x] Eksport: Excel va PDF (DejaVu shrifti, kirillcha ham). Eksport faqat ROP; har eksport jurnalga (`reports/exports`).
+- [x] Frontend: "Hisobotlar" sahifasida 6 ta tab, Excel va PDF tugmalari, Marketing tabida "Reklama xarajati" oynasi.
 - **Tayyor sharti:** dashboard raqamlari bilan hisobot raqamlari bir xil chiqadi (test bilan).
 
 ### C. SMS — ⏳ (3–4 kun) — provayder ❓ (Eskiz yoki Play Mobile)

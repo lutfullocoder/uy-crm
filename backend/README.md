@@ -41,7 +41,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 | `telephony` | tayyor | `telephony/calls` (+`originate`, `recording`), `telephony/onlinepbx/<token>` (webhook) |
 | `dashboard` | tayyor | `dashboard`, `dashboard/staff`, `dashboard/plans` |
 | `contracts` | tayyor | `contracts` (+`sign`, `generate`, `document`, `schedule`), `payments` (+`approve`, `reject`, `receipt`), `contract-templates` (+`placeholders`, `default`) |
-| `reports` | tayyor (Excel; PDF keyin) | `reports/marketing`, `reports/portrait`, `reports/losses`, `reports/finance`, `reports/kpi`, `reports/forecast`, `reports/export`, `reports/ad-spend`, `reports/exports` |
+| `reports` | tayyor (Excel, PDF) | `reports/marketing`, `reports/portrait`, `reports/losses`, `reports/finance`, `reports/kpi`, `reports/forecast`, `reports/export`, `reports/ad-spend`, `reports/exports` |
 | SMS, chat, Payme/Click | keyingi | |
 
 ## Qoidalar
@@ -208,9 +208,10 @@ Pul hech qachon valyutalar orasida qo'shilmaydi — har summa `{valyuta: summa}`
 - `GET reports/forecast` — ochiq bitimlar summasi har etapda × shu etapdan sotuvgacha yetish ehtimoli. Ehtimol so'nggi
   365 kunda yopilgan lidlardan (butun kompaniya bo'yicha): etapga yetganlardan nechtasi "yutilgan" etapda yopilgan.
   `sample` — namuna hajmi; kichik bo'lsa ehtimolga ishonmang.
-- `GET reports/export?report=<nomi>&<shu filtrlar>` — Excel (.xlsx): birinchi varaq — davr, filtrlar, kim yuklab
-  oldi; keyin jadvallar, pul ustunlari valyuta bo'yicha alohida. Har yuklab olish `reports/exports` jurnaliga
-  yoziladi (kim, qachon, filtrlar, IP) — jurnal faqat o'qiladi. PDF hali yo'q.
+- `GET reports/export?report=<nomi>&file_format=xlsx|pdf&<shu filtrlar>` — Excel: birinchi varaq — davr, filtrlar,
+  kim yuklab oldi; keyin jadvallar, pul ustunlari valyuta bo'yicha alohida. PDF: A4 yotiq, xuddi shu jadvallar;
+  shrift DejaVu Sans (`apps/reports/fonts`, litsenziyasi yonida) — kirill harfli ismlar ham chiqadi. Har yuklab olish
+  `reports/exports` jurnaliga yoziladi (kim, qachon, format, filtrlar, IP) — jurnal faqat o'qiladi.
 
 ## Shartnoma va to'lovlar (contracts)
 

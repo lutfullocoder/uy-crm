@@ -18,7 +18,7 @@ Repo: https://github.com/lutfullocoder/uy-crm (`main` shoxchasi).
 
 ## 2. Hozir nima tayyor
 
-**Backend — MVP + 2- va 3-bosqich to'liq, hisobotlar API tayyor.** 12 ta Django app, 309 ta test (hammasi o'tadi), OpenAPI sxema
+**Backend — MVP + 2- va 3-bosqich to'liq, hisobotlar API tayyor.** 12 ta Django app, 310 ta test (hammasi o'tadi), OpenAPI sxema
 ogohlantirishsiz (`spectacular --validate --fail-on-warn`).
 
 | Modul | Nima bor |
@@ -34,13 +34,13 @@ ogohlantirishsiz (`spectacular --validate --fail-on-warn`).
 | `telephony` | onlinePBX webhook, qo'ng'iroqlar jurnali, javobsiz → vazifa, kartadan qo'ng'iroq |
 | `dashboard` | Lid/vazifa/qo'ng'iroq/voronka/sotuv/moliya/yo'qotish bloklari, xodimlar reytingi, oylik reja, kunlik hisobot |
 | `contracts` | Shartnoma (raqam ketma-ketligi), to'lov grafigi, Word shablondan hujjat, to'lovlar (chek + ROP tasdig'i), qarzdorlik, eslatmalar |
-| `reports` | Faqat ROP: marketing (lid narxi, reklama xarajati jadvali), mijoz portreti, yo'qotishlar, moliya (qarz yoshi, qarzdorlar), KPI (reja/fakt), sotuv prognozi; Excel eksport + eksport jurnali |
+| `reports` | Faqat ROP: marketing (lid narxi, reklama xarajati jadvali), mijoz portreti, yo'qotishlar, moliya (qarz yoshi, qarzdorlar), KPI (reja/fakt), sotuv prognozi; Excel/PDF eksport + eksport jurnali |
 
 Batafsil qoidalar va endpointlar: [backend/README.md](../backend/README.md).
 
 **Frontend — birinchi to'liq versiya.** React 19 + Vite + TanStack Query + Tailwind v4.
 Sahifalar: Dashboard, Lidlar (kanban + ro'yxat), Lid kartasi, Mijozlar, Vazifalar, Kalendar, Uylar (shaxmatka),
-Shartnomalar, To'lovlar, Hisobotlar (6 ta hisobot + Excel), Chat (bo'sh holat), Sozlamalar (ROP). Ikki dizayn tekshiruvidan o'tgan
+Shartnomalar, To'lovlar, Hisobotlar (6 ta hisobot + Excel/PDF), Chat (bo'sh holat), Sozlamalar (ROP). Ikki dizayn tekshiruvidan o'tgan
 ([DESIGN.md](../frontend/DESIGN.md), [DESIGN_REVIEW.md](../frontend/DESIGN_REVIEW.md)).
 Batafsil: [frontend/README.md](../frontend/README.md).
 
@@ -48,8 +48,8 @@ Batafsil: [frontend/README.md](../frontend/README.md).
 
 - **Hisobotlar moduli tayyor:** backend `apps/reports` (14 test; dashboard raqamlari bilan mosligi testda) va
   frontend "Hisobotlar" sahifasi — 6 tab (Marketing, KPI, Moliya, Yo'qotishlar, Mijoz portreti, Prognoz), Excel
-  tugmasi, Marketing tabida "Reklama xarajati" oynasi. ROP sifatida demo ma'lumotda brauzerda ko'rilgan.
-  Qolgani: PDF eksport (kirill harfli ismlar uchun TTF shrift kerak); dizayn tekshiruvi (`ui-ux-designer`) o'tmagan.
+  va PDF tugmalari, Marketing tabida "Reklama xarajati" oynasi. ROP sifatida demo ma'lumotda brauzerda ko'rilgan.
+  PDF — reportlab + DejaVu Sans (repoda, `apps/reports/fonts`). Qolgani: dizayn tekshiruvi (`ui-ux-designer`).
 
 - Frontend backendning so'nggi API'siga o'tkazildi (commit `36b4d79`): shartnomani bekor qilish, skriptlar,
   teglar soni, kartadan teg yaratish, shaxmatka popup'ida bron/sotuv. Lint va build toza.
@@ -103,7 +103,7 @@ Qachon qaysi biri — [../PLAN.md](../PLAN.md) §4.
 ## 7. Keyingi qadam
 
 1. 3-bo'limdagi sinalmagan oqimlarni brauzerda tekshirish.
-2. Hisobotlar: PDF eksport va `ui-ux-designer` tekshiruvi.
+2. Hisobotlar sahifasini `ui-ux-designer` bilan tekshirish.
 3. Productionga tayyorlash — [DEPLOYMENT.md](DEPLOYMENT.md).
 
 To'liq reja: [ROADMAP.md](ROADMAP.md). Ochiq savollar: [DECISIONS.md](DECISIONS.md) oxirida.
