@@ -82,6 +82,15 @@ class ApartmentSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class ChessDealSerializer(serializers.Serializer):
+    type = serializers.ChoiceField(["booking", "sale"])
+    id = serializers.IntegerField()
+    can_open = serializers.BooleanField(help_text="false — boshqa xodimning mijozi, ism ko'rsatilmaydi")
+    lead_id = serializers.IntegerField(allow_null=True)
+    contact_name = serializers.CharField(allow_blank=True)
+    expires_at = serializers.DateTimeField(allow_null=True, help_text="Faqat bron uchun")
+
+
 class ChessUnitSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     number = serializers.CharField()
@@ -93,6 +102,7 @@ class ChessUnitSerializer(serializers.Serializer):
     currency = serializers.CharField()
     status = serializers.CharField()
     matches = serializers.BooleanField(help_text="Filtrga mos keladimi (mos kelmaganini xira ko'rsating)")
+    deal = ChessDealSerializer(allow_null=True, help_text="Faol bron yoki sotuv (bo'lmasa null)")
 
 
 class ChessFloorSerializer(serializers.Serializer):

@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import CustomField, Pipeline, ReferenceItem, Stage, Tag, TaskType
+from .models import CustomField, Pipeline, ReferenceItem, Script, Stage, Tag, TaskType
 
 
 class StageInline(admin.TabularInline):
@@ -29,3 +29,8 @@ class ReferenceItemAdmin(admin.ModelAdmin):
 
 admin.site.register(Tag)
 admin.site.register(TaskType)
+
+
+@admin.register(Script)
+class ScriptAdmin(admin.ModelAdmin):
+    list_display = ["title", "stage", "order", "is_active"]

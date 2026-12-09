@@ -105,7 +105,7 @@ def leads_block(scope: Scope) -> dict:
     leads = scope.leads()
     created = leads.filter(scope.in_period("created_at"))
     states = Counter(annotate_state(leads.filter(closed_at__isnull=True)).values_list("state", flat=True))
-    by_source = (created.values("source__name").annotate(count=Count("id")).order_by("-count"))
+    by_source = (created.values("source_id", "source__name").annotate(count=Count("id")).order_by("-count"))
     quality = Counter(created.exclude(quality="").values_list("quality", flat=True))
     return {
         "created": created.count(),
@@ -114,7 +114,8 @@ def leads_block(scope: Scope) -> dict:
         "in_work": states.get(LeadState.IN_WORK, 0),
         "stale": states.get(LeadState.STALE, 0),
         "waiting_return": states.get(LeadState.RETURNED, 0),
-        "by_source": [{"source": r["source__name"] or "Ko'rsatilmagan", "count": r["count"]} for r in by_source],
+        "by_source": [{"source": r["source__name"] or "Ko'rsatilmagan", "source_id": r["source_id"],
+                       "count": r["count"]} for r in by_source],
         "qualified": quality.get(Quality.QUALIFIED, 0),
         "unqualified": quality.get(Quality.UNQUALIFIED, 0),
     }

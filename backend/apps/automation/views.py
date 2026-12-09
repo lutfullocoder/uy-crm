@@ -1,6 +1,6 @@
 from django.db.models import Count, Q
 from django.utils import timezone
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -18,6 +18,7 @@ from .serializers import (
 )
 
 
+@extend_schema_view(list=extend_schema(parameters=[OpenApiParameter("unread", str, enum=["1"])]))
 class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     """Faqat o'z bildirishnomalari. ?unread=1 — o'qilmaganlar."""
 

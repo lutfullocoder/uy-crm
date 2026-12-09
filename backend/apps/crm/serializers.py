@@ -60,14 +60,20 @@ class LeadSerializer(serializers.ModelSerializer):
     tags = TagRefSerializer(many=True, read_only=True)
     state = serializers.ChoiceField(choices=LeadState.CHOICES, read_only=True)
     has_open_task = serializers.BooleanField(read_only=True, help_text="false — 'vazifasiz lid' qizil belgisi")
-    next_task_due = serializers.DateTimeField(read_only=True, allow_null=True)
+    next_task_due = serializers.DateTimeField(read_only=True, allow_null=True,
+                                              help_text="Eng yaqin ochiq vazifa muddati (o'tgani ham)")
+    has_future_task = serializers.BooleanField(
+        read_only=True, help_text="Muddati hali kelmagan ochiq vazifa bor — etapning 'vazifa' sharti bajarilgan")
+    name = serializers.CharField(source="contact.full_name", read_only=True,
+                                 help_text="Mijoz ismi (contact.full_name). PATCH/move dagi `name` shuni o'zgartiradi")
     days_in_stage = serializers.SerializerMethodField()
     custom_data = serializers.SerializerMethodField()
 
     class Meta:
         model = Lead
         fields = [
-            "id", "contact", "pipeline", "stage", "state", "has_open_task", "next_task_due", "responsible", "office_manager", "source",
+            "id", "name", "contact", "pipeline", "stage", "state", "has_open_task", "next_task_due",
+            "has_future_task", "responsible", "office_manager", "source",
             "campaign", "utm", "amount", "currency", "quality", "loss_reason", "loss_comment", "custom_data",
             "tags", "days_in_stage", "stage_changed_at", "last_activity_at", "returned_at", "repeat_count",
             "closed_at", "created_at", "updated_at",
@@ -98,7 +104,8 @@ class LeadCreateSerializer(serializers.Serializer):
 class LeadUpdateSerializer(serializers.Serializer):
     """Faqat yuborilgan maydonlar o'zgaradi. Etap bu yerda emas — POST /leads/{id}/move/."""
 
-    name = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    name = serializers.CharField(max_length=200, required=False, allow_blank=True,
+                                 help_text="Mijoz ismi (contact.full_name)")
     amount = serializers.DecimalField(max_digits=18, decimal_places=2, required=False, allow_null=True,
                                       min_value=0)
     currency = serializers.ChoiceField(Currency.choices, required=False)
@@ -169,6 +176,15 @@ class PhoneCheckSerializer(serializers.Serializer):
     stage = serializers.CharField(allow_blank=True)
     responsible = serializers.CharField(allow_blank=True)
     can_open = serializers.BooleanField()
+
+
+class BulkResultSerializer(serializers.Serializer):
+    updated = serializers.IntegerField()
+
+
+class TagCountSerializer(serializers.Serializer):
+    tag = serializers.IntegerField()
+    count = serializers.IntegerField()
 
 
 class StageSummarySerializer(serializers.Serializer):

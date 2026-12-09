@@ -58,6 +58,7 @@ class CountItemSerializer(serializers.Serializer):
 
 class SourceCountSerializer(CountItemSerializer):
     source = serializers.CharField()
+    source_id = serializers.IntegerField(allow_null=True, help_text="null — manba ko'rsatilmagan")
 
 
 class ReasonCountSerializer(CountItemSerializer):

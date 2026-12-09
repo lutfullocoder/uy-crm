@@ -156,6 +156,22 @@ class TaskType(OrderedActiveModel):
         return self.name
 
 
+class Script(OrderedActiveModel):
+    """Suhbat skripti (TZ 12, lid kartasidagi "Skript" tugmasi). Etapsiz — umumiy, hamma etapda ko'rinadi."""
+
+    title = models.CharField("nomi", max_length=120)
+    body = models.TextField("matn")
+    stage = models.ForeignKey(Stage, verbose_name="etap", null=True, blank=True, on_delete=models.SET_NULL,
+                              related_name="scripts")
+
+    class Meta(OrderedActiveModel.Meta):
+        verbose_name = "skript"
+        verbose_name_plural = "skriptlar"
+
+    def __str__(self):
+        return self.title
+
+
 def default_work_days():
     return [0, 1, 2, 3, 4, 5]
 

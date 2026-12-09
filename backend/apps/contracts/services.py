@@ -46,7 +46,8 @@ def require_seller(by: User) -> None:
 
 
 def visible_contracts(user: User) -> QuerySet[Contract]:
-    qs = Contract.objects.select_related("lead__contact", "sale__apartment__building__project")
+    qs = Contract.objects.select_related("lead__contact", "sale__apartment__building__project") \
+        .prefetch_related("lead__contact__phones")
     return qs if user.is_rop else qs.filter(lead__in=visible_leads(user))
 
 

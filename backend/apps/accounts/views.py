@@ -11,11 +11,15 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from apps.common.permissions import IsRop
 
 from .models import Role, Team, User
-from .serializers import DeactivateSerializer, LoginSerializer, TeamSerializer, UserSerializer, UserShortSerializer
+from .serializers import DeactivateSerializer, LoginResponseSerializer, LoginSerializer, TeamSerializer, UserSerializer, UserShortSerializer
 
 
 class LoginView(TokenObtainPairView):
     serializer_class = LoginSerializer
+
+    @extend_schema(responses=LoginResponseSerializer)
+    def post(self, request, *args, **kwargs):
+        return super().post(request, *args, **kwargs)
 
 
 class MeView(GenericAPIView):

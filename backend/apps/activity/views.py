@@ -1,6 +1,7 @@
 from django.http import FileResponse, Http404
 from django.utils.dateparse import parse_datetime
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, parsers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
@@ -30,11 +31,23 @@ def _due(data: dict) -> dict:
     return data
 
 
+RESPONSIBLE_PARAM = OpenApiParameter("responsible", str, description="ROP uchun: 'all' yoki xodim id. "
+                                     "Boshqalar uchun e'tiborsiz — doim o'zimniki")
+
+
+@extend_schema_view(list=extend_schema(parameters=[
+    OpenApiParameter("lead", int, description="Lid vazifalari (responsible e'tiborsiz qoladi)"),
+    RESPONSIBLE_PARAM,
+    OpenApiParameter("bucket", str, enum=BUCKETS),
+    OpenApiParameter("due_from", OpenApiTypes.DATETIME, description="due_at >= (kalendar)"),
+    OpenApiParameter("due_to", OpenApiTypes.DATETIME, description="due_at < (kalendar)"),
+]))
 class TaskViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     """Vazifalar. Ro'yxat sukut bo'yicha — o'zimning vazifalarim (ROP: ?responsible=all yoki id).
     ?bucket=overdue|today|tomorrow|later|open|done, ?lead=, ?due_from=, ?due_to= (kalendar uchun)."""
 
     serializer_class = TaskSerializer
+    filter_backends = []  # filter_queryset o'zi yozilgan
     http_method_names = ["get", "post", "patch", "head", "options"]
 
     def get_queryset(self):
@@ -45,19 +58,12 @@ class TaskViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
 
     def filter_queryset(self, qs):
         p = self.request.query_params
-        user = self.request.user
         if self.action != "list":
             return qs
         if "lead" in p:
             qs = qs.filter(lead_id=self._int(p["lead"], "lead"))
         else:
-            resp = p.get("responsible")
-            if resp == "all" and user.role == Role.ROP:
-                pass
-            elif resp and user.role == Role.ROP:
-                qs = qs.filter(responsible_id=self._int(resp, "responsible"))
-            else:
-                qs = qs.filter(responsible=user)
+            qs = self._by_responsible(qs)
         bucket = p.get("bucket")
         if bucket:
             if bucket not in BUCKETS:
@@ -70,6 +76,16 @@ class TaskViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
                     raise ValidationError({key: "ISO sana-vaqt kerak, masalan 2026-12-08T00:00:00+05:00"})
                 qs = qs.filter(**{lookup: dt})
         return qs.order_by("-completed_at" if bucket == "done" else "due_at", "id")
+
+    def _by_responsible(self, qs):
+        """Sukut — o'zimniki. ROP: ?responsible=all (hammasi) yoki xodim id."""
+        resp = self.request.query_params.get("responsible")
+        user = self.request.user
+        if user.role == Role.ROP and resp == "all":
+            return qs
+        if user.role == Role.ROP and resp:
+            return qs.filter(responsible_id=self._int(resp, "responsible"))
+        return qs.filter(responsible=user)
 
     @staticmethod
     def _int(value, name):
@@ -104,17 +120,22 @@ class TaskViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
         return Response({"task": TaskSerializer(task).data,
                          "lead_has_open_task": services.lead_has_open_task(task.lead)})
 
-    @extend_schema(responses=TaskCountsSerializer)
+    @extend_schema(parameters=[RESPONSIBLE_PARAM], responses=TaskCountsSerializer)
     @action(detail=False, methods=["get"])
     def counts(self, request):
-        """Menyudagi qizil belgilar uchun: o'zimning vazifalarim soni + vazifasiz ochiq lidlarim."""
-        mine = services.visible_tasks(request.user).filter(responsible=request.user)
-        data = {b: services.bucket_filter(mine, b).count() for b in ("overdue", "today", "tomorrow", "later")}
-        data["leads_without_task"] = annotate_state(visible_leads(request.user)).filter(
-            closed_at__isnull=True, has_open_task=False).count()
+        """Menyudagi qizil belgilar va vazifalar sahifasi uchun. Sukut — o'zimniki;
+        ROP ?responsible=all|<id> bilan ro'yxatdagi tanlov bilan bir xil sonlarni oladi."""
+        tasks = self._by_responsible(services.visible_tasks(request.user))
+        data = {b: services.bucket_filter(tasks, b).count() for b in ("overdue", "today", "tomorrow", "later")}
+        leads = annotate_state(visible_leads(request.user)).filter(closed_at__isnull=True, has_open_task=False)
+        resp = request.query_params.get("responsible")
+        if request.user.role == Role.ROP and resp and resp != "all":
+            leads = leads.filter(responsible_id=self._int(resp, "responsible"))
+        data["leads_without_task"] = leads.count()
         return Response(data)
 
 
+@extend_schema_view(list=extend_schema(parameters=[OpenApiParameter("lead", int, required=True)]))
 class NoteViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     """Izohlar. O'chirish yo'q. ?lead= majburiy ro'yxat uchun."""
 

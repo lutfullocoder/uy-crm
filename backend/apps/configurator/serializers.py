@@ -1,7 +1,9 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from .models import CompanySettings, CustomField, Pipeline, ReferenceItem, Stage, StageRequirement, Tag, TaskType
+from .models import (
+    CompanySettings, CustomField, Pipeline, ReferenceItem, Script, Stage, StageRequirement, Tag, TaskType,
+)
 
 HEX_RE = r"^#[0-9A-Fa-f]{6}$"
 
@@ -81,6 +83,12 @@ class TagSerializer(ColorMixin, serializers.ModelSerializer):
     class Meta:
         model = Tag
         fields = ["id", "name", "color", "order", "is_active"]
+
+
+class ScriptSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Script
+        fields = ["id", "title", "body", "stage", "order", "is_active"]
 
 
 class TaskTypeSerializer(ColorMixin, serializers.ModelSerializer):

@@ -15,7 +15,10 @@ def test_everyone_reads_pipelines_with_active_stages(client_for, operator, pipel
 @pytest.mark.parametrize("role_fixture", ["operator", "office"])
 def test_only_rop_changes_config(client_for, request, role_fixture, pipeline):
     c = client_for(request.getfixturevalue(role_fixture))
-    assert c.post("/api/config/tags/", {"name": "Issiq"}, format="json").status_code == 403
+    # teg yaratish hammaga ochiq (lid kartasidagi "+ teg"), tahrirlash — ROP
+    tag = c.post("/api/config/tags/", {"name": "Issiq"}, format="json")
+    assert tag.status_code == 201
+    assert c.patch(f"/api/config/tags/{tag.data['id']}/", {"name": "X"}, format="json").status_code == 403
     assert c.post("/api/config/stages/", {"pipeline": pipeline.id, "name": "X"}, format="json").status_code == 403
     assert c.post("/api/config/fields/", {"name": "X", "code": "x", "field_type": "text"},
                   format="json").status_code == 403

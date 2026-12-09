@@ -1,6 +1,7 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.realty.models import Sale
+from apps.realty.models import DealStatus, Sale
 
 from . import services
 from .models import Contract, ContractTemplate, Payment, ScheduleItem
@@ -8,12 +9,16 @@ from .models import Contract, ContractTemplate, Payment, ScheduleItem
 
 class ContractTemplateSerializer(serializers.ModelSerializer):
     file = serializers.FileField(write_only=True)
+    file_name = serializers.SerializerMethodField(help_text="Yuklab olish: GET /contract-templates/{id}/file/")
     placeholders = serializers.SerializerMethodField()
 
     class Meta:
         model = ContractTemplate
-        fields = ["id", "name", "file", "project", "is_active", "placeholders", "updated_at"]
+        fields = ["id", "name", "file", "file_name", "project", "is_active", "placeholders", "updated_at"]
         read_only_fields = ["updated_at"]
+
+    def get_file_name(self, obj) -> str:
+        return obj.file.name.rsplit("/", 1)[-1] if obj.file else ""
 
     def get_placeholders(self, obj) -> list[str]:
         try:
@@ -63,7 +68,10 @@ class TotalsSerializer(serializers.Serializer):
 
 class ContractSerializer(serializers.ModelSerializer):
     apartment = serializers.SerializerMethodField()
+    client_phone = serializers.SerializerMethodField(help_text="Mijozning asosiy telefoni")
     has_document = serializers.SerializerMethodField()
+    cancel_requested = serializers.SerializerMethodField(
+        help_text="Sotuvni bekor qilish so'ralgan, ROP tasdig'i kutilmoqda")
     totals = serializers.SerializerMethodField()
     schedule = ScheduleItemSerializer(many=True, read_only=True)
 
@@ -71,8 +79,8 @@ class ContractSerializer(serializers.ModelSerializer):
         model = Contract
         fields = ["id", "number", "sale", "lead", "status", "contract_date", "price", "currency", "down_payment",
                   "months", "first_due_date", "client_name", "client_passport", "client_passport_issued",
-                  "client_birth_date", "client_address", "template", "note", "apartment", "has_document",
-                  "document_generated_at", "signed_at", "completed_at", "cancelled_at", "cancel_reason",
+                  "client_birth_date", "client_address", "template", "note", "apartment", "client_phone",
+                  "has_document", "cancel_requested", "document_generated_at", "signed_at", "completed_at", "cancelled_at", "cancel_reason",
                   "totals", "schedule", "created_at"]
         read_only_fields = ["number", "lead", "status", "price", "currency", "document_generated_at", "signed_at",
                             "completed_at", "cancelled_at", "cancel_reason", "created_at"]
@@ -84,8 +92,24 @@ class ContractSerializer(serializers.ModelSerializer):
     def get_has_document(self, obj) -> bool:
         return bool(obj.document)
 
-    def get_totals(self, obj) -> dict:
+    def get_client_phone(self, obj) -> str:
+        phones = list(obj.lead.contact.phones.all())  # prefetch bilan keladi
+        primary = next((p for p in phones if p.is_primary), phones[0] if phones else None)
+        return primary.phone if primary else ""
+
+    def get_cancel_requested(self, obj) -> bool:
+        sale = obj.sale
+        return sale.status == DealStatus.ACTIVE and sale.cancel_requested_at is not None
+
+    @extend_schema_field(TotalsSerializer)
+    def get_totals(self, obj):
         return TotalsSerializer(services.totals(obj)).data
+
+
+class ContractCancelSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=300)
+    refund_amount = serializers.DecimalField(max_digits=18, decimal_places=2, required=False, allow_null=True,
+                                             min_value=0, help_text="Mijozga qaytariladigan summa")
 
 
 class ContractCreateSerializer(serializers.ModelSerializer):

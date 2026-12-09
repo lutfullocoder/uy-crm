@@ -78,7 +78,7 @@ def test_leads_calls_tasks_blocks(client_for, rop, operator, make_lead):
     data = get(client_for(rop))
     leads, calls, tasks = data["leads"], data["calls"], data["tasks"]
     assert leads["created"] == 3 and leads["qualified"] == 1
-    assert {"source": "Sayt formasi", "count": 1} in leads["by_source"]
+    assert {"source": "Sayt formasi", "source_id": site.id, "count": 1} in leads["by_source"]
     assert calls == {"inbound": 1, "outbound": 1, "missed": 1, "answered": 1, "talk_minutes": 2,
                      "first_response_seconds": calls["first_response_seconds"]}
     assert calls["first_response_seconds"] is not None and calls["first_response_seconds"] < 60

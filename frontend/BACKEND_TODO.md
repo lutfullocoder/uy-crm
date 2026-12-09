@@ -1,6 +1,38 @@
 # Backend uchun TODO (frontend ehtiyojlari)
 
-Frontend birinchi versiyasini yozishda topilgan kamchiliklar. Hech biri bloklamaydi — frontendda vaqtinchalik yechim bor.
+Frontend birinchi versiyasini yozishda topilgan kamchiliklar.
+
+## Holat (2026-12-09): 20-banddan tashqari hammasi backendda yopildi
+
+`npm run gen:api` bilan tiplarni yangilang va vaqtinchalik yechimlarni olib tashlang.
+
+| # | Yechim |
+|---|---|
+| 1 | `?page_size=` (max 200) — barcha sahifalangan ro'yxatlarda |
+| 2 | `leads/summary/` — sxemada oddiy massiv, `page`/`ordering` yo'q |
+| 3 | `tasks/` (`lead`, `responsible`, `bucket`, `due_from`, `due_to`) va `notes/` (`lead`) parametrlari sxemada |
+| 4 | `tasks/counts/?responsible=all\|<id>` (ROP); `leads_without_task` ham shu tanlovga mos |
+| 5 | Lead'da `has_future_task` — etapning "vazifa" sharti bilan bir xil mantiq |
+| 6 | `auth/login/` javobi: `LoginResponse {access, refresh, user}` |
+| 7 | `FeedItem.data` — `FeedData` = `oneOf [Event, Note, Task]` (`type` bo'yicha) |
+| 8 | Lead'da `name` (= `contact.full_name`, faqat o'qish); PATCH/move dagi `name` shuni o'zgartiradi |
+| 9 | `ChessUnit.deal`: `{type, id, can_open, lead_id, contact_name, expires_at}`; begona mijoz ismi berilmaydi |
+| 10 | Backendda o'zgarish shart emas (frontend TODO) |
+| 11 | `config/settings/` — sxemada bitta `CompanySettings` obyekt |
+| 12 | `contract-templates/placeholders/` va `apartments/{id}/installment/` — oddiy massiv |
+| 13 | `stages/{id}/archive/` tanasi (`ArchiveStage {move_to}`) sxemada bor |
+| 14 | bookings/sales, notifications (`unread`), config ro'yxatlari (`include_inactive`) parametrlari sxemada |
+| 15 | Dashboard `by_source[].source_id` (null — manba ko'rsatilmagan) |
+| 16 | `Contract.totals` — `Totals` tipi |
+| 17 | `POST /contracts/{id}/cancel/ {reason, refund_amount?}` = sotuvni bekor qilish so'rovi. Ofis menejeri so'raydi (`cancel_requested: true`), ROP `realty/sales/{id}/approve-cancel/` bilan tasdiqlaydi yoki o'zi so'rasa darhol bekor. Sotuv bekor bo'lsa shartnoma avtomatik bekor bo'ladi. Operatorga 403 |
+| 18 | `GET /contract-templates/{id}/file/` + `file_name` maydoni |
+| 19 | `Contract.client_phone` (asosiy raqam) |
+| 20 | **Ochiq** — 2-bosqich (chat turi aniqlanmagan) |
+| 21 | `GET /leads/tag-counts/` — lidlar filtrlari bilan bir xil parametrlar, `[{tag, count}]`, faol teglar 0 bilan ham |
+| 22 | `/config/scripts/` (`title`, `body`, `stage` null = umumiy). Lid kartasi: `?for_stage=<etap id>`. O'zgartirish — ROP |
+| 23 | `POST /config/tags/` endi hamma xodimga ochiq (nom bir xil bo'lsa mavjud teg 200 bilan qaytadi); tahrirlash/o'chirish — ROP |
+
+---
 
 1. **`/api/leads/` da `page_size` yo'q.** Kanban har etapni alohida `?stage=` bilan 50 tadan yuklaydi ("Ko'proq ko'rsatish").
    `page_size_query_param` (masalan, max 200) qo'shilsa ustunlarni kamroq so'rov bilan to'ldirish mumkin.

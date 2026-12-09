@@ -68,6 +68,12 @@ class LoginSerializer(TokenObtainPairSerializer):
         return data
 
 
+class LoginResponseSerializer(serializers.Serializer):
+    access = serializers.CharField()
+    refresh = serializers.CharField()
+    user = UserSerializer()
+
+
 class DeactivateSerializer(serializers.Serializer):
     transfer_to = serializers.PrimaryKeyRelatedField(queryset=User.objects.filter(is_active=True), required=False,
                                                      help_text="Lidlarni qabul qiladigan xodim")

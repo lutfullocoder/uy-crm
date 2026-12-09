@@ -6,14 +6,16 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, parsers, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from apps.common.permissions import IsRopOrReadOnly
+from apps.realty import services as realty_services
 from apps.realty.services import visible_sales
 
 from . import docx, services
 from .models import Contract, ContractStatus, ContractTemplate, Payment, PaymentStatus
-from .serializers import (ContractCreateSerializer, ContractSerializer, ContractTemplateSerializer,
+from .serializers import (ContractCancelSerializer, ContractCreateSerializer, ContractSerializer, ContractTemplateSerializer,
                           ContractUpdateSerializer, CustomScheduleSerializer, PaymentSerializer,
                           PlaceholderSerializer, RejectSerializer)
 
@@ -29,9 +31,19 @@ class ContractTemplateViewSet(viewsets.ModelViewSet):
     parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
 
     @extend_schema(responses=PlaceholderSerializer(many=True))
-    @action(detail=False)
+    @action(detail=False, pagination_class=None, filter_backends=[])
     def placeholders(self, request):
         return Response([{"key": k, "label": v} for k, v in services.PLACEHOLDER_HELP.items()])
+
+    @extend_schema(responses={(200, DOCX_TYPE): OpenApiTypes.BINARY})
+    @action(detail=True)
+    def file(self, request, pk=None):
+        """Yuklangan shablonni qayta yuklab olish (tahrirlash uchun)."""
+        tpl = self.get_object()
+        if not tpl.file:
+            raise Http404
+        return FileResponse(tpl.file.open("rb"), as_attachment=True, content_type=DOCX_TYPE,
+                            filename=tpl.file.name.rsplit("/", 1)[-1])
 
     @extend_schema(responses={(200, DOCX_TYPE): OpenApiTypes.BINARY})
     @action(detail=False, url_path="default")
@@ -109,7 +121,22 @@ class ContractViewSet(viewsets.ModelViewSet):
 
     def _fresh(self, contract):
         return (Contract.objects.select_related("lead__contact", "sale__apartment__building__project")
-                .prefetch_related("schedule").get(pk=contract.pk))
+                .prefetch_related("schedule", "lead__contact__phones").get(pk=contract.pk))
+
+    @extend_schema(request=ContractCancelSerializer, responses=ContractSerializer)
+    @action(detail=True, methods=["post"])
+    def cancel(self, request, pk=None):
+        """Shartnomani bekor qilish = sotuvni bekor qilish (TZ: ROP tasdiqlaydi).
+        Ofis menejeri so'rov yuboradi (`cancel_requested`), ROP so'rasa yoki tasdiqlasa —
+        sotuv va shartnoma birga bekor bo'ladi. Loyiha holatidagini DELETE bilan o'chiring."""
+        contract = self.get_object()
+        if contract.status not in (ContractStatus.SIGNED, ContractStatus.DRAFT):
+            raise ValidationError({"status": "Faqat amaldagi shartnoma bekor qilinadi."})
+        s = ContractCancelSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        realty_services.request_cancel(contract.sale, request.user, reason=s.validated_data["reason"],
+                                       refund_amount=s.validated_data.get("refund_amount"))
+        return Response(ContractSerializer(self._fresh(contract)).data)
 
     @extend_schema(request=None, responses=ContractSerializer)
     @action(detail=True, methods=["post"])

@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.db import IntegrityError
 from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404
+from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -10,14 +11,15 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from apps.accounts.models import Role
-from apps.configurator.models import Stage
+from apps.configurator.models import Stage, Tag
 
 from . import services
 from .filters import LeadFilter
 from .models import Contact, ContactPhone, Currency, Lead
 from .serializers import (
-    AddPhoneSerializer, BulkSerializer, ContactSerializer, LeadCreateSerializer, LeadMoveSerializer,
+    AddPhoneSerializer, BulkResultSerializer, BulkSerializer, ContactSerializer, LeadCreateSerializer, LeadMoveSerializer,
     LeadSerializer, LeadUpdateSerializer, PhoneCheckSerializer, StageHistorySerializer, StageSummarySerializer,
+    TagCountSerializer,
     hidden_field_codes,
 )
 
@@ -132,7 +134,7 @@ class LeadViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Creat
 
     @extend_schema(parameters=[OpenApiParameter("pipeline", int, required=True)],
                    responses=StageSummarySerializer(many=True))
-    @action(detail=False, methods=["get"])
+    @action(detail=False, methods=["get"], pagination_class=None, filter_backends=[DjangoFilterBackend])
     def summary(self, request):
         """Kanban ustunlari tepasidagi son va summa. Filtrlar ham ta'sir qiladi."""
         pipeline = request.query_params.get("pipeline")
@@ -153,7 +155,20 @@ class LeadViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Creat
             "amount_uzs": rows.get(s.id, {}).get("amount_uzs") or zero,
         } for s in stages], many=True).data)
 
-    @extend_schema(request=BulkSerializer, responses={200: dict})
+    @extend_schema(responses=TagCountSerializer(many=True))
+    @action(detail=False, methods=["get"], url_path="tag-counts", pagination_class=None,
+            filter_backends=[DjangoFilterBackend])
+    def tag_counts(self, request):
+        """Filtr panelidagi har teg yonidagi son: joriy filtrlar va xodim doirasidagi lidlar.
+        Lidi yo'q faol teglar ham 0 bilan qaytadi."""
+        qs = self.filter_queryset(self.get_queryset())
+        rows = dict(Tag.objects.filter(leads__in=qs.order_by().values("id")).order_by()
+                    .values_list("id").annotate(n=Count("leads", distinct=True)))
+        tags = Tag.objects.filter(is_active=True).order_by("order", "id")
+        return Response(TagCountSerializer([{"tag": t.id, "count": rows.get(t.id, 0)} for t in tags],
+                                           many=True).data)
+
+    @extend_schema(request=BulkSerializer, responses=BulkResultSerializer)
     @action(detail=False, methods=["post"])
     def bulk(self, request):
         ser = BulkSerializer(data=request.data)

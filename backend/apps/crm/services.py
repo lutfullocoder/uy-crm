@@ -103,6 +103,7 @@ def annotate_state(qs: QuerySet[Lead]) -> QuerySet[Lead]:
     qs = qs.annotate(
         has_open_task=Exists(open_tasks),
         next_task_due=open_tasks.order_by().values("lead").annotate(m=Min("due_at")).values("m")[:1],
+        has_future_task=Exists(open_tasks.filter(due_at__gte=timezone.now())),
     )
     return qs.annotate(state=Case(
         When(closed_at__isnull=False, then=Value(LeadState.CLOSED)),

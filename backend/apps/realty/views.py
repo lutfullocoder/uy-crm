@@ -2,7 +2,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.db.models import Count, Q
 from django.http import FileResponse, Http404, HttpResponse
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, parsers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
@@ -35,6 +35,27 @@ def _dec_param(params, name):
 
 def _counts_annotation():
     return {f"n_{s}": Count("apartments", filter=Q(apartments__status=s)) for s in UnitStatus.values}
+
+
+def _active_deals(building, user) -> dict[int, dict]:
+    """Shaxmatka popup'i uchun faol bron/sotuv. Lid va mijoz faqat lidni ko'ra oladigan xodimga beriladi."""
+    from apps.crm.services import visible_leads
+
+    visible = set(visible_leads(user).filter(
+        Q(bookings__apartment__building=building, bookings__status=DealStatus.ACTIVE)
+        | Q(sales__apartment__building=building, sales__status=DealStatus.ACTIVE)).values_list("id", flat=True))
+    out: dict[int, dict] = {}
+    for kind, model in (("booking", Booking), ("sale", Sale)):  # sotuv bronni bosib ketadi
+        for d in model.objects.filter(apartment__building=building, status=DealStatus.ACTIVE) \
+                .select_related("lead__contact"):
+            can_open = d.lead_id in visible
+            out[d.apartment_id] = {
+                "type": kind, "id": d.id, "can_open": can_open,
+                "lead_id": d.lead_id if can_open else None,
+                "contact_name": d.lead.contact.full_name if can_open else "",
+                "expires_at": getattr(d, "expires_at", None),
+            }
+    return out
 
 
 class ProjectViewSet(viewsets.ModelViewSet):
@@ -86,12 +107,13 @@ class BuildingViewSet(viewsets.ModelViewSet):
                     and (floor is None or a.floor == floor) and (not statuses or a.status in statuses)
                     and (not kind or a.kind == kind))
 
+        deals = _active_deals(building, request.user)
         floors: dict[int, list] = {}
         for a in building.apartments.select_related("entrance").order_by("-floor", "entrance__number", "number"):
             floors.setdefault(a.floor, []).append({
                 "id": a.id, "number": a.number, "entrance": a.entrance.number if a.entrance else None,
                 "kind": a.kind, "rooms": a.rooms, "area": a.area, "total_price": a.total_price,
-                "currency": a.currency, "status": a.status, "matches": matches(a)})
+                "currency": a.currency, "status": a.status, "matches": matches(a), "deal": deals.get(a.id)})
         counts = BuildingSerializer().get_counts(building)
         data = {"building": building, "counts": counts,
                 "floors": [{"floor": f, "units": u} for f, u in floors.items()]}
@@ -159,7 +181,7 @@ class ApartmentViewSet(viewsets.ModelViewSet):
 
     @extend_schema(parameters=[OpenApiParameter("down_payment", str), OpenApiParameter("months", str)],
                    responses=InstallmentSerializer(many=True))
-    @action(detail=True, methods=["get"])
+    @action(detail=True, methods=["get"], pagination_class=None, filter_backends=[])
     def installment(self, request, pk=None):
         """Bo'lib to'lash hisobi. Sukut: 30% boshlang'ich, 12/24/36 oy (TZ 13)."""
         apt = self.get_object()
@@ -236,6 +258,14 @@ class DealViewSetMixin:
         return qs
 
 
+DEAL_LIST_PARAMS = extend_schema_view(list=extend_schema(parameters=[
+    OpenApiParameter("lead", int), OpenApiParameter("apartment", int),
+    OpenApiParameter("status", str, enum=list(DealStatus.values)),
+    OpenApiParameter("cancel_requested", str, enum=["1"], description="Bekor qilish tasdig'ini kutayotganlar"),
+]))
+
+
+@DEAL_LIST_PARAMS
 class BookingViewSet(DealViewSetMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     """Bronlar. ?lead=&apartment=&status=&cancel_requested=1 (ROP uchun tasdiq kutayotganlar)."""
 
@@ -269,6 +299,7 @@ class BookingViewSet(DealViewSetMixin, mixins.ListModelMixin, mixins.RetrieveMod
         return self._out(services.extend_booking(self.get_object(), request.user, ser.validated_data["days"]))
 
 
+@DEAL_LIST_PARAMS
 class SaleViewSet(DealViewSetMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     serializer_class = SaleSerializer
     detail_serializer = SaleSerializer

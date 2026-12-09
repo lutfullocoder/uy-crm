@@ -1,5 +1,5 @@
 from django.utils import timezone
-from drf_spectacular.utils import extend_schema_field
+from drf_spectacular.utils import PolymorphicProxySerializer, extend_schema_field
 from rest_framework import serializers
 
 from apps.accounts.models import User
@@ -137,7 +137,13 @@ class EventSerializer(serializers.ModelSerializer):
 class FeedItemSerializer(serializers.Serializer):
     type = serializers.ChoiceField(["event", "note", "task"])
     at = serializers.DateTimeField()
-    data = serializers.DictField()
+    data = serializers.SerializerMethodField(help_text="type ga qarab: event → Event, note → Note, task → Task")
+
+    @extend_schema_field(PolymorphicProxySerializer(
+        component_name="FeedData", serializers=[EventSerializer, NoteSerializer, TaskSerializer],
+        resource_type_field_name=None))
+    def get_data(self, obj):
+        return obj["data"]
 
 
 class FeedSerializer(serializers.Serializer):
