@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "apps.telephony",
     "apps.dashboard",
     "apps.contracts",
+    "apps.reports",
 ]
 
 MIDDLEWARE = [

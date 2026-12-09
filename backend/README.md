@@ -41,7 +41,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 | `telephony` | tayyor | `telephony/calls` (+`originate`, `recording`), `telephony/onlinepbx/<token>` (webhook) |
 | `dashboard` | tayyor | `dashboard`, `dashboard/staff`, `dashboard/plans` |
 | `contracts` | tayyor | `contracts` (+`sign`, `generate`, `document`, `schedule`), `payments` (+`approve`, `reject`, `receipt`), `contract-templates` (+`placeholders`, `default`) |
-| hisobotlar (Excel/PDF), SMS, chat, Payme/Click | keyingi | |
+| `reports` | tayyor (Excel; PDF keyin) | `reports/marketing`, `reports/portrait`, `reports/losses`, `reports/finance`, `reports/kpi`, `reports/forecast`, `reports/export`, `reports/ad-spend`, `reports/exports` |
+| SMS, chat, Payme/Click | keyingi | |
 
 ## Qoidalar
 
@@ -182,6 +183,34 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
   Xodim o'z rejasini va kompaniya rejasini ko'radi.
 - Kunlik hisobot: sozlamadagi `daily_report_time` (sukut bo'yicha 19:00) dan keyin har ROP'ga kuniga bir marta
   tizim ichida va Telegram'da qisqa hisobot.
+
+## Hisobotlar (reports)
+
+Hamma endpoint **faqat ROP**. Filtrlar dashboard bilan bir xil (`period`, `date_from`, `date_to`, `user`, `pipeline`,
+`project`), faqat sukut bo'yicha davr — `month`. Ta'riflar ham dashboard'niki: umumiy raqamlar mos tushadi (testda).
+Pul hech qachon valyutalar orasida qo'shilmaydi — har summa `{valyuta: summa}`.
+
+- `GET reports/marketing?group_by=source|campaign` — davrda kelgan lidlar (kogorta) manba yoki manba + kampaniya
+  bo'yicha: lid, sifatli/sifatsiz, uchrashuvga kelgan, sotuv (bekor qilinmagan), summa; reklama xarajati va
+  **lid / sifatli lid / uchrashuv / sotuv narxi**. Xarajat bor, lidi yo'q manba ham chiqadi. `user` tanlansa xarajat
+  ko'rsatilmaydi (`spend_included: false`) — u xodimlarga bo'linmaydi.
+- `reports/ad-spend` — oylik reklama xarajati: oy × manba × (ixtiyoriy) kampaniya × valyuta, yagona. Oy 1-sanaga
+  keltiriladi. Davr oyni qisman qamrasa xarajat kunlar ulushida olinadi (1–15-iyun = iyunning 15/30 qismi).
+  Kampaniya nomi lid kartasidagi `campaign` bilan aynan bir xil bo'lsa bog'lanadi.
+- `GET reports/portrait?basis=leads|buyers` — mijoz portreti: manba va faol qo'shimcha maydonlar (ro'yxat, ko'p
+  tanlov, belgi — qiymatlar soni; son — min/o'rtacha/mediana/max) bo'yicha. `buyers` — davrda sotib olganlar,
+  qo'shimcha ravishda xona soni, o'rtacha maydon va narx.
+- `GET reports/losses` — dashboard yo'qotish bloki + xodim, manba va sabab × etap jadvali.
+- `GET reports/finance` — `summary` (dashboard moliya bloki bilan bir xil) + oylar va to'lov usuli bo'yicha tushum,
+  **qarz yoshi** (muddati o'tgan kun: 1–30, 31–60, 60+) va qarzdor shartnomalar ro'yxati (eng eski kechikish birinchi).
+- `GET reports/kpi` — `dashboard/staff` qatorlari + oylik rejaning hamma ko'rsatkichlari (uchrashuv, sotuv, summa)
+  va bajarilish %. Reja faqat davr bitta oy ichida bo'lsa solishtiriladi.
+- `GET reports/forecast` — ochiq bitimlar summasi har etapda × shu etapdan sotuvgacha yetish ehtimoli. Ehtimol so'nggi
+  365 kunda yopilgan lidlardan (butun kompaniya bo'yicha): etapga yetganlardan nechtasi "yutilgan" etapda yopilgan.
+  `sample` — namuna hajmi; kichik bo'lsa ehtimolga ishonmang.
+- `GET reports/export?report=<nomi>&<shu filtrlar>` — Excel (.xlsx): birinchi varaq — davr, filtrlar, kim yuklab
+  oldi; keyin jadvallar, pul ustunlari valyuta bo'yicha alohida. Har yuklab olish `reports/exports` jurnaliga
+  yoziladi (kim, qachon, filtrlar, IP) — jurnal faqat o'qiladi. PDF hali yo'q.
 
 ## Shartnoma va to'lovlar (contracts)
 

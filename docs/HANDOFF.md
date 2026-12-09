@@ -18,7 +18,7 @@ Repo: https://github.com/lutfullocoder/uy-crm (`main` shoxchasi).
 
 ## 2. Hozir nima tayyor
 
-**Backend — MVP + 2- va 3-bosqich to'liq.** 11 ta Django app, 295 ta test (hammasi o'tadi), OpenAPI sxema
+**Backend — MVP + 2- va 3-bosqich to'liq, hisobotlar API tayyor.** 12 ta Django app, 309 ta test (hammasi o'tadi), OpenAPI sxema
 ogohlantirishsiz (`spectacular --validate --fail-on-warn`).
 
 | Modul | Nima bor |
@@ -34,6 +34,7 @@ ogohlantirishsiz (`spectacular --validate --fail-on-warn`).
 | `telephony` | onlinePBX webhook, qo'ng'iroqlar jurnali, javobsiz → vazifa, kartadan qo'ng'iroq |
 | `dashboard` | Lid/vazifa/qo'ng'iroq/voronka/sotuv/moliya/yo'qotish bloklari, xodimlar reytingi, oylik reja, kunlik hisobot |
 | `contracts` | Shartnoma (raqam ketma-ketligi), to'lov grafigi, Word shablondan hujjat, to'lovlar (chek + ROP tasdig'i), qarzdorlik, eslatmalar |
+| `reports` | Faqat ROP: marketing (lid narxi, reklama xarajati jadvali), mijoz portreti, yo'qotishlar, moliya (qarz yoshi, qarzdorlar), KPI (reja/fakt), sotuv prognozi; Excel eksport + eksport jurnali |
 
 Batafsil qoidalar va endpointlar: [backend/README.md](../backend/README.md).
 
@@ -44,6 +45,10 @@ Shartnomalar, To'lovlar, Hisobotlar (hozircha xodimlar reytingi), Chat (bo'sh ho
 Batafsil: [frontend/README.md](../frontend/README.md).
 
 ## 3. Hozir jarayonda bo'lgan ish
+
+- **Hisobotlar moduli:** backend tayyor (`apps/reports`, 14 test; dashboard raqamlari bilan mosligi testda).
+  Frontend "Hisobotlar" sahifasi hali eski (faqat xodimlar reytingi) — yangi `reports/*` API'ga ulash va
+  sozlamalarga "Reklama xarajati" bo'limini qo'shish kerak. PDF eksport — keyin (kirill shrifti kerak).
 
 - Frontend backendning so'nggi API'siga o'tkazildi (commit `36b4d79`): shartnomani bekor qilish, skriptlar,
   teglar soni, kartadan teg yaratish, shaxmatka popup'ida bron/sotuv. Lint va build toza.
@@ -97,7 +102,7 @@ Qachon qaysi biri — [../PLAN.md](../PLAN.md) §4.
 ## 7. Keyingi qadam
 
 1. 3-bo'limdagi sinalmagan oqimlarni brauzerda tekshirish.
-2. **Hisobotlar moduli** (Excel/PDF eksport, marketing — lid narxi, mijoz portreti, sotuv prognozi).
+2. **Hisobotlar moduli frontendi** (backend tayyor) va PDF eksport.
 3. Productionga tayyorlash — [DEPLOYMENT.md](DEPLOYMENT.md).
 
 To'liq reja: [ROADMAP.md](ROADMAP.md). Ochiq savollar: [DECISIONS.md](DECISIONS.md) oxirida.

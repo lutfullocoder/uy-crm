@@ -35,6 +35,10 @@ Har qaror: nima, nega, qachon. Yangi qaror qo'shilsa shu ro'yxat oxiriga yozilad
 | T14 | Tashqi API'ga so'rovlar faqat Celery'da; testlarda bloklangan | API sekin/ishlamasa foydalanuvchi so'rovi to'xtamaydi |
 | T15 | Ish tartibi: hammasi `main`ga, branch'siz; har modul alohida commit | Buyurtmachi talabi |
 | T16 | Dizayn qarorlari faqat `ui-ux-designer` agenti orqali `frontend/DESIGN.md` ga | Bitta manba, tasodifiy uslub aralashmasin |
+| T17 | Hisobotlar dashboard'ning `Scope` va blok funksiyalarini qayta ishlatadi | Bir xil ko'rsatkich ikki joyda turlicha hisoblanmasin |
+| T18 | Hisobotlarda valyutalar qo'shilmaydi, har summa `{valyuta: summa}` (Q5 hal bo'lguncha) | B1 bilan bir xil; kurs tanlovi buyurtmachi qarori |
+| T19 | Reklama xarajati qo'lda, oylik (`reports/ad-spend`); qisman oy kunlar ulushida (Q6 hal bo'lguncha) | Meta Ads API'siz ham lid narxi hisoblanadi; API keyin shu jadvalga yozishi mumkin |
+| T20 | Hisobotlar va eksport faqat ROP; har eksport `ExportLog` ga | Kompaniya bo'yicha moliya va marketing ma'lumoti; kim nimani olib ketganini bilish |
 
 ## Ochiq savollar
 
@@ -44,6 +48,6 @@ Har qaror: nima, nega, qachon. Yangi qaror qo'shilsa shu ro'yxat oxiriga yozilad
 | Q2 | Chat: mijoz yozishmalari (Telegram/Instagram) yoki xodimlar ichki chati? | Buyurtmachi | ROADMAP E |
 | Q3 | SMS provayderi: Eskiz yoki Play Mobile? | Buyurtmachi | ROADMAP C |
 | Q4 | Payme/Click orqali kelgan to'lov avtomatik tasdiqlanadimi yoki ROP tasdig'i kerakmi? | Buyurtmachi | ROADMAP D |
-| Q5 | Hisobotlarda turli valyutadagi summalarni qaysi kurs bilan jamlash (kun kursi yoki to'lov kuni kursi)? | Buyurtmachi / buxgalteriya | Hisobotlar |
-| Q6 | Reklama xarajati qanday kiritiladi (qo'lda oylik yoki Meta Ads API)? | Marketing | Lid narxi hisoboti |
+| Q5 | Hisobotlarda turli valyutadagi summalarni qaysi kurs bilan jamlash (kun kursi yoki to'lov kuni kursi)? Hozircha qo'shilmaydi (T18) | Buyurtmachi / buxgalteriya | Hisobotlar |
+| Q6 | Reklama xarajati qanday kiritiladi (qo'lda oylik yoki Meta Ads API)? Hozircha qo'lda (T19) | Marketing | Lid narxi hisoboti |
 | Q7 | Eski bazadan (Excel/boshqa CRM) lidlarni ko'chirish kerakmi? | Buyurtmachi | Ishga tushirish |
