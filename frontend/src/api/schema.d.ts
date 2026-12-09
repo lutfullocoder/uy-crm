@@ -2577,6 +2577,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/telephony/calls/live/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Menga hozir kelayotgan kiruvchi qo'ng'iroqlar (frontend har 5 soniyada so'raydi). */
+        get: operations["telephony_calls_live_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/telephony/calls/originate/": {
         parameters: {
             query?: never;
@@ -3975,6 +3992,24 @@ export interface components {
             by_source: components["schemas"]["SourceCount"][];
             qualified: number;
             unqualified: number;
+        };
+        /** @description Kiruvchi qo'ng'iroq oynasi: kim qo'ng'iroq qilyapti va lid qaysi etapda. */
+        LiveCall: {
+            readonly id: number;
+            /** Holat */
+            readonly status: components["schemas"]["CallStatusEnum"];
+            /** Mijoz raqami */
+            readonly phone: string;
+            /** Lid */
+            readonly lead: number | null;
+            readonly lead_name: string;
+            readonly stage: string;
+            readonly stage_color: string;
+            /**
+             * Boshlangan vaqt
+             * Format: date-time
+             */
+            readonly started_at: string;
         };
         /** @description Login javobiga xodim ma'lumotini qo'shadi, frontend qaysi ekranni ochishni biladi. */
         LoginRequest: {
@@ -11966,6 +12001,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Recording"];
+                };
+            };
+        };
+    };
+    telephony_calls_live_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveCall"][];
                 };
             };
         };

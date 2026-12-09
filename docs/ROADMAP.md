@@ -10,19 +10,19 @@ Belgilar: ✅ tayyor · 🔄 jarayonda · ⏳ navbatda · ❓ qaror kutilmoqda
 |---|---|---|---|
 | 0. Poydevor | Docker, Django, 3 rol, OpenAPI | ✅ | ✅ |
 | 1. MVP | Sozlamalar, lidlar, vazifa/izoh, uchrashuvlar, sayt/Meta, dashboard | ✅ | ✅ |
-| 2. Sotuv | Telefoniya, Telegram, taqsimlash, eslatmalar, Excel import | ✅ | ✅ (telefoniya UI qisman) |
+| 2. Sotuv | Telefoniya, Telegram, taqsimlash, eslatmalar, Excel import | ✅ | ✅ |
 | 3. Qurilish | Shaxmatka, bron, sotuv, shartnoma, grafik, to'lovlar, qarzdorlik | ✅ | ✅ (rollar bo'yicha brauzer sinovi qoldi) |
 | 4. Kengaytirish | Hisobotlar, SMS, Payme/Click, yagona chat | 🔄 (hisobotlar tayyor) | 🔄 (hisobotlar tayyor) |
 | 5. Production | Server, xavfsizlik, zaxira, monitoring, CI | ⏳ | ⏳ |
 
 ## Yaqin navbat
 
-### A. Frontendni yakunlash — 🔄 (2–3 kun)
+### A. Frontendni yakunlash — ✅
 - [x] `frontend/BACKEND_TODO.md` jadvalidagi o'zgarishlarni frontendga olish (`36b4d79`).
 - [x] Operator va ofis menejeri rollarida brauzerda sinov (sahifalar, teg, izoh, skript, bekor qilish so'rovi).
 - [x] Lid kartasida qo'shimcha maydonlarni chizish va etapning majburiy maydonlarini o'tish oynasida so'rash (TODO #10).
-- [ ] Telefoniya UI: kartadan qo'ng'iroq bor; qolgani — kiruvchi qo'ng'iroq xabaridan lid kartasini ochish,
-      qo'ng'iroqlar ro'yxati, yozuvni tinglash.
+- [x] Telefoniya UI: kartadan qo'ng'iroq, kiruvchi qo'ng'iroq oynasi (5 s, `calls/live`), "Qo'ng'iroqlar" sahifasi
+      (filtr, yozuvni tinglash, javobsizga qayta qo'ng'iroq). Haqiqiy onlinePBX akkauntida tekshirish — productionda.
 - **Tayyor sharti:** har rol o'z kunlik ishini faqat brauzerda bajara oladi; lint/build toza.
 
 ### B. Hisobotlar moduli (`reports`) — ✅ (dizayn tekshiruvi qoldi)

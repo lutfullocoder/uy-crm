@@ -14,7 +14,8 @@ from apps.crm.models import Lead
 
 from . import services
 from .models import Call, CallDirection, CallStatus
-from .serializers import CallSerializer, OriginateResultSerializer, OriginateSerializer, RecordingSerializer
+from .serializers import (CallSerializer, LiveCallSerializer, OriginateResultSerializer, OriginateSerializer,
+                          RecordingSerializer)
 
 log = logging.getLogger(__name__)
 
@@ -46,6 +47,12 @@ class CallViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
         if getattr(self, "swagger_fake_view", False):
             return Call.objects.none()
         return services.visible_calls(self.request.user)
+
+    @extend_schema(responses=LiveCallSerializer(many=True), filters=False)
+    @action(detail=False, methods=["get"], pagination_class=None, filter_backends=[])
+    def live(self, request):
+        """Menga hozir kelayotgan kiruvchi qo'ng'iroqlar (frontend har 5 soniyada so'raydi)."""
+        return Response(LiveCallSerializer(services.live_calls(request.user), many=True).data)
 
     @extend_schema(request=OriginateSerializer, responses=OriginateResultSerializer)
     @action(detail=False, methods=["post"])

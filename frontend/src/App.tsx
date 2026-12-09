@@ -6,6 +6,7 @@ import { Layout } from './components/Layout'
 import { PageLoader } from './components/ui'
 import { CalendarPage } from './pages/CalendarPage'
 import { ChatPage } from './pages/ChatPage'
+import { CallsPage } from './pages/CallsPage'
 import { ClientsPage } from './pages/ClientsPage'
 import { ContractsPage } from './pages/ContractsPage'
 import { DashboardPage } from './pages/DashboardPage'
@@ -71,6 +72,7 @@ export function App() {
               </RequireAuth>
             }
           />
+          <Route path="calls" element={<CallsPage />} />
           <Route path="clients" element={<ClientsPage />} />
           <Route path="chat" element={<ChatPage />} />
           <Route

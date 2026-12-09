@@ -42,7 +42,7 @@ src/
   components/ Layout (menyu, qo'ng'iroqcha), MoveDialog, DealDialog, MeetingDialog, contracts/, ui
   lib/        format (pul, sana, telefon), stageRules (etap talablari)
   pages/      Dashboard, Lidlar (kanban + ro'yxat), Lid kartasi, Vazifalar, Kalendar, Uylar (shaxmatka),
-              Shartnomalar, To'lovlar, Hisobotlar (faqat ROP; tablari pages/reports/), Sozlamalar (faqat ROP)
+              Shartnomalar, To'lovlar, Qo'ng'iroqlar, Hisobotlar (faqat ROP; tablari pages/reports/), Sozlamalar (faqat ROP)
 ```
 
 Telefonda pastki menyuda 6 ta bo'lim bor; To'lovlar va Sozlamalar faqat kompyuter menyusida

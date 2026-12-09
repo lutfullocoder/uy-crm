@@ -1,10 +1,11 @@
 import { Bell, CheckCheck, PhoneIncoming, Send, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
+import { useLiveCalls } from '../api/calls'
 import { useNotifications, useReadAll, useReadNotification, useTelegramLink, useUnlinkTelegram, useUnreadCount } from '../api/notifications'
 import type { Notification } from '../api/types'
-import { dateTime } from '../lib/format'
-import { Empty } from './ui'
+import { dateTime, phone } from '../lib/format'
+import { Empty, StageBadge } from './ui'
 
 function TelegramRow() {
   const link = useTelegramLink(true)
@@ -94,52 +95,41 @@ export function NotificationBell({ placement = 'down' }: { placement?: 'down' | 
   )
 }
 
-/** Kiruvchi qo'ng'iroq bildirishnomasi kelsa — lid kartasini ochish taklifi. Layout'da bir marta qo'yiladi. */
+/** Kiruvchi qo'ng'iroq oynasi: menga kelayotgan qo'ng'iroq bo'lsa mijoz va etap, bir bosishda lid kartasi.
+ * Qo'ng'iroq tugasa yoki karta ochiq bo'lsa oyna yo'qoladi. Layout'da bir marta qo'yiladi. */
 export function IncomingCallWatcher() {
   const nav = useNavigate()
-  const list = useNotifications()
-  const read = useReadNotification()
-  const [incoming, setIncoming] = useState<Notification | null>(null)
-  const seen = useRef<Set<number> | null>(null)
-
-  // Yangi kelgan "incoming_call" — birinchi yuklashdagilar hisobga olinmaydi.
-  useEffect(() => {
-    const items = list.data?.results
-    if (!items) return
-    if (seen.current === null) {
-      seen.current = new Set(items.map((n) => n.id))
-      return
-    }
-    const fresh = items.filter((n) => !seen.current!.has(n.id))
-    fresh.forEach((n) => seen.current!.add(n.id))
-    const call = fresh.find((n) => n.kind === 'incoming_call' && !n.read_at && n.lead)
-    if (call) setIncoming(call)
-  }, [list.data])
-
-  function openItem(n: Notification) {
-    if (!n.read_at) read.mutate(n.id)
-    if (n.lead) nav(`/leads/${n.lead}`)
-  }
+  const { pathname } = useLocation()
+  const live = useLiveCalls()
+  const [dismissed, setDismissed] = useState<Set<number>>(() => new Set())
+  const call = live.data?.find((c) => !dismissed.has(c.id) && !(c.lead && pathname === `/leads/${c.lead}`))
+  if (!call) return null
+  const dismiss = () => setDismissed(new Set(dismissed).add(call.id))
+  const ringing = call.status === 'ringing'
 
   return (
-    <>
-      {incoming && (
-        <div className="fixed right-4 top-4 z-[60] w-80 rounded-lg border border-success/40 bg-panel p-4 shadow-2xl">
-          <div className="flex items-start gap-4">
-            <div className="flex h-9 w-9 shrink-0 animate-pulse items-center justify-center rounded-full bg-success/15 text-success-text">
-              <PhoneIncoming size={18} />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold">{incoming.title}</div>
-              {incoming.text && <div className="text-xs text-muted">{incoming.text}</div>}
-              <button className="btn-primary mt-2 px-4 py-2 text-xs" onClick={() => { openItem(incoming); setIncoming(null) }}>
-                Lid kartasini ochish
-              </button>
-            </div>
-            <button className="btn-ghost p-1" onClick={() => setIncoming(null)} aria-label="Yopish"><X size={14} /></button>
-          </div>
+    <div
+      className="fixed inset-x-4 top-4 z-[60] rounded-lg border border-success/40 bg-panel p-4 shadow-2xl sm:left-auto sm:w-80"
+      role="alert"
+      aria-live="assertive"
+    >
+      <div className="flex items-start gap-4">
+        <div className={`flex size-10 shrink-0 items-center justify-center rounded-full bg-success/15 text-success-text ${ringing ? 'animate-pulse motion-reduce:animate-none' : ''}`}>
+          <PhoneIncoming size={18} />
         </div>
-      )}
-    </>
+        <div className="min-w-0 flex-1">
+          <div className="text-xs text-muted">{ringing ? "Kiruvchi qo'ng'iroq" : 'Suhbat davom etmoqda'}</div>
+          <div className="truncate font-semibold">{call.lead_name || phone(call.phone)}</div>
+          <div className="text-xs text-muted tabular-nums">{phone(call.phone)}</div>
+          {call.stage && <div className="mt-1"><StageBadge name={call.stage} color={call.stage_color} /></div>}
+          {call.lead && (
+            <button className="btn-primary mt-2 w-full" onClick={() => { dismiss(); nav(`/leads/${call.lead}`) }}>
+              Lid kartasini ochish
+            </button>
+          )}
+        </div>
+        <button className="btn-ghost size-10 shrink-0 p-0" onClick={dismiss} aria-label="Yopish"><X size={16} /></button>
+      </div>
+    </div>
   )
 }

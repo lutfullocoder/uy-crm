@@ -186,6 +186,22 @@ def visible_calls(user: User):
     return qs.filter(lead__in=visible_leads(user)) | qs.filter(user=user)
 
 
+LIVE_MAX_AGE = timedelta(minutes=10)
+
+
+def live_calls(user: User):
+    """Xodimga hozir kelayotgan (jiringlayotgan yoki gaplashilayotgan) kiruvchi qo'ng'iroqlar — ekrandagi
+    "kiruvchi qo'ng'iroq" oynasi uchun. Xodim ichki raqam bo'yicha aniqlanmagan bo'lsa — lid mas'uliga.
+    Tugash voqeasi kelmay qolsa oyna osilib qolmasin: 10 daqiqadan eskisi ko'rsatilmaydi."""
+    from django.db.models import Q
+
+    target = Q(user=user) | Q(user__isnull=True, lead__responsible=user) | Q(
+        user__isnull=True, lead__responsible__isnull=True, lead__office_manager=user)
+    return (Call.objects.filter(target, direction=CallDirection.INBOUND, ended_at__isnull=True,
+                                started_at__gte=timezone.now() - LIVE_MAX_AGE)
+            .select_related("lead__contact", "lead__stage").order_by("-started_at")[:3])
+
+
 def originate(user: User, lead: Lead, phone: str = "") -> str:
     """TZ 4: kartadan bir bosishda qo'ng'iroq. PBX avval xodimning ichki raqamini chaqiradi."""
     if not user.pbx_extension:

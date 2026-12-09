@@ -1,5 +1,5 @@
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 from django.utils import timezone
@@ -235,3 +235,31 @@ def test_pbx_extension_must_be_unique_and_digits(client_for, rop, agent):
     ok = client_for(rop).post("/api/users/", {"username": "x3", "password": "Parol-12345!", "role": "operator"},
                               format="json")
     assert ok.status_code == 201  # bo'sh ichki raqam ko'p xodimda bo'lishi mumkin
+
+
+def test_live_calls_show_ringing_call_to_its_agent(client_for, lead, agent, make_user, rop):
+    other = make_user(role=Role.OPERATOR, pbx_extension="102")
+    hook(client_for, event="call_start")
+    live = client_for(agent).get("/api/telephony/calls/live/").data
+    assert len(live) == 1
+    assert live[0]["lead"] == lead.id and live[0]["lead_name"] == "Aziz" and live[0]["stage"] == "Yangi"
+    assert live[0]["status"] == CallStatus.RINGING
+    assert client_for(other).get("/api/telephony/calls/live/").data == []
+    assert client_for(rop).get("/api/telephony/calls/live/").data == []  # ROP'ga hamma qo'ng'iroq oynasi chiqmaydi
+
+    hook(client_for, event="call_answered")
+    assert client_for(agent).get("/api/telephony/calls/live/").data[0]["status"] == CallStatus.IN_PROGRESS
+    hook(client_for, event="call_end", call_duration="30", dialog_duration="20")
+    assert client_for(agent).get("/api/telephony/calls/live/").data == []
+
+
+def test_live_call_without_extension_goes_to_responsible(client_for, lead, agent):
+    hook(client_for, event="call_start", callee="")  # guruh raqamiga kelgan, xodim hali noma'lum
+    assert Call.objects.get().user is None
+    assert len(client_for(agent).get("/api/telephony/calls/live/").data) == 1
+
+
+def test_stale_live_call_hidden(client_for, lead, agent):
+    hook(client_for, event="call_start")
+    Call.objects.update(started_at=timezone.now() - timedelta(minutes=11))
+    assert client_for(agent).get("/api/telephony/calls/live/").data == []

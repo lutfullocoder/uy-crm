@@ -159,6 +159,9 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 - Gaplashilgan yoki chiquvchi qo'ng'iroq lidni "ishlangan" qiladi (`last_activity_at`). Javobsiz kiruvchi — yo'q.
 - Kartadan qo'ng'iroq: `POST telephony/calls/originate {lead}` — avval xodimning telefoni jiringlaydi.
   Faqat o'ziga biriktirilgan lid va mijozning o'z raqamiga.
+- Kiruvchi qo'ng'iroq oynasi: `GET telephony/calls/live/` — menga hozir kelayotgan (jiringlayotgan/suhbatdagi)
+  kiruvchi qo'ng'iroqlar, lid nomi va etapi bilan. Xodim ichki raqamdan aniqlanmasa — lid mas'uliga. 10 daqiqadan
+  eskisi ko'rsatilmaydi (tugash voqeasi kelmay qolsa oyna osilib qolmasin). Frontend har 5 soniyada so'raydi.
 - Yozuv: ro'yxatda havola ko'rinmaydi; `GET telephony/calls/{id}/recording` ruxsatni tekshirib havolani beradi.
   Faqat `https://` havolalar saqlanadi.
 - Muhit o'zgaruvchilari: `ONLINEPBX_DOMAIN`, `ONLINEPBX_API_KEY`, `ONLINEPBX_WEBHOOK_TOKEN`.

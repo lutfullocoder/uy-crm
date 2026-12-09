@@ -25,6 +25,28 @@ class CallSerializer(serializers.ModelSerializer):
         return bool(obj.recording_url)
 
 
+class LiveCallSerializer(serializers.ModelSerializer):
+    """Kiruvchi qo'ng'iroq oynasi: kim qo'ng'iroq qilyapti va lid qaysi etapda."""
+
+    lead_name = serializers.SerializerMethodField()
+    stage = serializers.SerializerMethodField()
+    stage_color = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Call
+        fields = ["id", "status", "phone", "lead", "lead_name", "stage", "stage_color", "started_at"]
+        read_only_fields = fields
+
+    def get_lead_name(self, obj) -> str:
+        return obj.lead.contact.full_name if obj.lead_id else ""
+
+    def get_stage(self, obj) -> str:
+        return obj.lead.stage.name if obj.lead_id else ""
+
+    def get_stage_color(self, obj) -> str:
+        return obj.lead.stage.color if obj.lead_id else ""
+
+
 class OriginateSerializer(serializers.Serializer):
     lead = serializers.IntegerField()
     phone = serializers.CharField(required=False, allow_blank=True)
