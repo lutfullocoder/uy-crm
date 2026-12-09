@@ -5271,6 +5271,8 @@ export interface components {
         QualityEnum: "qualified" | "unqualified";
         ReasonCount: {
             count: number;
+            /** @description null — sabab ko'rsatilmagan */
+            reason_id: number | null;
             reason: string;
         };
         Recording: {
@@ -5589,6 +5591,7 @@ export interface components {
             source_id: number | null;
         };
         SourceLabelCount: {
+            source_id: number | null;
             source: string;
             count: number;
         };
@@ -8890,6 +8893,8 @@ export interface operations {
     leads_list: {
         parameters: {
             query?: {
+                closed_from?: string;
+                closed_to?: string;
                 created_from?: string;
                 created_to?: string;
                 is_closed?: boolean;
@@ -8919,6 +8924,14 @@ export interface operations {
                 source?: number[];
                 /** @description Multiple values may be separated by commas. */
                 stage?: number[];
+                /**
+                 * @description Etap turi
+                 *
+                 *     * `open` - Ochiq
+                 *     * `won` - Muvaffaqiyatli yopildi
+                 *     * `lost` - Yopildi (yo'qotildi)
+                 */
+                stage_kind?: "lost" | "open" | "won";
                 /**
                  * @description * `new` - Yangi
                  *     * `in_work` - Ishda
@@ -9065,6 +9078,8 @@ export interface operations {
     leads_history_list: {
         parameters: {
             query?: {
+                closed_from?: string;
+                closed_to?: string;
                 created_from?: string;
                 created_to?: string;
                 is_closed?: boolean;
@@ -9094,6 +9109,14 @@ export interface operations {
                 source?: number[];
                 /** @description Multiple values may be separated by commas. */
                 stage?: number[];
+                /**
+                 * @description Etap turi
+                 *
+                 *     * `open` - Ochiq
+                 *     * `won` - Muvaffaqiyatli yopildi
+                 *     * `lost` - Yopildi (yo'qotildi)
+                 */
+                stage_kind?: "lost" | "open" | "won";
                 /**
                  * @description * `new` - Yangi
                  *     * `in_work` - Ishda
@@ -9210,6 +9233,8 @@ export interface operations {
     leads_summary_list: {
         parameters: {
             query: {
+                closed_from?: string;
+                closed_to?: string;
                 created_from?: string;
                 created_to?: string;
                 is_closed?: boolean;
@@ -9231,6 +9256,14 @@ export interface operations {
                 source?: number[];
                 /** @description Multiple values may be separated by commas. */
                 stage?: number[];
+                /**
+                 * @description Etap turi
+                 *
+                 *     * `open` - Ochiq
+                 *     * `won` - Muvaffaqiyatli yopildi
+                 *     * `lost` - Yopildi (yo'qotildi)
+                 */
+                stage_kind?: "lost" | "open" | "won";
                 /**
                  * @description * `new` - Yangi
                  *     * `in_work` - Ishda
@@ -9270,6 +9303,8 @@ export interface operations {
     leads_tag_counts_list: {
         parameters: {
             query?: {
+                closed_from?: string;
+                closed_to?: string;
                 created_from?: string;
                 created_to?: string;
                 is_closed?: boolean;
@@ -9291,6 +9326,14 @@ export interface operations {
                 source?: number[];
                 /** @description Multiple values may be separated by commas. */
                 stage?: number[];
+                /**
+                 * @description Etap turi
+                 *
+                 *     * `open` - Ochiq
+                 *     * `won` - Muvaffaqiyatli yopildi
+                 *     * `lost` - Yopildi (yo'qotildi)
+                 */
+                stage_kind?: "lost" | "open" | "won";
                 /**
                  * @description * `new` - Yangi
                  *     * `in_work` - Ishda

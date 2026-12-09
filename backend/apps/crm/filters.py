@@ -4,7 +4,7 @@ import django_filters as df
 from django.db.models import Q
 from rest_framework.exceptions import ValidationError
 
-from apps.configurator.models import CustomField, FieldType
+from apps.configurator.models import CustomField, FieldType, StageKind
 
 from .models import Lead, Quality
 from .services import LeadState
@@ -29,6 +29,9 @@ class LeadFilter(df.FilterSet):
     created_from = df.DateFilter(field_name="created_at", lookup_expr="date__gte")
     created_to = df.DateFilter(field_name="created_at", lookup_expr="date__lte")
     state = df.MultipleChoiceFilter(choices=LeadState.CHOICES)
+    closed_from = df.DateFilter(field_name="closed_at", lookup_expr="date__gte")
+    closed_to = df.DateFilter(field_name="closed_at", lookup_expr="date__lte")
+    stage_kind = df.ChoiceFilter(field_name="stage__kind", choices=StageKind.choices, label="Etap turi")
     is_closed = df.BooleanFilter(field_name="closed_at", lookup_expr="isnull", exclude=True)
     task_status = df.ChoiceFilter(method="filter_task_status", label="Vazifa holati", choices=[
         ("none", "Vazifasiz"), ("overdue", "Muddati o'tgan"), ("today", "Bugungi"), ("has", "Vazifasi bor")])

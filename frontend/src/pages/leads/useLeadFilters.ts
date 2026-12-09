@@ -23,6 +23,9 @@ export function useLeadFilters() {
       quality: sp.get('quality') || undefined,
       loss_reason: nums(sp.get('loss_reason')),
       is_closed: sp.get('is_closed') || undefined,
+      closed_from: sp.get('closed_from') || undefined,
+      closed_to: sp.get('closed_to') || undefined,
+      stage_kind: sp.get('stage_kind') || undefined,
       ordering: sp.get('ordering') || undefined,
     }),
     [sp],
@@ -59,6 +62,9 @@ export function useLeadFilters() {
     filters.quality,
     filters.loss_reason?.length,
     filters.is_closed,
+    filters.closed_from,
+    filters.closed_to,
+    filters.stage_kind,
   ].filter(Boolean).length
 
   return { filters, view, page, update, activeCount }

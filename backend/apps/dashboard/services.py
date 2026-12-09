@@ -275,13 +275,14 @@ def finance_block(scope: Scope) -> dict:
 
 def losses_block(scope: Scope) -> dict:
     lost = scope.leads().filter(scope.in_period("closed_at"), stage__kind=StageKind.LOST)
-    by_reason = lost.values("loss_reason__name").annotate(count=Count("id")).order_by("-count")
+    by_reason = lost.values("loss_reason_id", "loss_reason__name").annotate(count=Count("id")).order_by("-count")
     from_stage = (StageHistory.objects.filter(lead__in=scope.leads(), to_stage__kind=StageKind.LOST)
                   .filter(scope.in_period("changed_at")).values("from_stage__name")
                   .annotate(count=Count("id")).order_by("-count"))
     return {
         "total": lost.count(),
-        "by_reason": [{"reason": r["loss_reason__name"] or "Ko'rsatilmagan", "count": r["count"]} for r in by_reason],
+        "by_reason": [{"reason_id": r["loss_reason_id"], "reason": r["loss_reason__name"] or "Ko'rsatilmagan",
+                       "count": r["count"]} for r in by_reason],
         "by_stage": [{"stage": r["from_stage__name"] or "—", "count": r["count"]} for r in from_stage],
     }
 

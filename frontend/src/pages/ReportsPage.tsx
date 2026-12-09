@@ -158,7 +158,7 @@ export function ReportsPage() {
           {tab === 'marketing' && <MarketingTab params={params} set={set} who={who} />}
           {tab === 'kpi' && <KpiTab params={params} />}
           {tab === 'finance' && <FinanceTab params={params} />}
-          {tab === 'losses' && <LossesTab params={params} />}
+          {tab === 'losses' && <LossesTab params={params} who={who} />}
           {tab === 'portrait' && <PortraitTab params={params} set={set} who={who} />}
           {tab === 'forecast' && <ForecastTab params={params} />}
         </div>

@@ -111,6 +111,13 @@ export function periodRange(p: ReportParams): { from: string; to: string } | nul
   return { from: iso(today), to: iso(today) }
 }
 
+/** Davrda yo'qotilgan lidlar ro'yxatiga havola (yopilgan sana bo'yicha — Yo'qotishlar hisobotidagi son bilan bir xil). */
+export function lostLeadsUrl(p: ReportParams, extra: Record<string, string | number | undefined>, who?: { id: string | number; role: string }) {
+  const range = periodRange(p)
+  const owner = who ? (who.role === 'office_manager' ? { office_manager: who.id } : { responsible: who.id }) : {}
+  return `/leads${buildQuery({ view: 'list', stage_kind: 'lost', closed_from: range?.from, closed_to: range?.to, ...owner, ...extra })}`
+}
+
 /** Davrda yaratilgan lidlar ro'yxatiga havola (hisobot raqami bosilganda). `who` — xodim filtri. */
 export function leadsUrl(p: ReportParams, extra: Record<string, string | number | undefined>, who?: { id: string | number; role: string }) {
   const range = periodRange(p)

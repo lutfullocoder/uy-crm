@@ -62,6 +62,7 @@ class SourceCountSerializer(CountItemSerializer):
 
 
 class ReasonCountSerializer(CountItemSerializer):
+    reason_id = serializers.IntegerField(allow_null=True, help_text="null — sabab ko'rsatilmagan")
     reason = serializers.CharField()
 
 

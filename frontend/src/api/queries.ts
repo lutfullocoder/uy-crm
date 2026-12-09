@@ -41,6 +41,10 @@ export interface LeadFilters {
   quality?: string
   loss_reason?: number[]
   is_closed?: string
+  /** Yo'qotishlar hisobotidan: yopilgan sana oralig'i va etap turi ('lost') */
+  closed_from?: string
+  closed_to?: string
+  stage_kind?: string
   ordering?: string
 }
 

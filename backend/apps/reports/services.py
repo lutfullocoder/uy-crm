@@ -235,7 +235,7 @@ def losses(scope: Scope) -> dict:
     lost = scope.leads().filter(scope.in_period("closed_at"), stage__kind=StageKind.LOST)
     by_user = (lost.values("responsible", "responsible__first_name", "responsible__last_name",
                            "responsible__username").annotate(count=Count("id")).order_by("-count"))
-    by_source = lost.values("source__name").annotate(count=Count("id")).order_by("-count")
+    by_source = lost.values("source_id", "source__name").annotate(count=Count("id")).order_by("-count")
     matrix = (StageHistory.objects.filter(lead__in=scope.leads(), to_stage__kind=StageKind.LOST)
               .filter(scope.in_period("changed_at"))
               .values("from_stage__name", "lead__loss_reason__name").annotate(count=Count("id"))
@@ -250,7 +250,8 @@ def losses(scope: Scope) -> dict:
         "period": {"from": scope.date_from, "to": scope.date_to},
         **base,
         "by_user": [{"user": r["responsible"], "name": user_name(r), "count": r["count"]} for r in by_user],
-        "by_source": [{"source": r["source__name"] or NOT_SET, "count": r["count"]} for r in by_source],
+        "by_source": [{"source_id": r["source_id"], "source": r["source__name"] or NOT_SET, "count": r["count"]}
+                      for r in by_source],
         "matrix": [{"stage": r["from_stage__name"] or "—", "reason": r["lead__loss_reason__name"] or NOT_SET,
                     "count": r["count"]} for r in matrix],
     }

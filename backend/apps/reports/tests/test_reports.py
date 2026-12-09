@@ -225,6 +225,17 @@ def test_losses_match_dashboard(client_for, rop, operator, make_lead, funnel):
     users = {r["user"]: r["count"] for r in data["by_user"]}
     assert users == {operator.id: 2, None: 1}
 
+    # Hisobot raqami bosilganda lidlar ro'yxati xuddi shu sonni beradi (yopilgan sana + etap turi filtri).
+    today = timezone.localdate().isoformat()
+    lost_q = {"closed_from": today, "closed_to": today, "stage_kind": "lost"}
+    leads = client_for(rop).get("/api/leads/", lost_q).json()
+    assert leads["count"] == 3
+    by_reason = client_for(rop).get("/api/leads/", {**lost_q, "loss_reason": data["by_reason"][0]["reason_id"]}).json()
+    assert data["by_reason"][0]["reason_id"] == reason.id and by_reason["count"] == 3
+    mine = client_for(rop).get("/api/leads/", {**lost_q, "responsible": operator.id}).json()
+    assert mine["count"] == 2
+    assert all("source_id" in r for r in data["by_source"])
+
 
 # ---------- moliya ----------
 

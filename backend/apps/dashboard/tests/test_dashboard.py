@@ -142,7 +142,7 @@ def test_losses_block(client_for, rop, make_lead, funnel):
     move_lead(lead, funnel["lost"], rop, updates={"loss_reason": reason})
     losses = get(client_for(rop))["losses"]
     assert losses["total"] == 1
-    assert losses["by_reason"] == [{"reason": "Qimmat", "count": 1}]
+    assert losses["by_reason"] == [{"reason_id": reason.id, "reason": "Qimmat", "count": 1}]
     assert losses["by_stage"] == [{"stage": "Aloqa", "count": 1}]
     lost_row = next(s for s in get(client_for(rop))["funnel"]["stages"] if s["kind"] == StageKind.LOST)
     assert lost_row["count"] == 1 and lost_row["reached"] is None

@@ -159,6 +159,7 @@ class UserCountSerializer(serializers.Serializer):
 
 
 class SourceLabelCountSerializer(serializers.Serializer):
+    source_id = serializers.IntegerField(allow_null=True)
     source = serializers.CharField()
     count = serializers.IntegerField()
 

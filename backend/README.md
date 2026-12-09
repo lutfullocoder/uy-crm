@@ -59,7 +59,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
   yetishmasa 400 va hech narsa saqlanmaydi.
 - Ko'rinish: operator — `responsible=o'zi`, ofis menejeri — `office_manager=o'zi`, ROP — hammasi.
 - Filtrlar: `q`, `stage`, `source`, `responsible` (`none` ham), `office_manager`, `quality`, `loss_reason`,
-  `tag`, `created_from/to`, `state`, qo'shimcha maydonlar `cf_<kod>`, `cf_<kod>_min`, `cf_<kod>_max`.
+  `tag`, `created_from/to`, `closed_from/to` (yopilgan sana), `stage_kind` (`lost`, `won`…), `is_closed`, `state`, qo'shimcha maydonlar `cf_<kod>`, `cf_<kod>_min`, `cf_<kod>_max`.
 - 10 000 lidda qidiruv va filtrlar 70 ms dan tez (TZ talabi: 1 s).
 
 ## Vazifa va izohlar (activity)
