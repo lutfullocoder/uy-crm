@@ -53,9 +53,11 @@ Batafsil: [frontend/README.md](../frontend/README.md).
 
 - Frontend backendning so'nggi API'siga o'tkazildi (commit `36b4d79`): shartnomani bekor qilish, skriptlar,
   teglar soni, kartadan teg yaratish, shaxmatka popup'ida bron/sotuv. Lint va build toza.
-- **Brauzerda sinalmagan:** operator va ofis menejeri rollari (sahifalar faqat ROP sifatida ko'rilgan),
-  skriptni saqlash, bekor qilish so'rovini yuborish, kartadan yangi teg qo'shish. Keyingi ishdan oldin shularni
-  qo'lda bir marta tekshirib chiqing.
+- **Brauzerda sinaldi (2026-12-09, demo ma'lumot, Playwright):** operator va ofis menejeri har sahifani ochadi —
+  konsol xatosi va 4xx/5xx yo'q; ruxsatsiz sahifalar (Hisobotlar, Sozlamalar, operatorga Shartnoma/To'lov/Kalendar)
+  ish stoliga qaytaradi. Oqimlar ishladi: ROP skript saqlaydi → operator kartada "Skript" panelida ko'radi;
+  operator kartadan yangi teg qo'shadi va izoh yozadi; ofis menejeri bekor qilish so'rovini yuboradi → ROP ko'radi
+  va rad etadi. Telefon ekranida faqat ROP va hisobotlar ko'rilgan.
 
 ## 4. Ishga tushirish (qisqa)
 
@@ -102,9 +104,8 @@ Qachon qaysi biri — [../PLAN.md](../PLAN.md) §4.
 
 ## 7. Keyingi qadam
 
-1. 3-bo'limdagi sinalmagan oqimlarni brauzerda tekshirish.
-2. Hisobotlar sahifasini `ui-ux-designer` bilan tekshirish.
-3. Productionga tayyorlash — [DEPLOYMENT.md](DEPLOYMENT.md).
+1. Lid kartasida qo'shimcha maydonlar va etapning majburiy maydonlari (ROADMAP A, TODO #10); telefoniya UI.
+2. Productionga tayyorlash — [DEPLOYMENT.md](DEPLOYMENT.md).
 
 To'liq reja: [ROADMAP.md](ROADMAP.md). Ochiq savollar: [DECISIONS.md](DECISIONS.md) oxirida.
 
