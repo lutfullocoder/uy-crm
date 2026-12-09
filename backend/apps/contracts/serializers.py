@@ -80,7 +80,8 @@ class ContractSerializer(serializers.ModelSerializer):
         fields = ["id", "number", "sale", "lead", "status", "contract_date", "price", "currency", "down_payment",
                   "months", "first_due_date", "client_name", "client_passport", "client_passport_issued",
                   "client_birth_date", "client_address", "template", "note", "apartment", "client_phone",
-                  "has_document", "cancel_requested", "document_generated_at", "signed_at", "completed_at", "cancelled_at", "cancel_reason",
+                  "has_document", "cancel_requested", "document_generated_at", "signed_at", "completed_at",
+                  "cancelled_at", "cancel_reason",
                   "totals", "schedule", "created_at"]
         read_only_fields = ["number", "lead", "status", "price", "currency", "document_generated_at", "signed_at",
                             "completed_at", "cancelled_at", "cancel_reason", "created_at"]

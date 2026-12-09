@@ -59,14 +59,14 @@ Hozir frontendda "Hisobotlar" sahifasi faqat xodimlar reytingini (`dashboard/sta
 ## Production — ⏳ (1 hafta) — batafsil [DEPLOYMENT.md](DEPLOYMENT.md)
 
 - [ ] ❓ Server joyi (O'zbekiston shaxsiy ma'lumotlar qonuni — yurist bilan).
-- [ ] gunicorn + nginx (bitta domen: frontend statik + `/api`), HTTPS.
+- [x] gunicorn + nginx (bitta domen: frontend statik + `/api`), HTTPS (Let's Encrypt), `docker-compose.prod.yml`.
 - [ ] Fayllar S3 turidagi saqlashga (pasport, chek, shartnoma, yozuv), shaxsiy fayllar faqat ruxsat bilan.
 - [ ] Meta sahifa tokeni va pasport ma'lumotlarini shifrlash.
-- [ ] ROP uchun 2FA, login urinishlarini cheklash.
+- [ ] ROP uchun 2FA. — [x] login urinishlarini cheklash (IP va login bo'yicha).
 - [ ] Audit jurnali (kim nimani eksport qildi, ko'rdi, o'zgartirdi) — hozir faqat lid voqealari bor.
-- [ ] Kunlik baza zaxirasi + tiklashni sinash.
-- [ ] Sentry (xatolar), oddiy uptime monitoring, Celery navbat monitoringi.
-- [ ] CI: GitHub Actions — pytest, migratsiya tekshiruvi, sxema tekshiruvi, frontend lint/build.
+- [x] Kunlik baza zaxirasi + tiklash buyruqlari (lokal sinovda tekshirildi). [ ] Serverdan tashqariga ko'chirish.
+- [ ] Sentry (xatolar), Celery navbat monitoringi. — [x] `/api/health/` (uptime uchun).
+- [x] CI: GitHub Actions — ruff, pytest, migratsiya tekshiruvi, sxema tekshiruvi, frontend lint/build.
 - [ ] onlinePBX va Meta'ni haqiqiy akkauntda bir marta tekshirish.
 - **Tayyor sharti:** jamoa 1 hafta faqat shu tizimda ishlaydi (TZ MVP qabul sharti).
 

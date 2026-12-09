@@ -15,9 +15,10 @@ from apps.realty.services import visible_sales
 
 from . import docx, services
 from .models import Contract, ContractStatus, ContractTemplate, Payment, PaymentStatus
-from .serializers import (ContractCancelSerializer, ContractCreateSerializer, ContractSerializer, ContractTemplateSerializer,
-                          ContractUpdateSerializer, CustomScheduleSerializer, PaymentSerializer,
-                          PlaceholderSerializer, RejectSerializer)
+from .serializers import (
+    ContractCancelSerializer, ContractCreateSerializer, ContractSerializer, ContractTemplateSerializer,
+    ContractUpdateSerializer, CustomScheduleSerializer, PaymentSerializer, PlaceholderSerializer, RejectSerializer,
+)
 
 DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 

@@ -30,7 +30,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 
 | App | Holat | Endpointlar |
 |---|---|---|
-| `accounts` | tayyor | `auth/login`, `auth/refresh`, `auth/me`, `users` (+`deactivate`), `teams` |
+| `accounts` | tayyor | `auth/login` (limit: IP bo'yicha `LOGIN_IP_RATE`, login bo'yicha `LOGIN_USER_RATE` → 429), `auth/refresh`, `auth/me`, `users` (+`deactivate`), `teams` |
+| `common` | tayyor | `health` — ochiq, baza va Redis holati (200 / 503), uptime monitoring uchun |
 | `configurator` | tayyor | `config/pipelines`, `config/stages` (+`reorder`, `archive`), `config/fields`, `config/references`, `config/tags`, `config/task-types`, `config/settings` |
 | `crm` | tayyor | `leads` (+`move`, `history`, `check-phone`, `summary`, `bulk`), `contacts` (+`phones`) |
 | `activity` | tayyor | `tasks` (+`complete`, `counts`), `notes` (+`revisions`, `file`), `leads/{id}/feed` |

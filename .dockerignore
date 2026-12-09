@@ -1,0 +1,8 @@
+# Repo ildizi konteksti faqat nginx image uchun ishlatiladi (frontend + deploy/nginx)
+**/node_modules
+**/dist
+.git
+backend
+backups
+docs
+.env*

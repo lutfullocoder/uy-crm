@@ -15,7 +15,8 @@ class UnreadCountSerializer(serializers.Serializer):
 
 class TelegramLinkSerializer(serializers.Serializer):
     connected = serializers.BooleanField()
-    url = serializers.CharField(allow_null=True, help_text="Botni ochib Start bosing — hisob ulanadi (24 soat amal qiladi)")
+    url = serializers.CharField(allow_null=True,
+                                help_text="Botni ochib Start bosing — hisob ulanadi (24 soat amal qiladi)")
 
 
 class OperatorQueueSerializer(serializers.Serializer):

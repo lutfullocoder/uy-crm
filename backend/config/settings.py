@@ -20,6 +20,28 @@ if not SECRET_KEY:
     SECRET_KEY = "dev-only-insecure-key-change-me-before-production"
 ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h]
 
+
+def env_list(name: str) -> list[str]:
+    return [v.strip() for v in os.environ.get(name, "").split(",") if v.strip()]
+
+
+# ---------- HTTPS va xavfsizlik (prod: nginx orqasida, DJANGO_DEBUG=0) ----------
+# nginx HTTPS'ni tugatadi va X-Forwarded-Proto yuboradi; Django so'rovni xavfsiz deb biladi.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https") if env_bool("DJANGO_BEHIND_PROXY", not DEBUG) else None
+SECURE_SSL_REDIRECT = env_bool("DJANGO_SSL_REDIRECT", False)  # odatda nginx o'zi 80 -> 443 qiladi
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
+SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SECONDS", 0 if DEBUG else 31536000))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("DJANGO_HSTS_SUBDOMAINS", False)
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
+CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")  # masalan https://crm.example.uz (admin uchun)
+# Proksi soni: login cheklovi mijozning haqiqiy IP'sini X-Forwarded-For dan oladi (nginx — 1).
+NUM_PROXIES = int(os.environ.get("DJANGO_NUM_PROXIES", 0 if DEBUG else 1))
+# /admin/ va API hujjati: prod'da o'chirib qo'yish mumkin (DJANGO_ADMIN=0, DJANGO_API_DOCS=0)
+ADMIN_ENABLED = env_bool("DJANGO_ADMIN", True)
+API_DOCS_PUBLIC = env_bool("DJANGO_API_DOCS", DEBUG)
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -110,7 +132,13 @@ NOTE_MAX_UPLOAD_MB = 20
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
-    "DEFAULT_THROTTLE_RATES": {"lead_form": os.environ.get("LEAD_FORM_RATE", "20/min")},
+    "DEFAULT_THROTTLE_RATES": {
+        "lead_form": os.environ.get("LEAD_FORM_RATE", "20/min"),
+        # login: bitta IP'dan va bitta login nomiga — parolni terib topishga qarshi
+        "login_ip": os.environ.get("LOGIN_IP_RATE", "10/min"),
+        "login_user": os.environ.get("LOGIN_USER_RATE", "20/hour"),
+    },
+    "NUM_PROXIES": NUM_PROXIES,
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ],
@@ -132,6 +160,8 @@ SIMPLE_JWT = {
 }
 
 SPECTACULAR_SETTINGS = {
+    "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny" if API_DOCS_PUBLIC
+                          else "rest_framework.permissions.IsAuthenticated"],
     "TITLE": "Uy CRM API",
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
@@ -148,9 +178,12 @@ SPECTACULAR_SETTINGS = {
     },
 }
 
-# ---------- Celery (fon vazifalari) ----------
+# ---------- Kesh va Celery (fon vazifalari) ----------
 # REDIS_URL berilmasa vazifalar shu jarayonning o'zida bajariladi (lokal ishlab chiqish, testlar).
 REDIS_URL = os.environ.get("REDIS_URL", "")
+# Login/forma cheklovlari keshda sanaladi: bir nechta gunicorn worker bo'lsa umumiy (Redis) kesh shart.
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL}} if REDIS_URL \
+    else {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 CELERY_BROKER_URL = REDIS_URL or "memory://"
 CELERY_TASK_ALWAYS_EAGER = env_bool("CELERY_EAGER", not REDIS_URL)
 CELERY_TASK_IGNORE_RESULT = True
@@ -178,3 +211,13 @@ ONLINEPBX_DOMAIN = os.environ.get("ONLINEPBX_DOMAIN", "")
 ONLINEPBX_API_KEY = os.environ.get("ONLINEPBX_API_KEY", "")
 ONLINEPBX_WEBHOOK_TOKEN = os.environ.get("ONLINEPBX_WEBHOOK_TOKEN", "")
 
+
+# ---------- Loglar: konteynerda stdout'ga (docker logs / log aylanishi docker'da) ----------
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s: %(message)s"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
+    "root": {"handlers": ["console"], "level": os.environ.get("LOG_LEVEL", "INFO")},
+    "loggers": {"django.request": {"level": "ERROR"}},
+}

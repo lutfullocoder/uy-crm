@@ -12,7 +12,8 @@ from apps.common.permissions import IsRopOrReadOnly
 from . import services
 from .models import CompanySettings, CustomField, Pipeline, ReferenceItem, Script, Stage, Tag, TaskType
 from .serializers import (
-    ArchiveStageSerializer, CompanySettingsSerializer, CustomFieldSerializer, PipelineSerializer, ReferenceItemSerializer,
+    ArchiveStageSerializer, CompanySettingsSerializer, CustomFieldSerializer, PipelineSerializer,
+    ReferenceItemSerializer,
     ReorderSerializer, ScriptSerializer, StageSerializer, TagSerializer, TaskTypeSerializer,
 )
 

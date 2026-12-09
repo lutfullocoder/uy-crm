@@ -1,0 +1,6 @@
+# Loyiha uslubi: 120 belgi, pyflakes + pycodestyle. Migratsiyalar avtomatik yaratiladi — tekshirilmaydi.
+line-length = 120
+extend-exclude = ["*/migrations/*"]
+
+[lint]
+select = ["E", "F", "W"]

@@ -18,7 +18,7 @@ Repo: https://github.com/lutfullocoder/uy-crm (`main` shoxchasi).
 
 ## 2. Hozir nima tayyor
 
-**Backend — MVP + 2- va 3-bosqich to'liq, hisobotlar API tayyor.** 12 ta Django app, 316 ta test (hammasi o'tadi), OpenAPI sxema
+**Backend — MVP + 2- va 3-bosqich to'liq, hisobotlar API tayyor.** 12 ta Django app, 319 ta test (hammasi o'tadi), OpenAPI sxema
 ogohlantirishsiz (`spectacular --validate --fail-on-warn`).
 
 | Modul | Nima bor |
@@ -100,13 +100,17 @@ Qachon qaysi biri — [../PLAN.md](../PLAN.md) §4.
 5. **Pul** — `Decimal`, shartnoma valyutasida qoladi, kurs bo'yicha qayta hisob yo'q.
 6. **onlinePBX maydon nomlari** uchinchi tomon manbalaridan olingan — haqiqiy akkauntda tekshirilmagan.
 7. **Meta sahifa tokeni** bazada ochiq saqlanadi — productiondan oldin shifrlash kerak.
-8. Frontend proxy orqali ishlaydi (backendda CORS yo'q). Productionda bitta domen ostida nginx kerak.
+8. Frontend proxy orqali ishlaydi (backendda CORS yo'q). Productionda bitta domen ostida nginx —
+   `docker-compose.prod.yml`, qo'llanma [deploy/README.md](../deploy/README.md).
 
 ## 7. Keyingi qadam
 
 1. ROADMAP A tugadi (qo'shimcha maydonlar, telefoniya UI). onlinePBX webhook maydon nomlarini haqiqiy akkauntda
    bir marta tekshirish kerak (backend/README «Telefoniya»).
-2. Productionga tayyorlash — [DEPLOYMENT.md](DEPLOYMENT.md).
+2. Production: to'plam tayyor va lokal sinovdan o'tgan (nginx + HTTPS, gunicorn, Celery, zaxira va tiklash,
+   login limiti, health, CI). Qolgani — [DEPLOYMENT.md](DEPLOYMENT.md) dagi ❗ bandlar: Meta token va pasportni
+   shifrlash, ROP uchun 2FA, fayllarni S3 ga, audit jurnali, Sentry; zaxirani serverdan tashqariga ko'chirish.
+   Server joyi (Q1) mijoz javobini kutmoqda.
 
 To'liq reja: [ROADMAP.md](ROADMAP.md). Ochiq savollar: [DECISIONS.md](DECISIONS.md) oxirida.
 

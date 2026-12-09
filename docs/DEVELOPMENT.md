@@ -54,7 +54,7 @@ Lokal venv varianti (Docker'siz api): `backend/README.md` → "Lokal (venv)".
 
 | O'zgargan | Shart |
 |---|---|
-| Backend | `pytest` toza · `makemigrations --check` "No changes" · `spectacular --fail-on-warn` toza |
+| Backend | `ruff check .` toza · `pytest` toza · `makemigrations --check` "No changes" · `spectacular --fail-on-warn` toza |
 | API shakli | frontendda `npm run gen:api` · `npm run lint && npm run build` |
 | Frontend | `npm run lint && npm run build` |
 | Hamma holatda | `git diff --cached` da parol, token, `.env` yo'q |

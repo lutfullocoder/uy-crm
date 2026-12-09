@@ -1,0 +1,86 @@
+# Uy CRM: HTTPS, frontend statik, /api va /admin -> gunicorn. /media tashqariga berilmaydi
+# (fayllar faqat ruxsat tekshiradigan API orqali).
+
+upstream api {
+    server api:8000;
+}
+
+server {
+    listen 80;
+    server_name ${SERVER_NAME};
+
+    # Let's Encrypt tekshiruvi
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${SERVER_NAME};
+
+    ssl_certificate /etc/letsencrypt/live/${SERVER_NAME}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${SERVER_NAME}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:SSL:10m;
+
+    server_tokens off;
+    # Xavfsizlik sarlavhalari. Eslatma: location ichida add_header yozilsa, bular u yerga meros bo'lmaydi —
+    # shuning uchun keshlash pastda add_header emas, "expires" bilan beriladi.
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "same-origin" always;
+
+    # Izohga fayl (20 MB) + shartnoma shabloni + Excel import
+    client_max_body_size 25m;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    location /api/ {
+        proxy_pass http://api;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;  # Excel/PDF eksport
+        include /etc/nginx/conf.d/hide-dup-headers.inc;
+    }
+
+    location /admin/ {
+        # Kerak bo'lsa faqat ofis IP'siga oching:  allow 1.2.3.4; deny all;
+        proxy_pass http://api;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        include /etc/nginx/conf.d/hide-dup-headers.inc;
+    }
+
+    location /static/ {
+        alias /static/;
+        expires 7d;
+    }
+
+    location /media/ {
+        return 404;
+    }
+
+    # Vite fayl nomlarida hash bor — uzoq keshlash xavfsiz
+    location /assets/ {
+        root /usr/share/nginx/html;
+        expires max;
+    }
+
+    # SPA: noma'lum yo'l -> index.html (yangilanish darhol ko'rinsin — keshlanmaydi)
+    location / {
+        root /usr/share/nginx/html;
+        try_files $uri /index.html;
+        expires -1;  # Cache-Control: no-cache
+    }
+}

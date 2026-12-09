@@ -1,0 +1,127 @@
+# Production. Ishga tushirish va yangilash: deploy/README.md
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+# Maxfiy qiymatlar faqat .env.prod da (gitga tushmaydi). Namuna: .env.prod.example
+
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "20m", max-file: "5"}
+
+x-app: &app
+  build:
+    context: ./backend
+    dockerfile: Dockerfile.prod
+  image: uycrm-api
+  restart: unless-stopped
+  env_file: .env.prod
+  environment:
+    DATABASE_URL: postgres://${POSTGRES_USER:-uycrm}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD kerak}@db:5432/${POSTGRES_DB:-uycrm}
+    REDIS_URL: redis://redis:6379/0
+    DJANGO_DEBUG: "0"
+    MEDIA_ROOT: /app/media
+  volumes:
+    - media:/app/media
+    - static:/app/staticfiles
+  logging: *logging
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-uycrm}
+      POSTGRES_USER: ${POSTGRES_USER:-uycrm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD kerak}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-uycrm}"]
+      interval: 5s
+      retries: 20
+    logging: *logging
+    # Port tashqariga ochilmaydi
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    logging: *logging
+
+  # Har deploy'da bir marta: migratsiya + statik fayllar (admin, API hujjati)
+  migrate:
+    <<: *app
+    restart: "no"
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py collectstatic --noinput"]
+    healthcheck: {disable: true}
+    depends_on:
+      db: {condition: service_healthy}
+
+  api:
+    <<: *app
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_started}
+
+  # Fon vazifalari: Telegram, Meta lidlari, eslatmalar
+  worker:
+    <<: *app
+    command: ["celery", "-A", "config", "worker", "-l", "info", "--concurrency", "2"]
+    healthcheck: {disable: true}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_started}
+
+  # Jadval: taqsimlash, eslatmalar, kechikish, bron muddati
+  beat:
+    <<: *app
+    command: ["celery", "-A", "config", "beat", "-l", "info", "--schedule", "/tmp/celerybeat-schedule"]
+    healthcheck: {disable: true}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_started}
+
+  nginx:
+    build:
+      context: .
+      dockerfile: deploy/nginx/Dockerfile
+    restart: unless-stopped
+    environment:
+      SERVER_NAME: ${SERVER_NAME:?SERVER_NAME kerak (masalan crm.example.uz)}
+      NGINX_ENVSUBST_FILTER: "^SERVER_NAME$$"
+    ports: ["80:80", "443:443"]
+    volumes:
+      - static:/static:ro
+      - certbot-www:/var/www/certbot:ro
+      - letsencrypt:/etc/letsencrypt:ro
+    depends_on: [api]
+    logging: *logging
+
+  # Sertifikatni 12 soatda bir tekshirib yangilaydi. Birinchi olish: deploy/README.md
+  certbot:
+    image: certbot/certbot:latest
+    restart: unless-stopped
+    entrypoint: ["sh", "-c", "while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h; done"]
+    volumes:
+      - certbot-www:/var/www/certbot
+      - letsencrypt:/etc/letsencrypt
+    logging: *logging
+
+  # Kunlik pg_dump -> ./backups. Fayllarni serverdan tashqariga ham ko'chiring!
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-uycrm}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD kerak}@db:5432/${POSTGRES_DB:-uycrm}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    entrypoint: ["/bin/sh", "/backup.sh"]
+    volumes:
+      - ./deploy/backup/backup.sh:/backup.sh:ro
+      - ./backups:/backups
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    logging: *logging
+
+volumes:
+  pgdata:
+  media:
+  static:
+  certbot-www:
+  letsencrypt:

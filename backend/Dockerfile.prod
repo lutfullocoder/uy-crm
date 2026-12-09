@@ -1,0 +1,21 @@
+# Production backend: gunicorn, faqat ishchi kutubxonalar, root bo'lmagan foydalanuvchi.
+FROM python:3.13-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DJANGO_DEBUG=0
+WORKDIR /app
+
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+RUN useradd --create-home --uid 1000 app \
+    && mkdir -p /app/media /app/staticfiles \
+    && chown -R app /app
+USER app
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+  CMD python -c "import os,sys,urllib.request as u; h=os.environ.get('DJANGO_ALLOWED_HOSTS','localhost').split(',')[0]; r=u.urlopen(u.Request('http://127.0.0.1:8000/api/health/', headers={'Host': h}), timeout=4); sys.exit(0 if r.status == 200 else 1)"
+
+# Ishchilar soni: GUNICORN_WORKERS (sukut 4). Migratsiya alohida "migrate" xizmatida bajariladi.
+CMD ["sh", "-c", "gunicorn config.wsgi --bind 0.0.0.0:8000 --workers ${GUNICORN_WORKERS:-4} --timeout 60 --access-logfile - --forwarded-allow-ips='*'"]

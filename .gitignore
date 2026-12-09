@@ -7,3 +7,5 @@ backend/staticfiles/
 node_modules/
 .DS_Store
 backend/media/
+.env.prod
+backups/

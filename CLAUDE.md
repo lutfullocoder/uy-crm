@@ -16,6 +16,7 @@ Yangi sessiyada avval [docs/HANDOFF.md](docs/HANDOFF.md) ni o'qing (holat, jaray
 ## Tugatishdan oldin
 
 ```bash
+docker compose exec api ruff check .
 docker compose exec api pytest
 docker compose exec api python manage.py makemigrations --check --dry-run
 docker compose exec api python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yaml

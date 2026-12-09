@@ -38,7 +38,8 @@ FIELDS = [
     ("profession", "Kasbi", FieldType.TEXT, CardSection.OFFICE, "Mijoz haqida", []),
     ("family_size", "Oila a'zolari soni", FieldType.NUMBER, CardSection.OFFICE, "Oila", []),
     ("residents", "Uyda necha kishi yashaydi", FieldType.NUMBER, CardSection.OFFICE, "Oila", []),
-    ("purpose", "Maqsad", FieldType.SELECT, CardSection.OFFICE, "Maqsad", ["Oila uchun yashashga", "Biznes (investitsiya)"]),
+    ("purpose", "Maqsad", FieldType.SELECT, CardSection.OFFICE, "Maqsad",
+     ["Oila uchun yashashga", "Biznes (investitsiya)"]),
     ("apartment", "Tanlangan kvartira", FieldType.TEXT, CardSection.OFFICE, "Tanlangan variant", []),
     ("deal_amount", "Summa", FieldType.NUMBER, CardSection.OFFICE, "Natija", []),
     ("booking_amount", "Bron summasi", FieldType.NUMBER, CardSection.OFFICE, "Natija", []),
@@ -124,7 +125,8 @@ class Command(BaseCommand):
         layouts = [(1, Decimal("42.5")), (2, Decimal("61.0")), (3, Decimal("84.3")), (2, Decimal("58.7"))]
         for b_order, (name, ppm) in enumerate([("A blok", Decimal("850")), ("B blok", Decimal("790"))]):
             building, _ = Building.objects.get_or_create(
-                project=project, name=name, defaults={"floors": 9, "order": b_order, "delivery_date": date(2027, 12, 1)})
+                project=project, name=name,
+                defaults={"floors": 9, "order": b_order, "delivery_date": date(2027, 12, 1)})
             for ent_no in (1, 2):
                 entrance, _ = Entrance.objects.get_or_create(building=building, number=ent_no)
                 for floor in range(1, 10):

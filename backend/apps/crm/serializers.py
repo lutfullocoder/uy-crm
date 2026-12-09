@@ -3,10 +3,9 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.accounts.models import User
-from apps.configurator.models import CardSection, CustomField, Pipeline, ReferenceItem, Stage, Tag
-from apps.configurator.services import visible_sections
+from apps.configurator.models import Pipeline, ReferenceItem, Stage, Tag
 
-from .models import Contact, ContactPhone, Currency, Lead, Quality, StageHistory
+from .models import Contact, Currency, Lead, Quality, StageHistory
 from .services import LeadState
 
 
@@ -131,7 +130,8 @@ class LeadMoveSerializer(LeadUpdateSerializer):
 
         fields = super().get_fields()
         fields["task"] = MoveTaskSerializer(required=False, help_text="O'tish bilan birga qo'yiladigan vazifa")
-        fields["meeting"] = MoveMeetingSerializer(required=False, help_text="O'tish bilan birga belgilanadigan uchrashuv")
+        fields["meeting"] = MoveMeetingSerializer(required=False,
+                                                  help_text="O'tish bilan birga belgilanadigan uchrashuv")
         fields["booking"] = MoveBookingSerializer(required=False, help_text="O'tish bilan birga bron")
         fields["sale"] = MoveSaleSerializer(required=False, help_text="O'tish bilan birga sotuv")
         return fields

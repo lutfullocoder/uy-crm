@@ -6,16 +6,40 @@ from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.generics import GenericAPIView
+from rest_framework.throttling import SimpleRateThrottle
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from apps.common.permissions import IsRop
 
 from .models import Role, Team, User
-from .serializers import DeactivateSerializer, LoginResponseSerializer, LoginSerializer, TeamSerializer, UserSerializer, UserShortSerializer
+from .serializers import (
+    DeactivateSerializer, LoginResponseSerializer, LoginSerializer, TeamSerializer,
+    UserSerializer, UserShortSerializer,
+)
+
+
+class LoginIpThrottle(SimpleRateThrottle):
+    """Bitta IP'dan login urinishlari (muvaffaqiyatlisi ham sanaladi — oddiy va bashorat qilinadigan)."""
+
+    scope = "login_ip"
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
+
+
+class LoginUserThrottle(SimpleRateThrottle):
+    """Bitta login nomiga urinishlar — turli IP'lardan terib topishga qarshi."""
+
+    scope = "login_user"
+
+    def get_cache_key(self, request, view):
+        username = str(request.data.get("username", "")).strip().lower() if hasattr(request, "data") else ""
+        return self.cache_format % {"scope": self.scope, "ident": username} if username else None
 
 
 class LoginView(TokenObtainPairView):
     serializer_class = LoginSerializer
+    throttle_classes = [LoginIpThrottle, LoginUserThrottle]
 
     @extend_schema(responses=LoginResponseSerializer)
     def post(self, request, *args, **kwargs):

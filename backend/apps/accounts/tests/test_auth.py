@@ -91,3 +91,37 @@ def test_rop_deactivates_user_but_not_self(client_for, rop, operator):
 
 def test_users_cannot_be_hard_deleted(client_for, rop, operator):
     assert client_for(rop).delete(f"/api/users/{operator.id}/").status_code == 405
+
+
+def test_login_attempts_limited_per_username(client_for, make_user, settings):
+    make_user(username="dilnoza")
+    rates = settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]
+    settings.REST_FRAMEWORK = {**settings.REST_FRAMEWORK,
+                               "DEFAULT_THROTTLE_RATES": {**rates, "login_user": "3/hour", "login_ip": "100/min"}}
+    from rest_framework.throttling import SimpleRateThrottle
+
+    SimpleRateThrottle.THROTTLE_RATES = settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]
+    try:
+        for _ in range(3):
+            res = client_for().post("/api/auth/login/", {"username": "Dilnoza", "password": "xato"}, format="json")
+            assert res.status_code == 401
+        res = client_for().post("/api/auth/login/", {"username": "dilnoza", "password": "Parol-12345"}, format="json")
+        assert res.status_code == 429  # to'g'ri parol bilan ham — urinishlar tugadi
+        # boshqa foydalanuvchiga ta'sir qilmaydi
+        make_user(username="aziz")
+        res = client_for().post("/api/auth/login/", {"username": "aziz", "password": "Parol-12345"}, format="json")
+        assert res.status_code == 200
+    finally:
+        SimpleRateThrottle.THROTTLE_RATES = rates
+
+
+def test_login_attempts_limited_per_ip(client_for, make_user):
+    for i in range(10):
+        client_for().post("/api/auth/login/", {"username": f"u{i}", "password": "xato"}, format="json")
+    res = client_for().post("/api/auth/login/", {"username": "boshqa", "password": "xato"}, format="json")
+    assert res.status_code == 429
+
+
+def test_health_is_public_and_checks_db(client):
+    res = client.get("/api/health/")
+    assert res.status_code == 200 and res.json() == {"ok": True, "db": True, "cache": True}
