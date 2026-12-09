@@ -11,15 +11,14 @@ Belgilar: ✅ tayyor · 🔄 jarayonda · ⏳ navbatda · ❓ qaror kutilmoqda
 | 0. Poydevor | Docker, Django, 3 rol, OpenAPI | ✅ | ✅ |
 | 1. MVP | Sozlamalar, lidlar, vazifa/izoh, uchrashuvlar, sayt/Meta, dashboard | ✅ | ✅ |
 | 2. Sotuv | Telefoniya, Telegram, taqsimlash, eslatmalar, Excel import | ✅ | ✅ (telefoniya UI qisman) |
-| 3. Qurilish | Shaxmatka, bron, sotuv, shartnoma, grafik, to'lovlar, qarzdorlik | ✅ | 🔄 (yangi API'ga o'tkazish) |
+| 3. Qurilish | Shaxmatka, bron, sotuv, shartnoma, grafik, to'lovlar, qarzdorlik | ✅ | ✅ (rollar bo'yicha brauzer sinovi qoldi) |
 | 4. Kengaytirish | Hisobotlar, SMS, Payme/Click, yagona chat | ⏳ | ⏳ |
 | 5. Production | Server, xavfsizlik, zaxira, monitoring, CI | ⏳ | ⏳ |
 
 ## Yaqin navbat
 
 ### A. Frontendni yakunlash — 🔄 (2–3 kun)
-- [ ] `frontend/BACKEND_TODO.md` jadvalidagi o'zgarishlarni frontendga olish (bekor qilish, skriptlar, teglar soni,
-      shaxmatka popup'i, `has_future_task`, `source_id` bo'yicha filtr).
+- [x] `frontend/BACKEND_TODO.md` jadvalidagi o'zgarishlarni frontendga olish (`36b4d79`).
 - [ ] Operator va ofis menejeri rollarida brauzerda to'liq sinov (hozir faqat ROP ko'rilgan).
 - [ ] Lid kartasida qo'shimcha maydonlarni chizish va etapning majburiy maydonlarini o'tish oynasida so'rash (TODO #10).
 - [ ] Telefoniya UI: kartadan qo'ng'iroq bor; qolgani — kiruvchi qo'ng'iroq xabaridan lid kartasini ochish,

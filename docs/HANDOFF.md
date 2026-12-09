@@ -45,12 +45,11 @@ Batafsil: [frontend/README.md](../frontend/README.md).
 
 ## 3. Hozir jarayonda bo'lgan ish
 
-- **Frontend yangi backend imkoniyatlariga o'tkazilmoqda** (commit `d36991c` dagi o'zgarishlar).
-  Vazifa ro'yxati — [frontend/BACKEND_TODO.md](../frontend/BACKEND_TODO.md) boshidagi jadval:
-  tiplarni qayta yaratish (`npm run gen:api`), shartnomani bekor qilish tugmasi, shaxmatka popup'ida bron/sotuv,
-  skriptlar, teglar soni, kartadan teg yaratish, `has_future_task`. Ish `frontend/` papkasida commit qilinmagan
-  holda turgan bo'lishi mumkin — avval `git status` ni ko'ring, `npm run lint && npm run build` o'tsa commit qiling.
-- **Operator roli brauzerda sinalmagan.** Sahifalar faqat ROP sifatida ko'rilgan.
+- Frontend backendning so'nggi API'siga o'tkazildi (commit `36b4d79`): shartnomani bekor qilish, skriptlar,
+  teglar soni, kartadan teg yaratish, shaxmatka popup'ida bron/sotuv. Lint va build toza.
+- **Brauzerda sinalmagan:** operator va ofis menejeri rollari (sahifalar faqat ROP sifatida ko'rilgan),
+  skriptni saqlash, bekor qilish so'rovini yuborish, kartadan yangi teg qo'shish. Keyingi ishdan oldin shularni
+  qo'lda bir marta tekshirib chiqing.
 
 ## 4. Ishga tushirish (qisqa)
 
@@ -97,7 +96,7 @@ Qachon qaysi biri — [../PLAN.md](../PLAN.md) §4.
 
 ## 7. Keyingi qadam
 
-1. Frontend TODO o'tkazishni tugatish va commit qilish (3-bo'lim).
+1. 3-bo'limdagi sinalmagan oqimlarni brauzerda tekshirish.
 2. **Hisobotlar moduli** (Excel/PDF eksport, marketing — lid narxi, mijoz portreti, sotuv prognozi).
 3. Productionga tayyorlash — [DEPLOYMENT.md](DEPLOYMENT.md).
 
