@@ -2,6 +2,9 @@
 
 Manba: `Uy CRM TZ.pdf` (07.12.2026). Backend — Python.
 
+> Bu dastlabki reja. Hozirgi holat — [docs/HANDOFF.md](docs/HANDOFF.md), qolgan ishlar — [docs/ROADMAP.md](docs/ROADMAP.md),
+> rejadan farqlar (Django 6, React + Vite va boshqalar) — [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#7-dastlabki-rejadan-farqlar).
+
 ## 1. Texnik qarorlar
 
 | Qatlam | Tanlov | Nega |

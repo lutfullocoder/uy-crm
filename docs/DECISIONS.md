@@ -1,0 +1,49 @@
+# Uy CRM — qarorlar jurnali
+
+Har qaror: nima, nega, qachon. Yangi qaror qo'shilsa shu ro'yxat oxiriga yoziladi; bekor bo'lgani o'chirilmaydi,
+"bekor qilindi" deb belgilanadi.
+
+## Biznes qarorlari (buyurtmachi bilan kelishilgan)
+
+| # | Sana | Qaror | Sabab / oqibat |
+|---|---|---|---|
+| B1 | 2026-12-08 | To'lov, grafik va qarz **shartnoma valyutasida** yuradi; kurs bo'yicha qayta hisob yo'q | Oddiy va tushunarli; `exchange_rate` faqat ma'lumot uchun saqlanadi |
+| B2 | 2026-12-08 | Ish vaqtidan tashqari kelgan lid navbatda turadi, ertalab **navbat bilan** (round-robin) taqsimlanadi | Kechasi tushgan lidlar bir operatorga yig'ilmasin |
+| B3 | 2026-12-08 | **Bitta voronka**: operator etaplaridan keyin ofis etaplari | Hisobot va o'tish qoidalari sodda |
+| B4 | 2026-12-08 | Shaxmatka va bron **MVP'ga** olinadi | Ofis menejerining asosiy ish quroli; MVP ~2 haftaga uzaydi |
+| B5 | 2026-12-08 | Asosiy tugma rangi `#2671D9` (hover `#1D5FBF`), TZ'dagi `#2F80ED` o'rniga | Oq matn kontrasti 3.87 → 4.72 (WCAG AA) |
+| B6 | 2026-12-09 | Shartnomani bekor qilish = **sotuvni bekor qilish** (ofis menejeri so'raydi, ROP tasdiqlaydi) | Kvartira holati va shartnoma bir-biridan ajralib qolmasin |
+| B7 | 2026-12-09 | Teg yaratish hamma xodimga ochiq; tahrirlash va o'chirish — ROP | Lid kartasidan tez belgi qo'yish (TZ 12) |
+
+## Texnik qarorlar
+
+| # | Qaror | Sabab |
+|---|---|---|
+| T1 | Backend Django + DRF (FastAPI emas) | Tayyor auth, admin, migratsiya, ruxsatlar |
+| T2 | Qo'shimcha maydon qiymatlari `Lead.custom_data` JSONB (EAV emas) | 10 000 lidda filtr tez (o'lchangan: < 70 ms) |
+| T3 | Etap, sabab, manba, teg — bazada; kodda faqat `kind` | ROP dasturchisiz o'zgartiradi (TZ 3.6) |
+| T4 | Sozlamalarda soft delete | Tarix va hisobotlar buzilmaydi |
+| T5 | Ruxsat va ko'rinish faqat serverda (`visible_*`) | Frontendni chetlab o'tib bo'lmasin |
+| T6 | Poyga holatlari baza darajasida (qisman unique, exclusion constraint, qator qulfi) | Ilova tekshiruvi parallel so'rovda yetmaydi |
+| T7 | Modullar aloqasi hook registri orqali (`EVENT_HOOKS`, `INTAKE_HOOKS`) | `crm` boshqa app'larga bog'lanmaydi, aylana import yo'q |
+| T8 | Lid holati so'rovda hisoblanadi (saqlanmaydi) | Vaqtga bog'liq ("eski" N kundan keyin) — saqlansa eskiradi |
+| T9 | OpenAPI sxema = frontend tiplari manbai; sxema ogohlantirishsiz bo'lishi shart | Frontend va backend kelishuvi avtomatik tekshiriladi |
+| T10 | Frontend: React + Vite SPA (Next.js emas) | Ichki tizim, SSR kerak emas, deploy oddiy |
+| T11 | Backendda CORS yo'q; dev'da Vite proxy, prod'da nginx bitta domen | Hujum yuzasi kichik; faqat sayt formasi endpointi ochiq |
+| T12 | Word shablon uchun o'z docx generatori (tashqi kutubxonasiz) | `{{belgi}}` Word'da bo'laklarga bo'linsa ham to'g'ri almashadi; bog'liqlik kam |
+| T13 | To'lov grafigi oylari **boshlang'ich sanadan** hisoblanadi (oldingi oydan emas) | 31-yanvar → 28-fevral → 31-mart (siljimaydi) |
+| T14 | Tashqi API'ga so'rovlar faqat Celery'da; testlarda bloklangan | API sekin/ishlamasa foydalanuvchi so'rovi to'xtamaydi |
+| T15 | Ish tartibi: hammasi `main`ga, branch'siz; har modul alohida commit | Buyurtmachi talabi |
+| T16 | Dizayn qarorlari faqat `ui-ux-designer` agenti orqali `frontend/DESIGN.md` ga | Bitta manba, tasodifiy uslub aralashmasin |
+
+## Ochiq savollar
+
+| # | Savol | Kimga | Nimaga ta'sir qiladi |
+|---|---|---|---|
+| Q1 | Server qayerda bo'ladi (shaxsiy ma'lumotlar qonuni)? | Yurist / buyurtmachi | Production |
+| Q2 | Chat: mijoz yozishmalari (Telegram/Instagram) yoki xodimlar ichki chati? | Buyurtmachi | ROADMAP E |
+| Q3 | SMS provayderi: Eskiz yoki Play Mobile? | Buyurtmachi | ROADMAP C |
+| Q4 | Payme/Click orqali kelgan to'lov avtomatik tasdiqlanadimi yoki ROP tasdig'i kerakmi? | Buyurtmachi | ROADMAP D |
+| Q5 | Hisobotlarda turli valyutadagi summalarni qaysi kurs bilan jamlash (kun kursi yoki to'lov kuni kursi)? | Buyurtmachi / buxgalteriya | Hisobotlar |
+| Q6 | Reklama xarajati qanday kiritiladi (qo'lda oylik yoki Meta Ads API)? | Marketing | Lid narxi hisoboti |
+| Q7 | Eski bazadan (Excel/boshqa CRM) lidlarni ko'chirish kerakmi? | Buyurtmachi | Ishga tushirish |
