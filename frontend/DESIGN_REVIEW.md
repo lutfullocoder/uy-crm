@@ -1,5 +1,38 @@
 # Uy CRM — dizayn tekshiruvi
 
+## 2026-12-09 — Hisobotlar sahifasi (ROP; kod + ekran rasmlari 1440px va 390px, to'q rejim)
+
+Format: `[muhim|o'rta|kichik] sahifa — muammo — fayl:qator — tuzatish`. Yangi qoidalar: DESIGN.md §7 "Hisobotlar".
+
+### TZ'ga zid / uslubdan chetga chiqish
+- [muhim] Hisobotlar — raqamlar bosilmaydi (TZ: "har raqam bosilsa o'sha lidlar ro'yxati"); KPI'da faqat ism → ish stoli — `reports/common.tsx:30` `Stat`, `:47` `Table`, `:91` `CountBars`; `KpiTab.tsx:45,62`; `LossesTab.tsx:14,19-28`; `MarketingTab.tsx:21-24` — `Stat`/`Col`/`CountBars` ga ixtiyoriy `to`; lidlar soni katagini `Link text-primary-text` (`DashboardPage` `leads()` kabi `/leads?view=list&created_from…&responsible|source|loss_reason=`); filtr API'da yo'q bo'lsa `BACKEND_TODO.md` ga.
+- [o'rta] Hisobotlar — plitka raqami `text-lg` (18px), Ish stoli `Tile` — `text-kpi` (32px, TZ) — `reports/common.tsx:34` — son uchun `text-kpi`, pul uchun `text-lg` qoladi.
+- [o'rta] Hisobotlar — hisoblangan davr sanasi ko'rsatilmaydi (Ish stolida bor), "Oy" qaysi oraliq ekani noma'lum, eksport fayli bilan solishtirib bo'lmaydi — `ReportsPage.tsx:97-132` — filtr qatori oxiriga `text-xs text-muted tabular-nums` "from — to" (API javobida `period` yo'q bo'lsa `BACKEND_TODO.md`).
+- [o'rta] Hisobotlar — davr segmenti `h-8` maxsus tugma, Ish stolida `btn` (h-10) — `ReportsPage.tsx:104`, `reports/common.tsx:127` `Toggle` — `btn shrink-0 px-4` + faol `bg-primary font-semibold text-white`.
+- [o'rta] Yo'qotishlar — 0 bo'lsa 5 ta bo'sh karta, nima qilish kerakligi yo'q (TZ: bo'sh ekranda nima qilish yoziladi) — `LossesTab.tsx:12-43` — `d.total===0` bo'lsa bitta `Empty hint="Davrni kengaytiring yoki xodim filtrini olib tashlang"`; plitka grid `md:grid-cols-4` 2 plitka bilan yarim bo'sh — `md:grid-cols-2`.
+- [o'rta] Mijoz portreti — to'ldirilmagan har maydon alohida katta karta (rasmda 8+ ta "Hech kimda to'ldirilmagan") — `PortraitTab.tsx:64-66` — bo'sh maydonlarni bitta qatorga yig'ish: "To'ldirilmagan: Yoshi, Maqsad…" + Sozlamalar → Maydonlar havolasi.
+- [kichik] Jadval bo'sh holati faqat matn — `reports/common.tsx:55` — `Empty hint` (masalan Marketing: "Reklama xarajatini kiriting" + tugma).
+
+### Accessibility
+- [muhim] Prognoz — namuna izohi `text-warning` (`#F2B233`); och rejimda oq panelda 1.8:1 — `ForecastTab.tsx:37` — `text-warning-text`; `sample===0` bo'lsa sariq emas, "—".
+- [muhim] Hamma jadval — gorizontal scroll konteyneri klaviatura bilan surilmaydi, "Manba + kampaniya" 1440px da ham o'ng ustunlar kesiladi, belgisi yo'q — `reports/common.tsx:58` — `tabIndex={0} role="region" aria-label`, birinchi ustun `sticky left-0 bg-panel`, o'ng chetga ichki soya.
+- [o'rta] Tablar — `role="tab"` bor, lekin `aria-controls`/`tabpanel`/strelka navigatsiyasi yo'q (yarim ARIA naqsh) — `ReportsPage.tsx:83-95,139` — to'liq naqsh (roving `tabIndex`, ←/→) yoki rolni olib tashlab `aria-current="page"` (Sozlamalar kabi); telefonda faol tab ko'rinmaydi ("Yo'q…" kesilgan) — `scrollIntoView`.
+- [o'rta] Prognoz — ehtimol izohi faqat `title` da (teginish/klaviaturada ko'rinmaydi) — `ForecastTab.tsx:35` — izohni ustun sarlavhasi ostiga yoki `Tooltip`.
+- [o'rta] Plitka izohi `truncate` bilan kesiladi ("Sotuv narxi: $232 · 3 48…"), to'liq matn hech qayerda yo'q — `reports/common.tsx:35`, `MarketingTab.tsx:56` — `title={hint}` yoki `line-clamp-2`; pul izohini alohida qatorga.
+- [o'rta] Reklama xarajati — ikonka-tugmalar `btn-ghost p-2` + 14px ikonka = 30px kenglik (DESIGN: ≥40), `aria-label` qaysi yozuv ekanini aytmaydi — `AdSpendDialog.tsx:110-117` — `size-10 p-0`, ikonka 16, ``aria-label={`Tahrirlash: ${s.source_name}`}``.
+- [kichik] Bo'lim sarlavhasi `h3` (h1 dan keyin h2 yo'q) — `reports/common.tsx:22` — `h2`.
+- [kichik] Filtr almashganda eski ma'lumot jim turadi (`keepPreviousData`), yangilanayotgani bildirilmaydi — `api/reports.ts:53`, tablar — `isPlaceholderData` da `aria-busy opacity-60`.
+- [kichik] Reklama xarajati formasi — majburiy maydonlarda `*` yo'q — `AdSpendDialog.tsx:57,71` — yorliqqa `*`.
+
+### Qolganlari
+- [kichik] Marketing — manba nomi va "Sotuv summasi" sarlavhasi 2 qatorga sinadi — `reports/common.tsx:63,71` — `th` va birinchi ustunga `whitespace-nowrap`.
+- [kichik] Moliya/KPI — havolalar bir xil emas: "Shartnoma" `text-primary-text`, "Mijoz" va xodim ismi rangsiz — `FinanceTab.tsx:68`, `KpiTab.tsx:39` — hammasiga `text-primary-text hover:underline`.
+- [kichik] Prognoz — har qatorda "(summasi bor: N)" takrori — `ForecastTab.tsx:29` — alohida "Summasi bor" ustuni; davr segmenti yo'qligi tushuntirilmagan — "Hozirgi holat" yorlig'i.
+- [kichik] Eksport — matn "Tayyorlanmoqda…" ga almashib tugma kengayadi — `ReportsPage.tsx:75-80` — `min-w-28`, ikonka o'rniga `Spinner`, `aria-busy`; muvaffaqiyat toast.
+- [kichik] Yuklanish — qator-skeleton, sahifa shakliga mos emas — tablarda `Skeleton lines={6}` — plitka+jadval skeleti (`PageLoader variant="cards"`).
+- [kichik] Oraliq — KPI `space-y-2`, boshqa tablar `space-y-4`; `CountBars` `h-1.5` — `KpiTab.tsx:32`, `common.tsx:105` — `space-y-4`, `h-2`.
+- [kichik] Mijoz portreti — rasmda Toggle to'liq kenglikda (kodda `w-fit`) — `PortraitTab.tsx:35` — brauzerda qayta tekshirish.
+
 ## 2026-12-08 — qayta tekshiruv (tuzatishlardan keyin; kod + brauzer: 1440px va mobil 375px, to'q va och rejim, ROP roli)
 
 Format: `[muhim|o'rta|kichik] sahifa — muammo — fayl/komponent — tuzatish`. Asosiy tugma `#2671D9`/`#1D5FBF` — buyurtmachi qarori, topilma emas.

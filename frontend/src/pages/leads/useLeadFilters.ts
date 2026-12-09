@@ -20,6 +20,9 @@ export function useLeadFilters() {
       task_status: sp.get('task_status') || undefined,
       created_from: sp.get('created_from') || undefined,
       created_to: sp.get('created_to') || undefined,
+      quality: sp.get('quality') || undefined,
+      loss_reason: nums(sp.get('loss_reason')),
+      is_closed: sp.get('is_closed') || undefined,
       ordering: sp.get('ordering') || undefined,
     }),
     [sp],
@@ -53,6 +56,9 @@ export function useLeadFilters() {
     filters.task_status,
     filters.created_from,
     filters.created_to,
+    filters.quality,
+    filters.loss_reason?.length,
+    filters.is_closed,
   ].filter(Boolean).length
 
   return { filters, view, page, update, activeCount }

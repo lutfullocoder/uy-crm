@@ -45,7 +45,7 @@ export function FiltersPanel({ filters, stages, showStage, pipeline, update }: P
   const counts = useTagCounts(pipeline, filters)
   const { user } = useAuth()
   const today = todayYmd()
-  const CLEAR = { stage: undefined, source: undefined, responsible: undefined, office_manager: undefined, state: undefined, tag: undefined, task_status: undefined, created_from: undefined, created_to: undefined }
+  const CLEAR = { stage: undefined, source: undefined, responsible: undefined, office_manager: undefined, state: undefined, tag: undefined, task_status: undefined, created_from: undefined, created_to: undefined, quality: undefined, loss_reason: undefined, is_closed: undefined }
   // Tayyor filtrlar: bir bosishda qo'llanadi, qolgan filtrlar tozalanadi.
   const presets: { label: string; patch: Record<string, string | string[] | undefined>; active: boolean }[] = [
     ...(user && !isRop ? [] : user ? [{ label: 'Mening lidlarim', patch: { responsible: String(user.id) }, active: filters.responsible === String(user.id) }] : []),

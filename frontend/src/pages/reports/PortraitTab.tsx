@@ -1,8 +1,10 @@
-import { useReport, type ReportParams } from '../../api/reports'
+import { Link } from 'react-router'
+import { leadsUrl, useReport, type ReportParams } from '../../api/reports'
 import type { PortraitField } from '../../api/types'
-import { Empty, ErrorBox, Skeleton } from '../../components/ui'
+import { ErrorBox } from '../../components/ui'
 import { money } from '../../lib/format'
-import { Money, CountBars, Section, Stat, Toggle } from './common'
+import { Busy, CountBars, Money, Section, Stat, TabSkeleton, Toggle } from './common'
+import type { Who } from './types'
 
 function FieldCard({ f }: { f: PortraitField }) {
   const aside = <span className="text-xs text-muted">To'ldirilgan: {f.filled} · bo'sh: {f.empty}</span>
@@ -17,19 +19,21 @@ function FieldCard({ f }: { f: PortraitField }) {
             </div>
           ))}
         </dl>
-      ) : f.field_type === 'number' ? (
-        <Empty>Hech kimda to'ldirilmagan</Empty>
       ) : (
-        <CountBars rows={f.values} empty="Hech kimda to'ldirilmagan" />
+        <CountBars rows={f.values} />
       )}
     </Section>
   )
 }
 
-export function PortraitTab({ params, set }: { params: ReportParams; set: (patch: Record<string, string | undefined>) => void }) {
+const filledField = (f: PortraitField) => f.filled > 0
+
+export function PortraitTab({ params, set, who }: { params: ReportParams; set: (patch: Record<string, string | undefined>) => void; who?: Who }) {
   const r = useReport('portrait', params)
   const buyers = params.basis === 'buyers'
   const d = r.data
+  const filled = d?.fields.filter(filledField) ?? []
+  const unfilled = d?.fields.filter((f) => !filledField(f)) ?? []
   return (
     <div className="space-y-4">
       <Toggle
@@ -39,11 +43,11 @@ export function PortraitTab({ params, set }: { params: ReportParams; set: (patch
         onChange={(v) => set({ basis: v === 'buyers' ? v : undefined })}
       />
       {r.isError && <ErrorBox error={r.error} onRetry={() => r.refetch()} />}
-      {r.isPending && <Skeleton lines={6} />}
+      {r.isPending && <TabSkeleton />}
       {d && (
-        <>
+        <Busy busy={r.isPlaceholderData}>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            <Stat label={buyers ? 'Sotib olganlar' : 'Lidlar'} value={d.count} />
+            <Stat label={buyers ? 'Sotib olganlar' : 'Lidlar'} value={d.count} to={buyers ? undefined : leadsUrl(params, {}, who)} />
             {d.apartments && (
               <>
                 <Stat label="Sotuvlar" value={d.apartments.sales} />
@@ -61,14 +65,22 @@ export function PortraitTab({ params, set }: { params: ReportParams; set: (patch
                 <CountBars rows={d.apartments.by_rooms} />
               </Section>
             )}
-            {d.fields.map((f) => (
+            {filled.map((f) => (
               <FieldCard key={f.field} f={f} />
             ))}
           </div>
-          {!d.fields.length && (
-            <p className="text-xs text-muted">Portret qo'shimcha maydonlardan tuziladi (ro'yxat, belgi, son). Ularni Sozlamalar → Maydonlar bo'limida qo'shing.</p>
+          {unfilled.length > 0 && (
+            <p className="text-sm text-muted">
+              Hech kimda to'ldirilmagan: {unfilled.map((f) => f.name).join(', ')}.
+            </p>
           )}
-        </>
+          {!d.fields.length && (
+            <p className="max-w-prose text-sm text-muted">
+              Portret qo'shimcha maydonlardan tuziladi (ro'yxat, belgi, son).{' '}
+              <Link to="/settings?tab=fields" className="text-primary-text hover:underline">Sozlamalar → Maydonlar</Link> bo'limida qo'shing.
+            </p>
+          )}
+        </Busy>
       )}
     </div>
   )

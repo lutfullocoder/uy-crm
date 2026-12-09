@@ -1,25 +1,29 @@
 import { Wallet } from 'lucide-react'
 import { useState } from 'react'
-import { useReport, type ReportParams } from '../../api/reports'
+import { leadsUrl, useReport, type ReportParams } from '../../api/reports'
 import type { MarketingRow } from '../../api/types'
-import { ErrorBox, Skeleton } from '../../components/ui'
+import { ErrorBox } from '../../components/ui'
 import { moneyMap, pct } from '../dashboard/format'
 import { AdSpendDialog } from './AdSpendDialog'
-import { Money, Section, Stat, Table, Toggle, type Col } from './common'
+import { Busy, LeadsLink, Money, Section, Stat, Table, TabSkeleton, Toggle, type Col } from './common'
+import type { Who } from './types'
 
-type Row = Omit<MarketingRow, 'source_id' | 'source' | 'campaign'> & { source?: string; campaign?: string | null }
+type Row = Omit<MarketingRow, 'source_id' | 'source' | 'campaign'> & { source?: string; source_id?: number | null; campaign?: string | null }
 
-export function MarketingTab({ params, set }: { params: ReportParams; set: (patch: Record<string, string | undefined>) => void }) {
+export function MarketingTab({ params, set, who }: { params: ReportParams; set: (patch: Record<string, string | undefined>) => void; who?: Who }) {
   const r = useReport('marketing', params)
   const [spendOpen, setSpendOpen] = useState(false)
   const byCampaign = params.group_by === 'campaign'
   const d = r.data
+  // Lidlar ro'yxatida kampaniya filtri yo'q — havola faqat manba bo'yicha guruhlashda (son mos kelishi uchun).
+  const link = (x: Row, extra: Record<string, string> = {}) =>
+    !byCampaign && x.source && x.source_id ? leadsUrl(params, { source: x.source_id, ...extra }, who) : undefined
 
   const cols: Col<Row>[] = [
     { label: 'Manba', render: (x) => x.source ?? 'Jami' },
     ...(byCampaign ? [{ label: 'Kampaniya', render: (x: Row) => (x.source ? x.campaign || '—' : '') }] : []),
-    { label: 'Lidlar', render: (x) => x.leads, num: true },
-    { label: 'Sifatli', render: (x) => x.qualified, num: true },
+    { label: 'Lidlar', render: (x) => <LeadsLink to={link(x)}>{x.leads}</LeadsLink>, num: true },
+    { label: 'Sifatli', render: (x) => <LeadsLink to={link(x, { quality: 'qualified' })}>{x.qualified}</LeadsLink>, num: true },
     { label: 'Uchrashuv', render: (x) => x.meetings, num: true },
     { label: 'Sotuv', render: (x) => x.sales, num: true },
     { label: 'Konversiya', render: (x) => pct(x.conversion), num: true },
@@ -44,12 +48,12 @@ export function MarketingTab({ params, set }: { params: ReportParams; set: (patc
         </button>
       </div>
       {r.isError && <ErrorBox error={r.error} onRetry={() => r.refetch()} />}
-      {r.isPending && <Skeleton lines={6} />}
+      {r.isPending && <TabSkeleton />}
       {d && (
-        <>
+        <Busy busy={r.isPlaceholderData}>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
-            <Stat label="Lidlar" value={d.total.leads} hint={`Sifatsiz: ${d.total.unqualified}`} />
-            <Stat label="Sifatli" value={d.total.qualified} hint={pct(d.total.leads ? (d.total.qualified * 100) / d.total.leads : null)} />
+            <Stat label="Lidlar" value={d.total.leads} hint={`Sifatsiz: ${d.total.unqualified}`} to={leadsUrl(params, {}, who)} />
+            <Stat label="Sifatli" value={d.total.qualified} hint={pct(d.total.leads ? (d.total.qualified * 100) / d.total.leads : null)} to={leadsUrl(params, { quality: 'qualified' }, who)} />
             <Stat label="Uchrashuvga keldi" value={d.total.meetings} />
             <Stat label="Sotuv" value={d.total.sales} hint={`Konversiya ${pct(d.total.conversion)}`} />
             <Stat label="Xarajat" value={<Money value={d.total.spend} />} />
@@ -57,21 +61,23 @@ export function MarketingTab({ params, set }: { params: ReportParams; set: (patc
           </div>
           <Section title={byCampaign ? "Manba va kampaniya bo'yicha" : "Manba bo'yicha"}>
             <Table
+              label="Marketing jadvali"
               cols={cols}
               rows={d.rows as Row[]}
               rowKey={(x) => `${x.source}|${x.campaign ?? ''}`}
               foot={d.rows.length > 1 ? (d.total as Row) : undefined}
               empty="Davrda lid ham, xarajat ham yo'q"
+              hint="Davrni kengaytiring yoki «Reklama xarajati» orqali oylik summani kiriting."
               minWidth={byCampaign ? 1180 : 1060}
             />
           </Section>
-          <p className="text-xs text-muted">
+          <p className="max-w-prose text-xs text-muted">
             Davrda kelgan lidlar keyin nimaga aylangani ko'rsatiladi (uchrashuv va sotuv davrdan keyin bo'lsa ham hisoblanadi).
             {d.spend_included
               ? " Xarajat oy bo'yicha kiritiladi; davr oyni qisman qamrasa — kunlar ulushida olinadi."
               : " Xodim tanlangan: reklama xarajati xodimlarga bo'linmaydi, shuning uchun narxlar ko'rsatilmaydi."}
           </p>
-        </>
+        </Busy>
       )}
       {spendOpen && <AdSpendDialog onClose={() => setSpendOpen(false)} />}
     </div>

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import { Empty } from '../../components/ui'
 import { money } from '../../lib/format'
 
@@ -15,11 +16,21 @@ export function Money({ value }: { value: Record<string, string> | null | undefi
   )
 }
 
+/** Lidlar soni — bosilsa shu filtr bilan lidlar ro'yxati (TZ: raqam bosilsa ro'yxat, 2 bosish). */
+export function LeadsLink({ to, children, label }: { to?: string; children: ReactNode; label?: string }) {
+  if (!to) return <>{children}</>
+  return (
+    <Link to={to} className="text-primary-text hover:underline" aria-label={label}>
+      {children}
+    </Link>
+  )
+}
+
 export function Section({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
   return (
     <section className="card overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4">
-        <h3 className="text-sm font-semibold">{title}</h3>
+        <h2 className="text-sm font-semibold">{title}</h2>
         {aside}
       </div>
       <div className="p-4 pt-2">{children}</div>
@@ -27,13 +38,20 @@ export function Section({ title, children, aside }: { title: string; children: R
   )
 }
 
-export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: 'red' }) {
-  return (
-    <div className="card p-4">
+/** Ko'rsatkich plitkasi: bitta son — `text-kpi` (Ish stoli bilan bir xil), pul — `text-lg`. `to` — lidlar ro'yxati. */
+export function Stat({ label, value, hint, tone, to }: { label: string; value: ReactNode; hint?: string; tone?: 'red'; to?: string }) {
+  const size = typeof value === 'number' ? 'text-kpi leading-none' : 'text-lg leading-snug'
+  const body = (
+    <>
       <div className="text-sm text-muted">{label}</div>
-      <div className={`mt-2 text-lg font-semibold leading-snug tabular-nums ${tone === 'red' ? 'text-danger-text' : ''}`}>{value}</div>
-      {hint && <div className="mt-1 truncate text-xs text-muted">{hint}</div>}
-    </div>
+      <div className={`mt-2 font-semibold tabular-nums ${size} ${tone === 'red' ? 'text-danger-text' : ''}`}>{value}</div>
+      {hint && <div className="mt-2 truncate text-xs text-muted" title={hint}>{hint}</div>}
+    </>
+  )
+  return to ? (
+    <Link to={to} className="card p-4 transition hover:border-primary/40 hover:shadow-sm">{body}</Link>
+  ) : (
+    <div className="card p-4">{body}</div>
   )
 }
 
@@ -43,32 +61,41 @@ export interface Col<T> {
   num?: boolean
 }
 
-/** Hisobot jadvali: raqamli ustunlar o'ngga tekislanadi; `foot` — jami qatori. */
-export function Table<T>({ cols, rows, rowKey, foot, empty = "Ma'lumot yo'q", minWidth = 640 }: {
+/** Hisobot jadvali: raqamli ustunlar o'ngga; birinchi ustun yopishqoq; keng bo'lsa klaviatura bilan suriladi. */
+export function Table<T>({ cols, rows, rowKey, foot, label, empty = "Ma'lumot yo'q", hint, minWidth = 640 }: {
   cols: Col<T>[]
   rows: T[]
   rowKey: (row: T, i: number) => string | number
   foot?: T
+  /** Ekran o'quvchi uchun jadval nomi (surish hududi) */
+  label: string
   empty?: string
+  hint?: ReactNode
   minWidth?: number
 }) {
-  if (!rows.length) return <Empty>{empty}</Empty>
-  const cell = (c: Col<T>) => `px-4 py-2 ${c.num ? 'text-right' : ''}`
+  if (!rows.length) return <Empty hint={hint}>{empty}</Empty>
+  const cell = (c: Col<T>, i: number, bg: string) =>
+    `px-4 py-2 ${c.num ? 'text-right' : ''} ${i === 0 ? `sticky left-0 z-10 whitespace-nowrap ${bg}` : ''}`
   return (
-    <div className="-mx-4 overflow-x-auto">
+    <div
+      className="-mx-4 overflow-x-auto shadow-[inset_-8px_0_8px_-8px_rgb(0_0_0/0.4)] focus-visible:outline-2 focus-visible:outline-primary"
+      tabIndex={0}
+      role="region"
+      aria-label={label}
+    >
       <table className="w-full text-sm tabular-nums" style={{ minWidth }}>
         <thead className="bg-panel-2 text-left text-xs text-muted">
           <tr>
-            {cols.map((c) => (
-              <th key={c.label} scope="col" className={`${cell(c)} font-medium`}>{c.label}</th>
+            {cols.map((c, i) => (
+              <th key={c.label} scope="col" className={`${cell(c, i, 'bg-panel-2')} whitespace-nowrap font-medium`}>{c.label}</th>
             ))}
           </tr>
         </thead>
         <tbody className="divide-y divide-line">
-          {rows.map((r, i) => (
-            <tr key={rowKey(r, i)}>
-              {cols.map((c) => (
-                <td key={c.label} className={cell(c)}>{c.render(r)}</td>
+          {rows.map((r, ri) => (
+            <tr key={rowKey(r, ri)}>
+              {cols.map((c, i) => (
+                <td key={c.label} className={cell(c, i, 'bg-panel')}>{c.render(r)}</td>
               ))}
             </tr>
           ))}
@@ -76,8 +103,8 @@ export function Table<T>({ cols, rows, rowKey, foot, empty = "Ma'lumot yo'q", mi
         {foot && (
           <tfoot className="border-t border-line font-semibold">
             <tr>
-              {cols.map((c) => (
-                <td key={c.label} className={cell(c)}>{c.render(foot)}</td>
+              {cols.map((c, i) => (
+                <td key={c.label} className={cell(c, i, 'bg-panel')}>{c.render(foot)}</td>
               ))}
             </tr>
           </tfoot>
@@ -87,31 +114,38 @@ export function Table<T>({ cols, rows, rowKey, foot, empty = "Ma'lumot yo'q", mi
   )
 }
 
-/** Gorizontal ustunchalar: nom, son va ulush. */
-export function CountBars({ rows, empty = "Ma'lumot yo'q" }: { rows: { label: string; count: number }[]; empty?: string }) {
+/** Gorizontal ustunchalar (Ish stoli `Bars` bilan bir xil): nom, son va ulush; `to` bo'lsa qator havola. */
+export function CountBars({ rows, empty = "Ma'lumot yo'q" }: { rows: { label: string; count: number; to?: string }[]; empty?: string }) {
   const total = rows.reduce((s, r) => s + r.count, 0)
   const max = Math.max(1, ...rows.map((r) => r.count))
   if (!rows.length) return <Empty>{empty}</Empty>
   return (
     <div className="space-y-2">
-      {rows.map((r) => (
-        <div key={r.label} className="text-sm">
-          <div className="mb-1 flex justify-between gap-2">
-            <span className="truncate text-muted">{r.label}</span>
-            <span className="shrink-0 font-medium tabular-nums">
-              {r.count} <span className="text-xs font-normal text-muted">{total ? Math.round((r.count * 100) / total) : 0}%</span>
-            </span>
-          </div>
-          <div className="h-1.5 rounded-full bg-panel-2">
-            <div className="h-1.5 rounded-full bg-primary" style={{ width: `${(r.count / max) * 100}%` }} />
-          </div>
-        </div>
-      ))}
+      {rows.map((r) => {
+        const inner = (
+          <>
+            <div className="mb-1 flex justify-between gap-2">
+              <span className="truncate text-muted">{r.label}</span>
+              <span className="shrink-0 font-medium tabular-nums">
+                {r.count} <span className="text-xs font-normal text-muted">{total ? Math.round((r.count * 100) / total) : 0}%</span>
+              </span>
+            </div>
+            <div className="h-2 rounded-full bg-panel-2">
+              <div className="h-2 rounded-full bg-primary" style={{ width: `${(r.count / max) * 100}%` }} />
+            </div>
+          </>
+        )
+        return r.to ? (
+          <Link key={r.label} to={r.to} className="block text-sm hover:opacity-80">{inner}</Link>
+        ) : (
+          <div key={r.label} className="text-sm">{inner}</div>
+        )
+      })}
     </div>
   )
 }
 
-/** Ikki-uch variantli almashtirgich (masalan: manba / kampaniya). */
+/** Segment almashtirgich (Ish stoli davr tugmalari bilan bir xil `btn`). */
 export function Toggle<V extends string>({ value, options, onChange, label }: {
   value: V
   options: [V, string][]
@@ -119,17 +153,41 @@ export function Toggle<V extends string>({ value, options, onChange, label }: {
   label: string
 }) {
   return (
-    <div className="flex w-fit rounded-lg border border-line bg-panel p-1" role="group" aria-label={label}>
+    <div className="flex w-fit overflow-x-auto rounded-lg border border-line bg-panel p-1" role="group" aria-label={label}>
       {options.map(([k, text]) => (
         <button
           key={k}
           aria-pressed={value === k}
-          className={`h-8 rounded-lg px-4 text-sm ${value === k ? 'bg-primary font-semibold text-white' : 'text-muted hover:text-text'}`}
+          className={`btn shrink-0 px-4 py-2 ${value === k ? 'bg-primary text-white' : 'text-muted'}`}
           onClick={() => onChange(k)}
         >
           {text}
         </button>
       ))}
+    </div>
+  )
+}
+
+/** Filtr almashganda eski ma'lumot ko'rinib turadi, lekin xira — yangilanayotgani bilinsin. */
+export function Busy({ busy, children }: { busy: boolean; children: ReactNode }) {
+  return (
+    <div aria-busy={busy} className={`space-y-4 transition-opacity ${busy ? 'opacity-60' : ''}`}>
+      {children}
+    </div>
+  )
+}
+
+/** Birinchi yuklanish: plitkalar va jadval shaklidagi skeleton (300ms dan keyin ko'rinadi). */
+export function TabSkeleton() {
+  const block = 'animate-pulse rounded-lg border border-line bg-panel motion-reduce:animate-none'
+  return (
+    <div className="skeleton-delay space-y-4" role="status" aria-label="Yuklanmoqda">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <div key={i} className={`h-28 ${block}`} />
+        ))}
+      </div>
+      <div className={`h-64 ${block}`} />
     </div>
   )
 }

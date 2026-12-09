@@ -37,6 +37,10 @@ export interface LeadFilters {
   task_status?: string
   created_from?: string
   created_to?: string
+  /** Hisobotlardan o'tganda: sifat, yo'qotish sababi, yopilganmi ('true'/'false') */
+  quality?: string
+  loss_reason?: number[]
+  is_closed?: string
   ordering?: string
 }
 

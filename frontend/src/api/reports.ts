@@ -90,3 +90,30 @@ export function useDeleteAdSpend() {
     },
   })
 }
+
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+/** Davr sanalari — backend `resolve_period` bilan bir xil (hafta dushanbadan, oy 1-sanadan). */
+export function periodRange(p: ReportParams): { from: string; to: string } | null {
+  const today = new Date()
+  if (p.period === 'custom') return p.date_from && p.date_to ? { from: p.date_from, to: p.date_to } : null
+  if (p.period === 'yesterday') {
+    const y = new Date(today)
+    y.setDate(y.getDate() - 1)
+    return { from: iso(y), to: iso(y) }
+  }
+  if (p.period === 'week') {
+    const m = new Date(today)
+    m.setDate(m.getDate() - ((m.getDay() + 6) % 7))
+    return { from: iso(m), to: iso(today) }
+  }
+  if (p.period === 'month') return { from: iso(new Date(today.getFullYear(), today.getMonth(), 1)), to: iso(today) }
+  return { from: iso(today), to: iso(today) }
+}
+
+/** Davrda yaratilgan lidlar ro'yxatiga havola (hisobot raqami bosilganda). `who` — xodim filtri. */
+export function leadsUrl(p: ReportParams, extra: Record<string, string | number | undefined>, who?: { id: string | number; role: string }) {
+  const range = periodRange(p)
+  const owner = who ? (who.role === 'office_manager' ? { office_manager: who.id } : { responsible: who.id }) : {}
+  return `/leads${buildQuery({ view: 'list', created_from: range?.from, created_to: range?.to, ...owner, ...extra })}`
+}

@@ -55,7 +55,7 @@ export function AdSpendDialog({ onClose }: { onClose: () => void }) {
       {editing && (
         <form onSubmit={submit} className="mb-4 space-y-2 rounded-lg bg-panel-2 p-4">
           <label className="block text-xs text-muted">
-            Manba
+            Manba <span className="text-danger-text" aria-hidden="true">*</span>
             <select className="input mt-1" required value={editing.source ?? ''} onChange={(e) => setEditing({ ...editing, source: Number(e.target.value) })}>
               <option value="" disabled>Tanlang</option>
               {activeSources.map((s) => (
@@ -69,7 +69,7 @@ export function AdSpendDialog({ onClose }: { onClose: () => void }) {
           </label>
           <div className="grid grid-cols-[1fr_auto] gap-2">
             <label className="text-xs text-muted">
-              Summa
+              Summa <span className="text-danger-text" aria-hidden="true">*</span>
               <input className="input mt-1" inputMode="decimal" required value={editing.amount ?? ''} onChange={(e) => setEditing({ ...editing, amount: e.target.value })} />
             </label>
             <label className="text-xs text-muted">
@@ -107,13 +107,13 @@ export function AdSpendDialog({ onClose }: { onClose: () => void }) {
                 </div>
                 <div className="truncate text-xs text-muted">{money(s.amount, s.currency)}{s.note && ` · ${s.note}`}</div>
               </div>
-              <button className="btn-ghost p-2" onClick={() => setEditing(s)} aria-label="Tahrirlash"><Pencil size={14} /></button>
+              <button className="btn-ghost size-10 shrink-0 p-0" onClick={() => setEditing(s)} aria-label={`Tahrirlash: ${s.source_name}${s.campaign ? `, ${s.campaign}` : ''}`}><Pencil size={16} /></button>
               <button
-                className="btn-ghost p-2 text-danger-text"
+                className="btn-ghost size-10 shrink-0 p-0 text-danger-text"
                 onClick={async () => (await confirm({ title: "Xarajat o'chirilsinmi?", message: 'Lid narxi shu xarajatsiz qayta hisoblanadi.', confirmLabel: "O'chirish", danger: true })) && del.mutate(s.id)}
-                aria-label="O'chirish"
+                aria-label={`O'chirish: ${s.source_name}${s.campaign ? `, ${s.campaign}` : ''}`}
               >
-                <Trash2 size={14} />
+                <Trash2 size={16} />
               </button>
             </div>
           ))}
