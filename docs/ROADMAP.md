@@ -20,7 +20,7 @@ Belgilar: ✅ tayyor · 🔄 jarayonda · ⏳ navbatda · ❓ qaror kutilmoqda
 ### A. Frontendni yakunlash — 🔄 (2–3 kun)
 - [x] `frontend/BACKEND_TODO.md` jadvalidagi o'zgarishlarni frontendga olish (`36b4d79`).
 - [x] Operator va ofis menejeri rollarida brauzerda sinov (sahifalar, teg, izoh, skript, bekor qilish so'rovi).
-- [ ] Lid kartasida qo'shimcha maydonlarni chizish va etapning majburiy maydonlarini o'tish oynasida so'rash (TODO #10).
+- [x] Lid kartasida qo'shimcha maydonlarni chizish va etapning majburiy maydonlarini o'tish oynasida so'rash (TODO #10).
 - [ ] Telefoniya UI: kartadan qo'ng'iroq bor; qolgani — kiruvchi qo'ng'iroq xabaridan lid kartasini ochish,
       qo'ng'iroqlar ro'yxati, yozuvni tinglash.
 - **Tayyor sharti:** har rol o'z kunlik ishini faqat brauzerda bajara oladi; lint/build toza.

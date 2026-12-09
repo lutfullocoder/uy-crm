@@ -1,4 +1,5 @@
-import type { DuePreset, Lead, Stage } from '../api/types'
+import type { CustomField, DuePreset, Lead, Stage } from '../api/types'
+import { missingFields } from './customFields'
 
 export const DUE_PRESETS: { value: DuePreset; label: string }[] = [
   { value: '15m', label: '15 daqiqa' },
@@ -27,6 +28,7 @@ export function neededFields(stage: Stage, lead: LeadLike, forced: string[] = []
   }
 }
 
-export function needsDialog(stage: Stage, lead: Lead) {
-  return Object.values(neededFields(stage, lead)).some(Boolean)
+/** `fields` — faol qo'shimcha maydonlar: etap talab qilgan maydon bo'sh bo'lsa ham oyna ochiladi. */
+export function needsDialog(stage: Stage, lead: Lead, fields?: CustomField[]) {
+  return Object.values(neededFields(stage, lead)).some(Boolean) || missingFields(stage, lead, fields).length > 0
 }

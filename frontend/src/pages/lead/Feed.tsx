@@ -1,8 +1,10 @@
 import { CheckSquare, History, MessageSquare, Paperclip, Pin } from 'lucide-react'
+import { useCustomFields } from '../../api/config'
 import { useLeadFeed } from '../../api/queries'
 import type { FeedItem, LeadEvent, Note, Task } from '../../api/types'
 import { Empty, ErrorBox, Spinner } from '../../components/ui'
-import { dateTime } from '../../lib/format'
+import { formatFieldValue } from '../../lib/customFields'
+import { dateTime, money } from '../../lib/format'
 
 function show(v: unknown): string {
   if (v === null || v === undefined || v === '') return '—'
@@ -11,10 +13,35 @@ function show(v: unknown): string {
   return String(v)
 }
 
+/** Lid maydonlari nomi (backend `apply_updates` dagi kalitlar). */
+const FIELD_LABELS: Record<string, string> = {
+  amount: 'Summa',
+  currency: 'Valyuta',
+  quality: 'Sifat',
+  loss_reason: "Yo'qotish sababi",
+  loss_comment: "Yo'qotish izohi",
+  campaign: 'Kampaniya',
+  source: 'Manba',
+  responsible: "Mas'ul",
+  office_manager: 'Ofis menejeri',
+  name: 'Ism',
+}
+const QUALITY: Record<string, string> = { qualified: 'Sifatli', unqualified: 'Sifatsiz' }
+
 function EventRow({ e }: { e: LeadEvent }) {
+  const fields = useCustomFields()
   const d = (e.data ?? {}) as Record<string, unknown>
-  const change = 'old' in d || 'new' in d ? `${show(d.old)} → ${show(d.new)}` : ''
-  const extra = typeof d.field === 'string' ? `${d.field}: ` : ''
+  const key = typeof d.field === 'string' ? d.field : ''
+  const cf = key.startsWith('cf:') ? fields.data?.find((f) => `cf:${f.code}` === key) : undefined
+  const fmt = (v: unknown) => {
+    if (cf) return formatFieldValue(cf, v)
+    if (key === 'quality' && typeof v === 'string') return QUALITY[v] ?? show(v)
+    if (key === 'amount' && v != null && v !== '') return money(v as string)
+    return show(v)
+  }
+  const change = 'old' in d || 'new' in d ? `${fmt(d.old)} → ${fmt(d.new)}` : ''
+  const label = cf?.name ?? FIELD_LABELS[key] ?? key.replace(/^cf:/, '')
+  const extra = key ? `${label}: ` : ''
   const call =
     e.kind === 'call'
       ? [

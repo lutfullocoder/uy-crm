@@ -2,6 +2,7 @@ import { AlertTriangle, ArrowLeft, Building2, CalendarDays, Info, CheckSquare, M
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { ApiError } from '../api/client'
+import { useCustomFields } from '../api/config'
 import { useOriginate } from '../api/deals'
 import { useLead, useMoveLead, usePipelines } from '../api/queries'
 import type { Stage } from '../api/types'
@@ -17,6 +18,7 @@ import { DealsCard } from './lead/DealsCard'
 import { MeetingsCard } from './lead/MeetingsCard'
 import { PurchaseCard } from './lead/PurchaseCard'
 import { QuickInfo } from './lead/QuickInfo'
+import { CustomFieldsCard } from './lead/CustomFieldsCard'
 import { DuplicateWarning } from './lead/DuplicateWarning'
 import { LeadStats } from './lead/LeadStats'
 import { ScriptPanel } from './lead/ScriptPanel'
@@ -57,6 +59,7 @@ export function LeadPage() {
   const lead = useLead(id)
   const pipelines = usePipelines()
   const move = useMoveLead()
+  const customFields = useCustomFields()
   const originate = useOriginate()
   const [dialogStage, setDialogStage] = useState<Stage | null>(null)
   const [dialogError, setDialogError] = useState<unknown>(null)
@@ -74,7 +77,7 @@ export function LeadPage() {
   function changeStage(stageId: number) {
     const stage = stages.find((s) => s.id === stageId)
     if (!stage || stage.id === l.stage.id) return
-    if (needsDialog(stage, l)) {
+    if (needsDialog(stage, l, customFields.data)) {
       setDialogError(null)
       setDialogStage(stage)
     }
@@ -174,6 +177,7 @@ export function LeadPage() {
           <DuplicateWarning lead={l} />
           <ContactBlock lead={l} />
           <QuickInfo lead={l} />
+          <CustomFieldsCard lead={l} />
         </div>
         <div className="space-y-4 [grid-area:feed]">
           {!l.has_open_task && (

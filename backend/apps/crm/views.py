@@ -12,6 +12,7 @@ from rest_framework.response import Response
 
 from apps.accounts.models import Role
 from apps.configurator.models import Stage, Tag
+from apps.configurator.services import hidden_field_codes
 
 from . import services
 from .filters import LeadFilter
@@ -20,7 +21,6 @@ from .serializers import (
     AddPhoneSerializer, BulkResultSerializer, BulkSerializer, ContactSerializer, LeadCreateSerializer, LeadMoveSerializer,
     LeadSerializer, LeadUpdateSerializer, PhoneCheckSerializer, StageHistorySerializer, StageSummarySerializer,
     TagCountSerializer,
-    hidden_field_codes,
 )
 
 

@@ -1,10 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { ApiError } from '../api/client'
+import { useCustomFields } from '../api/config'
 import { useLossReasons, useMoveLead, useTaskTypes } from '../api/queries'
 import type { ChessUnit, DuePreset, Lead, LeadMoveRequest, Stage } from '../api/types'
 import { ApartmentPicker } from './ApartmentPicker'
 import { SlotPicker, type SlotValue } from './SlotPicker'
 import { DUE_PRESETS, neededFields } from '../lib/stageRules'
+import { missingFields, toApiValue, type FieldValue } from '../lib/customFields'
+import { CustomFieldInput } from './CustomFieldInput'
 import { ErrorBox, Modal, StageBadge } from './ui'
 
 interface Props {
@@ -22,6 +25,13 @@ function errorKeys(err: unknown): string[] {
   return Object.keys(err.data as object)
 }
 
+/** 400 javobidagi to'ldirilmagan qo'shimcha maydonlar: {"custom_data": {"kod": "Nomi majburiy."}} */
+function customErrors(err: unknown): Record<string, string> {
+  if (!(err instanceof ApiError) || !err.data || typeof err.data !== 'object') return {}
+  const cd = (err.data as { custom_data?: unknown }).custom_data
+  return cd && typeof cd === 'object' ? (cd as Record<string, string>) : {}
+}
+
 /** Etapga o'tish oynasi: etap talab qilgan ma'lumotlarni shu yerda to'ldiradi va bitta so'rovda yuboradi. */
 export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props) {
   const move = useMoveLead()
@@ -29,6 +39,13 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
   const need = neededFields(stage, lead, [...errorKeys(initialError), ...errorKeys(move.error)])
   const taskTypes = useTaskTypes()
   const lossReasons = useLossReasons()
+  const fields = useCustomFields()
+  const cfErrors = { ...customErrors(initialError), ...customErrors(move.error) }
+  // Etap talab qilgan bo'sh maydonlar + backend nomlagan maydonlar (rolga ko'rinadiganlari).
+  const needCustom = (fields.data ?? []).filter(
+    (f) => missingFields(stage, lead, [f]).length > 0 || f.code in cfErrors,
+  )
+  const [custom, setCustom] = useState<Record<string, FieldValue>>({})
 
   const [note, setNote] = useState('')
   const [taskText, setTaskText] = useState('')
@@ -46,6 +63,12 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
     e.preventDefault()
     const body: LeadMoveRequest = { stage: stage.id }
     if (note.trim()) body.note = note.trim()
+    const cd: Record<string, FieldValue> = {}
+    for (const f of needCustom) {
+      const v = toApiValue(f, custom[f.code])
+      if (v != null) cd[f.code] = v
+    }
+    if (Object.keys(cd).length) body.custom_data = cd
     if (need.task) body.task = { text: taskText, due_preset: duePreset, task_type: taskType ? Number(taskType) : null }
     if (need.quality && quality) body.quality = quality
     if (need.loss_reason && lossReason) {
@@ -69,6 +92,24 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
         </div>
         {stage.instruction && (
           <div className="rounded-lg bg-warning/15 px-4 py-2 text-xs text-warning-text">{stage.instruction}</div>
+        )}
+
+        {needCustom.length > 0 && (
+          <fieldset className="space-y-2">
+            <legend className="label">Etap uchun majburiy ma'lumot</legend>
+            {needCustom.map((f) => (
+              <div key={f.code}>
+                <label className="label text-muted" htmlFor={`mv-cf-${f.code}`}>{f.name} *</label>
+                <CustomFieldInput
+                  id={`mv-cf-${f.code}`}
+                  field={f}
+                  value={custom[f.code]}
+                  invalid={!!cfErrors[f.code] && custom[f.code] == null}
+                  onChange={(v) => setCustom({ ...custom, [f.code]: v })}
+                />
+              </div>
+            ))}
+          </fieldset>
         )}
 
         {need.quality && (

@@ -6,7 +6,7 @@ Frontend birinchi versiyasini yozishda topilgan kamchiliklar.
 
 `npm run gen:api` bilan tiplarni yangilang va vaqtinchalik yechimlarni olib tashlang.
 
-**Frontend moslashtirildi (2026-12-09):** tiplar qayta yaratildi, 1–19 va 21–23 bandlar uchun vaqtinchalik yechimlar olib tashlandi. 10-band (maxsus maydonlarni chizish) frontend vazifasi sifatida ochiq, 20-band (chat) backendda ochiq.
+**Frontend moslashtirildi (2026-12-09):** tiplar qayta yaratildi, 1–19 va 21–23 bandlar uchun vaqtinchalik yechimlar olib tashlandi. 10-band ham bajarildi, 20-band (chat) backendda ochiq.
 
 | # | Yechim |
 |---|---|
@@ -19,7 +19,7 @@ Frontend birinchi versiyasini yozishda topilgan kamchiliklar.
 | 7 | `FeedItem.data` — `FeedData` = `oneOf [Event, Note, Task]` (`type` bo'yicha) |
 | 8 | Lead'da `name` (= `contact.full_name`, faqat o'qish); PATCH/move dagi `name` shuni o'zgartiradi |
 | 9 | `ChessUnit.deal`: `{type, id, can_open, lead_id, contact_name, expires_at}`; begona mijoz ismi berilmaydi |
-| 10 | Backendda o'zgarish shart emas (frontend TODO) |
+| 10 | Bajarildi (2026-12-09): kartada «Qo'shimcha ma'lumot» / «Ofis kartochkasi», o'tish oynasida majburiy maydonlar |
 | 11 | `config/settings/` — sxemada bitta `CompanySettings` obyekt |
 | 12 | `contract-templates/placeholders/` va `apartments/{id}/installment/` — oddiy massiv |
 | 13 | `stages/{id}/archive/` tanasi (`ArchiveStage {move_to}`) sxemada bor |

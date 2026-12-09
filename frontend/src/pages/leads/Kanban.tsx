@@ -14,6 +14,7 @@ import { useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError } from '../../api/client'
+import { useCustomFields } from '../../api/config'
 import { useBoardLeads, useLeadSummary, useMoveLead, useStageLeads, type LeadFilters } from '../../api/queries'
 import type { Lead, Paginated, Stage, StageSummary } from '../../api/types'
 import { MoveDialog } from '../../components/MoveDialog'
@@ -84,6 +85,7 @@ export function Kanban({ stages, pipeline, filters }: { stages: Stage[]; pipelin
   const summary = useLeadSummary(pipeline, filters)
   const board = useBoardLeads(pipeline, filters)
   const move = useMoveLead()
+  const customFields = useCustomFields()
   const [active, setActive] = useState<Lead | null>(null)
   const [dialog, setDialog] = useState<{ lead: Lead; stage: Stage; error?: unknown } | null>(null)
   const [toast, setToast] = useState<string | null>(null)
@@ -121,7 +123,7 @@ export function Kanban({ stages, pipeline, filters }: { stages: Stage[]; pipelin
     const lead = (e.active.data.current as { lead: Lead } | undefined)?.lead
     const stage = (e.over?.data.current as { stage: Stage } | undefined)?.stage
     if (!lead || !stage || stage.id === lead.stage.id) return
-    if (needsDialog(stage, lead)) {
+    if (needsDialog(stage, lead, customFields.data)) {
       setDialog({ lead, stage })
       return
     }

@@ -1,7 +1,7 @@
 /** Sozlamalar (ROP): ro'yxatlar, etaplar, maydonlar, xodimlar, integratsiyalar. */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, listOf } from './client'
-import type { Paginated } from './types'
+import type { CustomField, Paginated } from './types'
 
 export const configKey = (path: string, query?: object) => ['config', path, query ?? {}]
 
@@ -51,4 +51,14 @@ export function moved(ids: number[], id: number, dir: -1 | 1): number[] | null {
   const r = [...ids]
   ;[r[i], r[j]] = [r[j], r[i]]
   return r
+}
+
+/** Faol qo'shimcha maydonlar (backend rolga ko'rinadiganlarini beradi: operatorga ofis bo'limi yo'q). */
+export function useCustomFields() {
+  return useQuery({
+    queryKey: configKey('/config/fields/'),
+    queryFn: () => api<CustomField[] | Paginated<CustomField>>('/config/fields/'),
+    select: (d) => listOf(d),
+    staleTime: 5 * 60_000,
+  })
 }

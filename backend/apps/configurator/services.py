@@ -87,6 +87,12 @@ def validate_custom_data(data: dict, *, role: str, current: dict | None = None) 
     return result
 
 
+def hidden_field_codes(role: str) -> set[str]:
+    """Rolga ko'rinmaydigan maydon kodlari (operator — ofis kartochkasini ko'rmaydi), o'chirilganlari ham."""
+    hidden = {CardSection.OPERATOR, CardSection.OFFICE} - visible_sections(role)
+    return set(CustomField.objects.filter(section__in=hidden).values_list("code", flat=True)) if hidden else set()
+
+
 def missing_required_fields(stage: Stage, custom_data: dict) -> list[dict]:
     """Etapga o'tish uchun to'ldirilmagan maydonlar (etapniki + har doim majburiylar)."""
     required = {f.id: f for f in stage.required_fields.filter(is_active=True)}

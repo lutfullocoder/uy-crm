@@ -9,6 +9,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import Role
+from apps.configurator.services import hidden_field_codes
 from apps.crm.models import EventKind
 from apps.crm.services import annotate_state, visible_leads
 
@@ -217,7 +218,12 @@ class LeadFeedView(APIView):
                 qs = qs.filter(**{f"{field}__lt": before_dt})
             return list(qs.order_by(f"-{field}", "-id")[:limit])
 
-        events = page(lead.events.exclude(kind__in=FEED_HIDDEN_EVENTS).select_related("actor"), "created_at")
+        events = lead.events.exclude(kind__in=FEED_HIDDEN_EVENTS)
+        # Ofis kartochkasi maydonlarining o'zgarishi operatorga ko'rinmaydi (qiymati lentadan sizmasin).
+        hidden = hidden_field_codes(request.user.role)
+        if hidden:
+            events = events.exclude(kind=EventKind.FIELD_CHANGED, data__field__in=[f"cf:{c}" for c in hidden])
+        events = page(events.select_related("actor"), "created_at")
         notes = page(lead.notes.select_related("author").prefetch_related("mentions"), "created_at")
         tasks = page(lead.tasks.select_related("task_type", "responsible", "created_by", "completed_by",
                                                "lead__contact"), "created_at")

@@ -116,6 +116,21 @@ def test_operator_does_not_see_office_fields(funnel, operator, office, rop, new_
     assert client_for(office).get(f"/api/leads/{lead['id']}/").data["custom_data"]["profession"] == "Shifokor"
 
 
+def test_feed_hides_office_field_changes_from_operator(funnel, operator, office, new_lead, client_for):
+    lead = new_lead(operator)
+    Lead.objects.filter(id=lead["id"]).update(office_manager=office)
+    res = client_for(office).patch(f"/api/leads/{lead['id']}/",
+                                   {"custom_data": {"profession": "Shifokor", "budget": 7}}, format="json")
+    assert res.status_code == 200
+
+    def changed(user):
+        items = client_for(user).get(f"/api/leads/{lead['id']}/feed/").data["items"]
+        return {i["data"]["data"].get("field") for i in items if i["type"] == "event"} - {None}
+
+    assert {"cf:profession", "cf:budget"} <= changed(office)
+    assert changed(operator) >= {"cf:budget"} and "cf:profession" not in changed(operator)
+
+
 def test_contacts_follow_lead_visibility(funnel, make_user, new_lead, client_for, rop):
     a, b = make_user(role=Role.OPERATOR), make_user(role=Role.OPERATOR)
     new_lead(a, phone="+998901111111")

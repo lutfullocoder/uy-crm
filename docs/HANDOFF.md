@@ -18,7 +18,7 @@ Repo: https://github.com/lutfullocoder/uy-crm (`main` shoxchasi).
 
 ## 2. Hozir nima tayyor
 
-**Backend — MVP + 2- va 3-bosqich to'liq, hisobotlar API tayyor.** 12 ta Django app, 310 ta test (hammasi o'tadi), OpenAPI sxema
+**Backend — MVP + 2- va 3-bosqich to'liq, hisobotlar API tayyor.** 12 ta Django app, 311 ta test (hammasi o'tadi), OpenAPI sxema
 ogohlantirishsiz (`spectacular --validate --fail-on-warn`).
 
 | Modul | Nima bor |
@@ -104,7 +104,8 @@ Qachon qaysi biri — [../PLAN.md](../PLAN.md) §4.
 
 ## 7. Keyingi qadam
 
-1. Lid kartasida qo'shimcha maydonlar va etapning majburiy maydonlari (ROADMAP A, TODO #10); telefoniya UI.
+1. Telefoniya UI (ROADMAP A): kiruvchi qo'ng'iroqdan lid kartasini ochish va qolgan qismlar.
+   Qo'shimcha maydonlar tayyor: kartada operator va ofis bo'limlari, etapning majburiy maydonlari o'tish oynasida so'raladi.
 2. Productionga tayyorlash — [DEPLOYMENT.md](DEPLOYMENT.md).
 
 To'liq reja: [ROADMAP.md](ROADMAP.md). Ochiq savollar: [DECISIONS.md](DECISIONS.md) oxirida.

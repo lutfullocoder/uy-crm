@@ -10,12 +10,6 @@ from .models import Contact, ContactPhone, Currency, Lead, Quality, StageHistory
 from .services import LeadState
 
 
-def hidden_field_codes(role: str) -> set[str]:
-    """Rolga ko'rinmaydigan maydon kodlari (operator — ofis kartochkasini ko'rmaydi)."""
-    hidden = {CardSection.OPERATOR, CardSection.OFFICE} - visible_sections(role)
-    return set(CustomField.objects.filter(section__in=hidden).values_list("code", flat=True))
-
-
 class UserRefSerializer(serializers.ModelSerializer):
     full_name = serializers.CharField(source="get_full_name")
 

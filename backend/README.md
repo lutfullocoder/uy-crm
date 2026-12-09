@@ -72,6 +72,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 - Izoh o'chirilmaydi, tahrir tarixi saqlanadi. Fayllar faqat `/api/notes/{id}/file/` orqali, ruxsat bilan.
 - Etapga o'tishda vazifa va izoh shu so'rovda: `{"stage": 3, "task": {"due_preset": "1h"}, "note": "..."}`.
 - Lid lentasi: `GET /leads/{id}/feed/?limit=50&before=...` — voqealar, izohlar, vazifalar + mahkamlanganlar.
+  Ofis kartochkasi maydonlarining o'zgarishi (`cf:<kod>`) operator lentasida ko'rinmaydi.
 - Lidda `has_open_task=false` — "vazifasiz lid" qizil belgisi; filtr `?task_status=none|overdue|today|has`.
 
 ## Uchrashuvlar (meetings)
