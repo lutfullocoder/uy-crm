@@ -19,8 +19,8 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/** Qator ichidagi ro'yxat: oddiy matndek ko'rinadi, ustiga borganda chegara chiqadi. */
-const INLINE_SELECT = 'h-8 border-transparent bg-transparent px-2 shadow-none hover:border-line dark:bg-transparent'
+/** Qator ichidagi ro'yxat: qo'shimcha maydonlar bilan bir xil — chegara va och fon. */
+const INLINE_SELECT = 'h-8 border-line bg-panel-2/50 px-2 shadow-none hover:border-input dark:bg-panel-2/50'
 
 function AmountEditor({ lead }: { lead: Lead }) {
   const update = useUpdateLead(lead.id)

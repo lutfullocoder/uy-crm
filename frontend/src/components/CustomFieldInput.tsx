@@ -6,8 +6,8 @@ import { cn } from '@/lib/utils'
 
 /** shadcn Input bilan bir xil ko'rinish. */
 const BOXED = 'h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-sm text-text shadow-xs outline-none placeholder:text-faint focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring aria-invalid:border-danger dark:bg-line/30 max-md:text-base'
-/** Kartadagi qator ichida: qiymat oddiy matndek ko'rinadi, ustiga borganda yoki tahrirda chegara chiqadi. */
-const INLINE = 'h-8 w-full min-w-0 rounded-md border border-transparent bg-transparent px-2 text-sm text-text outline-none placeholder:text-faint hover:border-line focus-visible:border-ring focus-visible:bg-panel-2 aria-invalid:border-danger max-md:text-base'
+/** Kartadagi qator ichida: ixcham, lekin bo'sh bo'lsa ham maydon ekani ko'rinadi (chegara va och fon). */
+const INLINE = 'h-8 w-full min-w-0 rounded-md border border-line bg-panel-2/50 px-2 text-sm text-text outline-none placeholder:text-faint hover:border-input focus-visible:border-ring focus-visible:bg-panel-2 focus-visible:ring-[3px] focus-visible:ring-ring aria-invalid:border-danger max-md:text-base'
 
 function UserSelect({ value, onChange, aria, cls }: {
   value: FieldValue

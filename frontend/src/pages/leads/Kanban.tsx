@@ -217,7 +217,7 @@ export function Kanban({ stages, pipeline, filters }: { stages: Stage[]; pipelin
           )}
         </div>
         {active && closedStages.length > 0 && (
-          <div className="fixed inset-x-0 bottom-0 z-40 flex gap-4 border-t border-line bg-bg/95 p-4 shadow-lg backdrop-blur md:left-56" aria-label="Lidni yopish">
+          <div className="fixed inset-x-0 bottom-0 z-40 flex gap-4 border-t border-line bg-bg/95 p-4 shadow-lg backdrop-blur md:left-[var(--sidebar-w)]" aria-label="Lidni yopish">
             {closedStages.map((s) => (
               <CloseZone key={s.id} stage={s} />
             ))}

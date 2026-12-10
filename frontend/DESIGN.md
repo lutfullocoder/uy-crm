@@ -158,12 +158,16 @@ Qoidalar:
   Ish stoli · Lidlar · Uchrashuvlar · Vazifalar · Mijozlar · Shaxmatka · Hisobotlar · Chat · Sozlamalar.
   Qo'shimcha bo'limlar (Shartnomalar, To'lovlar) — Shaxmatka va Hisobotlar orasida yoki Hisobotlar ichida; TZ tartibini buzmaydi.
   Har band: Lucide ikonka 20px + nom; faol: `bg-primary/15 text-primary-text` + chapda 3px `accent` chiziq; yangi son — `bg-danger-solid text-white text-xs rounded-full min-w-5` o'ngda.
-  Rolga ruxsat yo'q band umuman ko'rsatilmaydi. 1024px dan tor ekranda menyu 64px ikonka rejimiga yig'iladi (tooltip bilan).
-- **Top bar (56px)**: chapda bo'lim/voronka nomi (18px) · kanban/ro'yxat almashtirgich · qidiruv (min 240px) · filtr tugmasi (faol son bilan) · jami son va summa (`text-muted tabular-nums`) · o'ngda `+ Qo'shish` (primary). Qo'ng'iroqcha va profil — eng o'ngda.
+  Rolga ruxsat yo'q band umuman ko'rsatilmaydi.
+  **Yig'iladigan (10.12.2026, buyurtmachi):** logotip yonida `PanelLeftClose/PanelLeftOpen` tugmasi (avval qo'ng'iroqcha turgan joy); yig'ilganda 64px (`w-16`), faqat ikonka, nom `sr-only` + `title`, son belgisi ikonka burchagida. Holat `localStorage['uycrm.sidebar']` da saqlanadi; kenglik `--sidebar-w` CSS o'zgaruvchisida (pastdan qotirilgan panellar shundan `left` oladi).
+- **Ilova top bari (≥768px, 10.12.2026)**: `h-14 bg-panel border-b border-line`, o'ngda faqat qo'ng'iroqcha (`NotificationBell`) va mavzu tugmasi. Keyin qo'shiladiganlar (global qidiruv, profil) shu yerga.
+- **Sahifa top bari (56px)**: chapda bo'lim/voronka nomi (18px) · kanban/ro'yxat almashtirgich · qidiruv (min 240px) · filtr tugmasi (faol son bilan) · jami son va summa (`text-muted tabular-nums`) · o'ngda `+ Qo'shish` (primary). Qo'ng'iroqcha va profil — eng o'ngda.
 - **Telefon (<768px)**: pastki menyu 56px + `env(safe-area-inset-bottom)`, ko'pi bilan 5 band (Ish stoli, Lidlar, Vazifalar, Uchrashuvlar, "Yana" → qolganlari pastdan ochiladigan ro'yxatda). Yorliq 12px, teginish maydoni ≥44px. Yangi son belgisi ikonkada.
   Top bar 48px: sarlavha + qidiruv ikonkasi + `+`.
 
 ## 7. Ekranlar bo'yicha qoidalar
+
+- **Kartochkadagi inline maydon** (`CustomFieldInput inline`, `QuickInfo`): bo'sh bo'lsa ham ko'rinadi — `h-8 border border-line bg-panel-2/50`, hover `border-input`, fokusda `border-ring` + ring. Chegarasiz «ko'rinmas» input taqiq (10.12.2026, buyurtmachi).
 
 **Kanban.** Ustun 280px, `bg-bg`. Sarlavha: tepada 4px etap rangi chizig'i, nom (14px 600), son (`stage` badge), summa (`text-muted text-xs`, har doim ko'rinadi, 0 bo'lsa "0"). Karta: ism (600), summa, teglar (ko'pi bilan 3 chip + "+N"), vazifa holati — chap chetda 3px rang chizig'i: qizil=muddati o'tgan, yashil=bugun, kulrang=keyingi, sariq=vazifa yo'q. Sudrashda karta `shadow-lg rotate-1`, nishon ustun `ring-2 ring-primary`. Majburiy maydonli etapga tashlansa — kichik oyna, to'ldirilmaguncha "O'tkazish" o'chiq, bekor qilinsa karta joyiga qaytadi. Telefonda ustunlar yonga suriladi (`snap-x snap-mandatory`, ustun 85vw), sudrash o'rniga kartadagi "Etap" menyusi ham bor.
 - **amoCRM tartibi (10.12.2026):** yopiq etaplar (sotib oldi / olmadi) ustun emas — oxirida «Yopilganlar» kichik ro'yxati (rang nuqtasi, nom, son; bosilsa ro'yxat shu etap bilan). Karta sudralganda ekran pastida yopiq etaplar zonasi chiqadi (shtrixli chegara: `won` — `success`, qolgani — `danger`; ustiga kelganda fon `/20`). Ustun sarlavhasida «+» (tez qo'shish): ustun tepasida ism, telefon (ofis menejerida manba) va «Qo'shish» — forma yopilmaydi, ketma-ket kiritish mumkin; raqam bazada bo'lsa sariq xabar va «Ochish». Sarlavha qatorida ROP uchun «Eksport» (`outline`, jarayonda `Spinner`) — joriy filtr bo'yicha Excel.
