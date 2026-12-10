@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, ChevronDown, Merge, MoreHorizontal, Search, Trash2, Building2, CalendarDays, CheckSquare, PhoneCall, ScrollText, Wallet, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, BarChart3, Check, ChevronDown, UserRound, Merge, MoreHorizontal, Search, Trash2, Building2, CalendarDays, CheckSquare, PhoneCall, ScrollText, Wallet, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -64,7 +64,7 @@ function SidePanel({ title, onClose, children }: { title: string; onClose: () =>
   )
 }
 
-type LeftTab = 'main' | 'extra' | 'office' | 'files' | 'stats'
+type LeftTab = 'main' | 'office' | 'files' | 'contact' | 'stats'
 
 export function LeadPage() {
   const id = Number(useParams().id)
@@ -149,17 +149,14 @@ export function LeadPage() {
     const list = (customFields.data ?? []).filter((f) => (f.section ?? 'operator') === section)
     return { total: list.length, filled: list.filter((f) => !isEmptyValue(data[f.code])).length }
   }
-  const extra = sectionCount('operator')
   const office = sectionCount('office')
+  // Buyurtmachi qarori: chapda faqat Asosiy (mas'ul, manba, summa + mijoz maydonlari), Fayllar, Ofis.
   const leftTabs: { key: LeftTab; label: string; count?: string }[] = [
-    // Biznes uchun mijoz ma'lumotlari (qo'shimcha maydonlar) asosiy; tizim maydonlari va kontakt — «Qo'shimcha».
-    { key: 'main', label: 'Asosiy', ...(extra.total ? { count: `${extra.filled}/${extra.total}` } : {}) },
-    { key: 'extra', label: "Qo'shimcha" },
-    ...(office.total ? [{ key: 'office' as const, label: 'Ofis', count: `${office.filled}/${office.total}` }] : []),
+    { key: 'main', label: 'Asosiy' },
     { key: 'files', label: 'Fayllar' },
-    { key: 'stats', label: 'Statistika' },
+    ...(office.total ? [{ key: 'office' as const, label: 'Ofis', count: `${office.filled}/${office.total}` }] : []),
   ]
-  const activeLeft = leftTabs.some((t) => t.key === leftTab) ? leftTab : 'main'
+  const activeLeft = leftTabs.some((t) => t.key === leftTab) || leftTab === 'contact' || leftTab === 'stats' ? leftTab : 'main'
 
   return (
     <div className="lead-scope flex h-full min-h-0 flex-col bg-card-feed text-text md:flex-row">
@@ -177,10 +174,10 @@ export function LeadPage() {
               <ArrowLeft />
             </Button>
             <div className="min-w-0 flex-1 pt-0.5">
-              <h1 className="truncate text-xl font-semibold leading-tight">{l.name || l.contact.full_name || 'Nomsiz mijoz'}</h1>
-              <div className="truncate text-xs text-muted tabular-nums">
-                #{l.id}{mainPhone && ` · ${phone(mainPhone)}`}{pipeline && ` · ${pipeline.name}`}
-              </div>
+              <h1 className="text-xl font-bold leading-tight">
+                <span className="block truncate">{l.name || l.contact.full_name || 'Nomsiz mijoz'}</span>
+                {mainPhone && <span className="block truncate tabular-nums">{phone(mainPhone)}</span>}
+              </h1>
             </div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -210,7 +207,10 @@ export function LeadPage() {
             </DropdownMenu>
           </div>
 
-          <div className={cn(tab === 'activity' && 'max-md:hidden')}><TagEditor lead={l} compact /></div>
+          <div className={cn('flex flex-wrap items-center gap-2', tab === 'activity' && 'max-md:hidden')}>
+            <span className="text-sm text-muted tabular-nums">#{l.id}</span>
+            <TagEditor lead={l} compact />
+          </div>
 
           {/* Etap: bosilsa ro'yxat ochiladi; ostida voronka bo'yicha jarayon chizig'i */}
           <div>
@@ -219,13 +219,15 @@ export function LeadPage() {
                 <button
                   type="button"
                   disabled={move.isPending}
-                  className="flex h-10 w-full items-center gap-2 rounded-md border border-line bg-card-feed px-3 text-left text-sm font-medium transition hover:border-input focus-visible:border-ring focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring disabled:opacity-60"
+                  className="-mx-2 block w-[calc(100%+1rem)] rounded-md px-2 py-1 text-left transition hover:bg-panel-2 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring disabled:opacity-60"
                   aria-label={`Etap: ${l.stage.name}. O'zgartirish`}
                 >
-                  <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: stageColor }} aria-hidden />
-                  <span className="min-w-0 flex-1 truncate">{l.stage.name}</span>
-                  <span className="shrink-0 text-xs font-normal text-muted tabular-nums">{l.days_in_stage} kun</span>
-                  <ChevronDown size={16} className="shrink-0 text-muted" />
+                  {pipeline && <span className="block truncate text-sm text-muted">{pipeline.name}</span>}
+                  <span className="flex items-center gap-2">
+                    <span className="min-w-0 truncate text-lg font-bold">{l.stage.name}</span>
+                    <span className="shrink-0 text-muted tabular-nums">({l.days_in_stage} kun)</span>
+                    <ChevronDown size={16} className="ml-auto shrink-0 text-muted" />
+                  </span>
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="lead-scope max-h-80 w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto">
@@ -252,7 +254,7 @@ export function LeadPage() {
                 <span
                   key={s.id}
                   title={s.name}
-                  className="h-1.5 flex-1 rounded-full bg-line"
+                  className="h-1 flex-1 rounded-sm bg-line"
                   style={closed || (openIdx >= 0 && i <= openIdx) ? { background: stageColor } : undefined}
                 />
               ))}
@@ -271,30 +273,43 @@ export function LeadPage() {
         </Tabs>
 
         <div className={cn('flex min-h-0 flex-1 flex-col', tab !== 'info' && 'max-md:hidden')}>
-          <Tabs value={activeLeft} onValueChange={(v) => setLeftTab(v as LeftTab)} className="shrink-0 border-b border-line px-2">
-            <TabsList variant="line" className="h-10 max-w-full justify-start overflow-x-auto" aria-label="Lid bo'limlari">
-              {leftTabs.map((t) => (
-                <TabsTrigger key={t.key} value={t.key} className="flex-none px-2 text-xs">
-                  {t.label}
-                  {t.count && <span className="text-faint tabular-nums">{t.count}</span>}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+          <div className="flex shrink-0 items-center border-b border-line px-2">
+            <Tabs value={activeLeft} onValueChange={(v) => setLeftTab(v as LeftTab)} className="min-w-0 flex-1">
+              <TabsList variant="line" className="h-11 max-w-full justify-start overflow-x-auto" aria-label="Lid bo'limlari">
+                {leftTabs.map((t) => (
+                  <TabsTrigger key={t.key} value={t.key} className="flex-none px-3 text-sm">
+                    {t.label}
+                    {t.count && <span className="text-faint tabular-nums">{t.count}</span>}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="w-10 shrink-0 px-0" aria-label="Boshqa bo'limlar">
+                  <MoreHorizontal />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="lead-scope w-56">
+                <DropdownMenuItem onSelect={() => setLeftTab('contact')}>
+                  <UserRound /> Kontakt: ism va raqamlar
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setLeftTab('stats')}>
+                  <BarChart3 /> Statistika
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
           <div className="min-h-0 flex-1 overflow-y-auto max-md:pb-20">
             {activeLeft === 'main' && (
               <>
                 <div className="px-4 pt-3 empty:hidden"><DuplicateWarning lead={l} /></div>
+                <QuickInfo lead={l} />
+                <div className="mx-4 border-t border-line" />
                 <CustomFieldsSection section="operator" lead={l} />
               </>
             )}
-            {activeLeft === 'extra' && (
-              <>
-                <QuickInfo lead={l} />
-                <div className="mx-4 border-t border-line" />
-                <ContactBlock lead={l} />
-              </>
-            )}
+            {activeLeft === 'contact' && <ContactBlock lead={l} />}
             {activeLeft === 'office' && <CustomFieldsSection section="office" lead={l} />}
             {activeLeft === 'files' && <div className="p-4"><FilesCard leadId={l.id} /></div>}
             {activeLeft === 'stats' && <div className="p-4"><LeadStats lead={l} /></div>}

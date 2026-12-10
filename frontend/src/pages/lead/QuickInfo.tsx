@@ -4,7 +4,7 @@ import { useSources, useUpdateLead, useUsers } from '../../api/queries'
 import type { Lead } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
 import { ErrorBox } from '../../components/ui'
-import { dateTime, money, STATE_LABELS } from '../../lib/format'
+import { money } from '../../lib/format'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Input } from '@/components/ui/input'
@@ -58,7 +58,7 @@ function AmountEditor({ lead }: { lead: Lead }) {
   )
 }
 
-/** «Qo'shimcha» tab: lidning tizim maydonlari (mas'ul, summa, manba, sanalar). */
+/** «Asosiy» tab tepasi: mas'ul, manba va summa (qolgan tizim maydonlari kartada ko'rsatilmaydi). */
 export function QuickInfo({ lead }: { lead: Lead }) {
   const { hasRole } = useAuth()
   const isRop = hasRole('rop')
@@ -86,10 +86,6 @@ export function QuickInfo({ lead }: { lead: Lead }) {
           (lead.responsible?.full_name ?? '—')
         )}
       </Row>
-      <Row label="Ofis menejeri">{lead.office_manager?.full_name ?? '—'}</Row>
-      <Row label="Summa">
-        <AmountEditor lead={lead} />
-      </Row>
       <Row label="Manba">
         <NativeSelect
           className={INLINE_SELECT}
@@ -103,13 +99,9 @@ export function QuickInfo({ lead }: { lead: Lead }) {
           ))}
         </NativeSelect>
       </Row>
-      {lead.campaign && <Row label="Kampaniya">{lead.campaign}</Row>}
-      <Row label="Sifat">{lead.quality === 'qualified' ? 'Sifatli' : lead.quality === 'unqualified' ? 'Sifatsiz' : '—'}</Row>
-      <Row label="Holat">{STATE_LABELS[lead.state] ?? lead.state}</Row>
-      {lead.loss_reason && <Row label="Yo'qotish sababi">{lead.loss_reason.name}</Row>}
-      <Row label="Yaratilgan">{dateTime(lead.created_at)}</Row>
-      <Row label="Oxirgi harakat">{dateTime(lead.last_activity_at)}</Row>
-      {!!lead.repeat_count && <Row label="Qayta tushgan">{lead.repeat_count} marta</Row>}
+      <Row label="Summa">
+        <AmountEditor lead={lead} />
+      </Row>
       {update.isError && <ErrorBox error={update.error} />}
     </div>
   )

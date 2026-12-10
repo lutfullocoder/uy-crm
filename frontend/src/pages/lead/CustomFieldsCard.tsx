@@ -62,10 +62,10 @@ export function CustomFieldsPanel({ fields, lead }: { fields: CustomField[]; lea
   const groups = groupFields(fields)
   return (
     <form onSubmit={save} className="flex min-h-full flex-col">
-      <div className="flex-1 space-y-4 px-4 py-2">
+      <div className="flex-1 divide-y divide-line px-4">
         {groups.map(([group, list]) => (
-          <section key={group} aria-label={group}>
-            {groups.length > 1 && <h4 className="pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-faint">{group}</h4>}
+          <section key={group} aria-label={group} className="py-3">
+            <h4 className="pb-1 text-xs font-semibold uppercase tracking-wide text-primary-text">{group}</h4>
             <dl>
               {list.map((f) => {
                 const id = `cf-${f.code}`
