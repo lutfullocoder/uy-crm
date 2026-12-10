@@ -5,6 +5,7 @@ import { useAddPhone, useUpdateContact } from '../../api/queries'
 import type { Lead } from '../../api/types'
 import { Avatar, ErrorBox } from '../../components/ui'
 import { phone } from '../../lib/format'
+import { Button } from '@/components/ui/button'
 
 export function ContactBlock({ lead }: { lead: Lead }) {
   const c = lead.contact
@@ -35,12 +36,12 @@ export function ContactBlock({ lead }: { lead: Lead }) {
           {editing ? (
             <form onSubmit={saveName} className="flex items-center gap-1">
               <input className="input py-2" value={name} onChange={(e) => setName(e.target.value)} autoFocus aria-label="Ism" />
-              <button className="btn-primary p-2" disabled={update.isPending} aria-label="Saqlash">
+              <Button className="p-2" disabled={update.isPending} aria-label="Saqlash">
                 <Check size={16} />
-              </button>
-              <button type="button" className="btn-ghost p-2" onClick={() => setEditing(false)} aria-label="Bekor">
+              </Button>
+              <Button type="button" variant="ghost" className="p-2" onClick={() => setEditing(false)} aria-label="Bekor">
                 <X size={16} />
-              </button>
+              </Button>
             </form>
           ) : (
             <button className="group flex max-w-full items-center gap-2 text-left" onClick={() => setEditing(true)}>
@@ -65,33 +66,33 @@ export function ContactBlock({ lead }: { lead: Lead }) {
               <span className="font-medium">{phone(p)}</span>
               <span className="text-xs text-muted">{copied === p ? 'nusxalandi' : i === 0 ? 'asosiy' : "qo'shimcha"}</span>
             </button>
-            <button
+            <Button
               type="button"
-              className="btn-ghost w-10 px-0 text-primary-text"
+ variant="ghost" className="w-10 px-0 text-primary-text"
               aria-label={`${phone(p)} raqamiga qo'ng'iroq`}
               title="onlinePBX orqali qo'ng'iroq"
               disabled={originate.isPending}
               onClick={() => originate.mutate({ lead: lead.id, phone: p })}
             >
               <Phone size={16} />
-            </button>
+            </Button>
           </div>
         ))}
         {originate.isError && <ErrorBox error={originate.error} />}
         {originate.isSuccess && <p className="text-xs text-success-text">Qo'ng'iroq boshlandi: avval sizning telefoningiz jiringlaydi.</p>}
         {newPhone === null ? (
-          <button className="btn-ghost w-full justify-start text-xs" onClick={() => setNewPhone('')}>
+          <Button variant="ghost" className="w-full justify-start text-xs" onClick={() => setNewPhone('')}>
             <Plus size={14} /> Raqam qo'shish
-          </button>
+          </Button>
         ) : (
           <form onSubmit={savePhone} className="flex gap-1">
             <input className="input py-2" type="tel" placeholder="+998…" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} autoFocus aria-label="Yangi raqam" />
-            <button className="btn-primary p-2" disabled={addPhone.isPending} aria-label="Qo'shish">
+            <Button className="p-2" disabled={addPhone.isPending} aria-label="Qo'shish">
               <Check size={16} />
-            </button>
-            <button type="button" className="btn-ghost p-2" onClick={() => setNewPhone(null)} aria-label="Bekor">
+            </Button>
+            <Button type="button" variant="ghost" className="p-2" onClick={() => setNewPhone(null)} aria-label="Bekor">
               <X size={16} />
-            </button>
+            </Button>
           </form>
         )}
         {addPhone.isError && <ErrorBox error={addPhone.error} />}

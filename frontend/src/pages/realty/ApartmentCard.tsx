@@ -12,6 +12,8 @@ import { InstallmentTable } from '../../components/InstallmentTable'
 import { ErrorBox, Modal, Spinner } from '../../components/ui'
 import { dateOnly, dateTime, money } from '../../lib/format'
 import { KIND_LABELS, RENOVATION_LABELS, UNIT_STATUS } from '../../lib/realty'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 /** Planirovka rasmi avtorizatsiya bilan yuklanadi (img src ga token qo'yib bo'lmaydi). */
 function Layout({ apt }: { apt: Apartment }) {
@@ -84,8 +86,8 @@ function RopEdit({ apt }: { apt: Apartment }) {
         </div>
         {save.isError && <ErrorBox error={save.error} />}
         <div className="flex flex-wrap items-center gap-2">
-          <button className="btn-primary" disabled={save.isPending}>Saqlash</button>
-          <label className="btn-outline cursor-pointer">
+          <Button  disabled={save.isPending}>Saqlash</Button>
+          <label data-slot="button" className={cn(buttonVariants({ variant: 'outline' }), 'cursor-pointer')}>
             <ImagePlus size={16} /> {upload.isPending ? 'Yuklanmoqda…' : 'Planirovka yuklash'}
             <input type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => e.target.files?.[0] && upload.mutate(e.target.files[0])} />
           </label>
@@ -191,8 +193,8 @@ export function ApartmentCard({ unit, onClose }: { unit: ChessUnit; onClose: () 
 
             {canSell && (status === 'available' || status === 'booked') && (
               <div className="flex gap-2">
-                {status === 'available' && <button className="btn-outline flex-1" onClick={() => setDeal('bookings')}>Bron qilish</button>}
-                <button className="btn-primary flex-1" onClick={() => setDeal('sales')}>Sotish</button>
+                {status === 'available' && <Button variant="outline" className="flex-1" onClick={() => setDeal('bookings')}>Bron qilish</Button>}
+                <Button className="flex-1" onClick={() => setDeal('sales')}>Sotish</Button>
               </div>
             )}
             {a && hasRole('rop') && <RopEdit apt={a} />}

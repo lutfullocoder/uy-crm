@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext'
 import { ContractDetail } from '../components/contracts/ContractDetail'
 import { PaymentRow } from '../components/contracts/Payments'
 import { Empty, ErrorBox, PageHeader, Spinner } from '../components/ui'
+import { Button } from '@/components/ui/button'
 
 /** To'lovlar: ROP uchun avval tasdiq kutayotganlar. */
 export function PaymentsPage() {
@@ -55,9 +56,9 @@ export function PaymentsPage() {
       </div>
       {(page > 1 || hasNext) && (
         <div className="mt-4 flex justify-center gap-2">
-          <button className="btn-outline" disabled={page <= 1} onClick={() => set('page', String(page - 1))}>Oldingi</button>
+          <Button variant="outline" disabled={page <= 1} onClick={() => set('page', String(page - 1))}>Oldingi</Button>
           <span className="self-center text-sm">{page}</span>
-          <button className="btn-outline" disabled={!hasNext} onClick={() => set('page', String(page + 1))}>Keyingi</button>
+          <Button variant="outline" disabled={!hasNext} onClick={() => set('page', String(page + 1))}>Keyingi</Button>
         </div>
       )}
       {open && <ContractDetail id={Number(open)} onClose={() => set('open', '')} />}

@@ -10,6 +10,7 @@ import { CallRecording } from '../components/CallRecording'
 import { Empty, ErrorBox, PageHeader, Spinner } from '../components/ui'
 import { callLabel, duration } from '../lib/calls'
 import { dateTime, phone } from '../lib/format'
+import { Button } from '@/components/ui/button'
 
 const KINDS: [string, string, Partial<CallFilters>][] = [
   ['', 'Hammasi', {}],
@@ -25,15 +26,15 @@ function CallBack({ c }: { c: Call }) {
     <span className="inline-flex items-center gap-2">
       {originate.isError && <span className="text-xs text-danger-text">{originate.error.message}</span>}
       {originate.isSuccess && <span className="text-xs text-success-text">Telefoningiz jiringlaydi</span>}
-      <button
-        className="btn-outline size-10 shrink-0 p-0"
+      <Button
+ variant="outline" className="size-10 shrink-0 p-0"
         onClick={() => originate.mutate({ lead: c.lead!, phone: c.phone })}
         disabled={originate.isPending}
         aria-label={`Qayta qo'ng'iroq: ${c.lead_name || c.phone}`}
         title="Qayta qo'ng'iroq"
       >
         <Phone size={16} />
-      </button>
+      </Button>
     </span>
   )
 }
@@ -104,14 +105,14 @@ export function CallsPage() {
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="flex w-fit max-w-full overflow-x-auto rounded-lg border border-line bg-panel p-1" role="group" aria-label="Qo'ng'iroq turi">
           {KINDS.map(([k, label]) => (
-            <button
+            <Button
               key={k || 'all'}
               aria-pressed={kind[0] === k}
-              className={`btn shrink-0 px-4 py-2 ${kind[0] === k ? 'bg-primary text-white' : 'text-muted'}`}
+              variant={kind[0] === k ? 'default' : 'ghost'} className="shrink-0 px-4 py-2"
               onClick={() => go({ kind: k || undefined })}
             >
               {label}
-            </button>
+            </Button>
           ))}
         </div>
         <input type="date" className="input w-auto" aria-label="Sanadan" value={filters.date_from ?? ''} onChange={(e) => go({ date_from: e.target.value })} />
@@ -144,9 +145,9 @@ export function CallsPage() {
       </div>
       {(page > 1 || list.data?.next) && (
         <div className="mt-4 flex justify-center gap-2">
-          <button className="btn-outline" disabled={page <= 1} onClick={() => go({ page: String(page - 1) })}>Oldingi</button>
+          <Button variant="outline" disabled={page <= 1} onClick={() => go({ page: String(page - 1) })}>Oldingi</Button>
           <span className="self-center text-sm tabular-nums">{page}</span>
-          <button className="btn-outline" disabled={!list.data?.next} onClick={() => go({ page: String(page + 1) })}>Keyingi</button>
+          <Button variant="outline" disabled={!list.data?.next} onClick={() => go({ page: String(page + 1) })}>Keyingi</Button>
         </div>
       )}
     </div>

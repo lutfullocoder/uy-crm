@@ -3,6 +3,7 @@ import { type ReactNode } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 import { avatarColor, initials } from '../lib/format'
+import { Button } from '@/components/ui/button'
 
 export function Avatar({ name, seed, size = 40 }: { name: string; seed?: string | number; size?: number }) {
   return (
@@ -86,9 +87,9 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-danger/40 bg-danger/15 px-4 py-2 text-sm text-danger-text" role="alert">
       <span className="min-w-0 flex-1">{msg}</span>
       {onRetry && (
-        <button className="btn-outline h-8 shrink-0" onClick={onRetry}>
+        <Button variant="outline" className="h-8 shrink-0" onClick={onRetry}>
           <RotateCcw size={14} /> Qayta urinish
-        </button>
+        </Button>
       )}
     </div>
   )

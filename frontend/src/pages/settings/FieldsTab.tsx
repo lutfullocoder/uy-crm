@@ -4,6 +4,7 @@ import { useConfigList, useConfigMutations } from '../../api/config'
 import type { CustomField } from '../../api/types'
 import { Empty, ErrorBox, Modal, Skeleton } from '../../components/ui'
 import { useConfirm } from '../../components/confirmContext'
+import { Button } from '@/components/ui/button'
 
 const TYPES: Record<string, string> = {
   text: 'Matn',
@@ -118,8 +119,8 @@ function FieldForm({ field, onClose }: { field?: CustomField; onClose: () => voi
         )}
         {save.isError && <ErrorBox error={save.error} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className="btn-ghost" onClick={onClose}>Bekor</button>
-          <button className="btn-primary" disabled={save.isPending}>Saqlash</button>
+          <Button type="button" variant="ghost" onClick={onClose}>Bekor</Button>
+          <Button  disabled={save.isPending}>Saqlash</Button>
         </div>
       </form>
     </Modal>
@@ -136,7 +137,7 @@ export function FieldsTab() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted">Lid kartasidagi qo'shimcha maydonlar.</p>
-        <button className="btn-primary" onClick={() => setEdit('new')}><Plus size={16} /> Maydon</button>
+        <Button  onClick={() => setEdit('new')}><Plus size={16} /> Maydon</Button>
       </div>
       {(m.remove.error ?? m.update.error) && <ErrorBox error={m.remove.error ?? m.update.error} />}
       {list.isPending ? (
@@ -152,11 +153,11 @@ export function FieldsTab() {
                 </div>
               </div>
               {f.is_active === false ? (
-                <button className="btn-ghost p-2" onClick={() => m.update.mutate({ id: f.id, body: { is_active: true } })} aria-label="Tiklash"><RotateCcw size={14} /></button>
+                <Button variant="ghost" className="p-2" onClick={() => m.update.mutate({ id: f.id, body: { is_active: true } })} aria-label="Tiklash"><RotateCcw size={14} /></Button>
               ) : (
                 <>
-                  <button className="btn-ghost p-2" onClick={() => setEdit(f)} aria-label="Tahrirlash"><Pencil size={14} /></button>
-                  <button className="btn-ghost p-2 text-danger-text" onClick={async () => (await confirm({ title: `«${f.name}» o'chirilsinmi?`, message: "Maydon yashiriladi, to'ldirilgan qiymatlar bazada qoladi.", confirmLabel: "O'chirish", danger: true })) && m.remove.mutate(f.id)} aria-label="O'chirish"><Trash2 size={14} /></button>
+                  <Button variant="ghost" className="p-2" onClick={() => setEdit(f)} aria-label="Tahrirlash"><Pencil size={14} /></Button>
+                  <Button variant="ghost" className="p-2 text-danger-text" onClick={async () => (await confirm({ title: `«${f.name}» o'chirilsinmi?`, message: "Maydon yashiriladi, to'ldirilgan qiymatlar bazada qoladi.", confirmLabel: "O'chirish", danger: true })) && m.remove.mutate(f.id)} aria-label="O'chirish"><Trash2 size={14} /></Button>
                 </>
               )}
             </div>

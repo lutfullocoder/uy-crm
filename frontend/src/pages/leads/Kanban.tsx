@@ -22,6 +22,7 @@ import { needsDialog } from '../../lib/stageRules'
 import { Spinner } from '../../components/ui'
 import { money, shortMoney } from '../../lib/format'
 import { LeadMiniCard } from './LeadMiniCard'
+import { Button } from '@/components/ui/button'
 
 type Pages = InfiniteData<Paginated<Lead>>
 
@@ -71,9 +72,9 @@ function Column({ stage, summary, filters, board, boardPending }: { stage: Stage
           <DraggableLead key={l.id} lead={l} />
         ))}
         {hasMore && (
-          <button className="btn-ghost text-xs" onClick={() => (own ? q.fetchNextPage() : setOwn(true))} disabled={loadingMore}>
+          <Button variant="ghost" className="text-xs" onClick={() => (own ? q.fetchNextPage() : setOwn(true))} disabled={loadingMore}>
             {loadingMore ? 'Yuklanmoqda…' : "Ko'proq ko'rsatish"}
-          </button>
+          </Button>
         )}
       </div>
     </div>

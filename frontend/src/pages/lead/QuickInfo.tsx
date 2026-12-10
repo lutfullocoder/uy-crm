@@ -7,6 +7,7 @@ import { TaskItem } from '../../components/TaskItem'
 import { ErrorBox, Skeleton } from '../../components/ui'
 import { dateTime, money, STATE_LABELS } from '../../lib/format'
 import { TagEditor } from './TagEditor'
+import { Button } from '@/components/ui/button'
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -45,8 +46,8 @@ function AmountEditor({ lead }: { lead: Lead }) {
         </select>
       </div>
       <div className="flex gap-1">
-        <button className="btn-primary p-2" disabled={update.isPending} aria-label="Saqlash"><Check size={14} /></button>
-        <button type="button" className="btn-ghost p-2" onClick={() => setEdit(false)} aria-label="Bekor"><X size={14} /></button>
+        <Button className="p-2" disabled={update.isPending} aria-label="Saqlash"><Check size={14} /></Button>
+        <Button type="button" variant="ghost" className="p-2" onClick={() => setEdit(false)} aria-label="Bekor"><X size={14} /></Button>
       </div>
       {update.isError && <ErrorBox error={update.error} />}
     </form>

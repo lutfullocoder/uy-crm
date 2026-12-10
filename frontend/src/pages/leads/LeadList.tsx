@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { useLeadList, type LeadFilters } from '../../api/queries'
 import { Avatar, Empty, ErrorBox, PageLoader, StageBadge } from '../../components/ui'
 import { dateTime, isPast, money, phone, STATE_LABELS } from '../../lib/format'
+import { Button } from '@/components/ui/button'
 
 const PAGE_SIZE = 50 // backend PAGE_SIZE
 
@@ -96,15 +97,15 @@ export function LeadList({ filters, page, setPage, selection }: { filters: LeadF
       <div className="flex items-center justify-between border-t border-line px-4 py-2 text-sm text-muted">
         <span>Jami: {count}</span>
         <div className="flex items-center gap-2">
-          <button className="btn-outline px-2 py-1" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+          <Button variant="outline" className="px-2 py-1" disabled={page <= 1} onClick={() => setPage(page - 1)}>
             ←
-          </button>
+          </Button>
           <span>
             {page} / {pages}
           </span>
-          <button className="btn-outline px-2 py-1" disabled={!q.data.next} onClick={() => setPage(page + 1)}>
+          <Button variant="outline" className="px-2 py-1" disabled={!q.data.next} onClick={() => setPage(page + 1)}>
             →
-          </button>
+          </Button>
         </div>
       </div>
     </div>

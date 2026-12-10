@@ -5,6 +5,7 @@ import { money } from '../lib/format'
 import { UNIT_STATUS } from '../lib/realty'
 import { ChessGrid } from './ChessGrid'
 import { Skeleton } from './ui'
+import { Button } from '@/components/ui/button'
 
 /** Kvartirani shaxmatkadan tanlash (bron / sotuv / shartnoma oynalari ichida). */
 export function ApartmentPicker({
@@ -35,14 +36,14 @@ export function ApartmentPicker({
           </select>
         )}
         {buildings.data?.map((b) => (
-          <button
+          <Button
             type="button"
             key={b.id}
             onClick={() => setBuilding(b.id)}
-            className={`btn px-2 py-1 ${b.id === buildingId ? 'bg-primary text-white' : 'border border-line bg-panel text-muted'}`}
+            variant={b.id === buildingId ? 'default' : 'outline'} className="px-2 py-1"
           >
             {b.name} <span className="text-xs opacity-75">{b.counts.available} bo'sh</span>
-          </button>
+          </Button>
         ))}
       </div>
       <div className="max-h-72 overflow-auto rounded-lg border border-line p-1">

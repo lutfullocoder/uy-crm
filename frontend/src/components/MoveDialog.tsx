@@ -9,6 +9,7 @@ import { DUE_PRESETS, neededFields } from '../lib/stageRules'
 import { missingFields, toApiValue, type FieldValue, canEditField } from '../lib/customFields'
 import { CustomFieldInput } from './CustomFieldInput'
 import { ErrorBox, Modal, StageBadge } from './ui'
+import { Button } from '@/components/ui/button'
 
 interface Props {
   lead: Lead
@@ -122,14 +123,14 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
                   ['unqualified', 'Sifatsiz'],
                 ] as const
               ).map(([v, l]) => (
-                <button
+                <Button
                   type="button"
                   key={v}
                   onClick={() => setQuality(v)}
-                  className={quality === v ? 'btn-primary flex-1' : 'btn-outline flex-1'}
+                  variant={quality === v ? 'default' : 'outline'} className="flex-1"
                 >
                   {l}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -205,10 +206,10 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
 
         {err && <ErrorBox error={err} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className="btn-ghost" onClick={onClose}>Bekor qilish</button>
-          <button type="submit" className="btn-primary" disabled={move.isPending}>
+          <Button type="button" variant="ghost" onClick={onClose}>Bekor qilish</Button>
+          <Button type="submit"  disabled={move.isPending}>
             {move.isPending ? 'Saqlanmoqda…' : "O'tkazish"}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

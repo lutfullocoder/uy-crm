@@ -6,6 +6,7 @@ import type { DayOff, WorkSchedule } from '../../api/types'
 import { ErrorBox, Modal } from '../../components/ui'
 import { dateOnly } from '../../lib/format'
 import { WEEKDAYS } from '../../lib/dates'
+import { Button } from '@/components/ui/button'
 
 function DayRow({ om, weekday, row }: { om: number; weekday: number; row?: WorkSchedule }) {
   const crud = useCrud<WorkSchedule>('/work-schedules', 'work-schedules')
@@ -35,13 +36,13 @@ function DayRow({ om, weekday, row }: { om: number; weekday: number; row?: WorkS
         </select>
         {row ? (
           <>
-            {dirty && <button className="btn-primary px-2 py-1 text-xs" onClick={save}>Saqlash</button>}
-            <button className="btn-ghost p-2 text-danger-text" onClick={() => crud.remove.mutate(row.id)} title="Dam olish kuni qilish" aria-label="O'chirish">
+            {dirty && <Button className="px-2 py-1 text-xs" onClick={save}>Saqlash</Button>}
+            <Button variant="ghost" className="p-2 text-danger-text" onClick={() => crud.remove.mutate(row.id)} title="Dam olish kuni qilish" aria-label="O'chirish">
               <Trash2 size={14} />
-            </button>
+            </Button>
           </>
         ) : (
-          <button className="btn-outline px-2 py-1 text-xs" onClick={save}>Ish kuni qilish</button>
+          <Button variant="outline" className="px-2 py-1 text-xs" onClick={save}>Ish kuni qilish</Button>
         )}
       </div>
       {err && <ErrorBox error={err} />}
@@ -84,7 +85,7 @@ export function ScheduleDialog({ onClose, initialOm }: { onClose: () => void; in
       <form onSubmit={addOff} className="mb-2 flex flex-wrap gap-2">
         <input type="date" className="input w-auto" value={offDate} onChange={(e) => setOffDate(e.target.value)} required aria-label="Sana" />
         <input className="input w-auto flex-1" placeholder="Sabab" value={offReason} onChange={(e) => setOffReason(e.target.value)} />
-        <button className="btn-primary" disabled={offCrud.create.isPending}>Qo'shish</button>
+        <Button  disabled={offCrud.create.isPending}>Qo'shish</Button>
       </form>
       {offCrud.create.isError && <ErrorBox error={offCrud.create.error} />}
       <div className="divide-y divide-line text-sm">
@@ -93,9 +94,9 @@ export function ScheduleDialog({ onClose, initialOm }: { onClose: () => void; in
             <span>
               {dateOnly(d.date)} {d.reason && <span className="text-muted">· {d.reason}</span>}
             </span>
-            <button className="btn-ghost p-2 text-danger-text" onClick={() => offCrud.remove.mutate(d.id)} aria-label="O'chirish">
+            <Button variant="ghost" className="p-2 text-danger-text" onClick={() => offCrud.remove.mutate(d.id)} aria-label="O'chirish">
               <Trash2 size={14} />
-            </button>
+            </Button>
           </div>
         ))}
         {daysOff.data && !daysOff.data.length && <div className="py-2 text-xs text-muted">Yo'q</div>}

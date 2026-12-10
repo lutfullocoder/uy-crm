@@ -7,6 +7,7 @@ import type { CustomField, Lead } from '../../api/types'
 import { CustomFieldInput } from '../../components/CustomFieldInput'
 import { ErrorBox, Skeleton } from '../../components/ui'
 import { canEditField, formatFieldValue, groupFields, isEmptyValue, toApiValue, type FieldValue } from '../../lib/customFields'
+import { Button } from '@/components/ui/button'
 
 const SECTION_TITLE: Record<string, string> = { operator: "Qo'shimcha ma'lumot", office: 'Ofis kartochkasi' }
 
@@ -58,9 +59,9 @@ function SectionCard({ title, fields, lead }: { title: string; fields: CustomFie
           {title} <span className="font-normal text-muted">{filled}/{fields.length}</span>
         </h3>
         {!draft && editable.length > 0 && (
-          <button className="btn-ghost h-10 px-2 text-xs" onClick={() => { update.reset(); setDraft({ ...data }); setDraftBase({ ...data }) }}>
+          <Button variant="ghost" className="h-10 px-2 text-xs" onClick={() => { update.reset(); setDraft({ ...data }); setDraftBase({ ...data }) }}>
             <Pencil size={14} /> Tahrirlash
-          </button>
+          </Button>
         )}
       </div>
 
@@ -105,8 +106,8 @@ function SectionCard({ title, fields, lead }: { title: string; fields: CustomFie
           )}
           {update.isError && !conflicts && !Object.keys(errors).length && <ErrorBox error={update.error} />}
           <div className="flex justify-end gap-2">
-            <button type="button" className="btn-ghost" onClick={() => setDraft(null)}>Bekor qilish</button>
-            <button className="btn-primary" disabled={update.isPending}>{update.isPending ? 'Saqlanmoqda…' : 'Saqlash'}</button>
+            <Button type="button" variant="ghost" onClick={() => setDraft(null)}>Bekor qilish</Button>
+            <Button  disabled={update.isPending}>{update.isPending ? 'Saqlanmoqda…' : 'Saqlash'}</Button>
           </div>
         </form>
       ) : (

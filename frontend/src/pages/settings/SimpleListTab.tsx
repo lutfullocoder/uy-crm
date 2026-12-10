@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { moved, useConfigList, useConfigMutations } from '../../api/config'
 import { Empty, ErrorBox, Skeleton } from '../../components/ui'
 import { useConfirm } from '../../components/confirmContext'
+import { Button } from '@/components/ui/button'
 
 interface Item {
   id: number
@@ -36,7 +37,7 @@ export function SimpleListTab({ path, extra = {}, withColor = true }: { path: st
       <form onSubmit={add} className="flex gap-2">
         {withColor && <input type="color" className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-line bg-panel p-1" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Rang" />}
         <input className="input" placeholder="Yangi nom" value={name} onChange={(e) => setName(e.target.value)} />
-        <button className="btn-primary shrink-0" disabled={m.create.isPending}><Plus size={16} /> Qo'shish</button>
+        <Button className="shrink-0" disabled={m.create.isPending}><Plus size={16} /> Qo'shish</Button>
       </form>
       {err && <ErrorBox error={err} />}
       {list.isPending ? (
@@ -63,12 +64,12 @@ export function SimpleListTab({ path, extra = {}, withColor = true }: { path: st
                   aria-label="Nomi"
                 />
                 {off ? (
-                  <button className="btn-ghost p-2" title="Tiklash" onClick={() => m.update.mutate({ id: it.id, body: { is_active: true } })}><RotateCcw size={14} /></button>
+                  <Button variant="ghost" className="p-2" title="Tiklash" onClick={() => m.update.mutate({ id: it.id, body: { is_active: true } })}><RotateCcw size={14} /></Button>
                 ) : (
                   <>
-                    <button className="btn-ghost p-2" aria-label="Yuqoriga" onClick={() => { const ids = moved(activeIds, it.id, -1); if (ids) m.reorder.mutate({ ids }) }}><ArrowUp size={14} /></button>
-                    <button className="btn-ghost p-2" aria-label="Pastga" onClick={() => { const ids = moved(activeIds, it.id, 1); if (ids) m.reorder.mutate({ ids }) }}><ArrowDown size={14} /></button>
-                    <button className="btn-ghost p-2 text-danger-text" aria-label="O'chirish" onClick={async () => (await confirm({ title: `«${it.name}» o'chirilsinmi?`, message: "Ro'yxatdan yashiriladi, keyin «Tiklash» bilan qaytarish mumkin.", confirmLabel: "O'chirish", danger: true })) && m.remove.mutate(it.id)}><Trash2 size={14} /></button>
+                    <Button variant="ghost" className="p-2" aria-label="Yuqoriga" onClick={() => { const ids = moved(activeIds, it.id, -1); if (ids) m.reorder.mutate({ ids }) }}><ArrowUp size={14} /></Button>
+                    <Button variant="ghost" className="p-2" aria-label="Pastga" onClick={() => { const ids = moved(activeIds, it.id, 1); if (ids) m.reorder.mutate({ ids }) }}><ArrowDown size={14} /></Button>
+                    <Button variant="ghost" className="p-2 text-danger-text" aria-label="O'chirish" onClick={async () => (await confirm({ title: `«${it.name}» o'chirilsinmi?`, message: "Ro'yxatdan yashiriladi, keyin «Tiklash» bilan qaytarish mumkin.", confirmLabel: "O'chirish", danger: true })) && m.remove.mutate(it.id)}><Trash2 size={14} /></Button>
                   </>
                 )}
               </div>

@@ -13,6 +13,7 @@ import { KpiTab } from './reports/KpiTab'
 import { LossesTab } from './reports/LossesTab'
 import { MarketingTab } from './reports/MarketingTab'
 import { PortraitTab } from './reports/PortraitTab'
+import { Button } from '@/components/ui/button'
 
 const PERIODS: [DashboardPeriod, string][] = [['today', 'Bugun'], ['yesterday', 'Kecha'], ['week', 'Hafta'], ['month', 'Oy'], ['custom', 'Davr']]
 
@@ -81,9 +82,9 @@ export function ReportsPage() {
   const who = selected ? { id: selected.id, role: selected.role ?? 'operator' } : undefined
 
   const exportBtn = (format: 'xlsx' | 'pdf', label: string, Icon: typeof Download) => (
-    <button className="btn-outline min-w-28" onClick={() => download(format)} disabled={!ready || exporting !== null} aria-busy={exporting === format}>
+    <Button variant="outline" className="min-w-28" onClick={() => download(format)} disabled={!ready || exporting !== null} aria-busy={exporting === format}>
       {exporting === format ? <Spinner className="size-4" /> : <Icon size={16} />} {label}
-    </button>
+    </Button>
   )
 
   return (
@@ -107,14 +108,14 @@ export function ReportsPage() {
         {usesPeriod && (
           <div className="flex w-fit max-w-full overflow-x-auto rounded-lg border border-line bg-panel p-1" role="group" aria-label="Davr">
             {PERIODS.map(([k, label]) => (
-              <button
+              <Button
                 key={k}
                 aria-pressed={params.period === k}
-                className={`btn shrink-0 px-4 py-2 ${params.period === k ? 'bg-primary text-white' : 'text-muted'}`}
+                variant={params.period === k ? 'default' : 'ghost'} className="shrink-0 px-4 py-2"
                 onClick={() => set({ period: k === 'month' ? undefined : k })}
               >
                 {label}
-              </button>
+              </Button>
             ))}
           </div>
         )}

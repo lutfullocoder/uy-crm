@@ -26,6 +26,8 @@ import { DuplicateWarning } from './lead/DuplicateWarning'
 import { LeadStats } from './lead/LeadStats'
 import { ScriptPanel } from './lead/ScriptPanel'
 import { CallButton } from './lead/CallFlow'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 type PanelKey = 'info' | 'script' | 'calls' | 'meetings' | 'realty' | 'payments'
 
@@ -49,9 +51,9 @@ function SidePanel({ title, onClose, children }: { title: string; onClose: () =>
     <aside className="fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l border-line bg-card-feed shadow-lg sm:w-[360px]" aria-label={title}>
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-line bg-card-head px-4">
         <h2 className="text-lg font-semibold">{title}</h2>
-        <button className="btn-ghost w-10 px-0" onClick={onClose} aria-label="Panelni yopish">
+        <Button variant="ghost" className="w-10 px-0" onClick={onClose} aria-label="Panelni yopish">
           <X size={18} />
-        </button>
+        </Button>
       </div>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">{children}</div>
     </aside>
@@ -127,7 +129,7 @@ export function LeadPage() {
       {/* Sarlavha: eng ko'p ishlatiladigan amallar shu yerda */}
       <div className="sticky top-0 z-30 border-b border-line bg-card-head">
         <div className="flex flex-wrap items-center gap-2 px-4 py-2 md:px-6">
-          <Link to="/leads" className="btn-ghost w-10 px-0" aria-label="Lidlar ro'yxatiga qaytish">
+          <Link to="/leads" data-slot="button" className={cn(buttonVariants({ variant: 'ghost' }), 'w-10 px-0')} aria-label="Lidlar ro'yxatiga qaytish">
             <ArrowLeft size={18} />
           </Link>
           <div className="min-w-0 flex-1">
@@ -138,18 +140,18 @@ export function LeadPage() {
           </div>
           <div className="flex items-center gap-2">
             <CallButton lead={l} />
-            <button className="btn-outline" onClick={() => openComposer('task')} aria-label="Vazifa qo'yish">
+            <Button variant="outline" onClick={() => openComposer('task')} aria-label="Vazifa qo'yish">
               <CheckSquare size={16} /> <span className="hidden lg:inline">Vazifa</span>
-            </button>
-            <button className="btn-outline" onClick={() => openComposer('note')} aria-label="Izoh yozish">
+            </Button>
+            <Button variant="outline" onClick={() => openComposer('note')} aria-label="Izoh yozish">
               <MessageSquare size={16} /> <span className="hidden lg:inline">Izoh</span>
-            </button>
+            </Button>
             {isRop && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="btn-ghost w-10 px-0" aria-label="Boshqa amallar">
+                  <Button variant="ghost" className="w-10 px-0" aria-label="Boshqa amallar">
                     <MoreHorizontal size={18} />
-                  </button>
+                  </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="lead-scope w-52">
                   <DropdownMenuItem variant="destructive" onSelect={removeLead}>

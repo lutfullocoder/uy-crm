@@ -10,6 +10,7 @@ import { money } from '../lib/format'
 import { pct, revenueText } from './dashboard/format'
 import { StaffTable } from './dashboard/StaffTable'
 import { PlansDialog } from './dashboard/PlansDialog'
+import { Button } from '@/components/ui/button'
 
 const PERIODS: { key: DashboardPeriod; label: string }[] = [
   { key: 'today', label: 'Bugun' },
@@ -131,22 +132,22 @@ export function DashboardPage() {
     <div className="p-4 md:p-6">
       <PageHeader title={`Salom, ${user?.first_name || user?.full_name || user?.username}!`}>
         {isRop && (
-          <button className="btn-outline" onClick={() => setPlansOpen(true)}>
+          <Button variant="outline" onClick={() => setPlansOpen(true)}>
             <Target size={16} /> Rejalar
-          </button>
+          </Button>
         )}
       </PageHeader>
 
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <div className="flex overflow-x-auto rounded-lg border border-line bg-panel p-1">
           {PERIODS.map((p) => (
-            <button
+            <Button
               key={p.key}
               onClick={() => set({ period: p.key === 'today' ? undefined : p.key })}
-              className={`btn shrink-0 px-4 py-2 ${params.period === p.key ? 'bg-primary text-white' : 'text-muted'}`}
+              variant={params.period === p.key ? 'default' : 'ghost'} className="shrink-0 px-4 py-2"
             >
               {p.label}
-            </button>
+            </Button>
           ))}
         </div>
         {params.period === 'custom' && (

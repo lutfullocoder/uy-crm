@@ -4,6 +4,7 @@ import type { Contract, Sale } from '../../api/types'
 import { moneyExact as money } from '../../lib/format'
 import { todayYmd } from '../../lib/dates'
 import { ErrorBox, Modal } from '../ui'
+import { Button } from '@/components/ui/button'
 
 type Fields = {
   contract_date: string
@@ -142,8 +143,8 @@ export function ContractForm({
         </label>
         {save.isError && <ErrorBox error={save.error} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className="btn-outline" onClick={onClose}>Bekor</button>
-          <button className="btn-primary" disabled={save.isPending}>Saqlash</button>
+          <Button type="button" variant="outline" onClick={onClose}>Bekor</Button>
+          <Button  disabled={save.isPending}>Saqlash</Button>
         </div>
       </form>
     </Modal>

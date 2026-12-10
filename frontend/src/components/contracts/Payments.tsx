@@ -7,6 +7,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { dateOnly, moneyExact as money } from '../../lib/format'
 import { todayYmd } from '../../lib/dates'
 import { ErrorBox, Modal } from '../ui'
+import { Button } from '@/components/ui/button'
 
 /** To'lov kiritish: chek bilan (multipart). ROP chekisiz ham kirita oladi. */
 export function PaymentDialog({ contract, onClose }: { contract: Contract; onClose: () => void }) {
@@ -75,8 +76,8 @@ export function PaymentDialog({ contract, onClose }: { contract: Contract; onClo
         {needReceipt && <p className="text-xs text-muted">To'lov ROP tasdiqlagandan keyin hisobga o'tadi.</p>}
         {add.isError && <ErrorBox error={add.error} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className="btn-outline" onClick={onClose}>Bekor</button>
-          <button className="btn-primary" disabled={add.isPending}>Saqlash</button>
+          <Button type="button" variant="outline" onClick={onClose}>Bekor</Button>
+          <Button  disabled={add.isPending}>Saqlash</Button>
         </div>
       </form>
     </Modal>
@@ -132,17 +133,17 @@ export function PaymentRow({ p, onOpenContract }: { p: Payment; onOpenContract?:
               }}
             >
               <input className="input py-1 text-xs" required autoFocus placeholder="Rad etish sababi" value={reason} onChange={(e) => setReason(e.target.value)} />
-              <button className="btn-outline px-2 py-1 text-xs text-danger-text" disabled={review.isPending}>Rad etish</button>
-              <button type="button" className="btn-ghost px-2 py-1 text-xs" onClick={() => setRejecting(false)}>Bekor</button>
+              <Button variant="outline" className="px-2 py-1 text-xs text-danger-text" disabled={review.isPending}>Rad etish</Button>
+              <Button type="button" variant="ghost" className="px-2 py-1 text-xs" onClick={() => setRejecting(false)}>Bekor</Button>
             </form>
           ) : (
             <div className="flex gap-2">
-              <button className="btn-primary px-2 py-1 text-xs" disabled={review.isPending} onClick={() => review.mutate({ id: p.id })}>
+              <Button className="px-2 py-1 text-xs" disabled={review.isPending} onClick={() => review.mutate({ id: p.id })}>
                 <Check size={13} /> Tasdiqlash
-              </button>
-              <button className="btn-outline px-2 py-1 text-xs" onClick={() => setRejecting(true)}>
+              </Button>
+              <Button variant="outline" className="px-2 py-1 text-xs" onClick={() => setRejecting(true)}>
                 <X size={13} /> Rad etish
-              </button>
+              </Button>
             </div>
           )}
           {review.isError && <div className="mt-1"><ErrorBox error={review.error} /></div>}

@@ -6,6 +6,7 @@ import { CONTRACT_STATUS, useContracts } from '../api/contracts'
 import { ContractDetail, ContractStatusBadge, PaidBar } from '../components/contracts/ContractDetail'
 import { Empty, ErrorBox, PageHeader, Spinner } from '../components/ui'
 import { dateOnly, moneyExact as money, phone } from '../lib/format'
+import { Button, buttonVariants } from '@/components/ui/button'
 
 /** Shartnomalar ro'yxati: qidiruv, holat, qarzdorlar (?debt=true). */
 export function ContractsPage() {
@@ -85,13 +86,13 @@ export function ContractsPage() {
             </div>
           )
         })}
-        {list.data && !rows.length && <Empty hint={debt ? "Muddati o'tgan to'lov yo'q." : "Shartnoma lid kartasidagi «To'lov» bo'limidan, faol sotuvdan tuziladi."} action={!debt && <Link to="/leads" className="btn-outline">Lidlarga o'tish</Link>}>{debt ? "Qarzdor yo'q" : "Shartnoma yo'q"}</Empty>}
+        {list.data && !rows.length && <Empty hint={debt ? "Muddati o'tgan to'lov yo'q." : "Shartnoma lid kartasidagi «To'lov» bo'limidan, faol sotuvdan tuziladi."} action={!debt && <Link to="/leads" data-slot="button" className={buttonVariants({ variant: 'outline' })}>Lidlarga o'tish</Link>}>{debt ? "Qarzdor yo'q" : "Shartnoma yo'q"}</Empty>}
       </div>
       {(page > 1 || hasNext) && (
         <div className="mt-4 flex justify-center gap-2">
-          <button className="btn-outline" disabled={page <= 1} onClick={() => set('page', String(page - 1))}>Oldingi</button>
+          <Button variant="outline" disabled={page <= 1} onClick={() => set('page', String(page - 1))}>Oldingi</Button>
           <span className="self-center text-sm">{page}</span>
-          <button className="btn-outline" disabled={!hasNext} onClick={() => set('page', String(page + 1))}>Keyingi</button>
+          <Button variant="outline" disabled={!hasNext} onClick={() => set('page', String(page + 1))}>Keyingi</Button>
         </div>
       )}
       {open && <ContractDetail id={Number(open)} onClose={() => set('open', '')} />}

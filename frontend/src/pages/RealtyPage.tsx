@@ -9,6 +9,7 @@ import { useAuth } from '../auth/AuthContext'
 import { ApartmentCard } from './realty/ApartmentCard'
 import { ImportDialog } from './realty/ImportDialog'
 import { FileSpreadsheet } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 export function RealtyPage() {
   const [sp, setSp] = useSearchParams()
@@ -49,9 +50,9 @@ export function RealtyPage() {
     <div className="p-4 md:p-6">
       <PageHeader title="Shaxmatka">
         {hasRole('rop') && (
-          <button className="btn-outline" onClick={() => setImportOpen(true)}>
+          <Button variant="outline" onClick={() => setImportOpen(true)}>
             <FileSpreadsheet size={16} /> Excel import
-          </button>
+          </Button>
         )}
       </PageHeader>
       <div className="mb-4 flex flex-wrap gap-2">
@@ -62,13 +63,13 @@ export function RealtyPage() {
         </select>
         <div className="flex flex-wrap gap-1">
           {buildings.data?.map((b) => (
-            <button
+            <Button
               key={b.id}
               onClick={() => select('building', String(b.id))}
-              className={`btn ${b.id === buildingId ? 'bg-primary text-white' : 'border border-line bg-panel text-muted'}`}
+              variant={b.id === buildingId ? 'default' : 'outline'}
             >
               {b.name}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -97,7 +98,7 @@ export function RealtyPage() {
           <input id="ch-pmax" className="input w-32" inputMode="numeric" value={filters.price_max ?? ''} onChange={(e) => setFilters({ ...filters, price_max: e.target.value })} />
         </div>
         {Object.values(filters).some(Boolean) && (
-          <button className="btn-ghost" onClick={() => setFilters({})}>Tozalash</button>
+          <Button variant="ghost" onClick={() => setFilters({})}>Tozalash</Button>
         )}
       </div>
 

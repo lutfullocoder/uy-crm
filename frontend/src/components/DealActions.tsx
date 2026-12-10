@@ -3,6 +3,7 @@ import { useDealAction, type DealKind } from '../api/deals'
 import type { Booking, Sale } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { ErrorBox, Modal } from './ui'
+import { Button } from '@/components/ui/button'
 
 /** Bron/sotuv uchun amallar: uzaytirish, bekor qilish (so'rov), ROP tasdig'i. */
 export function DealActions({ kind, deal }: { kind: DealKind; deal: Booking | Sale }) {
@@ -29,12 +30,12 @@ export function DealActions({ kind, deal }: { kind: DealKind; deal: Booking | Sa
       {pendingCancel ? (
         isRop ? (
           <>
-            <button className="btn-primary px-2 py-1 text-xs" disabled={act.isPending} onClick={() => act.mutate({ kind, id: deal.id, action: 'approve-cancel' })}>
+            <Button className="px-2 py-1 text-xs" disabled={act.isPending} onClick={() => act.mutate({ kind, id: deal.id, action: 'approve-cancel' })}>
               Bekor qilishni tasdiqlash
-            </button>
-            <button className="btn-outline px-2 py-1 text-xs" disabled={act.isPending} onClick={() => act.mutate({ kind, id: deal.id, action: 'reject-cancel' })}>
+            </Button>
+            <Button variant="outline" className="px-2 py-1 text-xs" disabled={act.isPending} onClick={() => act.mutate({ kind, id: deal.id, action: 'reject-cancel' })}>
               Rad etish
-            </button>
+            </Button>
           </>
         ) : (
           <span className="text-xs text-warning-text">Bekor qilish ROP tasdig'ini kutmoqda</span>
@@ -42,8 +43,8 @@ export function DealActions({ kind, deal }: { kind: DealKind; deal: Booking | Sa
       ) : (
         <>
           {kind === 'bookings' && (
-            <button
-              className="btn-outline px-2 py-1 text-xs"
+            <Button
+ variant="outline" className="px-2 py-1 text-xs"
               disabled={act.isPending}
               onClick={() => {
                 const days = prompt('Necha kunga uzaytirilsin?', '3')
@@ -51,11 +52,11 @@ export function DealActions({ kind, deal }: { kind: DealKind; deal: Booking | Sa
               }}
             >
               Uzaytirish
-            </button>
+            </Button>
           )}
-          <button className="btn-outline px-2 py-1 text-xs text-danger-text" onClick={() => setCancelOpen(true)}>
+          <Button variant="outline" className="px-2 py-1 text-xs text-danger-text" onClick={() => setCancelOpen(true)}>
             Bekor qilish
-          </button>
+          </Button>
         </>
       )}
       {act.isError && !cancelOpen && <div className="w-full"><ErrorBox error={act.error} /></div>}
@@ -73,8 +74,8 @@ export function DealActions({ kind, deal }: { kind: DealKind; deal: Booking | Sa
             </div>
             {act.isError && <ErrorBox error={act.error} />}
             <div className="flex justify-end gap-2">
-              <button type="button" className="btn-ghost" onClick={() => setCancelOpen(false)}>Yopish</button>
-              <button className="btn-danger" disabled={act.isPending}>Bekor qilish</button>
+              <Button type="button" variant="ghost" onClick={() => setCancelOpen(false)}>Yopish</Button>
+              <Button variant="destructive" disabled={act.isPending}>Bekor qilish</Button>
             </div>
           </form>
         </Modal>

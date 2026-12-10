@@ -10,6 +10,7 @@ import { StagesTab } from './settings/StagesTab'
 import { TemplatesTab } from './settings/TemplatesTab'
 import { UsersTab } from './settings/UsersTab'
 import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 
 const REF_KINDS: { key: string; label: string }[] = [
   { key: 'source', label: 'Manbalar' },
@@ -27,9 +28,9 @@ function ReferencesTab() {
     <div className="grid gap-4 md:grid-cols-[220px_1fr]">
       <div className="flex gap-1 overflow-x-auto md:flex-col">
         {REF_KINDS.map((k) => (
-          <button key={k.key} onClick={() => setKind(k.key)} className={`btn shrink-0 justify-start ${kind === k.key ? 'bg-primary/10 text-primary-text' : 'text-muted hover:bg-panel-2'}`}>
+          <Button key={k.key} onClick={() => setKind(k.key)} variant={kind === k.key ? 'secondary' : 'ghost'} className="shrink-0 justify-start">
             {k.label}
-          </button>
+          </Button>
         ))}
       </div>
       <SimpleListTab key={kind} path="/config/references/" extra={{ kind }} />

@@ -8,6 +8,7 @@ import type { Paginated, Task } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { TaskItem } from '../components/TaskItem'
 import { ErrorBox, PageHeader, Spinner } from '../components/ui'
+import { Button } from '@/components/ui/button'
 
 type ColKey = 'overdue' | 'today' | 'next'
 
@@ -40,9 +41,9 @@ function BucketList({ bucket, title, all }: { bucket: TaskBucket; title?: string
         <TaskItem key={t.id} task={t} showLead />
       ))}
       {q.hasNextPage && (
-        <button className="btn-ghost w-full" disabled={q.isFetchingNextPage} onClick={() => q.fetchNextPage()}>
+        <Button variant="ghost" className="w-full" disabled={q.isFetchingNextPage} onClick={() => q.fetchNextPage()}>
           {q.isFetchingNextPage ? 'Yuklanmoqda…' : "Ko'proq ko'rsatish"}
-        </button>
+        </Button>
       )}
     </div>
   )
@@ -80,9 +81,9 @@ export function TasksPage() {
             Barcha xodimlar
           </label>
         )}
-        <button className={showDone ? 'btn-primary' : 'btn-outline'} onClick={() => set({ done: showDone ? undefined : '1' })} aria-pressed={showDone}>
+        <Button variant={showDone ? 'default' : 'outline'} onClick={() => set({ done: showDone ? undefined : '1' })} aria-pressed={showDone}>
           <CheckCheck size={16} /> Bajarilganlar
-        </button>
+        </Button>
       </PageHeader>
 
       {counts.data && counts.data.leads_without_task > 0 && (

@@ -6,6 +6,7 @@ import { useNotifications, useReadAll, useReadNotification, useTelegramLink, use
 import type { Notification } from '../api/types'
 import { dateTime, phone } from '../lib/format'
 import { Empty, StageBadge } from './ui'
+import { Button } from '@/components/ui/button'
 
 function TelegramRow() {
   const link = useTelegramLink(true)
@@ -53,14 +54,14 @@ export function NotificationBell({ placement = 'down' }: { placement?: 'down' | 
 
   return (
     <div className="relative" ref={box}>
-      <button className="btn-ghost relative p-2" onClick={() => setOpen((v) => !v)} aria-label={`Bildirishnomalar: ${count}`}>
+      <Button variant="ghost" className="relative p-2" onClick={() => setOpen((v) => !v)} aria-label={`Bildirishnomalar: ${count}`}>
         <Bell size={18} />
         {count > 0 && (
           <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-danger-solid px-1 text-center text-xs font-semibold leading-4 text-white">
             {count > 99 ? '99+' : count}
           </span>
         )}
-      </button>
+      </Button>
       {open && (
         <div className={`absolute z-50 w-[min(360px,calc(100vw-2rem))] rounded-lg border border-line bg-panel shadow-xl ${panelPos}`}>
           <div className="flex items-center justify-between border-b border-line px-4 py-2">
@@ -123,12 +124,12 @@ export function IncomingCallWatcher() {
           <div className="text-xs text-muted tabular-nums">{phone(call.phone)}</div>
           {call.stage && <div className="mt-1"><StageBadge name={call.stage} color={call.stage_color} /></div>}
           {call.lead && (
-            <button className="btn-primary mt-2 w-full" onClick={() => { dismiss(); nav(`/leads/${call.lead}`) }}>
+            <Button className="mt-2 w-full" onClick={() => { dismiss(); nav(`/leads/${call.lead}`) }}>
               Lid kartasini ochish
-            </button>
+            </Button>
           )}
         </div>
-        <button className="btn-ghost size-10 shrink-0 p-0" onClick={dismiss} aria-label="Yopish"><X size={16} /></button>
+        <Button variant="ghost" className="size-10 shrink-0 p-0" onClick={dismiss} aria-label="Yopish"><X size={16} /></Button>
       </div>
     </div>
   )

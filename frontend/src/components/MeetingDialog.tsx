@@ -3,6 +3,7 @@ import { useCreateMeeting, useMeetingAction } from '../api/deals'
 import type { Meeting } from '../api/types'
 import { SlotPicker, type SlotValue } from './SlotPicker'
 import { ErrorBox, Modal } from './ui'
+import { Button } from '@/components/ui/button'
 
 /** Uchrashuv belgilash (lid uchun) yoki mavjudini ko'chirish. */
 export function MeetingDialog({ leadId, meeting, onClose }: { leadId?: number; meeting?: Meeting; onClose: () => void }) {
@@ -33,8 +34,8 @@ export function MeetingDialog({ leadId, meeting, onClose }: { leadId?: number; m
         )}
         {error && <ErrorBox error={error} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className="btn-ghost" onClick={onClose}>Bekor qilish</button>
-          <button className="btn-primary" disabled={!slot || busy}>{busy ? 'Saqlanmoqda…' : 'Saqlash'}</button>
+          <Button type="button" variant="ghost" onClick={onClose}>Bekor qilish</Button>
+          <Button  disabled={!slot || busy}>{busy ? 'Saqlanmoqda…' : 'Saqlash'}</Button>
         </div>
       </form>
     </Modal>

@@ -8,6 +8,7 @@ import type { DuePreset, Stage, Tag, User } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
 import { ErrorBox, Modal } from '../../components/ui'
 import { DUE_PRESETS } from '../../lib/stageRules'
+import { Button } from '@/components/ui/button'
 
 type Action = 'move' | 'add_tag' | 'remove_tag' | 'task' | 'assign' | 'assign_office'
 type Result = { updated: number; failed?: { id: number; title: string; detail: string }[] }
@@ -34,14 +35,14 @@ export function BulkBar({ ids, stages, onClear }: { ids: number[]; stages: Stage
         <span className="font-medium">{ids.length} ta tanlandi</span>
         <div className="flex flex-wrap gap-1">
           {actions.map((a) => (
-            <button key={a} className="btn-outline h-10 bg-panel px-2 text-xs" onClick={() => setAction(a)}>
+            <Button key={a} variant="outline" className="h-10 bg-panel px-2 text-xs" onClick={() => setAction(a)}>
               {LABELS[a]}
-            </button>
+            </Button>
           ))}
         </div>
-        <button className="btn-ghost ml-auto h-10 px-2 text-xs" onClick={onClear}>
+        <Button variant="ghost" className="ml-auto h-10 px-2 text-xs" onClick={onClear}>
           <X size={14} /> Bekor qilish
-        </button>
+        </Button>
       </div>
       {action && <BulkDialog action={action} ids={ids} stages={stages} onClose={() => setAction(null)} onDone={onClear} />}
     </>
@@ -147,13 +148,13 @@ function BulkDialog({ action, ids, stages, onClose, onDone }: { action: Action; 
           </div>
         )}
         <div className="flex justify-end gap-2">
-          <button type="button" className="btn-outline" onClick={() => { if (result) onDone(); onClose() }}>
+          <Button type="button" variant="outline" onClick={() => { if (result) onDone(); onClose() }}>
             {result ? 'Yopish' : 'Bekor qilish'}
-          </button>
+          </Button>
           {!result && (
-            <button className="btn-primary" disabled={!ready || run.isPending}>
+            <Button  disabled={!ready || run.isPending}>
               {run.isPending ? 'Bajarilmoqda…' : 'Bajarish'}
-            </button>
+            </Button>
           )}
         </div>
       </form>

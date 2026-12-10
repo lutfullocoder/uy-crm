@@ -7,6 +7,7 @@ import { moneyMap, pct } from '../dashboard/format'
 import { AdSpendDialog } from './AdSpendDialog'
 import { Busy, LeadsLink, Money, Section, Stat, Table, TabSkeleton, Toggle, type Col } from './common'
 import type { Who } from './types'
+import { Button } from '@/components/ui/button'
 
 type Row = Omit<MarketingRow, 'source_id' | 'source' | 'campaign'> & { source?: string; source_id?: number | null; campaign?: string | null }
 
@@ -43,9 +44,9 @@ export function MarketingTab({ params, set, who }: { params: ReportParams; set: 
           options={[['source', 'Manba'], ['campaign', 'Manba + kampaniya']]}
           onChange={(v) => set({ group_by: v === 'campaign' ? v : undefined })}
         />
-        <button className="btn-outline ml-auto" onClick={() => setSpendOpen(true)}>
+        <Button variant="outline" className="ml-auto" onClick={() => setSpendOpen(true)}>
           <Wallet size={16} /> Reklama xarajati
-        </button>
+        </Button>
       </div>
       {r.isError && <ErrorBox error={r.error} onRetry={() => r.refetch()} />}
       {r.isPending && <TabSkeleton />}

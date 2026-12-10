@@ -5,6 +5,7 @@ import type { SalesPlan } from '../../api/types'
 import { Empty, ErrorBox, Modal } from '../../components/ui'
 import { money } from '../../lib/format'
 import { useConfirm } from '../../components/confirmContext'
+import { Button } from '@/components/ui/button'
 
 function thisMonth() {
   const d = new Date()
@@ -45,9 +46,9 @@ export function PlansDialog({ onClose }: { onClose: () => void }) {
     <Modal title="Oylik reja" onClose={onClose}>
       <div className="mb-4 flex items-center gap-2">
         <input type="month" className="input w-auto" value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Oy" />
-        <button className="btn-primary ml-auto" onClick={() => setEditing({ currency: 'USD' })}>
+        <Button className="ml-auto" onClick={() => setEditing({ currency: 'USD' })}>
           <Plus size={16} /> Reja
-        </button>
+        </Button>
       </div>
 
       {editing && (
@@ -86,8 +87,8 @@ export function PlansDialog({ onClose }: { onClose: () => void }) {
           </div>
           {save.isError && <ErrorBox error={save.error} />}
           <div className="flex justify-end gap-2">
-            <button type="button" className="btn-ghost" onClick={() => setEditing(null)}>Bekor</button>
-            <button className="btn-primary" disabled={save.isPending}>Saqlash</button>
+            <Button type="button" variant="ghost" onClick={() => setEditing(null)}>Bekor</Button>
+            <Button  disabled={save.isPending}>Saqlash</Button>
           </div>
         </form>
       )}
@@ -101,14 +102,14 @@ export function PlansDialog({ onClose }: { onClose: () => void }) {
                 Uchrashuv {p.meetings} · sotuv {p.sales} · {money(p.revenue, p.currency)}
               </div>
             </div>
-            <button className="btn-ghost p-2" onClick={() => setEditing(p)} aria-label="Tahrirlash"><Pencil size={14} /></button>
-            <button
-              className="btn-ghost p-2 text-danger-text"
+            <Button variant="ghost" className="p-2" onClick={() => setEditing(p)} aria-label="Tahrirlash"><Pencil size={14} /></Button>
+            <Button
+ variant="ghost" className="p-2 text-danger-text"
               onClick={async () => (await confirm({ title: "Reja o'chirilsinmi?", message: "Shu oy uchun reja o'chadi, dashboardda reja/fakt ko'rinmaydi.", confirmLabel: "O'chirish", danger: true })) && del.mutate(p.id)}
               aria-label="O'chirish"
             >
               <Trash2 size={14} />
-            </button>
+            </Button>
           </div>
         ))}
         {plans.data && !plans.data.length && <Empty hint="Yuqoridagi formada xodim va maqsadni kiriting.">Bu oy uchun reja yo'q</Empty>}

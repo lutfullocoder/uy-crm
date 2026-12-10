@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Empty } from '../../components/ui'
 import { money } from '../../lib/format'
+import { Button } from '@/components/ui/button'
 
 /** {valyuta: summa} — har valyuta alohida qatorda (so'm va dollar qo'shilmaydi). Bo'sh bo'lsa "—". */
 export function Money({ value }: { value: Record<string, string> | null | undefined }) {
@@ -145,7 +146,7 @@ export function CountBars({ rows, empty = "Ma'lumot yo'q" }: { rows: { label: st
   )
 }
 
-/** Segment almashtirgich (Ish stoli davr tugmalari bilan bir xil `btn`). */
+/** Segment almashtirgich (Ish stoli davr tugmalari bilan bir xil shadcn Button). */
 export function Toggle<V extends string>({ value, options, onChange, label }: {
   value: V
   options: [V, string][]
@@ -155,14 +156,14 @@ export function Toggle<V extends string>({ value, options, onChange, label }: {
   return (
     <div className="flex w-fit overflow-x-auto rounded-lg border border-line bg-panel p-1" role="group" aria-label={label}>
       {options.map(([k, text]) => (
-        <button
+        <Button
           key={k}
           aria-pressed={value === k}
-          className={`btn shrink-0 px-4 py-2 ${value === k ? 'bg-primary text-white' : 'text-muted'}`}
+          variant={value === k ? 'default' : 'ghost'} className="shrink-0 px-4 py-2"
           onClick={() => onChange(k)}
         >
           {text}
-        </button>
+        </Button>
       ))}
     </div>
   )

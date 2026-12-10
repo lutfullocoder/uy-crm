@@ -5,6 +5,7 @@ import type { Stage, Tag } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
 import { todayYmd } from '../../lib/dates'
 import { STATE_LABELS } from '../../lib/format'
+import { Button } from '@/components/ui/button'
 
 interface Props {
   filters: LeadFilters
@@ -143,9 +144,9 @@ export function FiltersPanel({ filters, stages, showStage, pipeline, update }: P
         </div>
       </div>
       <div className="flex justify-end">
-        <button type="button" className="btn-ghost" onClick={() => update(CLEAR)}>
+        <Button type="button" variant="ghost" onClick={() => update(CLEAR)}>
           Tozalash
-        </button>
+        </Button>
       </div>
       </div>
       <div>

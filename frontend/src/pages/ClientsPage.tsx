@@ -6,6 +6,7 @@ import { api } from '../api/client'
 import type { Contact, Paginated } from '../api/types'
 import { Avatar, Empty, ErrorBox, PageHeader, Spinner } from '../components/ui'
 import { dateOnly, phone } from '../lib/format'
+import { Button } from '@/components/ui/button'
 
 /** Mijozlar (kontaktlar): qidiruv, telefonlar; bosilsa shu mijozning lidlari. */
 export function ClientsPage() {
@@ -62,9 +63,9 @@ export function ClientsPage() {
       </div>
       {(page > 1 || list.data?.next) && (
         <div className="mt-4 flex justify-center gap-2">
-          <button className="btn-outline" disabled={page <= 1} onClick={() => go({ page: String(page - 1) })}>Oldingi</button>
+          <Button variant="outline" disabled={page <= 1} onClick={() => go({ page: String(page - 1) })}>Oldingi</Button>
           <span className="self-center text-sm tabular-nums">{page}</span>
-          <button className="btn-outline" disabled={!list.data?.next} onClick={() => go({ page: String(page + 1) })}>Keyingi</button>
+          <Button variant="outline" disabled={!list.data?.next} onClick={() => go({ page: String(page + 1) })}>Keyingi</Button>
         </div>
       )}
     </div>

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Download, Eye, FileText, Mic, Paperclip } from 'lucide-react'
 import { useState } from 'react'
 import { apiBlob, downloadFile } from '../api/client'
+import { Button } from '@/components/ui/button'
 
 /** Fayllar API orqali (JWT bilan) olinadi: oddiy <a href> sessiyasiz ochilmaydi. */
 function useBlobUrl(path: string | null) {
@@ -44,9 +45,9 @@ function VoicePlayer({ path }: { path: string }) {
   const q = useBlobUrl(on ? path : null)
   if (!on)
     return (
-      <button type="button" className="btn-outline mt-2 h-10 text-xs" onClick={() => setOn(true)}>
+      <Button type="button" variant="outline" className="mt-2 h-10 text-xs" onClick={() => setOn(true)}>
         <Mic size={14} /> Ovozli xabarni tinglash
-      </button>
+      </Button>
     )
   if (q.isError) return <div className="mt-2 text-xs text-danger-text">Ovozli xabar yuklanmadi</div>
   return q.data ? <audio className="mt-2 h-10 w-full max-w-sm" src={q.data} controls autoPlay /> : <div className="mt-2 h-10 w-64 animate-pulse rounded-lg bg-line" />

@@ -8,6 +8,7 @@ import type { Note, Paginated } from '../../api/types'
 import { Attachment, FileButton } from '../../components/Attachment'
 import { ErrorBox } from '../../components/ui'
 import { dateOnly, moneyExact as money } from '../../lib/format'
+import { Button } from '@/components/ui/button'
 
 const MAX_MB = 20
 
@@ -60,9 +61,9 @@ export function FilesCard({ leadId }: { leadId: number }) {
           <FolderOpen size={15} /> Fayllar {total > 0 && <span className="font-normal text-muted">{total}</span>}
         </h3>
         <input ref={ref} type="file" multiple className="hidden" onChange={(e) => upload(e.target.files)} aria-label="Fayl tanlash" />
-        <button className="btn-ghost h-10 px-2 text-xs" onClick={() => ref.current?.click()} disabled={add.isPending}>
+        <Button variant="ghost" className="h-10 px-2 text-xs" onClick={() => ref.current?.click()} disabled={add.isPending}>
           <Upload size={14} /> {add.isPending ? 'Yuklanmoqda…' : 'Yuklash'}
-        </button>
+        </Button>
       </div>
       {tooBig && <div className="mb-2 text-xs text-danger-text">Fayl {MAX_MB} MB dan katta bo'lmasin</div>}
       {add.isError && <div className="mb-2"><ErrorBox error={add.error} /></div>}

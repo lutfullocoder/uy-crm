@@ -8,6 +8,7 @@ import { Empty, ErrorBox, Spinner } from '../../components/ui'
 import { Attachment } from '../../components/Attachment'
 import { formatFieldValue } from '../../lib/customFields'
 import { dateTime, money } from '../../lib/format'
+import { Button } from '@/components/ui/button'
 
 function show(v: unknown): string {
   if (v === null || v === undefined || v === '') return '—'
@@ -227,9 +228,9 @@ export function Feed({ leadId }: { leadId: number }) {
       {!items.length && (only ? <Empty>Bu turda yozuv yo'q</Empty> : <Empty hint="Yuqoridagi maydonda birinchi izohni yozing yoki vazifa qo'ying.">Hali hech narsa yo'q</Empty>)}
       <div ref={sentinel} aria-hidden />
       {q.hasNextPage && (
-        <button className="btn-ghost w-full text-xs" onClick={() => q.fetchNextPage()} disabled={q.isFetchingNextPage}>
+        <Button variant="ghost" className="w-full text-xs" onClick={() => q.fetchNextPage()} disabled={q.isFetchingNextPage}>
           {q.isFetchingNextPage ? 'Yuklanmoqda…' : 'Oldingilarini ko‘rsatish'}
-        </button>
+        </Button>
       )}
     </div>
   )

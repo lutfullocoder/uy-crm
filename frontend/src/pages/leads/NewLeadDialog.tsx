@@ -5,6 +5,7 @@ import { api } from '../../api/client'
 import { useSources } from '../../api/queries'
 import type { Lead } from '../../api/types'
 import { ErrorBox, Modal } from '../../components/ui'
+import { Button } from '@/components/ui/button'
 
 interface PhoneCheck {
   exists: boolean
@@ -93,10 +94,10 @@ export function NewLeadDialog({ pipeline, onClose }: { pipeline?: number; onClos
         </div>
         {create.isError && <ErrorBox error={create.error} />}
         <div className="flex justify-end gap-2 pt-1">
-          <button type="button" className="btn-ghost" onClick={onClose}>Bekor qilish</button>
-          <button type="submit" className="btn-primary" disabled={create.isPending}>
+          <Button type="button" variant="ghost" onClick={onClose}>Bekor qilish</Button>
+          <Button type="submit"  disabled={create.isPending}>
             {create.isPending ? 'Saqlanmoqda…' : 'Yaratish'}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

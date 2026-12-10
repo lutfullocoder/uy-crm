@@ -8,6 +8,8 @@ import { useTaskTypes } from '../../api/queries'
 import type { Call, Lead, Paginated } from '../../api/types'
 import { ErrorBox, Modal } from '../../components/ui'
 import { phone as fmtPhone } from '../../lib/format'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 const WATCH_LIMIT_MS = 10 * 60_000 // PBX "tugadi" xabarini yubormasa ham tugma osilib qolmasin
 
@@ -63,17 +65,17 @@ function AfterCallDialog({ lead, call, onClose }: { lead: Lead; call: Call; onCl
           <legend className="label">Keyingi qadam</legend>
           <div className="flex flex-wrap gap-2">
             {NEXT.map(([key, label]) => (
-              <button key={key || 'none'} type="button" aria-pressed={next === key} onClick={() => setNext(key)}
-                className={next === key ? 'btn-primary' : 'btn-outline'}>
+              <Button key={key || 'none'} type="button" aria-pressed={next === key} onClick={() => setNext(key)}
+                variant={next === key ? 'default' : 'outline'}>
                 {label}
-              </button>
+              </Button>
             ))}
           </div>
         </fieldset>
         {save.isError && <ErrorBox error={save.error} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className="btn-ghost" onClick={onClose}>Yopish</button>
-          <button className="btn-primary" disabled={save.isPending}>{save.isPending ? 'Saqlanmoqda…' : 'Saqlash'}</button>
+          <Button type="button" variant="ghost" onClick={onClose}>Yopish</Button>
+          <Button  disabled={save.isPending}>{save.isPending ? 'Saqlanmoqda…' : 'Saqlash'}</Button>
         </div>
       </form>
     </Modal>
@@ -122,8 +124,8 @@ export function CallButton({ lead }: { lead: Lead }) {
   if (!phones.length) return null
   const busy = originate.isPending || since !== null
   const trigger = (
-    <button
-      className="btn-primary"
+    <Button
+ 
       title="onlinePBX orqali qo'ng'iroq: avval sizning telefoningiz jiringlaydi"
       aria-label={since !== null ? "Qo'ng'iroq davom etmoqda" : "Qo'ng'iroq qilish"}
       disabled={busy}
@@ -133,7 +135,7 @@ export function CallButton({ lead }: { lead: Lead }) {
       <span className="hidden sm:inline">
         {originate.isPending ? 'Ulanmoqda…' : since !== null ? "Qo'ng'iroq davom etmoqda" : "Qo'ng'iroq"}
       </span>
-    </button>
+    </Button>
   )
   return (
     <div className="relative">
@@ -155,7 +157,7 @@ export function CallButton({ lead }: { lead: Lead }) {
       {originate.isError && (
         <div className="absolute right-0 top-11 z-40 w-72 space-y-2 rounded-lg bg-panel p-2 shadow-lg">
           <ErrorBox error={originate.error} />
-          <a href={`tel:${phones[0]}`} className="btn-outline w-full">Telefondan qo'ng'iroq</a>
+          <a href={`tel:${phones[0]}`} data-slot="button" className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}>Telefondan qo'ng'iroq</a>
         </div>
       )}
       {ended && <AfterCallDialog lead={lead} call={ended} onClose={() => setEnded(null)} />}

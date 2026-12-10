@@ -20,6 +20,7 @@ import { ErrorBox, Modal, Skeleton } from '../ui'
 import { ContractForm } from './ContractForm'
 import { PaymentDialog, PaymentRow } from './Payments'
 import { useConfirm } from '../confirmContext'
+import { Button } from '@/components/ui/button'
 
 export function ContractStatusBadge({ status }: { status: string }) {
   const s = CONTRACT_STATUS[status] ?? { label: status, cls: 'bg-panel-2' }
@@ -111,57 +112,57 @@ export function ContractDetail({ id, onClose }: { id: number; onClose: () => voi
         {seller && (
           <div className="flex flex-wrap gap-2">
             {c.status === 'signed' && (
-              <button className="btn-primary" onClick={() => setPay(true)}>
+              <Button  onClick={() => setPay(true)}>
                 <Wallet size={16} /> To'lov kiritish
-              </button>
+              </Button>
             )}
             {c.status !== 'cancelled' && (
-              <button className="btn-outline" onClick={() => setEdit(true)}>
+              <Button variant="outline" onClick={() => setEdit(true)}>
                 <Pencil size={15} /> {draft ? 'Tahrirlash' : 'Izoh'}
-              </button>
+              </Button>
             )}
             {draft && (
-              <button className="btn-outline" onClick={() => setSchedule(true)}>
+              <Button variant="outline" onClick={() => setSchedule(true)}>
                 <CalendarRange size={15} /> Grafikni qo'lda
-              </button>
+              </Button>
             )}
-            <button className="btn-outline" disabled={act.isPending} onClick={() => act.mutate({ id: c.id, action: 'generate' })}>
+            <Button variant="outline" disabled={act.isPending} onClick={() => act.mutate({ id: c.id, action: 'generate' })}>
               <FileText size={15} /> {c.has_document ? 'Word qayta yaratish' : 'Word yaratish'}
-            </button>
+            </Button>
             {draft && (
-              <button
-                className="btn-outline"
+              <Button
+ variant="outline"
                 disabled={act.isPending}
                 onClick={async () => (await confirm({ title: 'Shartnoma imzolandimi?', message: "Imzolangandan keyin grafik va shartlar o'zgarmaydi, faqat izoh tahrirlanadi.", confirmLabel: 'Imzolandi' })) && act.mutate({ id: c.id, action: 'sign' })}
               >
                 <PenLine size={15} /> Imzolandi
-              </button>
+              </Button>
             )}
             {c.status !== 'cancelled' && !c.cancel_requested && (
-              <button className="btn-ghost text-danger-text" onClick={() => setCancel(true)}>
+              <Button variant="ghost" className="text-danger-text" onClick={() => setCancel(true)}>
                 <Ban size={15} /> Bekor qilish
-              </button>
+              </Button>
             )}
             {draft && !hasPayments && (
-              <button
-                className="btn-ghost text-danger-text"
+              <Button
+ variant="ghost" className="text-danger-text"
                 disabled={del.isPending}
                 onClick={async () => (await confirm({ title: "Loyiha shartnoma o'chirilsinmi?", message: "Shartnoma va grafigi butunlay o'chadi, qaytarib bo'lmaydi.", confirmLabel: "O'chirish", danger: true })) && del.mutate(c.id, { onSuccess: onClose })}
               >
                 <Trash2 size={15} /> O'chirish
-              </button>
+              </Button>
             )}
           </div>
         )}
         {c.cancel_requested && c.status !== 'cancelled' && isRop && (
           <div className="flex flex-wrap items-center gap-2 rounded-lg border border-warning/40 bg-warning/15 p-2 text-xs">
             <span className="flex-1 text-warning-text">Ofis menejeri sotuvni bekor qilishni so'radi{c.cancel_reason ? `: ${c.cancel_reason}` : ''}</span>
-            <button className="btn-danger" disabled={deal.isPending} onClick={async () => (await confirm({ title: 'Bekor qilish tasdiqlansinmi?', message: "Sotuv va shartnoma bekor bo'ladi, kvartira bo'shaydi. Qaytarib bo'lmaydi.", confirmLabel: 'Tasdiqlash', danger: true })) && deal.mutate({ kind: 'sales', id: c.sale, action: 'approve-cancel' })}>
+            <Button variant="destructive" disabled={deal.isPending} onClick={async () => (await confirm({ title: 'Bekor qilish tasdiqlansinmi?', message: "Sotuv va shartnoma bekor bo'ladi, kvartira bo'shaydi. Qaytarib bo'lmaydi.", confirmLabel: 'Tasdiqlash', danger: true })) && deal.mutate({ kind: 'sales', id: c.sale, action: 'approve-cancel' })}>
               Tasdiqlash
-            </button>
-            <button className="btn-outline" disabled={deal.isPending} onClick={() => deal.mutate({ kind: 'sales', id: c.sale, action: 'reject-cancel' })}>
+            </Button>
+            <Button variant="outline" disabled={deal.isPending} onClick={() => deal.mutate({ kind: 'sales', id: c.sale, action: 'reject-cancel' })}>
               Rad etish
-            </button>
+            </Button>
           </div>
         )}
         {deal.isError && <ErrorBox error={deal.error} />}
@@ -256,27 +257,27 @@ function ScheduleEditor({ c, onClose }: { c: Contract; onClose: () => void }) {
               <span className="w-8 text-xs text-muted">{i === 0 ? 'Bsh' : i}</span>
               <input type="date" required className="input py-1" value={r.due_date} onChange={(e) => upd(i, 'due_date', e.target.value)} />
               <input type="number" min={0} step="any" required className="input py-1" value={r.amount} onChange={(e) => upd(i, 'amount', e.target.value)} />
-              <button type="button" className="btn-ghost p-1" aria-label="O'chirish" onClick={() => setRows((p) => p.filter((_, j) => j !== i))}>
+              <Button type="button" variant="ghost" className="p-1" aria-label="O'chirish" onClick={() => setRows((p) => p.filter((_, j) => j !== i))}>
                 <Trash2 size={14} />
-              </button>
+              </Button>
             </div>
           ))}
         </div>
-        <button
+        <Button
           type="button"
-          className="btn-ghost text-xs"
+ variant="ghost" className="text-xs"
           onClick={() => setRows((p) => [...p, { due_date: p.at(-1)?.due_date ?? c.contract_date, amount: diff > 0 ? diff.toFixed(2) : '0' }])}
         >
           <Plus size={14} /> Qator qo'shish
-        </button>
+        </Button>
         <div className={`text-xs ${Math.abs(diff) < 0.01 ? 'text-success-text' : 'text-danger-text'}`}>
           Jami: {money(total.toFixed(2), c.currency)}
           {Math.abs(diff) >= 0.01 && ` · farq ${money(diff.toFixed(2), c.currency)}`}
         </div>
         {save.isError && <ErrorBox error={save.error} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className="btn-outline" onClick={onClose}>Bekor</button>
-          <button className="btn-primary" disabled={save.isPending || Math.abs(diff) >= 0.01 || !rows.length}>Saqlash</button>
+          <Button type="button" variant="outline" onClick={onClose}>Bekor</Button>
+          <Button  disabled={save.isPending || Math.abs(diff) >= 0.01 || !rows.length}>Saqlash</Button>
         </div>
       </form>
     </Modal>
@@ -311,10 +312,10 @@ function CancelDialog({ c, rop, onClose }: { c: Contract; rop: boolean; onClose:
         </div>
         {cancel.isError && <ErrorBox error={cancel.error} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className="btn-ghost" onClick={onClose}>Yopish</button>
-          <button className="btn-danger" disabled={cancel.isPending || !reason.trim()}>
+          <Button type="button" variant="ghost" onClick={onClose}>Yopish</Button>
+          <Button variant="destructive" disabled={cancel.isPending || !reason.trim()}>
             {rop ? 'Bekor qilish' : "So'rov yuborish"}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

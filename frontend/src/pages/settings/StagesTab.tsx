@@ -4,6 +4,7 @@ import { moved, useConfigList, useConfigMutations } from '../../api/config'
 import { usePipelines } from '../../api/queries'
 import type { CustomField, Stage } from '../../api/types'
 import { ErrorBox, Modal, PageLoader, StageBadge } from '../../components/ui'
+import { Button } from '@/components/ui/button'
 
 const REQS: { key: string; label: string }[] = [
   { key: 'task', label: 'Keyingi vazifa' },
@@ -52,9 +53,9 @@ function StageForm({ stage, pipeline, onClose }: { stage?: Stage; pipeline: numb
           <span className="label">Turi</span>
           <div className="flex gap-1">
             {(Object.keys(KINDS) as (keyof typeof KINDS)[]).map((k) => (
-              <button type="button" key={k} onClick={() => setF({ ...f, kind: k })} className={`flex-1 ${f.kind === k ? 'btn-primary' : 'btn-outline'}`}>
+              <Button type="button" key={k} onClick={() => setF({ ...f, kind: k })} variant={f.kind === k ? 'default' : 'outline'} className="flex-1">
                 {KINDS[k]}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -102,8 +103,8 @@ function StageForm({ stage, pipeline, onClose }: { stage?: Stage; pipeline: numb
         </div>
         {save.isError && <ErrorBox error={save.error} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className="btn-ghost" onClick={onClose}>Bekor</button>
-          <button className="btn-primary" disabled={save.isPending}>Saqlash</button>
+          <Button type="button" variant="ghost" onClick={onClose}>Bekor</Button>
+          <Button  disabled={save.isPending}>Saqlash</Button>
         </div>
       </form>
     </Modal>
@@ -124,10 +125,10 @@ function ArchiveForm({ stage, stages, onClose }: { stage: Stage; stages: Stage[]
       </select>
       {m.action.isError && <div className="mt-2"><ErrorBox error={m.action.error} /></div>}
       <div className="mt-4 flex justify-end gap-2">
-        <button className="btn-ghost" onClick={onClose}>Bekor</button>
-        <button className="btn-danger" disabled={!to || m.action.isPending} onClick={() => m.action.mutate({ id: stage.id, action: 'archive', body: { move_to: Number(to) } }, { onSuccess: onClose })}>
+        <Button variant="ghost" onClick={onClose}>Bekor</Button>
+        <Button variant="destructive" disabled={!to || m.action.isPending} onClick={() => m.action.mutate({ id: stage.id, action: 'archive', body: { move_to: Number(to) } }, { onSuccess: onClose })}>
           Arxivlash
-        </button>
+        </Button>
       </div>
     </Modal>
   )
@@ -148,7 +149,7 @@ export function StagesTab() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="text-sm text-muted">Voronka: <b className="text-text">{pipeline.name}</b></div>
-        <button className="btn-primary" onClick={() => setEdit('new')}><Plus size={16} /> Etap</button>
+        <Button  onClick={() => setEdit('new')}><Plus size={16} /> Etap</Button>
       </div>
       {(m.reorder.error ?? m.update.error) && <ErrorBox error={m.reorder.error ?? m.update.error} />}
       <div className="card divide-y divide-line">
@@ -164,10 +165,10 @@ export function StagesTab() {
                 <div className="mt-1 text-xs text-muted">Talab: {s.requirements.map((r) => REQS.find((x) => x.key === r)?.label ?? r).join(', ')}</div>
               )}
             </div>
-            <button className="btn-ghost p-2" aria-label="Yuqoriga" onClick={() => { const n = moved(ids, s.id, -1); if (n) m.reorder.mutate({ ids: n, pipeline: pipeline.id }) }}><ArrowUp size={14} /></button>
-            <button className="btn-ghost p-2" aria-label="Pastga" onClick={() => { const n = moved(ids, s.id, 1); if (n) m.reorder.mutate({ ids: n, pipeline: pipeline.id }) }}><ArrowDown size={14} /></button>
-            <button className="btn-ghost p-2" aria-label="Tahrirlash" onClick={() => setEdit(s)}><Pencil size={14} /></button>
-            <button className="btn-ghost p-2 text-danger-text" aria-label="Arxivlash" onClick={() => setArchive(s)}><Archive size={14} /></button>
+            <Button variant="ghost" className="p-2" aria-label="Yuqoriga" onClick={() => { const n = moved(ids, s.id, -1); if (n) m.reorder.mutate({ ids: n, pipeline: pipeline.id }) }}><ArrowUp size={14} /></Button>
+            <Button variant="ghost" className="p-2" aria-label="Pastga" onClick={() => { const n = moved(ids, s.id, 1); if (n) m.reorder.mutate({ ids: n, pipeline: pipeline.id }) }}><ArrowDown size={14} /></Button>
+            <Button variant="ghost" className="p-2" aria-label="Tahrirlash" onClick={() => setEdit(s)}><Pencil size={14} /></Button>
+            <Button variant="ghost" className="p-2 text-danger-text" aria-label="Arxivlash" onClick={() => setArchive(s)}><Archive size={14} /></Button>
           </div>
         ))}
       </div>

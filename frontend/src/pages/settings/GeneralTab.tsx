@@ -4,6 +4,7 @@ import { api } from '../../api/client'
 import type { CompanySettings } from '../../api/types'
 import { ErrorBox, PageLoader } from '../../components/ui'
 import { WEEKDAYS_SHORT } from '../../lib/dates'
+import { Button } from '@/components/ui/button'
 
 const NUMBERS: { key: keyof CompanySettings; label: string; hint?: string }[] = [
   { key: 'first_call_minutes', label: "Birinchi qo'ng'iroq (daq)", hint: "Yangi lidga shu vaqt ichida qo'ng'iroq qilinmasa ogohlantirish" },
@@ -72,7 +73,7 @@ function Form({ s }: { s: CompanySettings }) {
       </div>
       {save.isError && <ErrorBox error={save.error} />}
       {save.isSuccess && <div className="text-sm text-success-text">Saqlandi</div>}
-      <button className="btn-primary" disabled={save.isPending}>Saqlash</button>
+      <Button  disabled={save.isPending}>Saqlash</Button>
     </form>
   )
 }

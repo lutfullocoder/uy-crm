@@ -5,6 +5,7 @@ import { api } from '../../api/client'
 import type { DistributionStatus, Paginated, Role, User } from '../../api/types'
 import { Avatar, ErrorBox, Modal, PageLoader } from '../../components/ui'
 import { dateTime, ROLE_LABELS } from '../../lib/format'
+import { Button } from '@/components/ui/button'
 
 function useUsersAll() {
   return useQuery({ queryKey: ['users', 'all'], queryFn: () => api<Paginated<User>>('/users/') })
@@ -54,9 +55,9 @@ function UserForm({ user, onClose }: { user?: User; onClose: () => void }) {
         />
         <div className="flex gap-1">
           {(['operator', 'office_manager', 'rop'] as Role[]).map((r) => (
-            <button type="button" key={r} onClick={() => setF({ ...f, role: r })} className={`flex-1 ${f.role === r ? 'btn-primary' : 'btn-outline'}`}>
+            <Button type="button" key={r} onClick={() => setF({ ...f, role: r })} variant={f.role === r ? 'default' : 'outline'} className="flex-1">
               {ROLE_LABELS[r]}
-            </button>
+            </Button>
           ))}
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -68,8 +69,8 @@ function UserForm({ user, onClose }: { user?: User; onClose: () => void }) {
         </label>
         {save.isError && <ErrorBox error={save.error} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className="btn-ghost" onClick={onClose}>Bekor</button>
-          <button className="btn-primary" disabled={save.isPending}>Saqlash</button>
+          <Button type="button" variant="ghost" onClick={onClose}>Bekor</Button>
+          <Button  disabled={save.isPending}>Saqlash</Button>
         </div>
       </form>
     </Modal>
@@ -101,8 +102,8 @@ function DeactivateForm({ user, users, onClose }: { user: User; users: User[]; o
       </select>
       {act.isError && <div className="mt-2"><ErrorBox error={act.error} /></div>}
       <div className="mt-4 flex justify-end gap-2">
-        <button className="btn-ghost" onClick={onClose}>Bekor</button>
-        <button className="btn-danger" disabled={act.isPending} onClick={() => act.mutate()}>O'chirish</button>
+        <Button variant="ghost" onClick={onClose}>Bekor</Button>
+        <Button variant="destructive" disabled={act.isPending} onClick={() => act.mutate()}>O'chirish</Button>
       </div>
     </Modal>
   )
@@ -128,7 +129,7 @@ function Distribution() {
             {q.data.work_time ? 'Hozir ish vaqti' : 'Ish vaqtidan tashqari'} · taqsimlanmagan: <b>{q.data.unassigned}</b>
           </p>
         </div>
-        <button className="btn-primary" disabled={!q.data.unassigned || run.isPending} onClick={() => run.mutate()}>Hozir taqsimlash</button>
+        <Button  disabled={!q.data.unassigned || run.isPending} onClick={() => run.mutate()}>Hozir taqsimlash</Button>
       </div>
       {run.isSuccess && <div className="text-sm text-success-text">Taqsimlandi: {run.data.assigned}, qoldi: {run.data.unassigned}</div>}
       {run.isError && <ErrorBox error={run.error} />}
@@ -161,7 +162,7 @@ export function UsersTab() {
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <button className="btn-primary" onClick={() => setEdit('new')}><Plus size={16} /> Xodim</button>
+        <Button  onClick={() => setEdit('new')}><Plus size={16} /> Xodim</Button>
       </div>
       <div className="card divide-y divide-line">
         {users.map((u) => (
@@ -177,9 +178,9 @@ export function UsersTab() {
                 {u.is_active === false && " · o'chirilgan"}
               </div>
             </div>
-            <button className="btn-ghost p-2" onClick={() => setEdit(u)} aria-label="Tahrirlash"><Pencil size={14} /></button>
+            <Button variant="ghost" className="p-2" onClick={() => setEdit(u)} aria-label="Tahrirlash"><Pencil size={14} /></Button>
             {u.is_active !== false && (
-              <button className="btn-ghost p-2 text-danger-text" onClick={() => setOff(u)} aria-label="O'chirish"><UserX size={14} /></button>
+              <Button variant="ghost" className="p-2 text-danger-text" onClick={() => setOff(u)} aria-label="O'chirish"><UserX size={14} /></Button>
             )}
           </div>
         ))}

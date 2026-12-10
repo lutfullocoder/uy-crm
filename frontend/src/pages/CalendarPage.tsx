@@ -9,6 +9,7 @@ import { Empty, ErrorBox, PageHeader, Skeleton } from '../components/ui'
 import { addDays, hhmm, MONTHS_FULL, parseYmd, todayYmd, WEEKDAYS_SHORT, weekStart, ymd } from '../lib/dates'
 import { MeetingChip, MeetingDetail } from './calendar/MeetingCard'
 import { ScheduleDialog } from './calendar/ScheduleDialog'
+import { Button } from '@/components/ui/button'
 
 export function CalendarPage() {
   const { user, hasRole } = useAuth()
@@ -56,23 +57,23 @@ export function CalendarPage() {
     <div className="p-4 md:p-6">
       <PageHeader title="Uchrashuvlar">
         {isRop && (
-          <button className="btn-outline" onClick={() => setScheduleOpen(true)}>
+          <Button variant="outline" onClick={() => setScheduleOpen(true)}>
             <Settings2 size={16} /> Ish jadvali
-          </button>
+          </Button>
         )}
       </PageHeader>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="flex rounded-lg border border-line bg-panel p-1">
           {(['day', 'week'] as const).map((v) => (
-            <button key={v} onClick={() => set({ view: v === 'week' ? undefined : v })} className={`btn px-4 py-2 ${view === v ? 'bg-primary text-white' : 'text-muted'}`}>
+            <Button key={v} onClick={() => set({ view: v === 'week' ? undefined : v })} variant={view === v ? 'default' : 'ghost'} className="px-4 py-2">
               {v === 'day' ? 'Kun' : 'Hafta'}
-            </button>
+            </Button>
           ))}
         </div>
         <div className="flex items-center gap-1">
-          <button className="btn-outline p-2" onClick={() => shift(-1)} aria-label="Oldingi"><ChevronLeft size={16} /></button>
-          <button className="btn-outline" onClick={() => set({ date: undefined })}>Bugun</button>
-          <button className="btn-outline p-2" onClick={() => shift(1)} aria-label="Keyingi"><ChevronRight size={16} /></button>
+          <Button variant="outline" className="p-2" onClick={() => shift(-1)} aria-label="Oldingi"><ChevronLeft size={16} /></Button>
+          <Button variant="outline" onClick={() => set({ date: undefined })}>Bugun</Button>
+          <Button variant="outline" className="p-2" onClick={() => shift(1)} aria-label="Keyingi"><ChevronRight size={16} /></Button>
         </div>
         <span className="font-medium">{title}</span>
         <select className="input ml-auto w-auto" value={om} onChange={(ev) => set({ om: ev.target.value || (user?.role === 'office_manager' ? 'all' : undefined) })} aria-label="Ofis menejeri">

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { api, ApiError, downloadFile } from '../../api/client'
 import type { components } from '../../api/schema'
 import { ErrorBox, Modal } from '../../components/ui'
+import { Button } from '@/components/ui/button'
 
 type Result = components['schemas']['LeadImportResult']
 
@@ -43,9 +44,9 @@ export function LeadImportDialog({ onClose }: { onClose: () => void }) {
         <p className="rounded-lg bg-panel-2 px-4 py-2 text-xs text-muted">
           Import avtomatik taqsimlash va vazifa qo'ymaydi. Mas'ul ustuni bo'sh lidlarni keyin ro'yxatda belgilab, «Mas'ul operatorni almashtirish» bilan biriktiring.
         </p>
-        <button className="btn-outline" onClick={() => downloadFile('/leads/import-template/')}>
+        <Button variant="outline" onClick={() => downloadFile('/leads/import-template/')}>
           <Download size={16} /> Namuna faylni yuklab olish
-        </button>
+        </Button>
         <input type="file" accept=".xlsx" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setResult(null) }} className="block w-full text-sm" aria-label="Excel fayl" />
         {result && (
           <div className={`rounded-lg p-4 ${result.errors.length ? 'bg-danger/15' : 'bg-success/15'}`} aria-live="polite">
@@ -73,20 +74,20 @@ export function LeadImportDialog({ onClose }: { onClose: () => void }) {
         {run.isError && <ErrorBox error={run.error} />}
         <div className="flex justify-end gap-2">
           {done ? (
-            <button className="btn-primary" onClick={onClose}>Yopish</button>
+            <Button  onClick={onClose}>Yopish</Button>
           ) : (
             <>
-              <button className="btn-outline" disabled={!file || run.isPending} onClick={() => run.mutate(true)}>
+              <Button variant="outline" disabled={!file || run.isPending} onClick={() => run.mutate(true)}>
                 {run.isPending && run.variables ? 'Tekshirilmoqda…' : 'Tekshirish'}
-              </button>
-              <button
-                className="btn-primary"
+              </Button>
+              <Button
+ 
                 disabled={!file || run.isPending || !result?.dry_run || result.errors.length > 0 || !result.created}
                 onClick={() => run.mutate(false)}
                 title="Avval tekshiring"
               >
                 {run.isPending && !run.variables ? 'Yuklanmoqda…' : 'Yuklash'}
-              </button>
+              </Button>
             </>
           )}
         </div>

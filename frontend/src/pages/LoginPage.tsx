@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { ErrorBox } from '../components/ui'
+import { Button } from '@/components/ui/button'
 
 export function LoginPage() {
   const { user, login } = useAuth()
@@ -65,9 +66,9 @@ export function LoginPage() {
             required
           />
         </div>
-        <button type="submit" className="btn-primary w-full py-2" disabled={busy}>
+        <Button type="submit" className="w-full py-2" disabled={busy}>
           {busy ? 'Kirilmoqda…' : 'Kirish'}
-        </button>
+        </Button>
       </form>
     </div>
   )

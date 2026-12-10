@@ -5,6 +5,7 @@ import { usePipelines } from '../../api/queries'
 import type { Script, ScriptRequest } from '../../api/types'
 import { Empty, ErrorBox, Modal, Skeleton } from '../../components/ui'
 import { useConfirm } from '../../components/confirmContext'
+import { Button } from '@/components/ui/button'
 
 const PATH = '/config/scripts/'
 
@@ -27,9 +28,9 @@ export function ScriptsTab() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted">Operator lid kartasidagi «Skript» panelida joriy etap va umumiy skriptlarni ko'radi.</p>
-        <button className="btn-primary" onClick={() => setEditing('new')}>
+        <Button  onClick={() => setEditing('new')}>
           <Plus size={16} /> Skript qo'shish
-        </button>
+        </Button>
       </div>
       {err && <ErrorBox error={err} />}
       {list.isPending ? (
@@ -48,16 +49,16 @@ export function ScriptsTab() {
                   <div className="mt-1 line-clamp-2 text-xs whitespace-pre-wrap text-muted">{s.body}</div>
                 </div>
                 {off ? (
-                  <button className="btn-ghost p-2" aria-label={`«${s.title}» skriptini tiklash`} onClick={() => m.update.mutate({ id: s.id, body: { is_active: true } })}>
+                  <Button variant="ghost" className="p-2" aria-label={`«${s.title}» skriptini tiklash`} onClick={() => m.update.mutate({ id: s.id, body: { is_active: true } })}>
                     <RotateCcw size={14} />
-                  </button>
+                  </Button>
                 ) : (
                   <>
-                    <button className="btn-ghost p-2" aria-label={`«${s.title}» skriptini tahrirlash`} onClick={() => setEditing(s)}><Pencil size={14} /></button>
-                    <button className="btn-ghost p-2" aria-label="Yuqoriga" onClick={() => { const ids = moved(activeIds, s.id, -1); if (ids) m.reorder.mutate({ ids }) }}><ArrowUp size={14} /></button>
-                    <button className="btn-ghost p-2" aria-label="Pastga" onClick={() => { const ids = moved(activeIds, s.id, 1); if (ids) m.reorder.mutate({ ids }) }}><ArrowDown size={14} /></button>
-                    <button
-                      className="btn-ghost p-2 text-danger-text"
+                    <Button variant="ghost" className="p-2" aria-label={`«${s.title}» skriptini tahrirlash`} onClick={() => setEditing(s)}><Pencil size={14} /></Button>
+                    <Button variant="ghost" className="p-2" aria-label="Yuqoriga" onClick={() => { const ids = moved(activeIds, s.id, -1); if (ids) m.reorder.mutate({ ids }) }}><ArrowUp size={14} /></Button>
+                    <Button variant="ghost" className="p-2" aria-label="Pastga" onClick={() => { const ids = moved(activeIds, s.id, 1); if (ids) m.reorder.mutate({ ids }) }}><ArrowDown size={14} /></Button>
+                    <Button
+ variant="ghost" className="p-2 text-danger-text"
                       aria-label={`«${s.title}» skriptini o'chirish`}
                       onClick={async () =>
                         (await confirm({ title: `«${s.title}» o'chirilsinmi?`, message: "Skript operatorlarga ko'rinmay qoladi. «O'chirilganlarni ham ko'rsatish» orqali tiklash mumkin.", confirmLabel: "O'chirish", danger: true })) &&
@@ -65,13 +66,13 @@ export function ScriptsTab() {
                       }
                     >
                       <Trash2 size={14} />
-                    </button>
+                    </Button>
                   </>
                 )}
               </div>
             )
           })}
-          {!items.length && <Empty hint="Etap uchun yoki umumiy suhbat skriptini qo'shing." action={<button className="btn-outline" onClick={() => setEditing('new')}>Skript qo'shish</button>}>Skript yo'q</Empty>}
+          {!items.length && <Empty hint="Etap uchun yoki umumiy suhbat skriptini qo'shing." action={<Button variant="outline" onClick={() => setEditing('new')}>Skript qo'shish</Button>}>Skript yo'q</Empty>}
         </div>
       )}
       <label className="flex items-center gap-2 text-xs text-muted">
@@ -118,8 +119,8 @@ function ScriptForm({ script, stages, onClose }: { script: Script | null; stages
         </div>
         {save.isError && <ErrorBox error={save.error} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className="btn-ghost" onClick={onClose}>Bekor</button>
-          <button className="btn-primary" disabled={save.isPending || !title.trim() || !body.trim()}>Saqlash</button>
+          <Button type="button" variant="ghost" onClick={onClose}>Bekor</Button>
+          <Button  disabled={save.isPending || !title.trim() || !body.trim()}>Saqlash</Button>
         </div>
       </form>
     </Modal>

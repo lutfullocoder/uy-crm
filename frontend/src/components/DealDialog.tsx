@@ -5,6 +5,7 @@ import { LeadSearch } from './LeadSearch'
 import { ApartmentPicker } from './ApartmentPicker'
 import { InstallmentTable } from './InstallmentTable'
 import { ErrorBox, Modal } from './ui'
+import { Button } from '@/components/ui/button'
 
 /** Lid uchun bron yoki sotuv: kvartira shaxmatkadan tanlanadi. */
 export function DealDialog({
@@ -81,10 +82,10 @@ export function DealDialog({
         )}
         {create.isError && <ErrorBox error={create.error} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className="btn-ghost" onClick={onClose}>Bekor qilish</button>
-          <button className="btn-primary" disabled={!unit || !lid || create.isPending}>
+          <Button type="button" variant="ghost" onClick={onClose}>Bekor qilish</Button>
+          <Button  disabled={!unit || !lid || create.isPending}>
             {create.isPending ? 'Saqlanmoqda…' : isSale ? 'Sotish' : 'Bron qilish'}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

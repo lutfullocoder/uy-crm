@@ -5,6 +5,7 @@ import { usePlaceholders, useTemplateMutations, useTemplates } from '../../api/c
 import { useProjects } from '../../api/queries'
 import { ErrorBox, Skeleton } from '../../components/ui'
 import { dateTime } from '../../lib/format'
+import { Button } from '@/components/ui/button'
 
 /** Shartnoma shablonlari (.docx): yuklash, almashtirish, o'chirib-yoqish, belgilar ro'yxati. */
 export function TemplatesTab() {
@@ -45,9 +46,9 @@ export function TemplatesTab() {
         <form onSubmit={create} className="card space-y-4 p-4 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-semibold">Yangi shablon</h3>
-            <button type="button" className="btn-outline px-2 py-1 text-xs" onClick={() => downloadFile('/contract-templates/default/')}>
+            <Button type="button" variant="outline" className="px-2 py-1 text-xs" onClick={() => downloadFile('/contract-templates/default/')}>
               <Download size={13} /> Namuna .docx
-            </button>
+            </Button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <input className="input" required placeholder="Nomi" value={name} onChange={(e) => setName(e.target.value)} />
@@ -60,9 +61,9 @@ export function TemplatesTab() {
           </div>
           <input ref={fileRef} type="file" accept=".docx" required className="block w-full text-sm" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           {upload.isError && <ErrorBox error={upload.error} />}
-          <button className="btn-primary" disabled={upload.isPending || !file}>
+          <Button  disabled={upload.isPending || !file}>
             <Upload size={15} /> Yuklash
-          </button>
+          </Button>
         </form>
 
         {list.isLoading && <Skeleton lines={3} />}
@@ -78,20 +79,20 @@ export function TemplatesTab() {
                 </div>
                 <div className="flex gap-1">
                   {t.file_name && (
-                    <button
-                      className="btn-outline px-2 py-1 text-xs"
+                    <Button
+ variant="outline" className="px-2 py-1 text-xs"
                       aria-label={`${t.name} shablonini yuklab olish (${t.file_name})`}
                       onClick={() => downloadFile(`/contract-templates/${t.id}/file/`).catch((e) => setDlError(e))}
                     >
                       <Download size={13} /> {t.file_name}
-                    </button>
+                    </Button>
                   )}
-                  <button className="btn-outline px-2 py-1 text-xs" onClick={() => { setReplaceId(t.id); replaceRef.current?.click() }}>
+                  <Button variant="outline" className="px-2 py-1 text-xs" onClick={() => { setReplaceId(t.id); replaceRef.current?.click() }}>
                     Faylni almashtirish
-                  </button>
-                  <button className="btn-ghost px-2 py-1 text-xs" onClick={() => toggle.mutate({ id: t.id, is_active: t.is_active === false })}>
+                  </Button>
+                  <Button variant="ghost" className="px-2 py-1 text-xs" onClick={() => toggle.mutate({ id: t.id, is_active: t.is_active === false })}>
                     {t.is_active === false ? 'Yoqish' : "O'chirish"}
-                  </button>
+                  </Button>
                 </div>
               </div>
               {t.placeholders.length > 0 && (

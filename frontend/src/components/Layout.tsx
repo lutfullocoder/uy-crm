@@ -28,6 +28,7 @@ import { ROLE_LABELS } from '../lib/format'
 import { useTheme } from '../lib/theme'
 import { IncomingCallWatcher, NotificationBell } from './NotificationBell'
 import { Avatar, Modal } from './ui'
+import { Button } from '@/components/ui/button'
 
 type BadgeKey = 'leads' | 'tasks' | 'payments'
 
@@ -97,9 +98,9 @@ function ThemeButton() {
   const { theme, toggle } = useTheme()
   const label = theme === 'dark' ? "Och rejimga o'tish" : "To'q rejimga o'tish"
   return (
-    <button className="btn-ghost w-10 px-0" onClick={toggle} aria-label={label} title={label}>
+    <Button variant="ghost" className="w-10 px-0" onClick={toggle} aria-label={label} title={label}>
       {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-    </button>
+    </Button>
   )
 }
 
@@ -155,9 +156,9 @@ export function Layout() {
               <div className="text-xs text-muted">{user.role ? ROLE_LABELS[user.role] : ''}</div>
             </div>
             <ThemeButton />
-            <button className="btn-ghost w-10 px-0" onClick={logout} title="Chiqish" aria-label="Chiqish">
+            <Button variant="ghost" className="w-10 px-0" onClick={logout} title="Chiqish" aria-label="Chiqish">
               <LogOut size={18} />
-            </button>
+            </Button>
           </div>
         )}
       </aside>

@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext'
 import { startsWithin } from '../lib/format'
 import { MeetingDialog } from './MeetingDialog'
 import { ErrorBox } from './ui'
+import { Button } from '@/components/ui/button'
 
 /** Uchrashuv amallari: keldi / kelmadi (ofis menejeri, ROP), ko'chirish, bekor qilish. */
 export function MeetingActions({ meeting }: { meeting: Meeting }) {
@@ -16,17 +17,17 @@ export function MeetingActions({ meeting }: { meeting: Meeting }) {
     <div className="mt-2 flex flex-wrap gap-2">
       {hasRole('office_manager', 'rop') && started && (
         <>
-          <button className="btn-primary bg-success px-2 py-1 text-xs hover:bg-success" disabled={act.isPending} onClick={() => act.mutate({ id: meeting.id, action: 'arrived' })}>
+          <Button className="bg-success px-2 py-1 text-xs hover:bg-success" disabled={act.isPending} onClick={() => act.mutate({ id: meeting.id, action: 'arrived' })}>
             Keldi
-          </button>
-          <button className="btn-outline px-2 py-1 text-xs" disabled={act.isPending} onClick={() => act.mutate({ id: meeting.id, action: 'no-show' })}>
+          </Button>
+          <Button variant="outline" className="px-2 py-1 text-xs" disabled={act.isPending} onClick={() => act.mutate({ id: meeting.id, action: 'no-show' })}>
             Kelmadi
-          </button>
+          </Button>
         </>
       )}
-      <button className="btn-outline px-2 py-1 text-xs" onClick={() => setMove(true)}>Ko'chirish</button>
-      <button
-        className="btn-outline px-2 py-1 text-xs text-danger-text"
+      <Button variant="outline" className="px-2 py-1 text-xs" onClick={() => setMove(true)}>Ko'chirish</Button>
+      <Button
+ variant="outline" className="px-2 py-1 text-xs text-danger-text"
         disabled={act.isPending}
         onClick={() => {
           const reason = prompt('Bekor qilish sababi')
@@ -34,7 +35,7 @@ export function MeetingActions({ meeting }: { meeting: Meeting }) {
         }}
       >
         Bekor
-      </button>
+      </Button>
       {act.isError && <div className="w-full"><ErrorBox error={act.error} /></div>}
       {move && <MeetingDialog meeting={meeting} onClose={() => setMove(false)} />}
     </div>

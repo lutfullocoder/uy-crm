@@ -8,6 +8,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { ContractDetail, ContractStatusBadge, PaidBar } from '../../components/contracts/ContractDetail'
 import { ContractForm } from '../../components/contracts/ContractForm'
 import { dateOnly, moneyExact as money } from '../../lib/format'
+import { Button } from '@/components/ui/button'
 
 /** "Sotib oldi": lidning shartnomalari va shartnomasi yo'q faol sotuvlar. */
 export function PurchaseCard({ leadId, empty = false }: { leadId: number; empty?: boolean }) {
@@ -56,9 +57,9 @@ export function PurchaseCard({ leadId, empty = false }: { leadId: number; empty?
             <div className="font-medium">Sotuv · №{s.apartment.number} · {money(s.price, s.currency)}</div>
             <div className="text-xs text-muted">Shartnoma hali tuzilmagan</div>
             {seller && (
-              <button className="btn-primary mt-2 px-2 py-1 text-xs" onClick={() => setCreate(s)}>
+              <Button className="mt-2 px-2 py-1 text-xs" onClick={() => setCreate(s)}>
                 <FilePlus2 size={13} /> Shartnoma tuzish
-              </button>
+              </Button>
             )}
           </div>
         ))}

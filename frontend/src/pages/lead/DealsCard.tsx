@@ -6,6 +6,7 @@ import { DealActions } from '../../components/DealActions'
 import { DealDialog } from '../../components/DealDialog'
 import { dateTime, money } from '../../lib/format'
 import { DEAL_STATUS } from '../../lib/realty'
+import { Button } from '@/components/ui/button'
 
 /** Lid kartasidagi bron va sotuvlar. */
 export function DealsCard({ leadId }: { leadId: number }) {
@@ -22,12 +23,12 @@ export function DealsCard({ leadId }: { leadId: number }) {
         <h3 className="text-sm font-semibold">Bron va sotuv</h3>
         {canSell && (
           <div className="flex gap-1">
-            <button className="btn-outline px-2 py-1 text-xs" onClick={() => setDialog('bookings')}>
+            <Button variant="outline" className="px-2 py-1 text-xs" onClick={() => setDialog('bookings')}>
               <KeyRound size={13} /> Bron
-            </button>
-            <button className="btn-outline px-2 py-1 text-xs" onClick={() => setDialog('sales')}>
+            </Button>
+            <Button variant="outline" className="px-2 py-1 text-xs" onClick={() => setDialog('sales')}>
               <Home size={13} /> Sotuv
-            </button>
+            </Button>
           </div>
         )}
       </div>

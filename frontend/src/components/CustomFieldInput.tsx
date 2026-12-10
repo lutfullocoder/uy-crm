@@ -1,6 +1,7 @@
 import { useUsers } from '../api/queries'
 import type { CustomField } from '../api/types'
 import { fieldOptions, type FieldValue } from '../lib/customFields'
+import { Button } from '@/components/ui/button'
 
 function UserSelect({ value, onChange, aria, cls }: {
   value: FieldValue
@@ -77,15 +78,15 @@ export function CustomFieldInput({ field, value, onChange, id, invalid }: {
       return (
         <div {...aria} role="group" className="flex gap-2">
           {([[true, 'Ha'], [false, "Yo'q"]] as const).map(([v, l]) => (
-            <button
+            <Button
               key={l}
               type="button"
               aria-pressed={value === v}
               onClick={() => onChange(value === v ? null : v)}
-              className={value === v ? 'btn-primary flex-1' : 'btn-outline flex-1'}
+              variant={value === v ? 'default' : 'outline'} className="flex-1"
             >
               {l}
-            </button>
+            </Button>
           ))}
         </div>
       )

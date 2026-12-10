@@ -5,6 +5,7 @@ import type { DuePreset } from '../../api/types'
 import { DUE_PRESETS } from '../../lib/stageRules'
 import { ErrorBox } from '../../components/ui'
 import { useVoiceRecorder } from '../../lib/useVoiceRecorder'
+import { Button } from '@/components/ui/button'
 
 const MAX_MB = 20
 
@@ -61,12 +62,12 @@ export function Composer({ leadId, initialTab = 'note' }: { leadId: number; init
   return (
     <form onSubmit={submit} className="card p-4">
       <div className="mb-2 flex gap-1">
-        <button type="button" onClick={() => setTab('note')} className={`btn px-2 py-2 ${tab === 'note' ? 'bg-primary/10 text-primary-text' : 'text-muted'}`}>
+        <Button type="button" onClick={() => setTab('note')} variant={tab === 'note' ? 'secondary' : 'ghost'} className="px-2 py-2">
           <MessageSquare size={15} /> Izoh
-        </button>
-        <button type="button" onClick={() => setTab('task')} className={`btn px-2 py-2 ${tab === 'task' ? 'bg-primary/10 text-primary-text' : 'text-muted'}`}>
+        </Button>
+        <Button type="button" onClick={() => setTab('task')} variant={tab === 'task' ? 'secondary' : 'ghost'} className="px-2 py-2">
           <CheckSquare size={15} /> Vazifa
-        </button>
+        </Button>
       </div>
       <textarea
         onPaste={(e) => {
@@ -121,26 +122,26 @@ export function Composer({ leadId, initialTab = 'note' }: { leadId: number; init
       {tab === 'note' && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <input ref={fileRef} type="file" className="hidden" onChange={(e) => pick(e.target.files?.[0])} aria-label="Fayl tanlash" />
-          <button type="button" className="btn-ghost h-10 px-2 text-xs" onClick={() => fileRef.current?.click()} disabled={voice.recording}>
+          <Button type="button" variant="ghost" className="h-10 px-2 text-xs" onClick={() => fileRef.current?.click()} disabled={voice.recording}>
             <Paperclip size={15} /> Fayl yoki rasm
-          </button>
+          </Button>
           {voice.supported &&
             (voice.recording ? (
-              <button type="button" className="btn-outline h-10 border-danger px-2 text-xs text-danger-text" onClick={voice.stop}>
+              <Button type="button" variant="outline" className="h-10 border-danger px-2 text-xs text-danger-text" onClick={voice.stop}>
                 <Square size={13} className="fill-current" /> To'xtatish · {Math.floor(voice.seconds / 60)}:{String(voice.seconds % 60).padStart(2, '0')}
-              </button>
+              </Button>
             ) : (
-              <button type="button" className="btn-ghost h-10 px-2 text-xs" onClick={voice.start}>
+              <Button type="button" variant="ghost" className="h-10 px-2 text-xs" onClick={voice.start}>
                 <Mic size={15} /> Ovozli xabar
-              </button>
+              </Button>
             ))}
           {file && (
             <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-panel-2 py-1 pl-4 pr-1 text-xs">
               <span className="truncate">{file.name}</span>
               <span className="text-muted">· {Math.max(1, Math.round(file.size / 1024))} KB</span>
-              <button type="button" className="btn-ghost h-8 w-8 p-0" onClick={() => { setFile(null); if (fileRef.current) fileRef.current.value = '' }} aria-label="Faylni olib tashlash">
+              <Button type="button" variant="ghost" className="h-8 w-8 p-0" onClick={() => { setFile(null); if (fileRef.current) fileRef.current.value = '' }} aria-label="Faylni olib tashlash">
                 <X size={14} />
-              </button>
+              </Button>
             </span>
           )}
           {(fileError || voice.error) && <span className="text-xs text-danger-text">{fileError || voice.error}</span>}
@@ -156,9 +157,9 @@ export function Composer({ leadId, initialTab = 'note' }: { leadId: number; init
         ) : (
           <span />
         )}
-        <button className="btn-primary" disabled={pending || voice.recording}>
+        <Button  disabled={pending || voice.recording}>
           {pending ? 'Saqlanmoqda…' : tab === 'note' ? 'Yozish' : "Vazifa qo'yish"}
-        </button>
+        </Button>
       </div>
     </form>
   )

@@ -138,22 +138,7 @@ html, body, #root { height: 100%; }
   }
 }
 
-/* Eski klass nomlari shadcn/ui Button, Input, Card, Label ko'rinishiga keltirilgan. */
-@utility btn {
-  @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0;
-}
-@utility btn-primary {
-  @apply btn bg-primary text-white shadow-xs hover:bg-primary-hover;
-}
-@utility btn-ghost {
-  @apply btn text-muted hover:bg-panel-2 hover:text-text;
-}
-@utility btn-outline {
-  @apply btn border border-line bg-bg text-text shadow-xs focus-visible:border-ring hover:bg-panel-2 dark:bg-line/30 dark:hover:bg-line/50;
-}
-@utility btn-danger {
-  @apply btn bg-danger-solid text-white shadow-xs hover:bg-danger-hover;
-}
+/* Tugmalar — faqat shadcn `Button` / `buttonVariants` (@/components/ui/button). Qolgan klass nomlari shadcn Input, Card, Label ko'rinishida. */
 @utility input {
   @apply h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-sm text-text shadow-xs transition-[color,box-shadow] outline-none placeholder:text-faint focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger aria-invalid:ring-danger/20 dark:bg-line/30;
 }
@@ -174,10 +159,10 @@ textarea.input { height: auto; padding-top: 8px; padding-bottom: 8px; }
 @media (max-width: 767px) {
   .input { font-size: 16px; }
   /* Telefonda teginish maydoni ≥44px (DESIGN.md §8) */
-  .btn, .btn-primary, .btn-ghost, .btn-outline, .btn-danger { min-height: 44px; min-width: 44px; }
-  /* chip, segment, tab va boshqa .btn bo'lmagan tugmalar ham */
+  [data-slot="button"] { min-height: 44px; min-width: 44px; }
+  /* chip, tab va boshqa Button bo'lmagan tugmalar ham */
   button, [role="tab"], select, input[type="date"] { min-height: 44px; }
-  button:not(.btn, .btn-primary, .btn-ghost, .btn-outline, .btn-danger) { min-width: 44px; }
+  button:not([data-slot="button"]) { min-width: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

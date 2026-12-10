@@ -12,6 +12,7 @@ import { LeadImportDialog } from './leads/LeadImportDialog'
 import { LeadList } from './leads/LeadList'
 import { NewLeadDialog } from './leads/NewLeadDialog'
 import { useLeadFilters } from './leads/useLeadFilters'
+import { Button } from '@/components/ui/button'
 
 export function LeadsPage() {
   const { filters, view, page, update, activeCount } = useLeadFilters()
@@ -72,8 +73,8 @@ export function LeadsPage() {
           <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
           <input className="input pl-10" placeholder="Ism yoki telefon" aria-label="Lid qidirish" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-        <button
-          className={`${showFilters ? 'btn-primary' : 'btn-outline'}`}
+        <Button
+          variant={showFilters ? 'default' : 'outline'}
           onClick={() => setShowFilters((v) => !v)}
           aria-expanded={showFilters}
           aria-label={activeCount ? `Filtr, ${activeCount} ta faol` : 'Filtr'}
@@ -81,18 +82,18 @@ export function LeadsPage() {
           <SlidersHorizontal size={16} />
           <span className="hidden sm:inline">Filtr</span>
           {activeCount > 0 && <span className="rounded-full bg-danger-solid px-2 text-xs font-semibold text-white">{activeCount}</span>}
-        </button>
+        </Button>
         <span className="ml-auto text-sm text-muted tabular-nums" aria-live="polite">
           {total} ta lid · {amountText}
         </span>
         {hasRole('rop') && (
-          <button className="btn-outline" onClick={() => setImporting(true)} aria-label="Excel'dan import" title="Eski lidlar bazasini Excel'dan yuklash">
+          <Button variant="outline" onClick={() => setImporting(true)} aria-label="Excel'dan import" title="Eski lidlar bazasini Excel'dan yuklash">
             <Upload size={16} /> <span className="hidden lg:inline">Import</span>
-          </button>
+          </Button>
         )}
-        <button className="btn-primary" onClick={() => setCreating(true)} aria-label="Yangi lid qo'shish">
+        <Button  onClick={() => setCreating(true)} aria-label="Yangi lid qo'shish">
           <Plus size={16} /> <span className="hidden sm:inline">Qo'shish</span>
-        </button>
+        </Button>
       </div>
       {showFilters && (
         <div className="px-4 md:px-6">

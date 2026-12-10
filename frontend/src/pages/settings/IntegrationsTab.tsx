@@ -9,6 +9,7 @@ import type { LeadForm, MetaLead, MetaPage, Paginated } from '../../api/types'
 import { Empty, ErrorBox, Modal } from '../../components/ui'
 import { dateTime } from '../../lib/format'
 import { useConfirm } from '../../components/confirmContext'
+import { Button } from '@/components/ui/button'
 
 function SourceSelect({ value, onChange }: { value: number | null | undefined; onChange: (v: number | null) => void }) {
   const sources = useSources()
@@ -48,7 +49,7 @@ function Forms() {
           <h3 className="text-sm font-semibold">Sayt formalari</h3>
           <p className="text-xs text-muted">Saytdagi forma shu manzilga POST yuboradi — lid avtomatik yaratiladi.</p>
         </div>
-        <button className="btn-primary" onClick={() => setEdit({ is_active: true })}><Plus size={16} /> Forma</button>
+        <Button  onClick={() => setEdit({ is_active: true })}><Plus size={16} /> Forma</Button>
       </div>
       <div className="card divide-y divide-line">
         {list.data?.map((f) => (
@@ -60,9 +61,9 @@ function Forms() {
                   {f.submissions} ta yuborilgan · oxirgisi {dateTime(f.last_submission_at)}
                 </div>
               </div>
-              <button className="btn-ghost p-2" onClick={() => setEdit(f)} aria-label="Tahrirlash"><Pencil size={14} /></button>
-              <button className="btn-ghost p-2" title="Tokenni yangilash (eski manzil ishlamay qoladi)" aria-label="Tokenni yangilash" onClick={async () => (await confirm({ title: 'Token yangilansinmi?', message: "Eski manzil darhol ishlamay qoladi — saytdagi formani yangi manzilga ulash kerak.", confirmLabel: 'Yangilash', danger: true })) && m.action.mutate({ id: f.id, action: 'regenerate-token' })}><RefreshCw size={14} /></button>
-              <button className="btn-ghost p-2 text-danger-text" onClick={async () => (await confirm({ title: "Forma o'chirilsinmi?", message: "Shu formadan lidlar kelmay qoladi.", confirmLabel: "O'chirish", danger: true })) && m.remove.mutate(f.id)} aria-label="O'chirish"><Trash2 size={14} /></button>
+              <Button variant="ghost" className="p-2" onClick={() => setEdit(f)} aria-label="Tahrirlash"><Pencil size={14} /></Button>
+              <Button variant="ghost" className="p-2" title="Tokenni yangilash (eski manzil ishlamay qoladi)" aria-label="Tokenni yangilash" onClick={async () => (await confirm({ title: 'Token yangilansinmi?', message: "Eski manzil darhol ishlamay qoladi — saytdagi formani yangi manzilga ulash kerak.", confirmLabel: 'Yangilash', danger: true })) && m.action.mutate({ id: f.id, action: 'regenerate-token' })}><RefreshCw size={14} /></Button>
+              <Button variant="ghost" className="p-2 text-danger-text" onClick={async () => (await confirm({ title: "Forma o'chirilsinmi?", message: "Shu formadan lidlar kelmay qoladi.", confirmLabel: "O'chirish", danger: true })) && m.remove.mutate(f.id)} aria-label="O'chirish"><Trash2 size={14} /></Button>
             </div>
             <button
               className="mt-1 flex w-full items-center gap-2 truncate rounded bg-panel-2 px-2 py-1 text-left font-mono text-xs text-muted hover:bg-panel-2"
@@ -87,8 +88,8 @@ function Forms() {
             </label>
             {(m.create.error ?? m.update.error) && <ErrorBox error={m.create.error ?? m.update.error} />}
             <div className="flex justify-end gap-2">
-              <button type="button" className="btn-ghost" onClick={() => setEdit(null)}>Bekor</button>
-              <button className="btn-primary">Saqlash</button>
+              <Button type="button" variant="ghost" onClick={() => setEdit(null)}>Bekor</Button>
+              <Button >Saqlash</Button>
             </div>
           </form>
         </Modal>
@@ -119,7 +120,7 @@ function MetaPages() {
           <h3 className="text-sm font-semibold">Meta (Facebook / Instagram) sahifalari</h3>
           <p className="text-xs text-muted">Lead Ads formalaridan lidlar webhook orqali keladi.</p>
         </div>
-        <button className="btn-primary" onClick={() => setEdit({ is_active: true })}><Plus size={16} /> Sahifa</button>
+        <Button  onClick={() => setEdit({ is_active: true })}><Plus size={16} /> Sahifa</Button>
       </div>
       <div className="card divide-y divide-line">
         {list.data?.map((p) => (
@@ -128,8 +129,8 @@ function MetaPages() {
               <div className="font-medium">{p.name}</div>
               <div className="text-xs text-muted">ID {p.page_id} · token {p.has_token ? 'bor' : <span className="text-danger-text">yo'q</span>}</div>
             </div>
-            <button className="btn-ghost p-2" onClick={() => setEdit(p)} aria-label="Tahrirlash"><Pencil size={14} /></button>
-            <button className="btn-ghost p-2 text-danger-text" onClick={async () => (await confirm({ title: "Sahifa o'chirilsinmi?", message: "Shu Facebook sahifasidan lidlar kelmay qoladi.", confirmLabel: "O'chirish", danger: true })) && m.remove.mutate(p.id)} aria-label="O'chirish"><Trash2 size={14} /></button>
+            <Button variant="ghost" className="p-2" onClick={() => setEdit(p)} aria-label="Tahrirlash"><Pencil size={14} /></Button>
+            <Button variant="ghost" className="p-2 text-danger-text" onClick={async () => (await confirm({ title: "Sahifa o'chirilsinmi?", message: "Shu Facebook sahifasidan lidlar kelmay qoladi.", confirmLabel: "O'chirish", danger: true })) && m.remove.mutate(p.id)} aria-label="O'chirish"><Trash2 size={14} /></Button>
           </div>
         ))}
         {list.data && !list.data.length && <Empty>Ulangan sahifa yo'q</Empty>}
@@ -154,8 +155,8 @@ function MetaPages() {
             </label>
             {(m.create.error ?? m.update.error) && <ErrorBox error={m.create.error ?? m.update.error} />}
             <div className="flex justify-end gap-2">
-              <button type="button" className="btn-ghost" onClick={() => setEdit(null)}>Bekor</button>
-              <button className="btn-primary">Saqlash</button>
+              <Button type="button" variant="ghost" onClick={() => setEdit(null)}>Bekor</Button>
+              <Button >Saqlash</Button>
             </div>
           </form>
         </Modal>
@@ -200,7 +201,7 @@ function MetaLeads() {
             </div>
             {l.lead && <Link to={`/leads/${l.lead}`} className="text-xs text-primary-text hover:underline">Lid #{l.lead}</Link>}
             {l.status === 'failed' && (
-              <button className="btn-outline px-2 py-1 text-xs" disabled={retry.isPending} onClick={() => retry.mutate(l.id)}>Qayta urinish</button>
+              <Button variant="outline" className="px-2 py-1 text-xs" disabled={retry.isPending} onClick={() => retry.mutate(l.id)}>Qayta urinish</Button>
             )}
           </div>
         ))}

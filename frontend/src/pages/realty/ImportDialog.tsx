@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { api, ApiError, downloadFile } from '../../api/client'
 import type { ImportResult } from '../../api/types'
 import { ErrorBox, Modal } from '../../components/ui'
+import { Button } from '@/components/ui/button'
 
 /** Excel import: avval tekshirish (dry_run), keyin yuklash. */
 export function ImportDialog({ onClose }: { onClose: () => void }) {
@@ -32,9 +33,9 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="Excel'dan yuklash" onClose={onClose}>
       <div className="space-y-4 text-sm">
-        <button className="btn-outline" onClick={() => downloadFile('/realty/import-template/')}>
+        <Button variant="outline" onClick={() => downloadFile('/realty/import-template/')}>
           <Download size={16} /> Namuna faylni yuklab olish
-        </button>
+        </Button>
         <input type="file" accept=".xlsx" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setResult(null) }} className="block w-full text-sm" />
         {result && (
           <div className={`rounded-lg p-4 ${result.errors.length ? 'bg-danger/15' : 'bg-success/15'}`}>
@@ -52,15 +53,15 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         )}
         {run.isError && <ErrorBox error={run.error} />}
         <div className="flex justify-end gap-2">
-          <button className="btn-outline" disabled={!file || run.isPending} onClick={() => run.mutate(true)}>Tekshirish</button>
-          <button
-            className="btn-primary"
+          <Button variant="outline" disabled={!file || run.isPending} onClick={() => run.mutate(true)}>Tekshirish</Button>
+          <Button
+ 
             disabled={!file || run.isPending || !result?.dry_run || result.errors.length > 0}
             onClick={() => run.mutate(false)}
             title="Avval tekshiring"
           >
             Yuklash
-          </button>
+          </Button>
         </div>
       </div>
     </Modal>

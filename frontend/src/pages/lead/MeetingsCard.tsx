@@ -5,6 +5,7 @@ import { MeetingDialog } from '../../components/MeetingDialog'
 import { MeetingActions } from '../../components/MeetingActions'
 import { dateTime } from '../../lib/format'
 import { MEETING_STATUS } from '../../lib/meetings'
+import { Button } from '@/components/ui/button'
 
 export function MeetingsCard({ leadId }: { leadId: number }) {
   const q = useMeetings({ lead: leadId })
@@ -13,9 +14,9 @@ export function MeetingsCard({ leadId }: { leadId: number }) {
     <div className="card p-4">
       <div className="mb-2 flex items-center justify-between">
         <h3 className="text-sm font-semibold">Uchrashuvlar</h3>
-        <button className="btn-outline px-2 py-1 text-xs" onClick={() => setOpen(true)}>
+        <Button variant="outline" className="px-2 py-1 text-xs" onClick={() => setOpen(true)}>
           <CalendarPlus size={13} /> Belgilash
-        </button>
+        </Button>
       </div>
       <div className="space-y-2">
         {q.data?.map((m) => (

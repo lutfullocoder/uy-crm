@@ -6,6 +6,7 @@ import type { AdSpend } from '../../api/types'
 import { useConfirm } from '../../components/confirmContext'
 import { Empty, ErrorBox, Modal, Skeleton } from '../../components/ui'
 import { money } from '../../lib/format'
+import { Button } from '@/components/ui/button'
 
 function thisMonth() {
   const d = new Date()
@@ -47,9 +48,9 @@ export function AdSpendDialog({ onClose }: { onClose: () => void }) {
     <Modal title="Reklama xarajati" onClose={onClose}>
       <div className="mb-4 flex items-center gap-2">
         <input type="month" className="input w-auto" value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Oy" />
-        <button className="btn-primary ml-auto" onClick={() => setEditing({ currency: 'UZS', source: activeSources[0]?.id })}>
+        <Button className="ml-auto" onClick={() => setEditing({ currency: 'UZS', source: activeSources[0]?.id })}>
           <Plus size={16} /> Xarajat
-        </button>
+        </Button>
       </div>
 
       {editing && (
@@ -86,8 +87,8 @@ export function AdSpendDialog({ onClose }: { onClose: () => void }) {
           </label>
           {save.isError && <ErrorBox error={save.error} />}
           <div className="flex justify-end gap-2">
-            <button type="button" className="btn-ghost" onClick={() => setEditing(null)}>Bekor</button>
-            <button className="btn-primary" disabled={save.isPending}>Saqlash</button>
+            <Button type="button" variant="ghost" onClick={() => setEditing(null)}>Bekor</Button>
+            <Button  disabled={save.isPending}>Saqlash</Button>
           </div>
         </form>
       )}
@@ -107,14 +108,14 @@ export function AdSpendDialog({ onClose }: { onClose: () => void }) {
                 </div>
                 <div className="truncate text-xs text-muted">{money(s.amount, s.currency)}{s.note && ` · ${s.note}`}</div>
               </div>
-              <button className="btn-ghost size-10 shrink-0 p-0" onClick={() => setEditing(s)} aria-label={`Tahrirlash: ${s.source_name}${s.campaign ? `, ${s.campaign}` : ''}`}><Pencil size={16} /></button>
-              <button
-                className="btn-ghost size-10 shrink-0 p-0 text-danger-text"
+              <Button variant="ghost" className="size-10 shrink-0 p-0" onClick={() => setEditing(s)} aria-label={`Tahrirlash: ${s.source_name}${s.campaign ? `, ${s.campaign}` : ''}`}><Pencil size={16} /></Button>
+              <Button
+ variant="ghost" className="size-10 shrink-0 p-0 text-danger-text"
                 onClick={async () => (await confirm({ title: "Xarajat o'chirilsinmi?", message: 'Lid narxi shu xarajatsiz qayta hisoblanadi.', confirmLabel: "O'chirish", danger: true })) && del.mutate(s.id)}
                 aria-label={`O'chirish: ${s.source_name}${s.campaign ? `, ${s.campaign}` : ''}`}
               >
                 <Trash2 size={16} />
-              </button>
+              </Button>
             </div>
           ))}
           {list.data && !list.data.length && <Empty hint="Manba bo'yicha oylik summani kiriting — lid narxi shundan hisoblanadi.">Bu oy uchun xarajat yo'q</Empty>}
