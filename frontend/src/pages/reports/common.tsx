@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { Empty } from '../../components/ui'
 import { money } from '../../lib/format'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 
 /** {valyuta: summa} — har valyuta alohida qatorda (so'm va dollar qo'shilmaydi). Bo'sh bo'lsa "—". */
 export function Money({ value }: { value: Record<string, string> | null | undefined }) {
@@ -29,13 +30,13 @@ export function LeadsLink({ to, children, label }: { to?: string; children: Reac
 
 export function Section({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
   return (
-    <section className="card overflow-hidden">
+    <Card asChild><section className="overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4">
         <h2 className="text-sm font-semibold">{title}</h2>
         {aside}
       </div>
       <div className="p-4 pt-2">{children}</div>
-    </section>
+    </section></Card>
   )
 }
 
@@ -50,9 +51,9 @@ export function Stat({ label, value, hint, tone, to }: { label: string; value: R
     </>
   )
   return to ? (
-    <Link to={to} className="card p-4 transition hover:border-primary/40 hover:shadow-sm">{body}</Link>
+    <Card asChild><Link to={to} className="p-4 transition hover:border-primary/40 hover:shadow-sm">{body}</Link></Card>
   ) : (
-    <div className="card p-4">{body}</div>
+    <Card className="p-4">{body}</Card>
   )
 }
 

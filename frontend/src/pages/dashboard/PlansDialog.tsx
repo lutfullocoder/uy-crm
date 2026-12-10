@@ -6,6 +6,8 @@ import { Empty, ErrorBox, Modal } from '../../components/ui'
 import { money } from '../../lib/format'
 import { useConfirm } from '../../components/confirmContext'
 import { Button } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Input } from '@/components/ui/input'
 
 function thisMonth() {
   const d = new Date()
@@ -45,7 +47,7 @@ export function PlansDialog({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="Oylik reja" onClose={onClose}>
       <div className="mb-4 flex items-center gap-2">
-        <input type="month" className="input w-auto" value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Oy" />
+        <Input type="month" className="w-auto" value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Oy" />
         <Button className="ml-auto" onClick={() => setEditing({ currency: 'USD' })}>
           <Plus size={16} /> Reja
         </Button>
@@ -53,8 +55,8 @@ export function PlansDialog({ onClose }: { onClose: () => void }) {
 
       {editing && (
         <form onSubmit={submit} className="mb-4 space-y-2 rounded-lg bg-panel-2 p-4">
-          <select
-            className="input"
+          <NativeSelect
+            
             value={editing.user ?? ''}
             onChange={(e) => setEditing({ ...editing, user: e.target.value ? Number(e.target.value) : null })}
             aria-label="Xodim"
@@ -63,26 +65,26 @@ export function PlansDialog({ onClose }: { onClose: () => void }) {
             {users.data?.results.filter((u) => u.role !== 'rop').map((u) => (
               <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
             ))}
-          </select>
+          </NativeSelect>
           <div className="grid grid-cols-2 gap-2">
             <label className="text-xs text-muted">
               Uchrashuvlar
-              <input className="input mt-1" type="number" min={0} value={editing.meetings ?? ''} onChange={(e) => setEditing({ ...editing, meetings: Number(e.target.value) })} />
+              <Input className="mt-1" type="number" min={0} value={editing.meetings ?? ''} onChange={(e) => setEditing({ ...editing, meetings: Number(e.target.value) })} />
             </label>
             <label className="text-xs text-muted">
               Sotuvlar
-              <input className="input mt-1" type="number" min={0} value={editing.sales ?? ''} onChange={(e) => setEditing({ ...editing, sales: Number(e.target.value) })} />
+              <Input className="mt-1" type="number" min={0} value={editing.sales ?? ''} onChange={(e) => setEditing({ ...editing, sales: Number(e.target.value) })} />
             </label>
             <label className="text-xs text-muted">
               Tushum
-              <input className="input mt-1" inputMode="decimal" value={editing.revenue ?? ''} onChange={(e) => setEditing({ ...editing, revenue: e.target.value })} />
+              <Input className="mt-1" inputMode="decimal" value={editing.revenue ?? ''} onChange={(e) => setEditing({ ...editing, revenue: e.target.value })} />
             </label>
             <label className="text-xs text-muted">
               Valyuta
-              <select className="input mt-1" value={editing.currency ?? 'USD'} onChange={(e) => setEditing({ ...editing, currency: e.target.value as 'USD' | 'UZS' })}>
+              <NativeSelect className="mt-1" value={editing.currency ?? 'USD'} onChange={(e) => setEditing({ ...editing, currency: e.target.value as 'USD' | 'UZS' })}>
                 <option value="USD">USD</option>
                 <option value="UZS">UZS</option>
-              </select>
+              </NativeSelect>
             </label>
           </div>
           {save.isError && <ErrorBox error={save.error} />}

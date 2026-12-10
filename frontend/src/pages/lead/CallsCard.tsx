@@ -5,6 +5,7 @@ import { CallRecording } from '../../components/CallRecording'
 import { Empty } from '../../components/ui'
 import { callLabel, duration } from '../../lib/calls'
 import { dateTime } from '../../lib/format'
+import { Card } from '@/components/ui/card'
 
 function CallRow({ c }: { c: Call }) {
   const missed = c.status === 'missed'
@@ -32,7 +33,7 @@ export function CallsCard({ leadId }: { leadId: number }) {
   const q = useCalls(leadId)
   const calls = q.data?.results ?? []
   return (
-    <div className="card p-4">
+    <Card className="p-4">
       <h3 className="mb-1 text-sm font-semibold">
         Qo'ng'iroqlar {q.data && <span className="font-normal text-muted">({q.data.count})</span>}
       </h3>
@@ -42,6 +43,6 @@ export function CallsCard({ leadId }: { leadId: number }) {
         ))}
       </div>
       {q.data && !calls.length && <Empty hint="Sarlavhadagi «Qo'ng'iroq» tugmasi bilan qo'ng'iroq qiling.">Qo'ng'iroq yo'q</Empty>}
-    </div>
+    </Card>
   )
 }

@@ -6,6 +6,8 @@ import { ApartmentPicker } from './ApartmentPicker'
 import { InstallmentTable } from './InstallmentTable'
 import { ErrorBox, Modal } from './ui'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
 
 /** Lid uchun bron yoki sotuv: kvartira shaxmatkadan tanlanadi. */
 export function DealDialog({
@@ -56,19 +58,19 @@ export function DealDialog({
         )}
         {isSale ? (
           <div>
-            <label className="label" htmlFor="deal-price">Sotuv narxi *</label>
-            <input id="deal-price" className="input" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} required />
+            <Label className="mb-1.5" htmlFor="deal-price">Sotuv narxi *</Label>
+            <Input id="deal-price"  inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} required />
             <p className="mt-1 text-xs text-muted">Chegirma sozlamalardagi maksimal foizdan oshmasligi kerak.</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="label" htmlFor="deal-amount">Bron summasi *</label>
-              <input id="deal-amount" className="input" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+              <Label className="mb-1.5" htmlFor="deal-amount">Bron summasi *</Label>
+              <Input id="deal-amount"  inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required />
             </div>
             <div>
-              <label className="label" htmlFor="deal-days">Muddat (kun)</label>
-              <input id="deal-days" className="input" type="number" min={1} max={90} placeholder="standart" value={days} onChange={(e) => setDays(e.target.value)} />
+              <Label className="mb-1.5" htmlFor="deal-days">Muddat (kun)</Label>
+              <Input id="deal-days"  type="number" min={1} max={90} placeholder="standart" value={days} onChange={(e) => setDays(e.target.value)} />
             </div>
           </div>
         )}

@@ -11,6 +11,9 @@ import { pct, revenueText } from './dashboard/format'
 import { StaffTable } from './dashboard/StaffTable'
 import { PlansDialog } from './dashboard/PlansDialog'
 import { Button } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Input } from '@/components/ui/input'
+import { Card } from '@/components/ui/card'
 
 const PERIODS: { key: DashboardPeriod; label: string }[] = [
   { key: 'today', label: 'Bugun' },
@@ -30,16 +33,16 @@ function Tile({ label, value, hint, to, tone }: { label: string; value: ReactNod
     </>
   )
   return to ? (
-    <Link to={to} className="card p-4 transition hover:border-primary/40 hover:shadow-sm">{body}</Link>
+    <Card asChild><Link to={to} className="p-4 transition hover:border-primary/40 hover:shadow-sm">{body}</Link></Card>
   ) : (
-    <div className="card p-4">{body}</div>
+    <Card className="p-4">{body}</Card>
   )
 }
 
 function Bars({ title, rows }: { title: string; rows: { label: string; count: number; to?: string }[] }) {
   const max = Math.max(1, ...rows.map((r) => r.count))
   return (
-    <div className="card p-4">
+    <Card className="p-4">
       <h3 className="mb-4 text-sm font-semibold">{title}</h3>
       {rows.length ? (
         <div className="space-y-2">
@@ -65,7 +68,7 @@ function Bars({ title, rows }: { title: string; rows: { label: string; count: nu
       ) : (
         <Empty>Ma'lumot yo'q</Empty>
       )}
-    </div>
+    </Card>
   )
 }
 
@@ -152,25 +155,25 @@ export function DashboardPage() {
         </div>
         {params.period === 'custom' && (
           <>
-            <input type="date" className="input w-auto" value={params.date_from ?? ''} onChange={(e) => set({ date_from: e.target.value })} aria-label="Boshlanish" />
-            <input type="date" className="input w-auto" value={params.date_to ?? ''} onChange={(e) => set({ date_to: e.target.value })} aria-label="Tugash" />
+            <Input type="date" className="w-auto" value={params.date_from ?? ''} onChange={(e) => set({ date_from: e.target.value })} aria-label="Boshlanish" />
+            <Input type="date" className="w-auto" value={params.date_to ?? ''} onChange={(e) => set({ date_to: e.target.value })} aria-label="Tugash" />
           </>
         )}
         {isRop && (
-          <select className="input w-auto" value={params.user ?? ''} onChange={(e) => set({ user: e.target.value })} aria-label="Xodim">
+          <NativeSelect className="w-auto" value={params.user ?? ''} onChange={(e) => set({ user: e.target.value })} aria-label="Xodim">
             <option value="">Barcha xodimlar</option>
             {users.data?.results.filter((u) => u.role !== 'rop').map((u) => (
               <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
             ))}
-          </select>
+          </NativeSelect>
         )}
         {(projects.data?.length ?? 0) > 1 && (
-          <select className="input w-auto" value={params.project ?? ''} onChange={(e) => set({ project: e.target.value })} aria-label="Loyiha">
+          <NativeSelect className="w-auto" value={params.project ?? ''} onChange={(e) => set({ project: e.target.value })} aria-label="Loyiha">
             <option value="">Barcha loyihalar</option>
             {projects.data?.map((p) => (
               <option key={p.id} value={p.id}>{p.name}</option>
             ))}
-          </select>
+          </NativeSelect>
         )}
         {data && <span className="text-xs text-muted">{data.period.from === data.period.to ? data.period.from : `${data.period.from} — ${data.period.to}`}</span>}
       </div>
@@ -213,7 +216,7 @@ export function DashboardPage() {
           </section>
 
           <div className="grid gap-4 lg:grid-cols-3">
-            <div className="card p-4 lg:col-span-2">
+            <Card className="p-4 lg:col-span-2">
               <div className="mb-4 flex items-baseline justify-between">
                 <h3 className="text-sm font-semibold">Voronka</h3>
                 <span className="text-xs text-muted">Kogorta: {data.funnel.cohort} lid</span>
@@ -244,9 +247,9 @@ export function DashboardPage() {
                   )
                 })}
               </div>
-            </div>
+            </Card>
             <div className="space-y-4">
-              <div className="card space-y-4 p-4">
+              <Card className="space-y-4 p-4">
                 <h3 className="text-sm font-semibold">Reja / fakt</h3>
                 {plan ? (
                   <>
@@ -267,7 +270,7 @@ export function DashboardPage() {
                     )}
                   </div>
                 )}
-              </div>
+              </Card>
               <Bars
                 title="Manbalar"
                 rows={data.leads.by_source.map((r) => ({

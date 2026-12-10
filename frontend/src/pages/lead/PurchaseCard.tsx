@@ -9,6 +9,7 @@ import { ContractDetail, ContractStatusBadge, PaidBar } from '../../components/c
 import { ContractForm } from '../../components/contracts/ContractForm'
 import { dateOnly, moneyExact as money } from '../../lib/format'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 
 /** "Sotib oldi": lidning shartnomalari va shartnomasi yo'q faol sotuvlar. */
 export function PurchaseCard({ leadId, empty = false }: { leadId: number; empty?: boolean }) {
@@ -26,7 +27,7 @@ export function PurchaseCard({ leadId, empty = false }: { leadId: number; empty?
     return empty && contracts.data && sales.data ? <div className="text-sm text-muted">Shartnoma yo'q. Avval kvartira sotuvini rasmiylashtiring (Kvartira bo'limi).</div> : null
 
   return (
-    <div className="card border-success/40 p-4">
+    <Card className="border-success/40 p-4">
       <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-success-text">
         <ShoppingBag size={15} /> Sotib oldi
       </h3>
@@ -66,6 +67,6 @@ export function PurchaseCard({ leadId, empty = false }: { leadId: number; empty?
       </div>
       {open && <ContractDetail id={open} onClose={() => setOpen(null)} />}
       {create && <ContractForm sale={create} onClose={() => setCreate(null)} onSaved={(c) => setOpen(c.id)} />}
-    </div>
+    </Card>
   )
 }

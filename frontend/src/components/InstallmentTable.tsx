@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useInstallment } from '../api/deals'
 import { money } from '../lib/format'
+import { Input } from '@/components/ui/input'
 
 /** Bo'lib to'lash kalkulyatori: boshlang'ich to'lov va 12/24/36 oy. */
 export function InstallmentTable({ apartmentId, currency }: { apartmentId: number; currency: string }) {
@@ -12,9 +13,9 @@ export function InstallmentTable({ apartmentId, currency }: { apartmentId: numbe
     <div className="space-y-2">
       <div className="flex items-center gap-2">
         <label className="text-xs text-muted" htmlFor={`down-${apartmentId}`}>Boshlang'ich to'lov</label>
-        <input
+        <Input
           id={`down-${apartmentId}`}
-          className="input w-36 py-1"
+          className="w-36 py-1"
           inputMode="decimal"
           placeholder="standart"
           value={down}

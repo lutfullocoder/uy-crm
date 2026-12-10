@@ -21,6 +21,9 @@ import { ContractForm } from './ContractForm'
 import { PaymentDialog, PaymentRow } from './Payments'
 import { useConfirm } from '../confirmContext'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
 
 export function ContractStatusBadge({ status }: { status: string }) {
   const s = CONTRACT_STATUS[status] ?? { label: status, cls: 'bg-panel-2' }
@@ -255,8 +258,8 @@ function ScheduleEditor({ c, onClose }: { c: Contract; onClose: () => void }) {
           {rows.map((r, i) => (
             <div key={i} className="flex items-center gap-2">
               <span className="w-8 text-xs text-muted">{i === 0 ? 'Bsh' : i}</span>
-              <input type="date" required className="input py-1" value={r.due_date} onChange={(e) => upd(i, 'due_date', e.target.value)} />
-              <input type="number" min={0} step="any" required className="input py-1" value={r.amount} onChange={(e) => upd(i, 'amount', e.target.value)} />
+              <Input type="date" required className="py-1" value={r.due_date} onChange={(e) => upd(i, 'due_date', e.target.value)} />
+              <Input type="number" min={0} step="any" required className="py-1" value={r.amount} onChange={(e) => upd(i, 'amount', e.target.value)} />
               <Button type="button" variant="ghost" className="p-1" aria-label="O'chirish" onClick={() => setRows((p) => p.filter((_, j) => j !== i))}>
                 <Trash2 size={14} />
               </Button>
@@ -302,12 +305,12 @@ function CancelDialog({ c, rop, onClose }: { c: Contract; rop: boolean; onClose:
             : "So'rov ROP'ga yuboriladi. U tasdiqlagach sotuv va shartnoma bekor bo'ladi."}
         </p>
         <div>
-          <label className="label" htmlFor="cc-reason">Sabab *</label>
-          <textarea id="cc-reason" className="input min-h-16" value={reason} onChange={(e) => setReason(e.target.value)} required />
+          <Label className="mb-1.5" htmlFor="cc-reason">Sabab *</Label>
+          <Textarea id="cc-reason" className="min-h-16" value={reason} onChange={(e) => setReason(e.target.value)} required />
         </div>
         <div>
-          <label className="label" htmlFor="cc-refund">Qaytariladigan summa ({c.currency})</label>
-          <input id="cc-refund" className="input" inputMode="decimal" value={refund} onChange={(e) => setRefund(e.target.value.replace(',', '.'))} />
+          <Label className="mb-1.5" htmlFor="cc-refund">Qaytariladigan summa ({c.currency})</Label>
+          <Input id="cc-refund"  inputMode="decimal" value={refund} onChange={(e) => setRefund(e.target.value.replace(',', '.'))} />
           <div className="mt-1 text-xs text-muted">To'langan: {money(c.totals.paid, c.currency)}</div>
         </div>
         {cancel.isError && <ErrorBox error={cancel.error} />}

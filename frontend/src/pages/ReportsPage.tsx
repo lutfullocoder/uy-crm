@@ -14,6 +14,8 @@ import { LossesTab } from './reports/LossesTab'
 import { MarketingTab } from './reports/MarketingTab'
 import { PortraitTab } from './reports/PortraitTab'
 import { Button } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Input } from '@/components/ui/input'
 
 const PERIODS: [DashboardPeriod, string][] = [['today', 'Bugun'], ['yesterday', 'Kecha'], ['week', 'Hafta'], ['month', 'Oy'], ['custom', 'Davr']]
 
@@ -121,16 +123,16 @@ export function ReportsPage() {
         )}
         {usesPeriod && params.period === 'custom' && (
           <>
-            <input type="date" className="input w-auto" aria-label="Sanadan" value={params.date_from ?? ''} onChange={(e) => set({ date_from: e.target.value })} />
-            <input type="date" className="input w-auto" aria-label="Sanagacha" value={params.date_to ?? ''} onChange={(e) => set({ date_to: e.target.value })} />
+            <Input type="date" className="w-auto" aria-label="Sanadan" value={params.date_from ?? ''} onChange={(e) => set({ date_from: e.target.value })} />
+            <Input type="date" className="w-auto" aria-label="Sanagacha" value={params.date_to ?? ''} onChange={(e) => set({ date_to: e.target.value })} />
           </>
         )}
-        <select className="input w-auto" value={params.user ?? ''} onChange={(e) => set({ user: e.target.value })} aria-label="Xodim">
+        <NativeSelect className="w-auto" value={params.user ?? ''} onChange={(e) => set({ user: e.target.value })} aria-label="Xodim">
           <option value="">Barcha xodimlar</option>
           {users.data?.results.filter((u) => u.role !== 'rop').map((u) => (
             <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
           ))}
-        </select>
+        </NativeSelect>
         {usesPeriod && range && (
           <span className="text-sm text-muted tabular-nums">
             {range.from === range.to ? dateOnly(range.from) : `${dateOnly(range.from)} — ${dateOnly(range.to)}`}
@@ -138,12 +140,12 @@ export function ReportsPage() {
         )}
         {!usesPeriod && <span className="text-sm text-muted">Hozirgi holat — davr tanlanmaydi</span>}
         {usesProject && (projects.data?.length ?? 0) > 1 && (
-          <select className="input w-auto" value={params.project ?? ''} onChange={(e) => set({ project: e.target.value })} aria-label="Loyiha">
+          <NativeSelect className="w-auto" value={params.project ?? ''} onChange={(e) => set({ project: e.target.value })} aria-label="Loyiha">
             <option value="">Barcha loyihalar</option>
             {projects.data?.map((p) => (
               <option key={p.id} value={p.id}>{p.name}</option>
             ))}
-          </select>
+          </NativeSelect>
         )}
       </div>
 

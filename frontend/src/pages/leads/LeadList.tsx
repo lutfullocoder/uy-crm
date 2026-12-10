@@ -4,6 +4,7 @@ import { useLeadList, type LeadFilters } from '../../api/queries'
 import { Avatar, Empty, ErrorBox, PageLoader, StageBadge } from '../../components/ui'
 import { dateTime, isPast, money, phone, STATE_LABELS } from '../../lib/format'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 
 const PAGE_SIZE = 50 // backend PAGE_SIZE
 
@@ -20,7 +21,7 @@ export function LeadList({ filters, page, setPage, selection }: { filters: LeadF
   const allOn = !!selection && pageIds.length > 0 && pageIds.every((id) => selection.ids.has(id))
 
   return (
-    <div className="card overflow-hidden">
+    <Card className="overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] text-sm">
           <thead className="bg-panel-2 text-left text-xs text-muted">
@@ -108,6 +109,6 @@ export function LeadList({ filters, page, setPage, selection }: { filters: LeadF
           </Button>
         </div>
       </div>
-    </div>
+    </Card>
   )
 }

@@ -3,6 +3,7 @@ import { api, listOf } from '../../api/client'
 import type { Lead, Paginated } from '../../api/types'
 import { Skeleton } from '../../components/ui'
 import { dateOnly, dateTime, daysSince } from '../../lib/format'
+import { Card } from '@/components/ui/card'
 
 interface HistoryRow {
   id: number
@@ -48,15 +49,15 @@ export function LeadStats({ lead }: { lead: Lead }) {
 
   return (
     <div className="space-y-4">
-      <div className="card divide-y divide-line px-4">
+      <Card className="divide-y divide-line px-4">
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 py-2 text-sm">
             <span className="text-muted">{k}</span>
             <span className="text-right font-medium tabular-nums">{v}</span>
           </div>
         ))}
-      </div>
-      <div className="card p-4">
+      </Card>
+      <Card className="p-4">
         <h3 className="mb-2 text-sm font-semibold">Etaplar tarixi</h3>
         {history.isPending && <Skeleton lines={3} />}
         <ol className="space-y-2 text-sm">
@@ -68,7 +69,7 @@ export function LeadStats({ lead }: { lead: Lead }) {
           ))}
         </ol>
         {history.data && !history.data.length && <div className="text-xs text-muted">Etap o'zgarmagan</div>}
-      </div>
+      </Card>
     </div>
   )
 }

@@ -7,6 +7,7 @@ import { DealDialog } from '../../components/DealDialog'
 import { dateTime, money } from '../../lib/format'
 import { DEAL_STATUS } from '../../lib/realty'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 
 /** Lid kartasidagi bron va sotuvlar. */
 export function DealsCard({ leadId }: { leadId: number }) {
@@ -18,7 +19,7 @@ export function DealsCard({ leadId }: { leadId: number }) {
   const empty = !bookings.data?.length && !sales.data?.length
 
   return (
-    <div className="card p-4">
+    <Card className="p-4">
       <div className="mb-2 flex items-center justify-between">
         <h3 className="text-sm font-semibold">Bron va sotuv</h3>
         {canSell && (
@@ -65,6 +66,6 @@ export function DealsCard({ leadId }: { leadId: number }) {
         {bookings.data && sales.data && empty && <div className="text-xs text-muted">Hali bron yoki sotuv yo'q</div>}
       </div>
       {dialog && <DealDialog kind={dialog} leadId={leadId} onClose={() => setDialog(null)} />}
-    </div>
+    </Card>
   )
 }

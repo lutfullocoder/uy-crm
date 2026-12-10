@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useLeadList } from '../api/queries'
 import type { Lead } from '../api/types'
 import { phone } from '../lib/format'
+import { Input } from '@/components/ui/input'
 
 /** Lidni ism yoki telefon bo'yicha topib tanlash. */
 export function LeadSearch({ value, onChange }: { value: Lead | null; onChange: (l: Lead | null) => void }) {
@@ -27,7 +28,7 @@ export function LeadSearch({ value, onChange }: { value: Lead | null; onChange: 
     <div>
       <div className="relative">
         <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-        <input className="input pl-9" placeholder="Lid: ism yoki telefon" value={text} onChange={(e) => setText(e.target.value)} autoFocus />
+        <Input className="pl-9" placeholder="Lid: ism yoki telefon" value={text} onChange={(e) => setText(e.target.value)} autoFocus />
       </div>
       <div className="mt-1 max-h-48 divide-y divide-line overflow-y-auto rounded-lg border border-line">
         {res.data?.results.slice(0, 20).map((l) => (

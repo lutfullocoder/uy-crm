@@ -6,6 +6,9 @@ import type { DistributionStatus, Paginated, Role, User } from '../../api/types'
 import { Avatar, ErrorBox, Modal, PageLoader } from '../../components/ui'
 import { dateTime, ROLE_LABELS } from '../../lib/format'
 import { Button } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Input } from '@/components/ui/input'
+import { Card } from '@/components/ui/card'
 
 function useUsersAll() {
   return useQuery({ queryKey: ['users', 'all'], queryFn: () => api<Paginated<User>>('/users/') })
@@ -40,12 +43,12 @@ function UserForm({ user, onClose }: { user?: User; onClose: () => void }) {
     <Modal title={user ? 'Xodimni tahrirlash' : 'Yangi xodim'} onClose={onClose}>
       <form onSubmit={(e: FormEvent) => (e.preventDefault(), save.mutate())} className="space-y-4">
         <div className="grid grid-cols-2 gap-2">
-          <input className="input" placeholder="Ism" value={f.first_name} onChange={(e) => setF({ ...f, first_name: e.target.value })} />
-          <input className="input" placeholder="Familiya" value={f.last_name} onChange={(e) => setF({ ...f, last_name: e.target.value })} />
+          <Input  placeholder="Ism" value={f.first_name} onChange={(e) => setF({ ...f, first_name: e.target.value })} />
+          <Input  placeholder="Familiya" value={f.last_name} onChange={(e) => setF({ ...f, last_name: e.target.value })} />
         </div>
-        <input className="input" placeholder="Login" autoComplete="off" value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} required />
-        <input
-          className="input"
+        <Input  placeholder="Login" autoComplete="off" value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} required />
+        <Input
+          
           type="password"
           autoComplete="new-password"
           placeholder={user ? "Yangi parol (o'zgartirmaslik uchun bo'sh)" : 'Parol'}
@@ -61,8 +64,8 @@ function UserForm({ user, onClose }: { user?: User; onClose: () => void }) {
           ))}
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <input className="input" placeholder="Telefon" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
-          <input className="input" placeholder="Ichki raqam (onlinePBX)" value={f.pbx_extension} onChange={(e) => setF({ ...f, pbx_extension: e.target.value })} />
+          <Input  placeholder="Telefon" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+          <Input  placeholder="Ichki raqam (onlinePBX)" value={f.pbx_extension} onChange={(e) => setF({ ...f, pbx_extension: e.target.value })} />
         </div>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={f.accepts_leads} onChange={(e) => setF({ ...f, accepts_leads: e.target.checked })} /> Yangi lid oladi (taqsimlashda qatnashadi)
@@ -94,12 +97,12 @@ function DeactivateForm({ user, users, onClose }: { user: User; users: User[]; o
       <p className="mb-4 text-sm text-muted">
         Xodim tizimga kira olmaydi, tarix saqlanadi. {user.role === 'office_manager' ? 'Kelajakdagi uchrashuvlari' : 'Lidlari'} kimga o'tkazilsin?
       </p>
-      <select className="input" value={to} onChange={(e) => setTo(e.target.value)} aria-label="Kimga">
+      <NativeSelect  value={to} onChange={(e) => setTo(e.target.value)} aria-label="Kimga">
         <option value="">{user.role === 'office_manager' ? 'Tanlang…' : "Hech kimga (taqsimlanmagan bo'lib qoladi)"}</option>
         {same.map((u) => (
           <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
         ))}
-      </select>
+      </NativeSelect>
       {act.isError && <div className="mt-2"><ErrorBox error={act.error} /></div>}
       <div className="mt-4 flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose}>Bekor</Button>
@@ -121,7 +124,7 @@ function Distribution() {
   })
   if (!q.data) return null
   return (
-    <div className="card space-y-4 p-4">
+    <Card className="space-y-4 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold">Lid taqsimlash (navbat bilan)</h3>
@@ -148,7 +151,7 @@ function Distribution() {
           ))}
         </tbody>
       </table>
-    </div>
+    </Card>
   )
 }
 
@@ -164,7 +167,7 @@ export function UsersTab() {
       <div className="flex justify-end">
         <Button  onClick={() => setEdit('new')}><Plus size={16} /> Xodim</Button>
       </div>
-      <div className="card divide-y divide-line">
+      <Card className="divide-y divide-line">
         {users.map((u) => (
           <div key={u.id} className={`flex items-center gap-4 px-4 py-2 text-sm ${u.is_active === false ? 'opacity-50' : ''}`}>
             <Avatar name={u.full_name || u.username} seed={u.id} size={34} />
@@ -184,7 +187,7 @@ export function UsersTab() {
             )}
           </div>
         ))}
-      </div>
+      </Card>
       <Distribution />
       {edit && <UserForm user={edit === 'new' ? undefined : edit} onClose={() => setEdit(null)} />}
       {off && <DeactivateForm user={off} users={users} onClose={() => setOff(null)} />}

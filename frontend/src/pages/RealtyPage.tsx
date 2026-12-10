@@ -10,6 +10,10 @@ import { ApartmentCard } from './realty/ApartmentCard'
 import { ImportDialog } from './realty/ImportDialog'
 import { FileSpreadsheet } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+import { Card } from '@/components/ui/card'
 
 export function RealtyPage() {
   const [sp, setSp] = useSearchParams()
@@ -56,11 +60,11 @@ export function RealtyPage() {
         )}
       </PageHeader>
       <div className="mb-4 flex flex-wrap gap-2">
-        <select className="input w-auto" value={projectId ?? ''} onChange={(e) => select('project', e.target.value)} aria-label="Loyiha">
+        <NativeSelect className="w-auto" value={projectId ?? ''} onChange={(e) => select('project', e.target.value)} aria-label="Loyiha">
           {projects.data.map((p) => (
             <option key={p.id} value={p.id}>{p.name}</option>
           ))}
-        </select>
+        </NativeSelect>
         <div className="flex flex-wrap gap-1">
           {buildings.data?.map((b) => (
             <Button
@@ -76,26 +80,26 @@ export function RealtyPage() {
 
       <div className="mb-4 flex flex-wrap items-end gap-2">
         <div>
-          <label className="label" htmlFor="ch-rooms">Xonalar</label>
-          <select id="ch-rooms" className="input w-28" value={filters.rooms ?? ''} onChange={(e) => setFilters({ ...filters, rooms: e.target.value })}>
+          <Label className="mb-1.5" htmlFor="ch-rooms">Xonalar</Label>
+          <NativeSelect id="ch-rooms" className="w-28" value={filters.rooms ?? ''} onChange={(e) => setFilters({ ...filters, rooms: e.target.value })}>
             <option value="">Hammasi</option>
             {[1, 2, 3, 4, 5].map((r) => (
               <option key={r} value={r}>{r} xona</option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         <div>
-          <label className="label" htmlFor="ch-status">Holat</label>
-          <select id="ch-status" className="input w-36" value={filters.status ?? ''} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
+          <Label className="mb-1.5" htmlFor="ch-status">Holat</Label>
+          <NativeSelect id="ch-status" className="w-36" value={filters.status ?? ''} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
             <option value="">Hammasi</option>
             {Object.entries(UNIT_STATUS).map(([k, v]) => (
               <option key={k} value={k}>{v.label}</option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         <div>
-          <label className="label" htmlFor="ch-pmax">Narx (gacha)</label>
-          <input id="ch-pmax" className="input w-32" inputMode="numeric" value={filters.price_max ?? ''} onChange={(e) => setFilters({ ...filters, price_max: e.target.value })} />
+          <Label className="mb-1.5" htmlFor="ch-pmax">Narx (gacha)</Label>
+          <Input id="ch-pmax" className="w-32" inputMode="numeric" value={filters.price_max ?? ''} onChange={(e) => setFilters({ ...filters, price_max: e.target.value })} />
         </div>
         {Object.values(filters).some(Boolean) && (
           <Button variant="ghost" onClick={() => setFilters({})}>Tozalash</Button>
@@ -121,9 +125,9 @@ export function RealtyPage() {
       ) : !floors.length ? (
         <Empty>Bu blokda kvartiralar yo'q</Empty>
       ) : (
-        <div className="card p-4">
+        <Card className="p-4">
           <ChessGrid floors={board.data?.floors ?? []} onPick={setUnit} />
-        </div>
+        </Card>
       )}
 
       {unit && <ApartmentCard unit={unit} onClose={() => setUnit(null)} />}

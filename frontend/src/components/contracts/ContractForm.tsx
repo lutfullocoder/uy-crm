@@ -5,6 +5,10 @@ import { moneyExact as money } from '../../lib/format'
 import { todayYmd } from '../../lib/dates'
 import { ErrorBox, Modal } from '../ui'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
 
 type Fields = {
   contract_date: string
@@ -84,42 +88,42 @@ export function ContractForm({
           <>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="label">Mijoz F.I.Sh.</span>
-                <input className="input" required value={f.client_name} onChange={set('client_name')} />
+                <Label asChild><span className="mb-1.5">Mijoz F.I.Sh.</span></Label>
+                <Input  required value={f.client_name} onChange={set('client_name')} />
               </label>
               <label className="block">
-                <span className="label">Shartnoma sanasi</span>
-                <input type="date" className="input" value={f.contract_date} onChange={set('contract_date')} />
+                <Label asChild><span className="mb-1.5">Shartnoma sanasi</span></Label>
+                <Input type="date"  value={f.contract_date} onChange={set('contract_date')} />
               </label>
               <label className="block">
-                <span className="label">Pasport</span>
-                <input className="input" placeholder="AA1234567" value={f.client_passport} onChange={set('client_passport')} />
+                <Label asChild><span className="mb-1.5">Pasport</span></Label>
+                <Input  placeholder="AA1234567" value={f.client_passport} onChange={set('client_passport')} />
               </label>
               <label className="block">
-                <span className="label">Pasport kim tomonidan, qachon berilgan</span>
-                <input className="input" value={f.client_passport_issued} onChange={set('client_passport_issued')} />
+                <Label asChild><span className="mb-1.5">Pasport kim tomonidan, qachon berilgan</span></Label>
+                <Input  value={f.client_passport_issued} onChange={set('client_passport_issued')} />
               </label>
               <label className="block">
-                <span className="label">Tug'ilgan sana</span>
-                <input type="date" className="input" value={f.client_birth_date} onChange={set('client_birth_date')} />
+                <Label asChild><span className="mb-1.5">Tug'ilgan sana</span></Label>
+                <Input type="date"  value={f.client_birth_date} onChange={set('client_birth_date')} />
               </label>
               <label className="block">
-                <span className="label">Manzil</span>
-                <input className="input" value={f.client_address} onChange={set('client_address')} />
+                <Label asChild><span className="mb-1.5">Manzil</span></Label>
+                <Input  value={f.client_address} onChange={set('client_address')} />
               </label>
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
               <label className="block">
-                <span className="label">Boshlang'ich to'lov</span>
-                <input type="number" min={0} step="any" className="input" required value={f.down_payment} onChange={set('down_payment')} />
+                <Label asChild><span className="mb-1.5">Boshlang'ich to'lov</span></Label>
+                <Input type="number" min={0} step="any"  required value={f.down_payment} onChange={set('down_payment')} />
               </label>
               <label className="block">
-                <span className="label">Muddat (oy)</span>
-                <input type="number" min={0} max={120} className="input" required value={f.months} onChange={set('months')} />
+                <Label asChild><span className="mb-1.5">Muddat (oy)</span></Label>
+                <Input type="number" min={0} max={120}  required value={f.months} onChange={set('months')} />
               </label>
               <label className="block">
-                <span className="label">Birinchi oylik to'lov</span>
-                <input type="date" className="input" value={f.first_due_date} onChange={set('first_due_date')} title="Bo'sh qolsa — shartnomadan 1 oy keyin" />
+                <Label asChild><span className="mb-1.5">Birinchi oylik to'lov</span></Label>
+                <Input type="date"  value={f.first_due_date} onChange={set('first_due_date')} title="Bo'sh qolsa — shartnomadan 1 oy keyin" />
               </label>
             </div>
             <div className="text-xs text-muted">
@@ -127,19 +131,19 @@ export function ContractForm({
               {monthly > 0 && <> · oyiga taxminan <b>{money(monthly.toFixed(2), currency)}</b></>}
             </div>
             <label className="block">
-              <span className="label">Word shablon</span>
-              <select className="input" value={f.template} onChange={set('template')}>
+              <Label asChild><span className="mb-1.5">Word shablon</span></Label>
+              <NativeSelect  value={f.template} onChange={set('template')}>
                 <option value="">— avtomatik (loyiha yoki namuna) —</option>
                 {active.map((t) => (
                   <option key={t.id} value={t.id}>{t.name}</option>
                 ))}
-              </select>
+              </NativeSelect>
             </label>
           </>
         )}
         <label className="block">
-          <span className="label">Izoh</span>
-          <textarea className="input" rows={2} value={f.note} onChange={set('note')} />
+          <Label asChild><span className="mb-1.5">Izoh</span></Label>
+          <Textarea  rows={2} value={f.note} onChange={set('note')} />
         </label>
         {save.isError && <ErrorBox error={save.error} />}
         <div className="flex justify-end gap-2">

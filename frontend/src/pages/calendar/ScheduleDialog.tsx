@@ -7,6 +7,8 @@ import { ErrorBox, Modal } from '../../components/ui'
 import { dateOnly } from '../../lib/format'
 import { WEEKDAYS } from '../../lib/dates'
 import { Button } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Input } from '@/components/ui/input'
 
 function DayRow({ om, weekday, row }: { om: number; weekday: number; row?: WorkSchedule }) {
   const crud = useCrud<WorkSchedule>('/work-schedules', 'work-schedules')
@@ -26,14 +28,14 @@ function DayRow({ om, weekday, row }: { om: number; weekday: number; row?: WorkS
     <div className="py-2">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className={`w-24 ${row ? 'font-medium' : 'text-muted'}`}>{WEEKDAYS[weekday]}</span>
-        <input type="time" className="input w-24 py-1" value={start} onChange={(e) => setStart(e.target.value)} aria-label="Boshlanishi" />
+        <Input type="time" className="w-24 py-1" value={start} onChange={(e) => setStart(e.target.value)} aria-label="Boshlanishi" />
         <span>–</span>
-        <input type="time" className="input w-24 py-1" value={end} onChange={(e) => setEnd(e.target.value)} aria-label="Tugashi" />
-        <select className="input w-20 py-1" value={slot} onChange={(e) => setSlot(e.target.value)} aria-label="Uchrashuv davomiyligi">
+        <Input type="time" className="w-24 py-1" value={end} onChange={(e) => setEnd(e.target.value)} aria-label="Tugashi" />
+        <NativeSelect className="w-20 py-1" value={slot} onChange={(e) => setSlot(e.target.value)} aria-label="Uchrashuv davomiyligi">
           {[30, 45, 60, 90, 120].map((m) => (
             <option key={m} value={m}>{m} daq</option>
           ))}
-        </select>
+        </NativeSelect>
         {row ? (
           <>
             {dirty && <Button className="px-2 py-1 text-xs" onClick={save}>Saqlash</Button>}
@@ -69,11 +71,11 @@ export function ScheduleDialog({ onClose, initialOm }: { onClose: () => void; in
 
   return (
     <Modal title="Ish jadvali" onClose={onClose} wide>
-      <select className="input mb-4 w-auto" value={omId ?? ''} onChange={(e) => setOm(Number(e.target.value))} aria-label="Ofis menejeri">
+      <NativeSelect className="mb-4 w-auto" value={omId ?? ''} onChange={(e) => setOm(Number(e.target.value))} aria-label="Ofis menejeri">
         {managers.data?.map((u) => (
           <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
         ))}
-      </select>
+      </NativeSelect>
       {omId && schedules.data && (
         <div key={omId} className="divide-y divide-line">
           {WEEKDAYS.map((_, wd) => (
@@ -83,8 +85,8 @@ export function ScheduleDialog({ onClose, initialOm }: { onClose: () => void; in
       )}
       <h3 className="mb-2 mt-6 text-sm font-semibold">Dam olish kunlari</h3>
       <form onSubmit={addOff} className="mb-2 flex flex-wrap gap-2">
-        <input type="date" className="input w-auto" value={offDate} onChange={(e) => setOffDate(e.target.value)} required aria-label="Sana" />
-        <input className="input w-auto flex-1" placeholder="Sabab" value={offReason} onChange={(e) => setOffReason(e.target.value)} />
+        <Input type="date" className="w-auto" value={offDate} onChange={(e) => setOffDate(e.target.value)} required aria-label="Sana" />
+        <Input className="w-auto flex-1" placeholder="Sabab" value={offReason} onChange={(e) => setOffReason(e.target.value)} />
         <Button  disabled={offCrud.create.isPending}>Qo'shish</Button>
       </form>
       {offCrud.create.isError && <ErrorBox error={offCrud.create.error} />}

@@ -9,6 +9,8 @@ import { useAuth } from '../../auth/AuthContext'
 import { ErrorBox, Modal } from '../../components/ui'
 import { DUE_PRESETS } from '../../lib/stageRules'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
+import { NativeSelect } from '@/components/ui/native-select'
 
 type Action = 'move' | 'add_tag' | 'remove_tag' | 'task' | 'assign' | 'assign_office'
 type Result = { updated: number; failed?: { id: number; title: string; detail: string }[] }
@@ -114,19 +116,19 @@ function BulkDialog({ action, ids, stages, onClose, onDone }: { action: Action; 
                 </button>
               ))}
             </div>
-            <select className="input" value={taskType} onChange={(e) => setTaskType(e.target.value)} aria-label="Vazifa turi">
+            <NativeSelect  value={taskType} onChange={(e) => setTaskType(e.target.value)} aria-label="Vazifa turi">
               <option value="">Turi…</option>
               {taskTypes.data?.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-            </select>
-            <textarea className="input min-h-16" placeholder="Vazifa matni (ixtiyoriy)" value={text} onChange={(e) => setText(e.target.value)} />
+            </NativeSelect>
+            <Textarea className="min-h-16" placeholder="Vazifa matni (ixtiyoriy)" value={text} onChange={(e) => setText(e.target.value)} />
             <p className="text-xs text-muted">Vazifa har lidning mas'uliga qo'yiladi. Yopilgan lidlarga qo'yilmaydi.</p>
           </>
         ) : (
           <>
-            <select className="input" value={value} onChange={(e) => setValue(e.target.value)} required aria-label="Tanlang">
+            <NativeSelect  value={value} onChange={(e) => setValue(e.target.value)} required aria-label="Tanlang">
               <option value="">Tanlang…</option>
               {options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-            </select>
+            </NativeSelect>
             {action === 'move' && (
               <p className="text-xs text-muted">Har lid uchun etap shartlari tekshiriladi: sharti bajarilmagan lid o'tmaydi va pastda sababi bilan ko'rsatiladi.</p>
             )}

@@ -5,6 +5,9 @@ import type { CompanySettings } from '../../api/types'
 import { ErrorBox, PageLoader } from '../../components/ui'
 import { WEEKDAYS_SHORT } from '../../lib/dates'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+import { Card } from '@/components/ui/card'
 
 const NUMBERS: { key: keyof CompanySettings; label: string; hint?: string }[] = [
   { key: 'first_call_minutes', label: "Birinchi qo'ng'iroq (daq)", hint: "Yangi lidga shu vaqt ichida qo'ng'iroq qilinmasa ogohlantirish" },
@@ -31,9 +34,9 @@ function Form({ s }: { s: CompanySettings }) {
   }
 
   return (
-    <form onSubmit={submit} className="card max-w-2xl space-y-4 p-4">
+    <Card asChild><form onSubmit={submit} className="max-w-2xl space-y-4 p-4">
       <div>
-        <span className="label">Ish kunlari va vaqti</span>
+        <Label asChild><span className="mb-1.5">Ish kunlari va vaqti</span></Label>
         <div className="mb-2 flex flex-wrap gap-1">
           {WEEKDAYS_SHORT.map((d, i) => (
             <button
@@ -47,34 +50,34 @@ function Form({ s }: { s: CompanySettings }) {
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <input type="time" className="input w-32" value={f.work_start?.slice(0, 5) ?? ''} onChange={(e) => setF({ ...f, work_start: e.target.value })} aria-label="Ish boshlanishi" />
+          <Input type="time" className="w-32" value={f.work_start?.slice(0, 5) ?? ''} onChange={(e) => setF({ ...f, work_start: e.target.value })} aria-label="Ish boshlanishi" />
           <span>—</span>
-          <input type="time" className="input w-32" value={f.work_end?.slice(0, 5) ?? ''} onChange={(e) => setF({ ...f, work_end: e.target.value })} aria-label="Ish tugashi" />
+          <Input type="time" className="w-32" value={f.work_end?.slice(0, 5) ?? ''} onChange={(e) => setF({ ...f, work_end: e.target.value })} aria-label="Ish tugashi" />
         </div>
         <p className="mt-1 text-xs text-muted">Ish vaqtidan tashqari kelgan lidlar ertasi kuni taqsimlanadi.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {NUMBERS.map((n) => (
           <label key={n.key} className="block text-sm">
-            <span className="label">{n.label}</span>
-            <input className="input" type="number" min={0} value={String(f[n.key] ?? '')} onChange={(e) => setF({ ...f, [n.key]: Number(e.target.value) })} />
+            <Label asChild><span className="mb-1.5">{n.label}</span></Label>
+            <Input  type="number" min={0} value={String(f[n.key] ?? '')} onChange={(e) => setF({ ...f, [n.key]: Number(e.target.value) })} />
             {n.hint && <span className="mt-1 block text-xs text-muted">{n.hint}</span>}
           </label>
         ))}
         <label className="block text-sm">
-          <span className="label">Maksimal chegirma (%)</span>
-          <input className="input" inputMode="decimal" value={f.max_discount_percent} onChange={(e) => setF({ ...f, max_discount_percent: e.target.value })} />
+          <Label asChild><span className="mb-1.5">Maksimal chegirma (%)</span></Label>
+          <Input  inputMode="decimal" value={f.max_discount_percent} onChange={(e) => setF({ ...f, max_discount_percent: e.target.value })} />
         </label>
         <label className="block text-sm">
-          <span className="label">Kunlik hisobot vaqti</span>
-          <input type="time" className="input" value={f.daily_report_time?.slice(0, 5) ?? ''} onChange={(e) => setF({ ...f, daily_report_time: e.target.value })} />
+          <Label asChild><span className="mb-1.5">Kunlik hisobot vaqti</span></Label>
+          <Input type="time"  value={f.daily_report_time?.slice(0, 5) ?? ''} onChange={(e) => setF({ ...f, daily_report_time: e.target.value })} />
           <span className="mt-1 block text-xs text-muted">ROP'ga Telegram orqali kunlik xulosa</span>
         </label>
       </div>
       {save.isError && <ErrorBox error={save.error} />}
       {save.isSuccess && <div className="text-sm text-success-text">Saqlandi</div>}
       <Button  disabled={save.isPending}>Saqlash</Button>
-    </form>
+    </form></Card>
   )
 }
 

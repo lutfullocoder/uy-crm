@@ -6,6 +6,10 @@ import { DUE_PRESETS } from '../../lib/stageRules'
 import { ErrorBox } from '../../components/ui'
 import { useVoiceRecorder } from '../../lib/useVoiceRecorder'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Input } from '@/components/ui/input'
+import { Card } from '@/components/ui/card'
 
 const MAX_MB = 20
 
@@ -60,7 +64,7 @@ export function Composer({ leadId, initialTab = 'note' }: { leadId: number; init
   }
 
   return (
-    <form onSubmit={submit} className="card p-4">
+    <Card asChild><form onSubmit={submit} className="p-4">
       <div className="mb-2 flex gap-1">
         <Button type="button" onClick={() => setTab('note')} variant={tab === 'note' ? 'secondary' : 'ghost'} className="px-2 py-2">
           <MessageSquare size={15} /> Izoh
@@ -69,7 +73,7 @@ export function Composer({ leadId, initialTab = 'note' }: { leadId: number; init
           <CheckSquare size={15} /> Vazifa
         </Button>
       </div>
-      <textarea
+      <Textarea
         onPaste={(e) => {
           // Rasmni buferdan qo'yish (Ctrl+V): skrinshot yoki nusxalangan rasm izohga biriktiriladi.
           const f = Array.from(e.clipboardData.files)[0]
@@ -77,7 +81,7 @@ export function Composer({ leadId, initialTab = 'note' }: { leadId: number; init
         }}
         onDragOver={(e) => { if (tab === 'note' && e.dataTransfer.types.includes('Files')) e.preventDefault() }}
         onDrop={(e) => { const f = e.dataTransfer.files[0]; if (f && tab === 'note') { e.preventDefault(); pick(f) } }}
-        className="input min-h-16 resize-y"
+        className="min-h-16 resize-y"
         placeholder={tab === 'note' ? 'Izoh yozing…' : 'Vazifa matni (ixtiyoriy)'}
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -108,14 +112,14 @@ export function Composer({ leadId, initialTab = 'note' }: { leadId: number; init
           </div>
           <div className="flex flex-wrap gap-2">
             {preset === 'custom' && (
-              <input type="datetime-local" className="input w-auto" value={dueAt} onChange={(e) => setDueAt(e.target.value)} required aria-label="Muddat" />
+              <Input type="datetime-local" className="w-auto" value={dueAt} onChange={(e) => setDueAt(e.target.value)} required aria-label="Muddat" />
             )}
-            <select className="input w-auto" value={taskType} onChange={(e) => setTaskType(e.target.value)} aria-label="Vazifa turi">
+            <NativeSelect className="w-auto" value={taskType} onChange={(e) => setTaskType(e.target.value)} aria-label="Vazifa turi">
               <option value="">Turi…</option>
               {taskTypes.data?.map((t) => (
                 <option key={t.id} value={t.id}>{t.name}</option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
         </div>
       )}
@@ -161,6 +165,6 @@ export function Composer({ leadId, initialTab = 'note' }: { leadId: number; init
           {pending ? 'Saqlanmoqda…' : tab === 'note' ? 'Yozish' : "Vazifa qo'yish"}
         </Button>
       </div>
-    </form>
+    </form></Card>
   )
 }

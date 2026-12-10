@@ -6,6 +6,7 @@ import { ContractDetail } from '../components/contracts/ContractDetail'
 import { PaymentRow } from '../components/contracts/Payments'
 import { Empty, ErrorBox, PageHeader, Spinner } from '../components/ui'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 
 /** To'lovlar: ROP uchun avval tasdiq kutayotganlar. */
 export function PaymentsPage() {
@@ -40,9 +41,9 @@ export function PaymentsPage() {
             </button>
           ))}
         </div>
-        <input type="date" className="input w-auto" value={from} onChange={(e) => set('date_from', e.target.value)} aria-label="Sanadan" />
+        <Input type="date" className="w-auto" value={from} onChange={(e) => set('date_from', e.target.value)} aria-label="Sanadan" />
         <span className="text-muted">—</span>
-        <input type="date" className="input w-auto" value={to} onChange={(e) => set('date_to', e.target.value)} aria-label="Sanagacha" />
+        <Input type="date" className="w-auto" value={to} onChange={(e) => set('date_to', e.target.value)} aria-label="Sanagacha" />
         {list.isFetching && <Spinner />}
       </div>
       {list.isError && <ErrorBox error={list.error} onRetry={() => list.refetch()} />}

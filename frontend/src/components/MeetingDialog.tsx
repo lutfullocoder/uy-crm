@@ -4,6 +4,7 @@ import type { Meeting } from '../api/types'
 import { SlotPicker, type SlotValue } from './SlotPicker'
 import { ErrorBox, Modal } from './ui'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 
 /** Uchrashuv belgilash (lid uchun) yoki mavjudini ko'chirish. */
 export function MeetingDialog({ leadId, meeting, onClose }: { leadId?: number; meeting?: Meeting; onClose: () => void }) {
@@ -30,7 +31,7 @@ export function MeetingDialog({ leadId, meeting, onClose }: { leadId?: number; m
       <form onSubmit={submit} className="space-y-4">
         <SlotPicker value={slot} onChange={setSlot} />
         {!meeting && (
-          <input className="input" placeholder="Qisqacha (nima ko'rsatiladi, kim keladi)" value={summary} onChange={(e) => setSummary(e.target.value)} />
+          <Input  placeholder="Qisqacha (nima ko'rsatiladi, kim keladi)" value={summary} onChange={(e) => setSummary(e.target.value)} />
         )}
         {error && <ErrorBox error={error} />}
         <div className="flex justify-end gap-2">

@@ -10,6 +10,8 @@ import { addDays, hhmm, MONTHS_FULL, parseYmd, todayYmd, WEEKDAYS_SHORT, weekSta
 import { MeetingChip, MeetingDetail } from './calendar/MeetingCard'
 import { ScheduleDialog } from './calendar/ScheduleDialog'
 import { Button } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Card } from '@/components/ui/card'
 
 export function CalendarPage() {
   const { user, hasRole } = useAuth()
@@ -76,12 +78,12 @@ export function CalendarPage() {
           <Button variant="outline" className="p-2" onClick={() => shift(1)} aria-label="Keyingi"><ChevronRight size={16} /></Button>
         </div>
         <span className="font-medium">{title}</span>
-        <select className="input ml-auto w-auto" value={om} onChange={(ev) => set({ om: ev.target.value || (user?.role === 'office_manager' ? 'all' : undefined) })} aria-label="Ofis menejeri">
+        <NativeSelect className="ml-auto w-auto" value={om} onChange={(ev) => set({ om: ev.target.value || (user?.role === 'office_manager' ? 'all' : undefined) })} aria-label="Ofis menejeri">
           <option value={user?.role === 'office_manager' ? 'all' : ''}>Barcha ofis menejerlari</option>
           {managers.data?.map((u) => (
             <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
           ))}
-        </select>
+        </NativeSelect>
       </div>
 
       {meetings.isError && <ErrorBox error={meetings.error} onRetry={() => meetings.refetch()} />}
@@ -94,7 +96,7 @@ export function CalendarPage() {
             const free = (slots.data ?? []).filter((x) => x.date === d).reduce((n, x) => n + x.slots.filter((sl) => sl.is_free).length, 0)
             const dd = parseYmd(d)
             return (
-              <div key={d} className={`card min-h-32 p-2 ${d === today ? 'ring-2 ring-primary/40' : ''} ${offSet.has(d) ? 'bg-panel-2' : ''}`}>
+              <Card key={d} className={`min-h-32 p-2 ${d === today ? 'ring-2 ring-primary/40' : ''} ${offSet.has(d) ? 'bg-panel-2' : ''}`}>
                 <button className="mb-2 flex w-full items-baseline justify-between text-left" onClick={() => set({ view: 'day', date: d })}>
                   <span className="text-sm font-semibold">
                     {WEEKDAYS_SHORT[i]} <span className={d === today ? 'text-primary-text' : ''}>{dd.getDate()}</span>
@@ -106,7 +108,7 @@ export function CalendarPage() {
                     <MeetingChip key={m.id} m={m} onClick={() => setSelected(m)} showOm={!omParam} />
                   ))}
                 </div>
-              </div>
+              </Card>
             )
           })}
         </div>
@@ -119,7 +121,7 @@ export function CalendarPage() {
               ...list.map((m) => ({ at: m.starts_at, slot: null, m })),
             ].sort((a, b) => a.at.localeCompare(b.at))
             return (
-              <div key={col.office_manager.id} className="card p-4">
+              <Card key={col.office_manager.id} className="p-4">
                 <h3 className="mb-2 text-sm font-semibold">{col.office_manager.full_name}</h3>
                 <div className="space-y-1">
                   {items.map((it) =>
@@ -133,7 +135,7 @@ export function CalendarPage() {
                   )}
                   {!items.length && <Empty>{offSet.has(date) ? 'Dam olish kuni' : 'Ish vaqti yo‘q'}</Empty>}
                 </div>
-              </div>
+              </Card>
             )
           })}
           {slots.data && !slots.data.some((x) => x.date === date) && <Empty>Bu kunda ish jadvali yo'q</Empty>}

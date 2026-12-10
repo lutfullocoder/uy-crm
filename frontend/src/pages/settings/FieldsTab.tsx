@@ -5,6 +5,11 @@ import type { CustomField } from '../../api/types'
 import { Empty, ErrorBox, Modal, Skeleton } from '../../components/ui'
 import { useConfirm } from '../../components/confirmContext'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+import { Card } from '@/components/ui/card'
 
 const TYPES: Record<string, string> = {
   text: 'Matn',
@@ -69,41 +74,41 @@ function FieldForm({ field, onClose }: { field?: CustomField; onClose: () => voi
   return (
     <Modal title={field ? 'Maydonni tahrirlash' : 'Yangi maydon'} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
-        <input className="input" placeholder="Nomi (masalan: Budjet)" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required />
-        <input className="input font-mono" placeholder="Kod (lotincha, masalan: budget)" value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} required disabled={!!field} />
+        <Input  placeholder="Nomi (masalan: Budjet)" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required />
+        <Input className="font-mono" placeholder="Kod (lotincha, masalan: budget)" value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} required disabled={!!field} />
         <div className="grid grid-cols-2 gap-2">
-          <select className="input" value={f.field_type} onChange={(e) => setF({ ...f, field_type: e.target.value as typeof f.field_type })} disabled={!!field} aria-label="Turi">
+          <NativeSelect  value={f.field_type} onChange={(e) => setF({ ...f, field_type: e.target.value as typeof f.field_type })} disabled={!!field} aria-label="Turi">
             {Object.entries(TYPES).map(([k, v]) => (
               <option key={k} value={k}>{v}</option>
             ))}
-          </select>
-          <select className="input" value={f.section} onChange={(e) => setF({ ...f, section: e.target.value as typeof f.section, access: {} })} aria-label="Bo'lim">
+          </NativeSelect>
+          <NativeSelect  value={f.section} onChange={(e) => setF({ ...f, section: e.target.value as typeof f.section, access: {} })} aria-label="Bo'lim">
             {Object.entries(SECTIONS).map(([k, v]) => (
               <option key={k} value={k}>{v} bo'limi</option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
-        <input className="input" placeholder="Guruh (ixtiyoriy)" value={f.group} onChange={(e) => setF({ ...f, group: e.target.value })} />
+        <Input  placeholder="Guruh (ixtiyoriy)" value={f.group} onChange={(e) => setF({ ...f, group: e.target.value })} />
         {isList && (
-          <textarea className="input min-h-24" placeholder={'Variantlar — har biri yangi qatorda'} value={f.options} onChange={(e) => setF({ ...f, options: e.target.value })} />
+          <Textarea className="min-h-24" placeholder={'Variantlar — har biri yangi qatorda'} value={f.options} onChange={(e) => setF({ ...f, options: e.target.value })} />
         )}
         {isFormula && (
           <div>
-            <input className="input font-mono" placeholder="Masalan: budget_usd - paid_usd" value={f.formula} onChange={(e) => setF({ ...f, formula: e.target.value })} required aria-label="Formula" />
+            <Input className="font-mono" placeholder="Masalan: budget_usd - paid_usd" value={f.formula} onChange={(e) => setF({ ...f, formula: e.target.value })} required aria-label="Formula" />
             <p className="mt-1 text-xs text-muted">Son yoki summa turidagi maydon kodlari, raqamlar va + − × ÷ ( ). Qo'lda o'zgartirilmaydi, saqlanganda o'zi hisoblanadi.</p>
           </div>
         )}
         <fieldset className="space-y-2">
-          <legend className="label">Kim nima qila oladi (ROP — hammasini)</legend>
+          <Label asChild><legend className="mb-1.5">Kim nima qila oladi (ROP — hammasini)</legend></Label>
           {ROLES.map(([role, label]) => (
             <div key={role} className="flex items-center justify-between gap-2 text-sm">
               <span>{label}</span>
-              <select className="input w-44" value={accessOf(role)} aria-label={`${label} uchun ruxsat`}
+              <NativeSelect className="w-44" value={accessOf(role)} aria-label={`${label} uchun ruxsat`}
                 onChange={(e) => setF({ ...f, access: { ...f.access, [role]: e.target.value as Access } })}>
                 {(Object.keys(ACCESS) as Access[]).filter((a) => !(isFormula && a === 'edit')).map((a) => (
                   <option key={a} value={a}>{ACCESS[a]}</option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
           ))}
         </fieldset>
@@ -143,7 +148,7 @@ export function FieldsTab() {
       {list.isPending ? (
         <Skeleton lines={5} />
       ) : (
-        <div className="card divide-y divide-line">
+        <Card className="divide-y divide-line">
           {list.data?.map((f) => (
             <div key={f.id} className={`flex items-center gap-2 px-4 py-2 text-sm ${f.is_active === false ? 'opacity-50' : ''}`}>
               <div className="min-w-0 flex-1">
@@ -163,7 +168,7 @@ export function FieldsTab() {
             </div>
           ))}
           {list.data && !list.data.length && <Empty>Maydonlar yo'q</Empty>}
-        </div>
+        </Card>
       )}
       <label className="flex items-center gap-2 text-xs text-muted">
         <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} /> O'chirilganlarni ham ko'rsatish

@@ -8,6 +8,9 @@ import { dateOnly, moneyExact as money } from '../../lib/format'
 import { todayYmd } from '../../lib/dates'
 import { ErrorBox, Modal } from '../ui'
 import { Button } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
 
 /** To'lov kiritish: chek bilan (multipart). ROP chekisiz ham kirita oladi. */
 export function PaymentDialog({ contract, onClose }: { contract: Contract; onClose: () => void }) {
@@ -45,33 +48,33 @@ export function PaymentDialog({ contract, onClose }: { contract: Contract; onClo
         </div>
         <div className="grid grid-cols-2 gap-4">
           <label className="block">
-            <span className="label">Summa ({contract.currency})</span>
-            <input type="number" min={0} step="any" required className="input" value={amount} onChange={(e) => setAmount(e.target.value)} />
+            <Label asChild><span className="mb-1.5">Summa ({contract.currency})</span></Label>
+            <Input type="number" min={0} step="any" required  value={amount} onChange={(e) => setAmount(e.target.value)} />
           </label>
           <label className="block">
-            <span className="label">Sana</span>
-            <input type="date" required max={todayYmd()} className="input" value={paidAt} onChange={(e) => setPaidAt(e.target.value)} />
+            <Label asChild><span className="mb-1.5">Sana</span></Label>
+            <Input type="date" required max={todayYmd()}  value={paidAt} onChange={(e) => setPaidAt(e.target.value)} />
           </label>
           <label className="block">
-            <span className="label">Usul</span>
-            <select className="input" value={method} onChange={(e) => setMethod(e.target.value)}>
+            <Label asChild><span className="mb-1.5">Usul</span></Label>
+            <NativeSelect  value={method} onChange={(e) => setMethod(e.target.value)}>
               {Object.entries(PAYMENT_METHODS).map(([k, v]) => (
                 <option key={k} value={k}>{v}</option>
               ))}
-            </select>
+            </NativeSelect>
           </label>
           <label className="block">
-            <span className="label">Kurs (ixtiyoriy)</span>
-            <input type="number" min={0} step="any" className="input" value={rate} onChange={(e) => setRate(e.target.value)} placeholder="1 USD = … so'm" />
+            <Label asChild><span className="mb-1.5">Kurs (ixtiyoriy)</span></Label>
+            <Input type="number" min={0} step="any"  value={rate} onChange={(e) => setRate(e.target.value)} placeholder="1 USD = … so'm" />
           </label>
         </div>
         <label className="block">
-          <span className="label">Chek (PDF, JPG, PNG){needReceipt ? ' *' : ''}</span>
+          <Label asChild><span className="mb-1.5">Chek (PDF, JPG, PNG){needReceipt ? ' *' : ''}</span></Label>
           <input type="file" accept=".pdf,.jpg,.jpeg,.png" required={needReceipt} className="block w-full text-sm" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </label>
         <label className="block">
-          <span className="label">Izoh</span>
-          <input className="input" value={note} onChange={(e) => setNote(e.target.value)} />
+          <Label asChild><span className="mb-1.5">Izoh</span></Label>
+          <Input  value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
         {needReceipt && <p className="text-xs text-muted">To'lov ROP tasdiqlagandan keyin hisobga o'tadi.</p>}
         {add.isError && <ErrorBox error={add.error} />}
@@ -132,7 +135,7 @@ export function PaymentRow({ p, onOpenContract }: { p: Payment; onOpenContract?:
                 review.mutate({ id: p.id, reason }, { onSuccess: () => setRejecting(false) })
               }}
             >
-              <input className="input py-1 text-xs" required autoFocus placeholder="Rad etish sababi" value={reason} onChange={(e) => setReason(e.target.value)} />
+              <Input className="py-1 text-xs" required autoFocus placeholder="Rad etish sababi" value={reason} onChange={(e) => setReason(e.target.value)} />
               <Button variant="outline" className="px-2 py-1 text-xs text-danger-text" disabled={review.isPending}>Rad etish</Button>
               <Button type="button" variant="ghost" className="px-2 py-1 text-xs" onClick={() => setRejecting(false)}>Bekor</Button>
             </form>

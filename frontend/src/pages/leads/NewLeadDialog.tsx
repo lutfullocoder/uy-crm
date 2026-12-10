@@ -6,6 +6,9 @@ import { useSources } from '../../api/queries'
 import type { Lead } from '../../api/types'
 import { ErrorBox, Modal } from '../../components/ui'
 import { Button } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
 
 interface PhoneCheck {
   exists: boolean
@@ -55,10 +58,10 @@ export function NewLeadDialog({ pipeline, onClose }: { pipeline?: number; onClos
     <Modal title="Yangi lid" onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <div>
-          <label className="label" htmlFor="nl-phone">Telefon *</label>
-          <input
+          <Label className="mb-1.5" htmlFor="nl-phone">Telefon *</Label>
+          <Input
             id="nl-phone"
-            className="input"
+            
             type="tel"
             placeholder="+998 90 123 45 67"
             value={phoneValue}
@@ -80,17 +83,17 @@ export function NewLeadDialog({ pipeline, onClose }: { pipeline?: number; onClos
           )}
         </div>
         <div>
-          <label className="label" htmlFor="nl-name">Ism</label>
-          <input id="nl-name" className="input" value={name} onChange={(e) => setName(e.target.value)} />
+          <Label className="mb-1.5" htmlFor="nl-name">Ism</Label>
+          <Input id="nl-name"  value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div>
-          <label className="label" htmlFor="nl-source">Manba</label>
-          <select id="nl-source" className="input" value={source} onChange={(e) => setSource(e.target.value)}>
+          <Label className="mb-1.5" htmlFor="nl-source">Manba</Label>
+          <NativeSelect id="nl-source"  value={source} onChange={(e) => setSource(e.target.value)}>
             <option value="">Tanlanmagan</option>
             {sources.data?.map((s) => (
               <option key={s.id} value={s.id}>{s.name}</option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         {create.isError && <ErrorBox error={create.error} />}
         <div className="flex justify-end gap-2 pt-1">

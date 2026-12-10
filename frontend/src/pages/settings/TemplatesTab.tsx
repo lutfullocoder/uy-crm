@@ -6,6 +6,9 @@ import { useProjects } from '../../api/queries'
 import { ErrorBox, Skeleton } from '../../components/ui'
 import { dateTime } from '../../lib/format'
 import { Button } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Input } from '@/components/ui/input'
+import { Card } from '@/components/ui/card'
 
 /** Shartnoma shablonlari (.docx): yuklash, almashtirish, o'chirib-yoqish, belgilar ro'yxati. */
 export function TemplatesTab() {
@@ -43,7 +46,7 @@ export function TemplatesTab() {
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
       <div className="space-y-4">
-        <form onSubmit={create} className="card space-y-4 p-4 text-sm">
+        <Card asChild><form onSubmit={create} className="space-y-4 p-4 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-semibold">Yangi shablon</h3>
             <Button type="button" variant="outline" className="px-2 py-1 text-xs" onClick={() => downloadFile('/contract-templates/default/')}>
@@ -51,25 +54,25 @@ export function TemplatesTab() {
             </Button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <input className="input" required placeholder="Nomi" value={name} onChange={(e) => setName(e.target.value)} />
-            <select className="input" value={project} onChange={(e) => setProject(e.target.value)}>
+            <Input  required placeholder="Nomi" value={name} onChange={(e) => setName(e.target.value)} />
+            <NativeSelect  value={project} onChange={(e) => setProject(e.target.value)}>
               <option value="">Hamma loyihalar</option>
               {projects.data?.map((p) => (
                 <option key={p.id} value={p.id}>{p.name}</option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           <input ref={fileRef} type="file" accept=".docx" required className="block w-full text-sm" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           {upload.isError && <ErrorBox error={upload.error} />}
           <Button  disabled={upload.isPending || !file}>
             <Upload size={15} /> Yuklash
           </Button>
-        </form>
+        </form></Card>
 
         {list.isLoading && <Skeleton lines={3} />}
         {toggle.isError && <ErrorBox error={toggle.error} />}
         {dlError != null && <ErrorBox error={dlError} />}
-        <div className="card divide-y divide-line">
+        <Card className="divide-y divide-line">
           {list.data?.map((t) => (
             <div key={t.id} className={`p-4 text-sm ${t.is_active === false ? 'opacity-50' : ''}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -105,7 +108,7 @@ export function TemplatesTab() {
             </div>
           ))}
           {list.data && !list.data.length && <div className="p-4 text-sm text-muted">Shablon yo'q — namuna shablon ishlatiladi.</div>}
-        </div>
+        </Card>
         <input
           ref={replaceRef}
           type="file"
@@ -123,7 +126,7 @@ export function TemplatesTab() {
         />
       </div>
 
-      <div className="card h-fit p-4 text-sm">
+      <Card className="h-fit p-4 text-sm">
         <h3 className="mb-1 font-semibold">Belgilar</h3>
         <p className="mb-2 text-xs text-muted">
           Word faylda <code>{'{{belgi}}'}</code> ko'rinishida yozing — shartnoma yaratilganda o'rniga ma'lumot qo'yiladi.
@@ -136,7 +139,7 @@ export function TemplatesTab() {
             </div>
           ))}
         </div>
-      </div>
+      </Card>
     </div>
   )
 }

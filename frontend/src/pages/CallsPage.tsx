@@ -11,6 +11,9 @@ import { Empty, ErrorBox, PageHeader, Spinner } from '../components/ui'
 import { callLabel, duration } from '../lib/calls'
 import { dateTime, phone } from '../lib/format'
 import { Button } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Input } from '@/components/ui/input'
+import { Card } from '@/components/ui/card'
 
 const KINDS: [string, string, Partial<CallFilters>][] = [
   ['', 'Hammasi', {}],
@@ -115,24 +118,24 @@ export function CallsPage() {
             </Button>
           ))}
         </div>
-        <input type="date" className="input w-auto" aria-label="Sanadan" value={filters.date_from ?? ''} onChange={(e) => go({ date_from: e.target.value })} />
-        <input type="date" className="input w-auto" aria-label="Sanagacha" value={filters.date_to ?? ''} onChange={(e) => go({ date_to: e.target.value })} />
+        <Input type="date" className="w-auto" aria-label="Sanadan" value={filters.date_from ?? ''} onChange={(e) => go({ date_from: e.target.value })} />
+        <Input type="date" className="w-auto" aria-label="Sanagacha" value={filters.date_to ?? ''} onChange={(e) => go({ date_to: e.target.value })} />
         {isRop && (
-          <select className="input w-auto" value={filters.user ?? ''} onChange={(e) => go({ user: e.target.value })} aria-label="Xodim">
+          <NativeSelect className="w-auto" value={filters.user ?? ''} onChange={(e) => go({ user: e.target.value })} aria-label="Xodim">
             <option value="">Barcha xodimlar</option>
             {users.data?.results.map((u) => (
               <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
             ))}
-          </select>
+          </NativeSelect>
         )}
         <form className="relative w-full sm:w-56" onSubmit={(e) => { e.preventDefault(); go({ phone: text.replace(/\D/g, '') }) }}>
           <Search size={16} className="absolute left-3 top-3 text-muted" />
-          <input className="input pl-10" inputMode="tel" placeholder="Raqam bo'yicha" aria-label="Raqam bo'yicha qidirish" value={text} onChange={(e) => setText(e.target.value)} />
+          <Input className="pl-10" inputMode="tel" placeholder="Raqam bo'yicha" aria-label="Raqam bo'yicha qidirish" value={text} onChange={(e) => setText(e.target.value)} />
         </form>
       </div>
 
       {list.isError && <ErrorBox error={list.error} onRetry={() => list.refetch()} />}
-      <div className={`card divide-y divide-line transition-opacity ${list.isPlaceholderData ? 'opacity-60' : ''}`} aria-busy={list.isFetching}>
+      <Card className={`divide-y divide-line transition-opacity ${list.isPlaceholderData ? 'opacity-60' : ''}`} aria-busy={list.isFetching}>
         {rows.map((c) => (
           <CallItem key={c.id} c={c} />
         ))}
@@ -142,7 +145,7 @@ export function CallsPage() {
             Qo'ng'iroq topilmadi
           </Empty>
         )}
-      </div>
+      </Card>
       {(page > 1 || list.data?.next) && (
         <div className="mt-4 flex justify-center gap-2">
           <Button variant="outline" disabled={page <= 1} onClick={() => go({ page: String(page - 1) })}>Oldingi</Button>

@@ -138,26 +138,14 @@ html, body, #root { height: 100%; }
   }
 }
 
-/* Tugmalar — faqat shadcn `Button` / `buttonVariants` (@/components/ui/button). Qolgan klass nomlari shadcn Input, Card, Label ko'rinishida. */
-@utility input {
-  @apply h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-sm text-text shadow-xs transition-[color,box-shadow] outline-none placeholder:text-faint focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger aria-invalid:ring-danger/20 dark:bg-line/30;
-}
-@utility card {
-  @apply rounded-xl border border-line bg-panel shadow-sm;
-}
-@utility label {
-  @apply mb-1.5 block text-sm leading-none font-medium text-text;
-}
+/* Tugma, maydon, ro'yxat, karta, yorliq — faqat shadcn komponentlari (@/components/ui/*), utility klass yo'q. */
 
 /* Skeleton 300ms dan keyin ko'rinadi */
 @keyframes skeleton-in { from { opacity: 0; } to { opacity: 1; } }
 .skeleton-delay { animation: skeleton-in 150ms ease-out 300ms both; }
 
-/* textarea va select balandligi o'zi moslanadi */
-textarea.input { height: auto; padding-top: 8px; padding-bottom: 8px; }
 
 @media (max-width: 767px) {
-  .input { font-size: 16px; }
   /* Telefonda teginish maydoni ≥44px (DESIGN.md §8) */
   [data-slot="button"] { min-height: 44px; min-width: 44px; }
   /* chip, tab va boshqa Button bo'lmagan tugmalar ham */

@@ -3,6 +3,9 @@ import { Navigate, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { ErrorBox } from '../components/ui'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+import { Card } from '@/components/ui/card'
 
 export function LoginPage() {
   const { user, login } = useAuth()
@@ -33,7 +36,7 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-full items-center justify-center p-4">
-      <form onSubmit={submit} className="card w-full max-w-sm space-y-4 p-6 shadow-sm">
+      <Card asChild><form onSubmit={submit} className="w-full max-w-sm space-y-4 p-6 shadow-sm">
         <div className="flex items-center gap-2">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-lg font-bold text-white">U</div>
           <div>
@@ -43,10 +46,10 @@ export function LoginPage() {
         </div>
         {error !== null && <ErrorBox error={error} />}
         <div>
-          <label className="label" htmlFor="username">Login</label>
-          <input
+          <Label className="mb-1.5" htmlFor="username">Login</Label>
+          <Input
             id="username"
-            className="input"
+            
             autoComplete="username"
             autoFocus
             value={username}
@@ -55,11 +58,11 @@ export function LoginPage() {
           />
         </div>
         <div>
-          <label className="label" htmlFor="password">Parol</label>
-          <input
+          <Label className="mb-1.5" htmlFor="password">Parol</Label>
+          <Input
             id="password"
             type="password"
-            className="input"
+            
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -69,7 +72,7 @@ export function LoginPage() {
         <Button type="submit" className="w-full py-2" disabled={busy}>
           {busy ? 'Kirilmoqda…' : 'Kirish'}
         </Button>
-      </form>
+      </form></Card>
     </div>
   )
 }

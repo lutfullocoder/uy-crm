@@ -6,6 +6,7 @@ import type { Task } from '../api/types'
 import { dateTime } from '../lib/format'
 import { ErrorBox } from './ui'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 
 /** Ochiq vazifa: muddat, matn va "Bajarildi" (natija bilan). */
 export function TaskItem({ task, showLead = false }: { task: Task; showLead?: boolean }) {
@@ -57,7 +58,7 @@ export function TaskItem({ task, showLead = false }: { task: Task; showLead?: bo
       </div>
       {result !== null && (
         <form onSubmit={submit} className="mt-2 flex gap-2">
-          <input className="input" placeholder="Natija *" required aria-required value={result} onChange={(e) => setResult(e.target.value)} autoFocus aria-label="Natija" />
+          <Input  placeholder="Natija *" required aria-required value={result} onChange={(e) => setResult(e.target.value)} autoFocus aria-label="Natija" />
           <Button  disabled={complete.isPending}>Bajarildi</Button>
           <Button type="button" variant="ghost" className="w-10 px-0" onClick={() => setResult(null)} aria-label="Bekor">
             <X size={16} />

@@ -9,6 +9,7 @@ import { useAuth } from '../auth/AuthContext'
 import { TaskItem } from '../components/TaskItem'
 import { ErrorBox, PageHeader, Spinner } from '../components/ui'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 
 type ColKey = 'overdue' | 'today' | 'next'
 
@@ -93,10 +94,10 @@ export function TasksPage() {
       )}
 
       {showDone ? (
-        <div className="card p-4">
+        <Card className="p-4">
           <h2 className="mb-2 text-sm font-semibold">Bajarilgan vazifalar</h2>
           <BucketList bucket="done" all={all} />
-        </div>
+        </Card>
       ) : (
         <>
           {/* Telefon: 3 tab (rangli nuqta + son) */}

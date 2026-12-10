@@ -6,6 +6,7 @@ import { useConfigList } from '../../api/config'
 import { useUpdateLead } from '../../api/queries'
 import type { Lead, Tag } from '../../api/types'
 import { ErrorBox } from '../../components/ui'
+import { Input } from '@/components/ui/input'
 
 /** Teglar: "+ teg" — Enter qo'shadi (yangi nom bo'lsa teg yaratiladi), × — olib tashlaydi. */
 export function TagEditor({ lead }: { lead: Lead }) {
@@ -53,8 +54,8 @@ export function TagEditor({ lead }: { lead: Lead }) {
         ))}
         {adding ? (
           <>
-            <input
-              className="input h-7 w-36 rounded-full text-xs"
+            <Input
+              className="h-7 w-36 rounded-full text-xs"
               list={`tags-${lead.id}`}
               autoFocus
               placeholder="Teg nomi"

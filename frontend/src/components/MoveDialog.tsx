@@ -10,6 +10,10 @@ import { missingFields, toApiValue, type FieldValue, canEditField } from '../lib
 import { CustomFieldInput } from './CustomFieldInput'
 import { ErrorBox, Modal, StageBadge } from './ui'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
 
 interface Props {
   lead: Lead
@@ -97,10 +101,10 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
 
         {needCustom.length > 0 && (
           <fieldset className="space-y-2">
-            <legend className="label">Etap uchun majburiy ma'lumot</legend>
+            <Label asChild><legend className="mb-1.5">Etap uchun majburiy ma'lumot</legend></Label>
             {needCustom.map((f) => (
               <div key={f.code}>
-                <label className="label text-muted" htmlFor={`mv-cf-${f.code}`}>{f.name} *</label>
+                <Label className="mb-1.5 text-muted" htmlFor={`mv-cf-${f.code}`}>{f.name} *</Label>
                 <CustomFieldInput
                   id={`mv-cf-${f.code}`}
                   field={f}
@@ -115,7 +119,7 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
 
         {need.quality && (
           <div>
-            <span className="label">Sifat *</span>
+            <Label asChild><span className="mb-1.5">Sifat *</span></Label>
             <div className="flex gap-2">
               {(
                 [
@@ -138,20 +142,20 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
 
         {need.loss_reason && (
           <div className="space-y-2">
-            <label className="label" htmlFor="mv-loss">Yo'qotish sababi *</label>
-            <select id="mv-loss" className="input" value={lossReason} onChange={(e) => setLossReason(e.target.value)}>
+            <Label className="mb-1.5" htmlFor="mv-loss">Yo'qotish sababi *</Label>
+            <NativeSelect id="mv-loss"  value={lossReason} onChange={(e) => setLossReason(e.target.value)}>
               <option value="">Tanlang…</option>
               {lossReasons.data?.map((r) => (
                 <option key={r.id} value={r.id}>{r.name}</option>
               ))}
-            </select>
-            <input className="input" placeholder="Izoh (ixtiyoriy)" value={lossComment} onChange={(e) => setLossComment(e.target.value)} />
+            </NativeSelect>
+            <Input  placeholder="Izoh (ixtiyoriy)" value={lossComment} onChange={(e) => setLossComment(e.target.value)} />
           </div>
         )}
 
         {need.task && (
           <div className="space-y-2">
-            <span className="label">Keyingi vazifa *</span>
+            <Label asChild><span className="mb-1.5">Keyingi vazifa *</span></Label>
             <div className="flex flex-wrap gap-2">
               {DUE_PRESETS.map((p) => (
                 <button
@@ -166,27 +170,27 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
                 </button>
               ))}
             </div>
-            <select className="input" value={taskType} onChange={(e) => setTaskType(e.target.value)} aria-label="Vazifa turi">
+            <NativeSelect  value={taskType} onChange={(e) => setTaskType(e.target.value)} aria-label="Vazifa turi">
               <option value="">Vazifa turi…</option>
               {taskTypes.data?.map((t) => (
                 <option key={t.id} value={t.id}>{t.name}</option>
               ))}
-            </select>
-            <input className="input" placeholder="Vazifa matni" value={taskText} onChange={(e) => setTaskText(e.target.value)} />
+            </NativeSelect>
+            <Input  placeholder="Vazifa matni" value={taskText} onChange={(e) => setTaskText(e.target.value)} />
           </div>
         )}
 
         {need.meeting && (
           <div className="space-y-2">
-            <span className="label">Uchrashuv *</span>
+            <Label asChild><span className="mb-1.5">Uchrashuv *</span></Label>
             <SlotPicker value={slot} onChange={setSlot} />
-            <input className="input" placeholder="Qisqacha" value={meetingSummary} onChange={(e) => setMeetingSummary(e.target.value)} />
+            <Input  placeholder="Qisqacha" value={meetingSummary} onChange={(e) => setMeetingSummary(e.target.value)} />
           </div>
         )}
 
         {(need.booking || need.sale) && (
           <div className="space-y-2">
-            <span className="label">{need.sale ? 'Sotuv' : 'Bron'} *</span>
+            <Label asChild><span className="mb-1.5">{need.sale ? 'Sotuv' : 'Bron'} *</span></Label>
             <ApartmentPicker
               value={unit}
               onChange={(u) => {
@@ -195,13 +199,13 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
               }}
               allow={need.sale ? ['available', 'booked'] : ['available']}
             />
-            <input className="input" inputMode="decimal" placeholder={need.sale ? 'Sotuv narxi' : 'Bron summasi'} value={amount} onChange={(e) => setAmount(e.target.value)} />
+            <Input  inputMode="decimal" placeholder={need.sale ? 'Sotuv narxi' : 'Bron summasi'} value={amount} onChange={(e) => setAmount(e.target.value)} />
           </div>
         )}
 
         <div>
-          <label className="label" htmlFor="mv-note">Izoh{need.note ? ' *' : ''}</label>
-          <textarea id="mv-note" className="input min-h-20" value={note} onChange={(e) => setNote(e.target.value)} />
+          <Label className="mb-1.5" htmlFor="mv-note">Izoh{need.note ? ' *' : ''}</Label>
+          <Textarea id="mv-note" className="min-h-20" value={note} onChange={(e) => setNote(e.target.value)} />
         </div>
 
         {err && <ErrorBox error={err} />}

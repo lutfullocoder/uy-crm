@@ -6,6 +6,10 @@ import { useAuth } from '../../auth/AuthContext'
 import { todayYmd } from '../../lib/dates'
 import { STATE_LABELS } from '../../lib/format'
 import { Button } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+import { Card } from '@/components/ui/card'
 
 interface Props {
   filters: LeadFilters
@@ -58,9 +62,9 @@ export function FiltersPanel({ filters, stages, showStage, pipeline, update }: P
   ]
 
   return (
-    <div className="card mb-4 grid max-h-[480px] gap-4 overflow-y-auto p-4 lg:grid-cols-[220px_minmax(0,1fr)_240px]">
+    <Card className="mb-4 grid max-h-[480px] gap-4 overflow-y-auto p-4 lg:grid-cols-[220px_minmax(0,1fr)_240px]">
       <div>
-        <span className="label">Tayyor filtrlar</span>
+        <Label asChild><span className="mb-1.5">Tayyor filtrlar</span></Label>
         <div className="flex flex-wrap gap-1 lg:flex-col">
           {presets.map((p) => (
             <button
@@ -77,7 +81,7 @@ export function FiltersPanel({ filters, stages, showStage, pipeline, update }: P
       <div className="min-w-0 space-y-4">
       {showStage && (
         <div>
-          <span className="label">Etap</span>
+          <Label asChild><span className="mb-1.5">Etap</span></Label>
           <div className="flex flex-wrap gap-2">
             {stages.map((s) => (
               <Chip key={s.id} active={!!filters.stage?.includes(s.id)} onClick={() => update({ stage: toggle(filters.stage, s.id) })}>
@@ -88,7 +92,7 @@ export function FiltersPanel({ filters, stages, showStage, pipeline, update }: P
         </div>
       )}
       <div>
-        <span className="label">Holat</span>
+        <Label asChild><span className="mb-1.5">Holat</span></Label>
         <div className="flex flex-wrap gap-2">
           {Object.entries(STATE_LABELS).map(([k, l]) => (
             <Chip key={k} active={!!filters.state?.includes(k)} onClick={() => update({ state: toggle(filters.state, k) })}>
@@ -99,10 +103,10 @@ export function FiltersPanel({ filters, stages, showStage, pipeline, update }: P
       </div>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
         <div>
-          <label className="label" htmlFor="f-source">Manba</label>
-          <select
+          <Label className="mb-1.5" htmlFor="f-source">Manba</Label>
+          <NativeSelect
             id="f-source"
-            className="input"
+            
             value={filters.source?.[0] ?? ''}
             onChange={(e) => update({ source: e.target.value ? [Number(e.target.value)] : undefined })}
           >
@@ -110,37 +114,37 @@ export function FiltersPanel({ filters, stages, showStage, pipeline, update }: P
             {sources.data?.map((s) => (
               <option key={s.id} value={s.id}>{s.name}</option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         {isRop && (
           <div>
-            <label className="label" htmlFor="f-resp">Mas'ul</label>
-            <select id="f-resp" className="input" value={filters.responsible ?? ''} onChange={(e) => update({ responsible: e.target.value || undefined })}>
+            <Label className="mb-1.5" htmlFor="f-resp">Mas'ul</Label>
+            <NativeSelect id="f-resp"  value={filters.responsible ?? ''} onChange={(e) => update({ responsible: e.target.value || undefined })}>
               <option value="">Hammasi</option>
               <option value="none">Biriktirilmagan</option>
               {operators.map((u) => (
                 <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
         )}
         <div>
-          <label className="label" htmlFor="f-task">Vazifa</label>
-          <select id="f-task" className="input" value={filters.task_status ?? ''} onChange={(e) => update({ task_status: e.target.value || undefined })}>
+          <Label className="mb-1.5" htmlFor="f-task">Vazifa</Label>
+          <NativeSelect id="f-task"  value={filters.task_status ?? ''} onChange={(e) => update({ task_status: e.target.value || undefined })}>
             <option value="">Hammasi</option>
             <option value="has">Vazifasi bor</option>
             <option value="none">Vazifasiz</option>
             <option value="overdue">Muddati o'tgan</option>
             <option value="today">Bugungi</option>
-          </select>
+          </NativeSelect>
         </div>
         <div>
-          <label className="label" htmlFor="f-from">Yaratilgan (dan)</label>
-          <input id="f-from" type="date" className="input" value={filters.created_from ?? ''} onChange={(e) => update({ created_from: e.target.value || undefined })} />
+          <Label className="mb-1.5" htmlFor="f-from">Yaratilgan (dan)</Label>
+          <Input id="f-from" type="date"  value={filters.created_from ?? ''} onChange={(e) => update({ created_from: e.target.value || undefined })} />
         </div>
         <div>
-          <label className="label" htmlFor="f-to">Yaratilgan (gacha)</label>
-          <input id="f-to" type="date" className="input" value={filters.created_to ?? ''} onChange={(e) => update({ created_to: e.target.value || undefined })} />
+          <Label className="mb-1.5" htmlFor="f-to">Yaratilgan (gacha)</Label>
+          <Input id="f-to" type="date"  value={filters.created_to ?? ''} onChange={(e) => update({ created_to: e.target.value || undefined })} />
         </div>
       </div>
       <div className="flex justify-end">
@@ -150,7 +154,7 @@ export function FiltersPanel({ filters, stages, showStage, pipeline, update }: P
       </div>
       </div>
       <div>
-        <span className="label">Teglar</span>
+        <Label asChild><span className="mb-1.5">Teglar</span></Label>
         <div className="flex flex-wrap gap-1 lg:flex-col">
           {(tags.data ?? []).filter((t) => t.is_active !== false).map((t) => {
             const on = !!filters.tag?.includes(t.id)
@@ -173,6 +177,6 @@ export function FiltersPanel({ filters, stages, showStage, pipeline, update }: P
           {tags.data && !tags.data.length && <span className="text-xs text-muted">Teg yo'q</span>}
         </div>
       </div>
-    </div>
+    </Card>
   )
 }

@@ -3,6 +3,7 @@ import type { Lead } from '../../api/types'
 import { Avatar } from '../../components/ui'
 import { todayYmd } from '../../lib/dates'
 import { dateTime, isPast, money, phone } from '../../lib/format'
+import { Card } from '@/components/ui/card'
 
 /** Vazifa holati (TZ): qizil — muddati o'tgan, yashil — bugun, kulrang — keyingi, sariq — vazifa yo'q. */
 function taskTone(lead: Lead): { bar: string; label: string } {
@@ -19,8 +20,8 @@ export function LeadMiniCard({ lead, dragging = false }: { lead: Lead; dragging?
   const overdue = isPast(lead.next_task_due)
   const extraTags = lead.tags.length - 3
   return (
-    <div
-      className={`card relative overflow-hidden p-4 pl-4 text-sm transition select-none before:absolute before:inset-y-0 before:left-0 before:w-[3px] ${tone.bar} ${
+    <Card
+      className={`relative overflow-hidden p-4 pl-4 text-sm transition select-none before:absolute before:inset-y-0 before:left-0 before:w-[3px] ${tone.bar} ${
         dragging ? 'rotate-1 shadow-lg ring-2 ring-primary' : 'hover:border-primary/50'
       }`}
       aria-label={`${name}. ${tone.label}`}
@@ -58,6 +59,6 @@ export function LeadMiniCard({ lead, dragging = false }: { lead: Lead; dragging?
         )}
         {lead.days_in_stage > 0 && <span className="text-muted">{lead.days_in_stage} kun etapda</span>}
       </div>
-    </div>
+    </Card>
   )
 }

@@ -9,6 +9,7 @@ import { Attachment, FileButton } from '../../components/Attachment'
 import { ErrorBox } from '../../components/ui'
 import { dateOnly, moneyExact as money } from '../../lib/format'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 
 const MAX_MB = 20
 
@@ -49,8 +50,8 @@ export function FilesCard({ leadId }: { leadId: number }) {
   }
 
   return (
-    <section
-      className={`card p-4 ${over ? 'outline-2 outline-dashed outline-primary' : ''}`}
+    <Card asChild><section
+      className={`p-4 ${over ? 'outline-2 outline-dashed outline-primary' : ''}`}
       aria-label="Fayllar"
       onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setOver(true) } }}
       onDragLeave={() => setOver(false)}
@@ -93,6 +94,6 @@ export function FilesCard({ leadId }: { leadId: number }) {
           ))}
         </ul>
       )}
-    </section>
+    </section></Card>
   )
 }

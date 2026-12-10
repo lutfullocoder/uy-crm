@@ -13,6 +13,7 @@ import { LeadList } from './leads/LeadList'
 import { NewLeadDialog } from './leads/NewLeadDialog'
 import { useLeadFilters } from './leads/useLeadFilters'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 
 export function LeadsPage() {
   const { filters, view, page, update, activeCount } = useLeadFilters()
@@ -71,7 +72,7 @@ export function LeadsPage() {
         </Tabs>
         <div className="relative order-last w-full sm:order-none sm:w-64">
           <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-          <input className="input pl-10" placeholder="Ism yoki telefon" aria-label="Lid qidirish" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input className="pl-10" placeholder="Ism yoki telefon" aria-label="Lid qidirish" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <Button
           variant={showFilters ? 'default' : 'outline'}

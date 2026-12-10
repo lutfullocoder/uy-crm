@@ -10,6 +10,8 @@ import { ErrorBox, Modal } from '../../components/ui'
 import { phone as fmtPhone } from '../../lib/format'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
 
 const WATCH_LIMIT_MS = 10 * 60_000 // PBX "tugadi" xabarini yubormasa ham tugma osilib qolmasin
 
@@ -58,11 +60,11 @@ function AfterCallDialog({ lead, call, onClose }: { lead: Lead; call: Call; onCl
           {fmtPhone(call.phone)} · {answered ? `suhbat ${call.talk_seconds} s` : 'javob bermadi'}
         </p>
         <div>
-          <label className="label" htmlFor="call-result">Natija (ixtiyoriy)</label>
-          <textarea id="call-result" className="input min-h-20" placeholder="Nima kelishildi?" value={text} onChange={(e) => setText(e.target.value)} autoFocus />
+          <Label className="mb-1.5" htmlFor="call-result">Natija (ixtiyoriy)</Label>
+          <Textarea id="call-result" className="min-h-20" placeholder="Nima kelishildi?" value={text} onChange={(e) => setText(e.target.value)} autoFocus />
         </div>
         <fieldset>
-          <legend className="label">Keyingi qadam</legend>
+          <Label asChild><legend className="mb-1.5">Keyingi qadam</legend></Label>
           <div className="flex flex-wrap gap-2">
             {NEXT.map(([key, label]) => (
               <Button key={key || 'none'} type="button" aria-pressed={next === key} onClick={() => setNext(key)}

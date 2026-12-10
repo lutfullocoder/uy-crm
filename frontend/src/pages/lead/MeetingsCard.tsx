@@ -6,12 +6,13 @@ import { MeetingActions } from '../../components/MeetingActions'
 import { dateTime } from '../../lib/format'
 import { MEETING_STATUS } from '../../lib/meetings'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 
 export function MeetingsCard({ leadId }: { leadId: number }) {
   const q = useMeetings({ lead: leadId })
   const [open, setOpen] = useState(false)
   return (
-    <div className="card p-4">
+    <Card className="p-4">
       <div className="mb-2 flex items-center justify-between">
         <h3 className="text-sm font-semibold">Uchrashuvlar</h3>
         <Button variant="outline" className="px-2 py-1 text-xs" onClick={() => setOpen(true)}>
@@ -32,6 +33,6 @@ export function MeetingsCard({ leadId }: { leadId: number }) {
         {q.data && !q.data.length && <div className="text-xs text-muted">Uchrashuv belgilanmagan</div>}
       </div>
       {open && <MeetingDialog leadId={leadId} onClose={() => setOpen(false)} />}
-    </div>
+    </Card>
   )
 }

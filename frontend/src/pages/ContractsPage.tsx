@@ -7,6 +7,9 @@ import { ContractDetail, ContractStatusBadge, PaidBar } from '../components/cont
 import { Empty, ErrorBox, PageHeader, Spinner } from '../components/ui'
 import { dateOnly, moneyExact as money, phone } from '../lib/format'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Input } from '@/components/ui/input'
+import { Card } from '@/components/ui/card'
 
 /** Shartnomalar ro'yxati: qidiruv, holat, qarzdorlar (?debt=true). */
 export function ContractsPage() {
@@ -38,21 +41,21 @@ export function ContractsPage() {
           <button aria-pressed={!debt} className={`rounded-lg px-4 py-1 ${!debt ? 'bg-primary text-white' : ''}`} onClick={() => set('debt', '')}>Hammasi</button>
           <button aria-pressed={debt} className={`rounded-lg px-4 py-1 ${debt ? 'bg-danger-solid text-white' : ''}`} onClick={() => set('debt', 'true')}>Qarzdorlar</button>
         </div>
-        <select className="input w-auto" aria-label="Holat" value={status} onChange={(e) => set('status', e.target.value)}>
+        <NativeSelect className="w-auto" aria-label="Holat" value={status} onChange={(e) => set('status', e.target.value)}>
           <option value="">Har qanday holat</option>
           {Object.entries(CONTRACT_STATUS).map(([k, v]) => (
             <option key={k} value={k}>{v.label}</option>
           ))}
-        </select>
+        </NativeSelect>
         <form className="relative" onSubmit={(e) => { e.preventDefault(); set('q', text.trim()) }}>
           <Search size={15} className="absolute top-2.5 left-2.5 text-muted" />
-          <input className="input pl-8" placeholder="Raqam yoki mijoz" aria-label="Shartnoma qidirish" value={text} onChange={(e) => setText(e.target.value)} onBlur={() => set('q', text.trim())} />
+          <Input className="pl-8" placeholder="Raqam yoki mijoz" aria-label="Shartnoma qidirish" value={text} onChange={(e) => setText(e.target.value)} onBlur={() => set('q', text.trim())} />
         </form>
         {list.isFetching && <Spinner />}
         <span className="ml-auto text-xs text-muted">{count} ta</span>
       </div>
       {list.isError && <ErrorBox error={list.error} onRetry={() => list.refetch()} />}
-      <div className="card divide-y divide-line">
+      <Card className="divide-y divide-line">
         {rows.map((c) => {
           const t = c.totals
           return (
@@ -87,7 +90,7 @@ export function ContractsPage() {
           )
         })}
         {list.data && !rows.length && <Empty hint={debt ? "Muddati o'tgan to'lov yo'q." : "Shartnoma lid kartasidagi «To'lov» bo'limidan, faol sotuvdan tuziladi."} action={!debt && <Link to="/leads" data-slot="button" className={buttonVariants({ variant: 'outline' })}>Lidlarga o'tish</Link>}>{debt ? "Qarzdor yo'q" : "Shartnoma yo'q"}</Empty>}
-      </div>
+      </Card>
       {(page > 1 || hasNext) && (
         <div className="mt-4 flex justify-center gap-2">
           <Button variant="outline" disabled={page <= 1} onClick={() => set('page', String(page - 1))}>Oldingi</Button>

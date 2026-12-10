@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { StaffRow } from '../../api/types'
 import { ROLE_LABELS } from '../../lib/format'
 import { pct, revenueText } from './format'
+import { Card } from '@/components/ui/card'
 
 type SortKey = 'sales' | 'leads' | 'calls_outbound' | 'meetings' | 'bookings' | 'conversion' | 'overdue_tasks'
 
@@ -24,7 +25,7 @@ export function StaffTable({ rows, onPick, title = 'Xodimlar reytingi' }: { rows
   const [sort, setSort] = useState<SortKey>('sales')
   const sorted = [...rows].sort((a, b) => (Number(b[sort]) || 0) - (Number(a[sort]) || 0) || b.meetings - a.meetings)
   return (
-    <div className="card overflow-hidden">
+    <Card className="overflow-hidden">
       <h3 className="px-4 pt-4 text-sm font-semibold">{title}</h3>
       <div className="overflow-x-auto">
         <table className="mt-2 w-full min-w-[860px] text-sm tabular-nums">
@@ -68,6 +69,6 @@ export function StaffTable({ rows, onPick, title = 'Xodimlar reytingi' }: { rows
         </table>
       </div>
       {!rows.length && <div className="p-4 text-sm text-muted">Ma'lumot yo'q</div>}
-    </div>
+    </Card>
   )
 }

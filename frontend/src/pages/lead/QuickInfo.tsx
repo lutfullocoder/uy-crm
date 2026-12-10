@@ -8,6 +8,9 @@ import { ErrorBox, Skeleton } from '../../components/ui'
 import { dateTime, money, STATE_LABELS } from '../../lib/format'
 import { TagEditor } from './TagEditor'
 import { Button } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Input } from '@/components/ui/input'
+import { Card } from '@/components/ui/card'
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -39,11 +42,11 @@ function AmountEditor({ lead }: { lead: Lead }) {
   return (
     <form onSubmit={save} className="flex flex-col items-end gap-1">
       <div className="flex gap-1">
-        <input className="input w-28 py-1" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus aria-label="Summa" />
-        <select className="input w-20 py-1" value={currency} onChange={(e) => setCurrency(e.target.value as 'USD' | 'UZS')} aria-label="Valyuta">
+        <Input className="w-28 py-1" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus aria-label="Summa" />
+        <NativeSelect className="w-20 py-1" value={currency} onChange={(e) => setCurrency(e.target.value as 'USD' | 'UZS')} aria-label="Valyuta">
           <option value="USD">USD</option>
           <option value="UZS">UZS</option>
-        </select>
+        </NativeSelect>
       </div>
       <div className="flex gap-1">
         <Button className="p-2" disabled={update.isPending} aria-label="Saqlash"><Check size={14} /></Button>
@@ -65,7 +68,7 @@ export function QuickInfo({ lead }: { lead: Lead }) {
 
   return (
     <div className="space-y-4">
-      <div className="card p-4">
+      <Card className="p-4">
         <h3 className="mb-2 text-sm font-semibold">Ochiq vazifalar</h3>
         <div className="space-y-2">
           {tasks.data?.results.map((t) => (
@@ -76,9 +79,9 @@ export function QuickInfo({ lead }: { lead: Lead }) {
           )}
           {tasks.isPending && <Skeleton lines={2} />}
         </div>
-      </div>
+      </Card>
 
-      <div className="card divide-y divide-line p-4">
+      <Card className="divide-y divide-line p-4">
         <Row label="Holat">{STATE_LABELS[lead.state] ?? lead.state}</Row>
         <Row label="Etapda">{lead.days_in_stage} kun</Row>
         <Row label="Summa">
@@ -86,8 +89,8 @@ export function QuickInfo({ lead }: { lead: Lead }) {
         </Row>
         <Row label="Mas'ul">
           {isRop ? (
-            <select
-              className="input w-40 py-1 text-right"
+            <NativeSelect
+              className="w-40 py-1 text-right"
               value={lead.responsible?.id ?? ''}
               onChange={(e) => update.mutate({ responsible: e.target.value ? Number(e.target.value) : null })}
               aria-label="Mas'ul"
@@ -96,15 +99,15 @@ export function QuickInfo({ lead }: { lead: Lead }) {
               {operators.map((u) => (
                 <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
               ))}
-            </select>
+            </NativeSelect>
           ) : (
             (lead.responsible?.full_name ?? '—')
           )}
         </Row>
         <Row label="Ofis menejeri">{lead.office_manager?.full_name ?? '—'}</Row>
         <Row label="Manba">
-          <select
-            className="input w-40 py-1 text-right"
+          <NativeSelect
+            className="w-40 py-1 text-right"
             value={lead.source?.id ?? ''}
             onChange={(e) => update.mutate({ source: e.target.value ? Number(e.target.value) : null })}
             aria-label="Manba"
@@ -113,7 +116,7 @@ export function QuickInfo({ lead }: { lead: Lead }) {
             {sources.data?.map((s) => (
               <option key={s.id} value={s.id}>{s.name}</option>
             ))}
-          </select>
+          </NativeSelect>
         </Row>
         {lead.campaign && <Row label="Kampaniya">{lead.campaign}</Row>}
         <Row label="Sifat">{lead.quality === 'qualified' ? 'Sifatli' : lead.quality === 'unqualified' ? 'Sifatsiz' : '—'}</Row>
@@ -123,7 +126,7 @@ export function QuickInfo({ lead }: { lead: Lead }) {
         <Row label="Oxirgi harakat">{dateTime(lead.last_activity_at)}</Row>
         {!!lead.repeat_count && <Row label="Qayta tushgan">{lead.repeat_count} marta</Row>}
         {update.isError && <ErrorBox error={update.error} />}
-      </div>
+      </Card>
     </div>
   )
 }

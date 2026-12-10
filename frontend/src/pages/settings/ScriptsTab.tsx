@@ -6,6 +6,11 @@ import type { Script, ScriptRequest } from '../../api/types'
 import { Empty, ErrorBox, Modal, Skeleton } from '../../components/ui'
 import { useConfirm } from '../../components/confirmContext'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+import { Card } from '@/components/ui/card'
 
 const PATH = '/config/scripts/'
 
@@ -38,7 +43,7 @@ export function ScriptsTab() {
       ) : list.isError ? (
         <ErrorBox error={list.error} onRetry={() => list.refetch()} />
       ) : (
-        <div className="card divide-y divide-line">
+        <Card className="divide-y divide-line">
           {items.map((s) => {
             const off = s.is_active === false
             return (
@@ -73,7 +78,7 @@ export function ScriptsTab() {
             )
           })}
           {!items.length && <Empty hint="Etap uchun yoki umumiy suhbat skriptini qo'shing." action={<Button variant="outline" onClick={() => setEditing('new')}>Skript qo'shish</Button>}>Skript yo'q</Empty>}
-        </div>
+        </Card>
       )}
       <label className="flex items-center gap-2 text-xs text-muted">
         <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} /> O'chirilganlarni ham ko'rsatish
@@ -101,21 +106,21 @@ function ScriptForm({ script, stages, onClose }: { script: Script | null; stages
     <Modal title={script ? 'Skriptni tahrirlash' : 'Yangi skript'} onClose={onClose} wide>
       <form onSubmit={submit} className="space-y-4">
         <div>
-          <label className="label" htmlFor="sc-title">Sarlavha *</label>
-          <input id="sc-title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} required />
+          <Label className="mb-1.5" htmlFor="sc-title">Sarlavha *</Label>
+          <Input id="sc-title"  value={title} onChange={(e) => setTitle(e.target.value)} required />
         </div>
         <div>
-          <label className="label" htmlFor="sc-stage">Etap</label>
-          <select id="sc-stage" className="input" value={stage} onChange={(e) => setStage(e.target.value)}>
+          <Label className="mb-1.5" htmlFor="sc-stage">Etap</Label>
+          <NativeSelect id="sc-stage"  value={stage} onChange={(e) => setStage(e.target.value)}>
             <option value="">Umumiy (hamma etapda)</option>
             {stages.map((s) => (
               <option key={s.id} value={s.id}>{s.name}</option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         <div>
-          <label className="label" htmlFor="sc-body">Matn *</label>
-          <textarea id="sc-body" className="input min-h-48" value={body} onChange={(e) => setBody(e.target.value)} required />
+          <Label className="mb-1.5" htmlFor="sc-body">Matn *</Label>
+          <Textarea id="sc-body" className="min-h-48" value={body} onChange={(e) => setBody(e.target.value)} required />
         </div>
         {save.isError && <ErrorBox error={save.error} />}
         <div className="flex justify-end gap-2">

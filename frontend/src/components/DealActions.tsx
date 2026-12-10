@@ -4,6 +4,9 @@ import type { Booking, Sale } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { ErrorBox, Modal } from './ui'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
 
 /** Bron/sotuv uchun amallar: uzaytirish, bekor qilish (so'rov), ROP tasdig'i. */
 export function DealActions({ kind, deal }: { kind: DealKind; deal: Booking | Sale }) {
@@ -65,12 +68,12 @@ export function DealActions({ kind, deal }: { kind: DealKind; deal: Booking | Sa
           <form onSubmit={cancel} className="space-y-4">
             {!isRop && <p className="text-xs text-muted">So'rov ROP'ga yuboriladi, u tasdiqlagach bekor bo'ladi.</p>}
             <div>
-              <label className="label" htmlFor="cn-reason">Sabab *</label>
-              <textarea id="cn-reason" className="input min-h-16" value={reason} onChange={(e) => setReason(e.target.value)} required />
+              <Label className="mb-1.5" htmlFor="cn-reason">Sabab *</Label>
+              <Textarea id="cn-reason" className="min-h-16" value={reason} onChange={(e) => setReason(e.target.value)} required />
             </div>
             <div>
-              <label className="label" htmlFor="cn-refund">Qaytariladigan summa</label>
-              <input id="cn-refund" className="input" inputMode="decimal" value={refund} onChange={(e) => setRefund(e.target.value)} />
+              <Label className="mb-1.5" htmlFor="cn-refund">Qaytariladigan summa</Label>
+              <Input id="cn-refund"  inputMode="decimal" value={refund} onChange={(e) => setRefund(e.target.value)} />
             </div>
             {act.isError && <ErrorBox error={act.error} />}
             <div className="flex justify-end gap-2">

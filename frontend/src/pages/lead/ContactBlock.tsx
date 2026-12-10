@@ -6,6 +6,8 @@ import type { Lead } from '../../api/types'
 import { Avatar, ErrorBox } from '../../components/ui'
 import { phone } from '../../lib/format'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Card } from '@/components/ui/card'
 
 export function ContactBlock({ lead }: { lead: Lead }) {
   const c = lead.contact
@@ -29,13 +31,13 @@ export function ContactBlock({ lead }: { lead: Lead }) {
   }
 
   return (
-    <div className="card p-4">
+    <Card className="p-4">
       <div className="flex items-center gap-4">
         <Avatar name={c.full_name || '?'} seed={c.id} size={52} />
         <div className="min-w-0 flex-1">
           {editing ? (
             <form onSubmit={saveName} className="flex items-center gap-1">
-              <input className="input py-2" value={name} onChange={(e) => setName(e.target.value)} autoFocus aria-label="Ism" />
+              <Input className="py-2" value={name} onChange={(e) => setName(e.target.value)} autoFocus aria-label="Ism" />
               <Button className="p-2" disabled={update.isPending} aria-label="Saqlash">
                 <Check size={16} />
               </Button>
@@ -86,7 +88,7 @@ export function ContactBlock({ lead }: { lead: Lead }) {
           </Button>
         ) : (
           <form onSubmit={savePhone} className="flex gap-1">
-            <input className="input py-2" type="tel" placeholder="+998…" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} autoFocus aria-label="Yangi raqam" />
+            <Input className="py-2" type="tel" placeholder="+998…" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} autoFocus aria-label="Yangi raqam" />
             <Button className="p-2" disabled={addPhone.isPending} aria-label="Qo'shish">
               <Check size={16} />
             </Button>
@@ -97,6 +99,6 @@ export function ContactBlock({ lead }: { lead: Lead }) {
         )}
         {addPhone.isError && <ErrorBox error={addPhone.error} />}
       </div>
-    </div>
+    </Card>
   )
 }

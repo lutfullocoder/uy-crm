@@ -14,6 +14,8 @@ import { dateOnly, dateTime, money } from '../../lib/format'
 import { KIND_LABELS, RENOVATION_LABELS, UNIT_STATUS } from '../../lib/realty'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Input } from '@/components/ui/input'
 
 /** Planirovka rasmi avtorizatsiya bilan yuklanadi (img src ga token qo'yib bo'lmaydi). */
 function Layout({ apt }: { apt: Apartment }) {
@@ -74,14 +76,14 @@ function RopEdit({ apt }: { apt: Apartment }) {
         <div className="grid grid-cols-2 gap-2">
           <label className="text-xs text-muted">
             1 m² narxi
-            <input className="input mt-1" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
+            <Input className="mt-1" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
           </label>
           <label className="text-xs text-muted">
             Holat
-            <select className="input mt-1" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
+            <NativeSelect className="mt-1" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
               <option value="available">Bo'sh</option>
               <option value="not_for_sale">Sotuvda emas</option>
-            </select>
+            </NativeSelect>
           </label>
         </div>
         {save.isError && <ErrorBox error={save.error} />}

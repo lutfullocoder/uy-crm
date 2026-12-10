@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useSlots } from '../api/deals'
 import { useOfficeManagers } from '../api/queries'
 import { Spinner } from './ui'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Input } from '@/components/ui/input'
 
 export interface SlotValue {
   office_manager: number
@@ -27,20 +29,20 @@ export function SlotPicker({ value, onChange }: { value: SlotValue | null; onCha
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
-        <select className="input w-auto py-2" value={om} onChange={(e) => setOm(e.target.value)} aria-label="Ofis menejeri">
+        <NativeSelect className="w-auto py-2" value={om} onChange={(e) => setOm(e.target.value)} aria-label="Ofis menejeri">
           <option value="">Barcha ofis menejerlari</option>
           {managers.data?.map((u) => (
             <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
           ))}
-        </select>
+        </NativeSelect>
         <label className="flex items-center gap-2 text-xs text-muted">
           <input type="checkbox" checked={custom} onChange={(e) => setCustom(e.target.checked)} /> Jadvaldan tashqari
         </label>
       </div>
       {custom ? (
-        <input
+        <Input
           type="datetime-local"
-          className="input"
+          
           value={customAt}
           onChange={(e) => {
             setCustomAt(e.target.value)

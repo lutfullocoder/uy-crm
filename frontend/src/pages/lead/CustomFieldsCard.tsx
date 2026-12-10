@@ -8,6 +8,8 @@ import { CustomFieldInput } from '../../components/CustomFieldInput'
 import { ErrorBox, Skeleton } from '../../components/ui'
 import { canEditField, formatFieldValue, groupFields, isEmptyValue, toApiValue, type FieldValue } from '../../lib/customFields'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import { Card } from '@/components/ui/card'
 
 const SECTION_TITLE: Record<string, string> = { operator: "Qo'shimcha ma'lumot", office: 'Ofis kartochkasi' }
 
@@ -53,7 +55,7 @@ function SectionCard({ title, fields, lead }: { title: string; fields: CustomFie
   }
 
   return (
-    <section className="card p-4" aria-label={title}>
+    <Card asChild><section className="p-4" aria-label={title}>
       <div className="mb-2 flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">
           {title} <span className="font-normal text-muted">{filled}/{fields.length}</span>
@@ -74,10 +76,10 @@ function SectionCard({ title, fields, lead }: { title: string; fields: CustomFie
                 const id = `cf-${f.code}`
                 return (
                   <div key={f.code}>
-                    <label className="label" htmlFor={id}>
+                    <Label className="mb-1.5" htmlFor={id}>
                       {f.name}
                       {f.is_required && <span className="text-danger-text"> *</span>}
-                    </label>
+                    </Label>
                     <CustomFieldInput
                       id={id}
                       field={f}
@@ -131,14 +133,14 @@ function SectionCard({ title, fields, lead }: { title: string; fields: CustomFie
           ))}
         </div>
       )}
-    </section>
+    </section></Card>
   )
 }
 
 /** Lid kartasidagi qo'shimcha maydonlar (Sozlamalar → Maydonlar). Bo'limlar: operator va ofis. */
 export function CustomFieldsCard({ lead }: { lead: Lead }) {
   const fields = useCustomFields()
-  if (fields.isPending) return <div className="card p-4"><Skeleton lines={3} /></div>
+  if (fields.isPending) return <Card className="p-4"><Skeleton lines={3} /></Card>
   if (fields.isError) return <ErrorBox error={fields.error} onRetry={() => fields.refetch()} />
   const sections = (['operator', 'office'] as const)
     .map((s) => [s, fields.data.filter((f) => (f.section ?? 'operator') === s)] as const)

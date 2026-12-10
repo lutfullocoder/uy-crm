@@ -5,6 +5,11 @@ import { usePipelines } from '../../api/queries'
 import type { CustomField, Stage } from '../../api/types'
 import { ErrorBox, Modal, PageLoader, StageBadge } from '../../components/ui'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+import { Card } from '@/components/ui/card'
 
 const REQS: { key: string; label: string }[] = [
   { key: 'task', label: 'Keyingi vazifa' },
@@ -47,10 +52,10 @@ function StageForm({ stage, pipeline, onClose }: { stage?: Stage; pipeline: numb
       <form onSubmit={submit} className="space-y-4">
         <div className="flex gap-2">
           <input type="color" className="h-10 w-12 rounded-lg border border-line p-1" value={f.color} onChange={(e) => setF({ ...f, color: e.target.value })} aria-label="Rang" />
-          <input className="input" placeholder="Nomi" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required />
+          <Input  placeholder="Nomi" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required />
         </div>
         <div>
-          <span className="label">Turi</span>
+          <Label asChild><span className="mb-1.5">Turi</span></Label>
           <div className="flex gap-1">
             {(Object.keys(KINDS) as (keyof typeof KINDS)[]).map((k) => (
               <Button type="button" key={k} onClick={() => setF({ ...f, kind: k })} variant={f.kind === k ? 'default' : 'outline'} className="flex-1">
@@ -60,7 +65,7 @@ function StageForm({ stage, pipeline, onClose }: { stage?: Stage; pipeline: numb
           </div>
         </div>
         <div>
-          <span className="label">O'tish uchun talablar</span>
+          <Label asChild><span className="mb-1.5">O'tish uchun talablar</span></Label>
           <div className="flex flex-wrap gap-2">
             {REQS.map((r) => (
               <button
@@ -76,7 +81,7 @@ function StageForm({ stage, pipeline, onClose }: { stage?: Stage; pipeline: numb
         </div>
         {!!fields.data?.length && (
           <div>
-            <span className="label">Majburiy maydonlar</span>
+            <Label asChild><span className="mb-1.5">Majburiy maydonlar</span></Label>
             <div className="flex flex-wrap gap-2">
               {fields.data.map((fl) => (
                 <button
@@ -98,8 +103,8 @@ function StageForm({ stage, pipeline, onClose }: { stage?: Stage; pipeline: numb
           </div>
         )}
         <div>
-          <label className="label" htmlFor="st-instr">Yo'riqnoma (xodimga ko'rinadi)</label>
-          <textarea id="st-instr" className="input min-h-16" value={f.instruction} onChange={(e) => setF({ ...f, instruction: e.target.value })} />
+          <Label className="mb-1.5" htmlFor="st-instr">Yo'riqnoma (xodimga ko'rinadi)</Label>
+          <Textarea id="st-instr" className="min-h-16" value={f.instruction} onChange={(e) => setF({ ...f, instruction: e.target.value })} />
         </div>
         {save.isError && <ErrorBox error={save.error} />}
         <div className="flex justify-end gap-2">
@@ -117,12 +122,12 @@ function ArchiveForm({ stage, stages, onClose }: { stage: Stage; stages: Stage[]
   return (
     <Modal title={`«${stage.name}» etapini arxivlash`} onClose={onClose}>
       <p className="mb-4 text-sm text-muted">Bu etapdagi lidlar qaysi etapga o'tkazilsin?</p>
-      <select className="input" value={to} onChange={(e) => setTo(e.target.value)} aria-label="Qaysi etapga">
+      <NativeSelect  value={to} onChange={(e) => setTo(e.target.value)} aria-label="Qaysi etapga">
         <option value="">Tanlang…</option>
         {stages.filter((s) => s.id !== stage.id).map((s) => (
           <option key={s.id} value={s.id}>{s.name}</option>
         ))}
-      </select>
+      </NativeSelect>
       {m.action.isError && <div className="mt-2"><ErrorBox error={m.action.error} /></div>}
       <div className="mt-4 flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose}>Bekor</Button>
@@ -152,7 +157,7 @@ export function StagesTab() {
         <Button  onClick={() => setEdit('new')}><Plus size={16} /> Etap</Button>
       </div>
       {(m.reorder.error ?? m.update.error) && <ErrorBox error={m.reorder.error ?? m.update.error} />}
-      <div className="card divide-y divide-line">
+      <Card className="divide-y divide-line">
         {stages.map((s) => (
           <div key={s.id} className="flex items-center gap-2 px-4 py-2">
             <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: s.color || '#ccc' }} />
@@ -171,7 +176,7 @@ export function StagesTab() {
             <Button variant="ghost" className="p-2 text-danger-text" aria-label="Arxivlash" onClick={() => setArchive(s)}><Archive size={14} /></Button>
           </div>
         ))}
-      </div>
+      </Card>
       {edit && <StageForm stage={edit === 'new' ? undefined : edit} pipeline={pipeline.id} onClose={() => setEdit(null)} />}
       {archive && <ArchiveForm stage={archive} stages={stages} onClose={() => setArchive(null)} />}
     </div>

@@ -10,16 +10,19 @@ import { Empty, ErrorBox, Modal } from '../../components/ui'
 import { dateTime } from '../../lib/format'
 import { useConfirm } from '../../components/confirmContext'
 import { Button } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Input } from '@/components/ui/input'
+import { Card } from '@/components/ui/card'
 
 function SourceSelect({ value, onChange }: { value: number | null | undefined; onChange: (v: number | null) => void }) {
   const sources = useSources()
   return (
-    <select className="input" value={value ?? ''} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)} aria-label="Manba">
+    <NativeSelect  value={value ?? ''} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)} aria-label="Manba">
       <option value="">Manba tanlanmagan</option>
       {sources.data?.map((s) => (
         <option key={s.id} value={s.id}>{s.name}</option>
       ))}
-    </select>
+    </NativeSelect>
   )
 }
 
@@ -51,7 +54,7 @@ function Forms() {
         </div>
         <Button  onClick={() => setEdit({ is_active: true })}><Plus size={16} /> Forma</Button>
       </div>
-      <div className="card divide-y divide-line">
+      <Card className="divide-y divide-line">
         {list.data?.map((f) => (
           <div key={f.id} className={`px-4 py-2 text-sm ${f.is_active === false ? 'opacity-50' : ''}`}>
             <div className="flex items-center gap-2">
@@ -76,12 +79,12 @@ function Forms() {
           </div>
         ))}
         {list.data && !list.data.length && <Empty>Forma yo'q</Empty>}
-      </div>
+      </Card>
       {(m.action.error ?? m.remove.error) && <ErrorBox error={m.action.error ?? m.remove.error} />}
       {edit && (
         <Modal title={edit.id ? 'Formani tahrirlash' : 'Yangi forma'} onClose={() => setEdit(null)}>
           <form onSubmit={submit} className="space-y-4">
-            <input className="input" placeholder="Nomi (masalan: Bosh sahifa formasi)" value={edit.name ?? ''} onChange={(e) => setEdit({ ...edit, name: e.target.value })} required />
+            <Input  placeholder="Nomi (masalan: Bosh sahifa formasi)" value={edit.name ?? ''} onChange={(e) => setEdit({ ...edit, name: e.target.value })} required />
             <SourceSelect value={edit.source} onChange={(v) => setEdit({ ...edit, source: v })} />
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={edit.is_active ?? true} onChange={(e) => setEdit({ ...edit, is_active: e.target.checked })} /> Faol
@@ -122,7 +125,7 @@ function MetaPages() {
         </div>
         <Button  onClick={() => setEdit({ is_active: true })}><Plus size={16} /> Sahifa</Button>
       </div>
-      <div className="card divide-y divide-line">
+      <Card className="divide-y divide-line">
         {list.data?.map((p) => (
           <div key={p.id} className={`flex items-center gap-2 px-4 py-2 text-sm ${p.is_active === false ? 'opacity-50' : ''}`}>
             <div className="min-w-0 flex-1">
@@ -134,14 +137,14 @@ function MetaPages() {
           </div>
         ))}
         {list.data && !list.data.length && <Empty>Ulangan sahifa yo'q</Empty>}
-      </div>
+      </Card>
       {edit && (
         <Modal title={edit.id ? 'Sahifani tahrirlash' : 'Meta sahifasini ulash'} onClose={() => setEdit(null)}>
           <form onSubmit={submit} className="space-y-4">
-            <input className="input" placeholder="Nomi" value={edit.name ?? ''} onChange={(e) => setEdit({ ...edit, name: e.target.value })} required />
-            <input className="input font-mono" placeholder="Page ID" value={edit.page_id ?? ''} onChange={(e) => setEdit({ ...edit, page_id: e.target.value })} required />
-            <input
-              className="input font-mono"
+            <Input  placeholder="Nomi" value={edit.name ?? ''} onChange={(e) => setEdit({ ...edit, name: e.target.value })} required />
+            <Input className="font-mono" placeholder="Page ID" value={edit.page_id ?? ''} onChange={(e) => setEdit({ ...edit, page_id: e.target.value })} required />
+            <Input
+              className="font-mono"
               type="password"
               autoComplete="off"
               placeholder={edit.id ? "Page access token (o'zgartirmaslik uchun bo'sh)" : 'Page access token'}
@@ -182,14 +185,14 @@ function MetaLeads() {
     <section className="space-y-2">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold">Meta'dan kelgan lidlar jurnali</h3>
-        <select className="input w-auto py-2" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Holat">
+        <NativeSelect className="w-auto py-2" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Holat">
           <option value="">Hammasi</option>
           {Object.entries(META_STATUS).map(([k, v]) => (
             <option key={k} value={k}>{v}</option>
           ))}
-        </select>
+        </NativeSelect>
       </div>
-      <div className="card divide-y divide-line">
+      <Card className="divide-y divide-line">
         {q.data?.results.map((l) => (
           <div key={l.id} className="flex items-center gap-2 px-4 py-2 text-sm">
             <div className="min-w-0 flex-1">
@@ -206,7 +209,7 @@ function MetaLeads() {
           </div>
         ))}
         {q.data && !q.data.results.length && <Empty>Yozuv yo'q</Empty>}
-      </div>
+      </Card>
       {retry.isError && <ErrorBox error={retry.error} />}
     </section>
   )

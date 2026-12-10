@@ -4,6 +4,8 @@ import { moved, useConfigList, useConfigMutations } from '../../api/config'
 import { Empty, ErrorBox, Skeleton } from '../../components/ui'
 import { useConfirm } from '../../components/confirmContext'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Card } from '@/components/ui/card'
 
 interface Item {
   id: number
@@ -36,14 +38,14 @@ export function SimpleListTab({ path, extra = {}, withColor = true }: { path: st
     <div className="space-y-4">
       <form onSubmit={add} className="flex gap-2">
         {withColor && <input type="color" className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-line bg-panel p-1" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Rang" />}
-        <input className="input" placeholder="Yangi nom" value={name} onChange={(e) => setName(e.target.value)} />
+        <Input  placeholder="Yangi nom" value={name} onChange={(e) => setName(e.target.value)} />
         <Button className="shrink-0" disabled={m.create.isPending}><Plus size={16} /> Qo'shish</Button>
       </form>
       {err && <ErrorBox error={err} />}
       {list.isPending ? (
         <Skeleton lines={5} />
       ) : (
-        <div className="card divide-y divide-line">
+        <Card className="divide-y divide-line">
           {items.map((it) => {
             const off = it.is_active === false
             return (
@@ -57,8 +59,8 @@ export function SimpleListTab({ path, extra = {}, withColor = true }: { path: st
                     aria-label="Rang"
                   />
                 )}
-                <input
-                  className="input border-transparent bg-transparent py-1 hover:border-line"
+                <Input
+                  className="border-transparent bg-transparent py-1 hover:border-line"
                   defaultValue={it.name}
                   onBlur={(e) => e.target.value.trim() && e.target.value !== it.name && m.update.mutate({ id: it.id, body: { name: e.target.value.trim() } })}
                   aria-label="Nomi"
@@ -76,7 +78,7 @@ export function SimpleListTab({ path, extra = {}, withColor = true }: { path: st
             )
           })}
           {!items.length && <Empty>Bo'sh</Empty>}
-        </div>
+        </Card>
       )}
       <label className="flex items-center gap-2 text-xs text-muted">
         <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} /> O'chirilganlarni ham ko'rsatish
