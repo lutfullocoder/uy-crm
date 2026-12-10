@@ -50,7 +50,16 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 - Sozlamalardagi hamma narsa soft delete: `DELETE` → `is_active=false`. ROP `?include_inactive=1` bilan ko'radi.
 - Etapni o'chirish faqat `POST /config/stages/{id}/archive/ {"move_to": id}` orqali.
 - Qo'shimcha maydon qiymatlari `apps.configurator.services.validate_custom_data` orqali tekshiriladi.
-- Operator `office` bo'limidagi maydonlarni ko'rmaydi va yoza olmaydi.
+- Maydon turlari: matn, uzun matn, son, summa, sana, ro'yxat, ko'p tanlov, ha/yo'q, telefon (+998 ga keltiriladi),
+  havola (http/https), xodim (id), formula. Formula (`formula`: `budget_usd - paid_usd`) xavfsiz hisoblanadi
+  (`apps/configurator/formula.py`, eval yo'q): faqat son/summa maydon kodlari, raqamlar, `+ - * / ( )`; bo'sh maydon 0,
+  hammasi bo'sh bo'lsa natija bo'sh. Qo'lda yozib bo'lmaydi — har saqlashda qayta hisoblanadi.
+- Har maydon uchun rol ruxsati `access`: `{"operator": "edit|view|hidden", "office_manager": ...}`; ROP har doim
+  tahrirlaydi. Bo'sh bo'lsa bo'lim bo'yicha sukut: operator bo'limi — ikkala rol tahrirlaydi; ofis bo'limi — operatorga
+  yashirin, ofis menejeri tahrirlaydi. `my_access` — joriy foydalanuvchi uchun. Yashirin maydon ro'yxatda, lid
+  javobida va lentada ko'rinmaydi; `view` maydoniga yozish — 403. Operator tahrirlay olmaydigan maydon
+  `is_required` bo'la olmaydi (DECISIONS T21, T22).
+- Arxivlangan (o'chirilgan) maydonning eski qiymatlari va lentadagi tarixi saqlanadi.
 
 ## Lidlar (crm)
 
@@ -58,7 +67,14 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
   eski lidga "Qaytgan" belgisi qo'yiladi, yo'qotilgan bo'lsa voronka boshiga qaytadi.
 - Etap faqat `POST /leads/{id}/move/` orqali o'zgaradi. Majburiy maydonlar shu so'rovda yuboriladi;
   yetishmasa 400 va hech narsa saqlanmaydi. Xodim ko'rmaydigan (ofis) maydon yetishmasa, `detail` da kim o'tkazishi aytiladi.
-  Ofis kartochkasi maydoni `is_required` bo'la olmaydi (DECISIONS T21).
+  Operator tahrirlay olmaydigan maydon `is_required` bo'la olmaydi (DECISIONS T21, T22).
+- Yopilgan (WON/LOST) lidni boshqa etapga faqat ROP o'tkazadi (qayta ochish), boshqalarga 403.
+- `DELETE /leads/{id}/` — faqat ROP; bron, sotuv yoki shartnomasi bor lid o'chirilmaydi (400).
+- `POST /leads/{id}/merge/ {"source": id}` — faqat ROP: ikkinchi lidning lentasi, vazifa, izoh, qo'ng'iroq,
+  uchrashuv/bron/shartnomalari shu lidga ko'chadi, telefonlari qo'shiladi, bo'sh maydonlar to'ldiriladi;
+  `source` o'chadi, lentaga `lead_merged` yoziladi.
+- Bir vaqtda tahrirlash: `PATCH` da `base_custom_data` (tahrir boshlangandagi qiymatlar) yuborilsa va shu orada
+  boshqa xodim o'zgartirgan bo'lsa — 409, `conflicts: {kod: joriy qiymat}`, hech narsa yozilmaydi.
 - Ko'rinish: operator — `responsible=o'zi`, ofis menejeri — `office_manager=o'zi`, ROP — hammasi.
 - Filtrlar: `q`, `stage`, `source`, `responsible` (`none` ham), `office_manager`, `quality`, `loss_reason`,
   `tag`, `created_from/to`, `closed_from/to` (yopilgan sana), `stage_kind` (`lost`, `won`…), `is_closed`, `state`, qo'shimcha maydonlar `cf_<kod>`, `cf_<kod>_min`, `cf_<kod>_max`.
@@ -73,7 +89,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
   `lead_has_open_task=false` bo'lsa frontend yangi vazifa so'raydi.
 - Izoh o'chirilmaydi, tahrir tarixi saqlanadi. Fayllar faqat `/api/notes/{id}/file/` orqali, ruxsat bilan.
 - Etapga o'tishda vazifa va izoh shu so'rovda: `{"stage": 3, "task": {"due_preset": "1h"}, "note": "..."}`.
-- Lid lentasi: `GET /leads/{id}/feed/?limit=50&before=...` — voqealar, izohlar, vazifalar + mahkamlanganlar.
+- Lid lentasi: `GET /leads/{id}/feed/?limit=50&before=...&only=notes|tasks|calls|system` — voqealar, izohlar,
+  vazifalar + mahkamlanganlar. Frontend kartani, lentani va vazifalarni har 10 soniyada yangilaydi.
   Ofis kartochkasi maydonlarining o'zgarishi (`cf:<kod>`) operator lentasida ko'rinmaydi.
 - Lidda `has_open_task=false` — "vazifasiz lid" qizil belgisi; filtr `?task_status=none|overdue|today|has`.
 
@@ -158,7 +175,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 - Javobsiz kiruvchi qo'ng'iroq: mas'ulga "qayta qo'ng'iroq" vazifasi va xabar. Ochiq qo'ng'iroq vazifasi bo'lsa
   ikkinchisi qo'yilmaydi. Ish vaqtidan tashqarida vazifa ertalabki ish boshlanishiga qo'yiladi.
 - Gaplashilgan yoki chiquvchi qo'ng'iroq lidni "ishlangan" qiladi (`last_activity_at`). Javobsiz kiruvchi — yo'q.
-- Kartadan qo'ng'iroq: `POST telephony/calls/originate {lead}` — avval xodimning telefoni jiringlaydi.
+- Kartadan qo'ng'iroq: `POST telephony/calls/originate {lead, phone?}` — avval xodimning telefoni jiringlaydi.
+  Mijozda bir nechta raqam bo'lsa frontend qaysi biriga so'raydi; tugagach natija va keyingi vazifa oynasi chiqadi.
+- Suhbat 10 soniyadan uzun bo'lgan chiquvchi qo'ng'iroq mas'ulning eng eski ochiq "Qo'ng'iroq" vazifasini
+  avtomatik bajaradi (natija: suhbat davomiyligi, lentada `auto: true`).
   Faqat o'ziga biriktirilgan lid va mijozning o'z raqamiga.
 - Kiruvchi qo'ng'iroq oynasi: `GET telephony/calls/live/` — menga hozir kelayotgan (jiringlayotgan/suhbatdagi)
   kiruvchi qo'ng'iroqlar, lid nomi va etapi bilan. Xodim ichki raqamdan aniqlanmasa — lid mas'uliga. 10 daqiqadan

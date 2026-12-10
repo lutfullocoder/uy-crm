@@ -40,6 +40,7 @@ Har qaror: nima, nega, qachon. Yangi qaror qo'shilsa shu ro'yxat oxiriga yozilad
 | T19 | Reklama xarajati qo'lda, oylik (`reports/ad-spend`); qisman oy kunlar ulushida (Q6 hal bo'lguncha) | Meta Ads API'siz ham lid narxi hisoblanadi; API keyin shu jadvalga yozishi mumkin |
 | T20 | Hisobotlar va eksport faqat ROP; har eksport `ExportLog` ga | Kompaniya bo'yicha moliya va marketing ma'lumoti; kim nimani olib ketganini bilish |
 | T21 | Ofis kartochkasi maydoni «har doim majburiy» bo'la olmaydi; etapda majburiy bo'lishi mumkin (u holda bu etapga faqat ofis menejeri yoki ROP o'tkazadi, operatorga shu haqda aniq xato) | Operator ofis maydonini ko'rmaydi va to'ldira olmaydi; etaplarda rol bog'lanishi yo'q, shuning uchun to'liq taqiq ofis bosqichidagi zarur holatni ham yopib qo'yardi |
+| T22 | Mijoz kartochkasi TZ'sidan (kurs loyihasi namunasi) faqat umumiy qismlar olindi; kursga xos etap/maydonlar kodga yozilmadi. Maydon ruxsati har maydon uchun (`access`), sukut — bo'lim bo'yicha (avvalgi xatti-harakat). Lidni o'chirish endi ROP'ga ruxsat (avval umuman yo'q edi), lekin bron/sotuv/shartnomali lid o'chirilmaydi | Kartochka TZ talabi; sukut eski qoidani saqlaydi, pul tarixi yo'qolmaydi. Birlashtirish boshqa modullarni import qilmasdan `Lead` ga bog'langan hamma FK'ni ko'chiradi |
 
 ## Ochiq savollar
 

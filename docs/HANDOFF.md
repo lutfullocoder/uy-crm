@@ -1,6 +1,6 @@
 # Uy CRM — handoff (topshirish hujjati)
 
-Holat sanasi: **2026-12-09**. Oxirgi backend commit: `d36991c`.
+Holat sanasi: **2026-12-10**. Oxirgi backend commit: `d36991c`.
 Bu hujjat loyihani yangi dasturchi yoki yangi Claude sessiyasi davom ettira olishi uchun yozilgan.
 
 ## 1. Loyiha nima
@@ -18,7 +18,7 @@ Repo: https://github.com/lutfullocoder/uy-crm (`main` shoxchasi).
 
 ## 2. Hozir nima tayyor
 
-**Backend — MVP + 2- va 3-bosqich to'liq, hisobotlar API tayyor.** 12 ta Django app, 331 ta test (hammasi o'tadi), OpenAPI sxema
+**Backend — MVP + 2- va 3-bosqich to'liq, hisobotlar API tayyor.** 12 ta Django app, 345 ta test (hammasi o'tadi), OpenAPI sxema
 ogohlantirishsiz (`spectacular --validate --fail-on-warn`).
 
 | Modul | Nima bor |
@@ -45,6 +45,17 @@ Shartnomalar, To'lovlar, Hisobotlar (6 ta hisobot + Excel/PDF), Chat (bo'sh hola
 Batafsil: [frontend/README.md](../frontend/README.md).
 
 ## 3. Hozir jarayonda bo'lgan ish
+
+- **Mijoz kartochkasi TZ (2026-12-10, kurs loyihasi namunasi asosida) — Uy CRM'ga mos qismlari qilindi:**
+  maydon turlari (uzun matn, summa, telefon, havola, xodim, formula), har maydon uchun rol ruxsati
+  (tahrirlaydi / ko'radi / yashirin), yopilgan lidni faqat ROP ochadi, lidni o'chirish va dublikatni birlashtirish
+  (ROP), bir vaqtda tahrirlash ogohlantirishi (409), karta/lenta 10 soniyada yangilanadi, lenta filtri va voqealarni
+  guruhlash, qo'ng'iroqda raqam tanlash + tugagach natija oynasi + "Qo'ng'iroq" vazifasini avtomatik yopish +
+  urinishlar soni, fayllarni sudrab tashlash, Ctrl+V bilan rasm, PDF ko'rish. Kursga xos etap va maydonlar
+  kodga yozilmadi (ROP sozlamada kiritadi). Olinmagan: ofis menejeri to'lov etaplaridagi hamma lidni ko'rishi
+  (TZ ochiq savoli), "to'liq to'lov" etapini taklif qilish (kursga xos).
+- **Production:** frontend Vercel'da (`crm.savdoapp.uz`), backend Eskiz VPS'da (`api.savdoapp.uz`,
+  `docker-compose.prod.yml`). Serverda yangilash: `git pull` va `up -d --build` (deploy/README.md 2-bo'lim).
 
 - **Hisobotlar moduli tayyor:** backend `apps/reports` (14 test; dashboard raqamlari bilan mosligi testda) va
   frontend "Hisobotlar" sahifasi — 6 tab (Marketing, KPI, Moliya, Yo'qotishlar, Mijoz portreti, Prognoz), Excel
