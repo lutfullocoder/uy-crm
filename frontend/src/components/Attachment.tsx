@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Download, FileText, Mic, Paperclip } from 'lucide-react'
+import { Download, Eye, FileText, Mic, Paperclip } from 'lucide-react'
 import { useState } from 'react'
 import { apiBlob, downloadFile } from '../api/client'
 
@@ -52,11 +52,28 @@ function VoicePlayer({ path }: { path: string }) {
   return q.data ? <audio className="mt-2 h-10 w-full max-w-sm" src={q.data} controls autoPlay /> : <div className="mt-2 h-10 w-64 animate-pulse rounded-lg bg-line" />
 }
 
+/** PDF / rasmni yangi oynada ko'rish (yuklab olmasdan). Oyna oldin ochiladi — brauzer bloklamasin. */
+async function previewFile(path: string) {
+  const win = window.open('', '_blank')
+  try {
+    const { blob } = await apiBlob(path.replace(/^\/api/, ''))
+    const url = URL.createObjectURL(blob)
+    if (win) win.location.href = url
+    else window.open(url, '_blank')
+  } catch {
+    win?.close()
+    throw new Error('Fayl ochilmadi')
+  }
+}
+
+const PREVIEWABLE = /\.(pdf|png|jpe?g|webp|gif)$/i
+
 export function FileButton({ path, name, icon = 'clip' }: { path: string; name: string; icon?: 'clip' | 'doc' }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(false)
   const Icon = icon === 'doc' ? FileText : Paperclip
-  return (
+  const canPreview = PREVIEWABLE.test(name)
+  const button = (
     <button
       type="button"
       className="mt-1 inline-flex min-h-8 max-w-full items-center gap-1 text-left text-xs text-primary-text hover:underline disabled:opacity-60"
@@ -77,5 +94,15 @@ export function FileButton({ path, name, icon = 'clip' }: { path: string; name: 
       {busy ? <span className="text-muted">…</span> : <Download size={12} className="shrink-0 opacity-60" />}
       {err && <span className="text-danger-text">— yuklanmadi</span>}
     </button>
+  )
+  if (!canPreview) return button
+  return (
+    <span className="inline-flex max-w-full items-center gap-2">
+      {button}
+      <button type="button" className="mt-1 inline-flex min-h-8 items-center gap-1 text-xs text-muted hover:text-text"
+        onClick={() => previewFile(path).catch(() => setErr(true))} aria-label={`${name} — ko'rish`}>
+        <Eye size={12} /> Ko'rish
+      </button>
+    </span>
   )
 }

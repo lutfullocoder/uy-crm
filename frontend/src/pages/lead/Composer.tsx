@@ -69,6 +69,13 @@ export function Composer({ leadId, initialTab = 'note' }: { leadId: number; init
         </button>
       </div>
       <textarea
+        onPaste={(e) => {
+          // Rasmni buferdan qo'yish (Ctrl+V): skrinshot yoki nusxalangan rasm izohga biriktiriladi.
+          const f = Array.from(e.clipboardData.files)[0]
+          if (f && tab === 'note') { e.preventDefault(); pick(f) }
+        }}
+        onDragOver={(e) => { if (tab === 'note' && e.dataTransfer.types.includes('Files')) e.preventDefault() }}
+        onDrop={(e) => { const f = e.dataTransfer.files[0]; if (f && tab === 'note') { e.preventDefault(); pick(f) } }}
         className="input min-h-16 resize-y"
         placeholder={tab === 'note' ? 'Izoh yozing…' : 'Vazifa matni (ixtiyoriy)'}
         value={text}

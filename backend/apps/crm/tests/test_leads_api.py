@@ -338,9 +338,21 @@ def test_bulk_tag_limited_to_visible(funnel, make_user, new_lead, client_for):
     assert list(tag.leads.values_list("id", flat=True)) == [mine["id"]]
 
 
-def test_leads_cannot_be_deleted(funnel, rop, new_lead, client_for):
+def test_lead_with_booking_cannot_be_deleted(funnel, rop, office, new_lead, client_for):
+    """Kartochka TZ: lidni ROP o'chiradi, lekin bron/sotuv/shartnomasi bo'lsa — yo'q (pul tarixi yo'qolmasin)."""
+    from decimal import Decimal
+
+    from apps.realty import services as realty
+    from apps.realty.models import Apartment, Building, Project
+
     lead = new_lead(rop)
-    assert client_for(rop).delete(f"/api/leads/{lead['id']}/").status_code == 405
+    b = Building.objects.create(project=Project.objects.create(name="P"), name="A")
+    apt = Apartment.objects.create(building=b, floor=1, number="1", rooms=1, area=40, price_per_m2=1,
+                                   total_price=40)
+    realty.create_booking(apt, Lead.objects.get(pk=lead["id"]), office, amount=Decimal(1))
+    res = client_for(rop).delete(f"/api/leads/{lead['id']}/")
+    assert res.status_code == 400
+    assert Lead.objects.filter(pk=lead["id"]).exists()
 
 
 def test_archiving_stage_moves_leads(funnel, rop, new_lead, client_for):

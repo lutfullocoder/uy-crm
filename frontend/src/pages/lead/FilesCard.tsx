@@ -23,6 +23,7 @@ export function FilesCard({ leadId }: { leadId: number }) {
   const add = useAddNote(leadId)
   const ref = useRef<HTMLInputElement>(null)
   const [tooBig, setTooBig] = useState(false)
+  const [over, setOver] = useState(false)
 
   const noteFiles = listOf(notes.data).filter((n) => n.file_url)
   const docs = listOf(contracts.data).filter((c) => c.has_document)
@@ -30,20 +31,35 @@ export function FilesCard({ leadId }: { leadId: number }) {
   const total = noteFiles.length + docs.length + receipts.length
   const loading = notes.isLoading || contracts.isLoading || payments.isLoading
 
-  function upload(f: File | undefined) {
-    if (!f) return
-    setTooBig(f.size > MAX_MB * 1024 * 1024)
-    if (f.size > MAX_MB * 1024 * 1024) return
-    add.mutate({ text: '', file: f }, { onSettled: () => { if (ref.current) ref.current.value = '' } })
+  async function upload(files: FileList | File[] | null | undefined) {
+    const list = Array.from(files ?? [])
+    if (!list.length) return
+    const big = list.filter((f) => f.size > MAX_MB * 1024 * 1024)
+    setTooBig(big.length > 0)
+    // Bir nechta fayl ketma-ket yuklanadi: har biri lentada alohida yozuv.
+    for (const f of list.filter((x) => !big.includes(x))) {
+      try {
+        await add.mutateAsync({ text: '', file: f })
+      } catch {
+        break
+      }
+    }
+    if (ref.current) ref.current.value = ''
   }
 
   return (
-    <section className="card p-4" aria-label="Fayllar">
+    <section
+      className={`card p-4 ${over ? 'outline-2 outline-dashed outline-primary' : ''}`}
+      aria-label="Fayllar"
+      onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setOver(true) } }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => { e.preventDefault(); setOver(false); upload(e.dataTransfer.files) }}
+    >
       <div className="mb-2 flex items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
           <FolderOpen size={15} /> Fayllar {total > 0 && <span className="font-normal text-muted">{total}</span>}
         </h3>
-        <input ref={ref} type="file" className="hidden" onChange={(e) => upload(e.target.files?.[0])} aria-label="Fayl tanlash" />
+        <input ref={ref} type="file" multiple className="hidden" onChange={(e) => upload(e.target.files)} aria-label="Fayl tanlash" />
         <button className="btn-ghost h-10 px-2 text-xs" onClick={() => ref.current?.click()} disabled={add.isPending}>
           <Upload size={14} /> {add.isPending ? 'Yuklanmoqda…' : 'Yuklash'}
         </button>
@@ -53,7 +69,9 @@ export function FilesCard({ leadId }: { leadId: number }) {
       {loading ? (
         <div className="h-10 animate-pulse rounded-lg bg-line" />
       ) : !total ? (
-        <p className="text-xs text-muted">Hali fayl yo'q. Pasport nusxasi, rasm yoki boshqa hujjatni shu yerdan yuklang.</p>
+        <p className="rounded-lg border border-dashed border-line p-4 text-center text-xs text-muted">
+          Hali fayl yo'q. Pasport nusxasi, rasm yoki boshqa hujjatni shu yerga sudrab tashlang yoki «Yuklash»ni bosing.
+        </p>
       ) : (
         <ul className="space-y-2">
           {docs.map((c) => (
