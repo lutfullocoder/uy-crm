@@ -1,9 +1,8 @@
-import { AlertTriangle, ArrowLeft, MoreHorizontal, Trash2, Building2, CalendarDays, Info, CheckSquare, MessageSquare, Phone, PhoneCall, ScrollText, Wallet, X, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, MoreHorizontal, Trash2, Building2, CalendarDays, Info, CheckSquare, MessageSquare, PhoneCall, ScrollText, Wallet, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { useCustomFields } from '../api/config'
-import { useOriginate } from '../api/deals'
 import { useDeleteLead, useLead, useMoveLead, usePipelines } from '../api/queries'
 import { useAuth } from '../auth/AuthContext'
 import { useConfirm } from '../components/confirmContext'
@@ -25,6 +24,7 @@ import { FilesCard } from './lead/FilesCard'
 import { DuplicateWarning } from './lead/DuplicateWarning'
 import { LeadStats } from './lead/LeadStats'
 import { ScriptPanel } from './lead/ScriptPanel'
+import { CallButton } from './lead/CallFlow'
 
 type PanelKey = 'info' | 'script' | 'calls' | 'meetings' | 'realty' | 'payments'
 
@@ -63,7 +63,6 @@ export function LeadPage() {
   const pipelines = usePipelines()
   const move = useMoveLead()
   const customFields = useCustomFields()
-  const originate = useOriginate()
   const [dialogStage, setDialogStage] = useState<Stage | null>(null)
   const [dialogError, setDialogError] = useState<unknown>(null)
   const [composerTab, setComposerTab] = useState<'note' | 'task'>('note')
@@ -139,17 +138,7 @@ export function LeadPage() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {mainPhone && (
-              <button
-                className="btn-primary"
-                title="onlinePBX orqali qo'ng'iroq: avval sizning telefoningiz jiringlaydi"
-                aria-label="Qo'ng'iroq qilish"
-                disabled={originate.isPending}
-                onClick={() => originate.mutate({ lead: l.id })}
-              >
-                <Phone size={16} /> <span className="hidden sm:inline">{originate.isPending ? 'Ulanmoqda…' : "Qo'ng'iroq"}</span>
-              </button>
-            )}
+            <CallButton lead={l} />
             <button className="btn-outline" onClick={() => openComposer('task')} aria-label="Vazifa qo'yish">
               <CheckSquare size={16} /> <span className="hidden lg:inline">Vazifa</span>
             </button>
@@ -194,17 +183,6 @@ export function LeadPage() {
         </div>
         {remove.isError && <div className="px-4 pb-2 md:px-6"><ErrorBox error={remove.error} /></div>}
         {move.isError && !dialogStage && <div className="px-4 pb-2 md:px-6"><ErrorBox error={move.error} /></div>}
-        {originate.isError && (
-          <div className="flex items-center gap-2 px-4 pb-2 md:px-6">
-            <div className="flex-1"><ErrorBox error={originate.error} /></div>
-            {mainPhone && <a href={`tel:${mainPhone}`} className="btn-outline shrink-0">Telefondan</a>}
-          </div>
-        )}
-        {originate.isSuccess && (
-          <div className="mx-4 mb-2 rounded-lg bg-success/15 px-4 py-2 text-sm text-success-text md:mx-6">
-            Qo'ng'iroq boshlandi: avval {originate.data.extension} ichki raqamingiz jiringlaydi, keyin {phone(originate.data.phone)} ga ulanadi.
-          </div>
-        )}
       </div>
 
       {/* Telefon: tugmalar qatori → yozish+lenta → maydonlar. Planshet: 2 ustun. Keng ekran: maydonlar | lenta | 72px tugmalar. */}

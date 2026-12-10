@@ -1,5 +1,6 @@
 import { Check, Pencil, Phone, Plus, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { useOriginate } from '../../api/deals'
 import { useAddPhone, useUpdateContact } from '../../api/queries'
 import type { Lead } from '../../api/types'
 import { Avatar, ErrorBox } from '../../components/ui'
@@ -9,6 +10,8 @@ export function ContactBlock({ lead }: { lead: Lead }) {
   const c = lead.contact
   const update = useUpdateContact(lead.id)
   const addPhone = useAddPhone(lead.id)
+  const originate = useOriginate()
+  const [copied, setCopied] = useState<string | null>(null)
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(c.full_name ?? '')
   const [newPhone, setNewPhone] = useState<string | null>(null)
@@ -51,16 +54,31 @@ export function ContactBlock({ lead }: { lead: Lead }) {
       {update.isError && <div className="mt-2"><ErrorBox error={update.error} /></div>}
 
       <div className="mt-4 space-y-2">
-        {c.phones.map((p) => (
-          <a
-            key={p}
-            href={`tel:${p}`}
-            className="flex items-center justify-between rounded-lg bg-panel-2 px-4 py-2 text-sm hover:bg-primary/10"
-          >
-            <span className="font-medium">{phone(p)}</span>
-            <Phone size={16} className="text-primary-text" />
-          </a>
+        {c.phones.map((p, i) => (
+          <div key={p} className="flex items-center gap-1 rounded-lg bg-panel-2 pl-4 text-sm">
+            <button
+              type="button"
+              className="flex min-h-10 flex-1 items-center gap-2 text-left"
+              title="Nusxalash"
+              onClick={() => navigator.clipboard?.writeText(p).then(() => setCopied(p))}
+            >
+              <span className="font-medium">{phone(p)}</span>
+              <span className="text-xs text-muted">{copied === p ? 'nusxalandi' : i === 0 ? 'asosiy' : "qo'shimcha"}</span>
+            </button>
+            <button
+              type="button"
+              className="btn-ghost w-10 px-0 text-primary-text"
+              aria-label={`${phone(p)} raqamiga qo'ng'iroq`}
+              title="onlinePBX orqali qo'ng'iroq"
+              disabled={originate.isPending}
+              onClick={() => originate.mutate({ lead: lead.id, phone: p })}
+            >
+              <Phone size={16} />
+            </button>
+          </div>
         ))}
+        {originate.isError && <ErrorBox error={originate.error} />}
+        {originate.isSuccess && <p className="text-xs text-success-text">Qo'ng'iroq boshlandi: avval sizning telefoningiz jiringlaydi.</p>}
         {newPhone === null ? (
           <button className="btn-ghost w-full justify-start text-xs" onClick={() => setNewPhone('')}>
             <Plus size={14} /> Raqam qo'shish

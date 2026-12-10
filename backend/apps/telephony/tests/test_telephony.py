@@ -263,3 +263,19 @@ def test_stale_live_call_hidden(client_for, lead, agent):
     hook(client_for, event="call_start")
     Call.objects.update(started_at=timezone.now() - timedelta(minutes=11))
     assert client_for(agent).get("/api/telephony/calls/live/").data == []
+
+
+def test_answered_outbound_call_closes_call_task(client_for, lead, agent):
+    call_type = TaskType.objects.get(name="Qo'ng'iroq")
+    task = Task.objects.create(lead=lead, task_type=call_type, responsible=agent, due_at=timezone.now())
+    # 8 soniyalik suhbat — vazifa ochiq qoladi
+    hook(client_for, uuid="o-2", direction="outbound", caller="101", callee="+998901112233",
+         event="call_end", call_duration="20", dialog_duration="8")
+    task.refresh_from_db()
+    assert task.completed_at is None
+    hook(client_for, uuid="o-3", direction="outbound", caller="101", callee="+998901112233",
+         event="call_end", call_duration="60", dialog_duration="45")
+    task.refresh_from_db()
+    assert task.completed_at is not None and task.completed_by == agent
+    assert "45 s" in task.result
+    assert LeadEvent.objects.filter(lead=lead, kind=EventKind.TASK_COMPLETED, data__auto=True).exists()

@@ -139,8 +139,33 @@ def _finish(call: Call, ev: dict, now: datetime) -> None:
               has_recording=bool(call.recording_url))
     if call.status == CallStatus.ANSWERED or call.direction == CallDirection.OUTBOUND:
         touch(call.lead)
+    if (call.direction == CallDirection.OUTBOUND and call.status == CallStatus.ANSWERED
+            and call.talk_seconds > AUTO_CLOSE_TALK_SECONDS):
+        close_call_task(call.lead, call, now)
     if call.direction == CallDirection.INBOUND and call.status == CallStatus.MISSED:
         create_callback_task(call.lead, call, now)
+
+
+AUTO_CLOSE_TALK_SECONDS = 10
+
+
+def close_call_task(lead: Lead, call: Call, now: datetime) -> Task | None:
+    """Kartochka TZ 9: suhbat bo'lgan chiquvchi qo'ng'iroq mas'ulning eng eski ochiq "Qo'ng'iroq"
+    vazifasini bajarilgan deb belgilaydi (natija — qo'ng'iroq ma'lumoti)."""
+    who = call.user or lead.responsible
+    if who is None:
+        return None
+    task = (Task.objects.select_for_update()
+            .filter(lead=lead, responsible=who, completed_at__isnull=True, task_type__name__iexact="Qo'ng'iroq")
+            .order_by("due_at").first())
+    if task is None:
+        return None
+    task.completed_at, task.completed_by = now, call.user
+    task.result = f"Qo'ng'iroq qilindi: suhbat {call.talk_seconds} s (avtomatik)"
+    task.save(update_fields=["completed_at", "completed_by", "result", "updated_at"])
+    log_event(lead, EventKind.TASK_COMPLETED, call.user, task_id=task.id, text=task.text, result=task.result,
+              auto=True, call_id=call.pk)
+    return task
 
 
 def _announce_incoming(call: Call) -> None:

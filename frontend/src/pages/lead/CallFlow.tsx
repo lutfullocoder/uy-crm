@@ -1,0 +1,159 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Phone } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { api } from '../../api/client'
+import { useOriginate } from '../../api/deals'
+import { useTaskTypes } from '../../api/queries'
+import type { Call, Lead, Paginated } from '../../api/types'
+import { ErrorBox, Modal } from '../../components/ui'
+import { phone as fmtPhone } from '../../lib/format'
+
+const WATCH_LIMIT_MS = 10 * 60_000 // PBX "tugadi" xabarini yubormasa ham tugma osilib qolmasin
+
+const NEXT: [string, string][] = [
+  ['', "Vazifa qo'ymaslik"],
+  ['1h', '1 soatdan keyin qayta qo’ng’iroq'],
+  ['today', 'Bugun kechqurun'],
+  ['tomorrow', 'Ertaga'],
+]
+
+/** Qo'ng'iroq tugagach: natija izohi va keyingi vazifa (kartochka TZ 9). Yopib qo'yish mumkin. */
+function AfterCallDialog({ lead, call, onClose }: { lead: Lead; call: Call; onClose: () => void }) {
+  const qc = useQueryClient()
+  const types = useTaskTypes()
+  const [text, setText] = useState('')
+  const [next, setNext] = useState(call.status === 'answered' ? '' : '1h')
+  const save = useMutation({
+    mutationFn: async () => {
+      if (text.trim()) await api('/notes/', { method: 'POST', body: { lead: lead.id, text: `Qo'ng'iroq natijasi: ${text.trim()}` } })
+      if (next) {
+        const callType = types.data?.find((t) => t.name.toLowerCase() === "qo'ng'iroq")
+        await api('/tasks/', {
+          method: 'POST',
+          body: { lead: lead.id, due_preset: next, text: 'Qayta qo’ng’iroq qilish', task_type: callType?.id },
+        })
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['lead', lead.id] })
+      qc.invalidateQueries({ queryKey: ['tasks'] })
+      onClose()
+    },
+  })
+  const answered = call.status === 'answered'
+
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    if (!text.trim() && !next) return onClose()
+    save.mutate()
+  }
+
+  return (
+    <Modal title="Qo'ng'iroq tugadi" onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4">
+        <p className="text-sm text-muted">
+          {fmtPhone(call.phone)} · {answered ? `suhbat ${call.talk_seconds} s` : 'javob bermadi'}
+        </p>
+        <div>
+          <label className="label" htmlFor="call-result">Natija (ixtiyoriy)</label>
+          <textarea id="call-result" className="input min-h-20" placeholder="Nima kelishildi?" value={text} onChange={(e) => setText(e.target.value)} autoFocus />
+        </div>
+        <fieldset>
+          <legend className="label">Keyingi qadam</legend>
+          <div className="flex flex-wrap gap-2">
+            {NEXT.map(([key, label]) => (
+              <button key={key || 'none'} type="button" aria-pressed={next === key} onClick={() => setNext(key)}
+                className={next === key ? 'btn-primary' : 'btn-outline'}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        {save.isError && <ErrorBox error={save.error} />}
+        <div className="flex justify-end gap-2">
+          <button type="button" className="btn-ghost" onClick={onClose}>Yopish</button>
+          <button className="btn-primary" disabled={save.isPending}>{save.isPending ? 'Saqlanmoqda…' : 'Saqlash'}</button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
+/** Sarlavhadagi "Qo'ng'iroq" tugmasi: bir nechta raqamda qaysi biriga so'raydi, qo'ng'iroq davomida
+ *  "davom etmoqda" holatida turadi va tugagach natija oynasini ochadi. */
+export function CallButton({ lead }: { lead: Lead }) {
+  const originate = useOriginate()
+  const phones = lead.contact.phones
+  const [picking, setPicking] = useState(false)
+  const [since, setSince] = useState<number | null>(null)
+  const [ended, setEnded] = useState<Call | null>(null)
+  const seen = useRef<Set<number>>(new Set())
+
+  const calls = useQuery({
+    queryKey: ['calls', lead.id, 'watch'],
+    queryFn: () => api<Paginated<Call>>('/telephony/calls/', { query: { lead: lead.id, direction: 'outbound' } }),
+    enabled: since !== null,
+    refetchInterval: 4000,
+  })
+
+  useEffect(() => {
+    if (since === null) return
+    const timer = window.setTimeout(() => setSince(null), WATCH_LIMIT_MS)
+    return () => window.clearTimeout(timer)
+  }, [since])
+
+  useEffect(() => {
+    if (since === null || !calls.data) return
+    // Bosilgandan keyin boshlangan va tugagan qo'ng'iroq (soat farqi uchun 30 s zaxira).
+    const done = calls.data.results.find(
+      (c) => c.ended_at && new Date(c.started_at).getTime() >= since - 30_000 && !seen.current.has(c.id),
+    )
+    if (done) {
+      seen.current.add(done.id)
+      setSince(null)
+      setEnded(done)
+    }
+  }, [calls.data, since])
+
+  function start(p?: string) {
+    setPicking(false)
+    originate.mutate({ lead: lead.id, phone: p }, { onSuccess: () => setSince(Date.now()) })
+  }
+
+  if (!phones.length) return null
+  const busy = originate.isPending || since !== null
+  return (
+    <div className="relative">
+      <button
+        className="btn-primary"
+        title="onlinePBX orqali qo'ng'iroq: avval sizning telefoningiz jiringlaydi"
+        aria-label={since !== null ? "Qo'ng'iroq davom etmoqda" : "Qo'ng'iroq qilish"}
+        aria-haspopup={phones.length > 1 ? 'menu' : undefined}
+        disabled={busy}
+        onClick={() => (phones.length > 1 ? setPicking((o) => !o) : start(phones[0]))}
+      >
+        <Phone size={16} />{' '}
+        <span className="hidden sm:inline">
+          {originate.isPending ? 'Ulanmoqda…' : since !== null ? "Qo'ng'iroq davom etmoqda" : "Qo'ng'iroq"}
+        </span>
+      </button>
+      {picking && (
+        <div role="menu" className="absolute right-0 top-11 z-40 w-56 rounded-lg border border-line bg-panel p-1 shadow-lg">
+          <div className="px-3 py-1 text-xs text-muted">Qaysi raqamga?</div>
+          {phones.map((p, i) => (
+            <button key={p} role="menuitem" className="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm hover:bg-panel-2" onClick={() => start(p)}>
+              {fmtPhone(p)} <span className="text-xs text-muted">{i === 0 ? 'asosiy' : "qo'shimcha"}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {originate.isError && (
+        <div className="absolute right-0 top-11 z-40 w-72 space-y-2 rounded-lg bg-panel p-2 shadow-lg">
+          <ErrorBox error={originate.error} />
+          <a href={`tel:${phones[0]}`} className="btn-outline w-full">Telefondan qo'ng'iroq</a>
+        </div>
+      )}
+      {ended && <AfterCallDialog lead={lead} call={ended} onClose={() => setEnded(null)} />}
+    </div>
+  )
+}

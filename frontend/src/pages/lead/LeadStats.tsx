@@ -24,13 +24,14 @@ export function LeadStats({ lead }: { lead: Lead }) {
   const counts = useQuery({
     queryKey: ['lead', lead.id, 'stats'],
     queryFn: async () => {
-      const [notes, open, done, calls] = await Promise.all([
+      const [notes, open, done, calls, outbound] = await Promise.all([
         api<Paginated<unknown>>('/notes/', { query: { lead: lead.id } }),
         api<Paginated<unknown>>('/tasks/', { query: { lead: lead.id, bucket: 'open' } }),
         api<Paginated<unknown>>('/tasks/', { query: { lead: lead.id, bucket: 'done' } }),
         api<Paginated<unknown>>('/telephony/calls/', { query: { lead: lead.id } }),
+        api<Paginated<unknown>>('/telephony/calls/', { query: { lead: lead.id, direction: 'outbound' } }),
       ])
-      return { notes: countOf(notes), open: countOf(open), done: countOf(done), calls: countOf(calls) }
+      return { notes: countOf(notes), open: countOf(open), done: countOf(done), calls: countOf(calls), outbound: countOf(outbound) }
     },
   })
   const rows: [string, string | number][] = [
@@ -41,6 +42,7 @@ export function LeadStats({ lead }: { lead: Lead }) {
     ['Izohlar', counts.data?.notes ?? '…'],
     ['Vazifalar (ochiq / bajarilgan)', counts.data ? `${counts.data.open} / ${counts.data.done}` : '…'],
     ["Qo'ng'iroqlar", counts.data?.calls ?? '…'],
+    ["Qo'ng'iroq urinishlari (chiquvchi)", counts.data?.outbound ?? '…'],
     ['Oxirgi harakat', dateTime(lead.last_activity_at)],
   ]
 
