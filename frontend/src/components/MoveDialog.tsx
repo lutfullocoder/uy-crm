@@ -6,7 +6,7 @@ import type { ChessUnit, DuePreset, Lead, LeadMoveRequest, Stage } from '../api/
 import { ApartmentPicker } from './ApartmentPicker'
 import { SlotPicker, type SlotValue } from './SlotPicker'
 import { DUE_PRESETS, neededFields } from '../lib/stageRules'
-import { missingFields, toApiValue, type FieldValue } from '../lib/customFields'
+import { missingFields, toApiValue, type FieldValue, canEditField } from '../lib/customFields'
 import { CustomFieldInput } from './CustomFieldInput'
 import { ErrorBox, Modal, StageBadge } from './ui'
 
@@ -43,7 +43,7 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
   const cfErrors = { ...customErrors(initialError), ...customErrors(move.error) }
   // Etap talab qilgan bo'sh maydonlar + backend nomlagan maydonlar (rolga ko'rinadiganlari).
   const needCustom = (fields.data ?? []).filter(
-    (f) => missingFields(stage, lead, [f]).length > 0 || f.code in cfErrors,
+    (f) => canEditField(f) && (missingFields(stage, lead, [f]).length > 0 || f.code in cfErrors),
   )
   const [custom, setCustom] = useState<Record<string, FieldValue>>({})
 

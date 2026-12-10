@@ -100,7 +100,8 @@ class CustomFieldViewSet(ConfigViewSet):
 
     def get_queryset(self):
         qs = super().get_queryset()
-        return qs.filter(section__in=services.visible_sections(getattr(self.request.user, "role", "")))
+        hidden = services.hidden_field_codes(getattr(self.request.user, "role", ""))
+        return qs.exclude(code__in=hidden)
 
 
 class ReferenceItemViewSet(ConfigViewSet):

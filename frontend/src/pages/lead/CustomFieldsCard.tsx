@@ -2,11 +2,11 @@ import { Pencil } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { ApiError } from '../../api/client'
 import { useCustomFields } from '../../api/config'
-import { useUpdateLead } from '../../api/queries'
+import { useUpdateLead, useUsers } from '../../api/queries'
 import type { CustomField, Lead } from '../../api/types'
 import { CustomFieldInput } from '../../components/CustomFieldInput'
 import { ErrorBox, Skeleton } from '../../components/ui'
-import { formatFieldValue, groupFields, isEmptyValue, toApiValue, type FieldValue } from '../../lib/customFields'
+import { canEditField, formatFieldValue, groupFields, isEmptyValue, toApiValue, type FieldValue } from '../../lib/customFields'
 
 const SECTION_TITLE: Record<string, string> = { operator: "Qo'shimcha ma'lumot", office: 'Ofis kartochkasi' }
 
@@ -19,6 +19,9 @@ function fieldErrors(err: unknown): Record<string, string> {
 
 function SectionCard({ title, fields, lead }: { title: string; fields: CustomField[]; lead: Lead }) {
   const update = useUpdateLead(lead.id)
+  const users = useUsers(fields.some((f) => f.field_type === 'user'))
+  const userName = (id: number) => users.data?.results.find((u) => u.id === id)?.full_name
+  const editable = fields.filter(canEditField)
   const data = (lead.custom_data ?? {}) as Record<string, FieldValue>
   const [draft, setDraft] = useState<Record<string, FieldValue> | null>(null)
   const errors = fieldErrors(update.error)
@@ -29,7 +32,7 @@ function SectionCard({ title, fields, lead }: { title: string; fields: CustomFie
     if (!draft) return
     // Faqat o'zgargan maydonlar yuboriladi — lentada har biri alohida yoziladi.
     const changed: Record<string, FieldValue> = {}
-    for (const f of fields) {
+    for (const f of editable) {
       const v = toApiValue(f, draft[f.code])
       if (JSON.stringify(v ?? null) !== JSON.stringify(data[f.code] ?? null)) changed[f.code] = v
     }
@@ -43,7 +46,7 @@ function SectionCard({ title, fields, lead }: { title: string; fields: CustomFie
         <h3 className="text-sm font-semibold">
           {title} <span className="font-normal text-muted">{filled}/{fields.length}</span>
         </h3>
-        {!draft && (
+        {!draft && editable.length > 0 && (
           <button className="btn-ghost h-10 px-2 text-xs" onClick={() => { update.reset(); setDraft({ ...data }) }}>
             <Pencil size={14} /> Tahrirlash
           </button>
@@ -52,7 +55,7 @@ function SectionCard({ title, fields, lead }: { title: string; fields: CustomFie
 
       {draft ? (
         <form onSubmit={save} className="space-y-4">
-          {groupFields(fields).map(([group, list]) => (
+          {groupFields(editable).map(([group, list]) => (
             <fieldset key={group} className="space-y-2">
               <legend className="mb-1 text-xs font-medium uppercase tracking-wide text-muted">{group}</legend>
               {list.map((f) => {
@@ -95,7 +98,7 @@ function SectionCard({ title, fields, lead }: { title: string; fields: CustomFie
                       {f.name}
                       {f.is_required && empty && <span className="text-danger-text"> *</span>}
                     </dt>
-                    <dd className={`min-w-0 text-right ${empty ? 'text-muted' : 'font-medium text-text'}`}>{formatFieldValue(f, data[f.code])}</dd>
+                    <dd className={`min-w-0 text-right ${empty ? 'text-muted' : 'font-medium text-text'}`}>{formatFieldValue(f, data[f.code], userName)}</dd>
                   </div>
                 )
               })}

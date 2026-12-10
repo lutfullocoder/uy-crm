@@ -1,7 +1,25 @@
+import { useUsers } from '../api/queries'
 import type { CustomField } from '../api/types'
 import { fieldOptions, type FieldValue } from '../lib/customFields'
 
-/** Qo'shimcha maydon turiga qarab kiritish elementi (matn, son, sana, ro'yxat, belgi). */
+function UserSelect({ value, onChange, aria, cls }: {
+  value: FieldValue
+  onChange: (v: FieldValue) => void
+  aria: Record<string, unknown>
+  cls: string
+}) {
+  const users = useUsers(true)
+  return (
+    <select {...aria} className={cls} value={value == null ? '' : String(value)} onChange={(e) => onChange(e.target.value)}>
+      <option value="">Tanlang…</option>
+      {users.data?.results.map((u) => (
+        <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
+      ))}
+    </select>
+  )
+}
+
+/** Qo'shimcha maydon turiga qarab kiritish elementi (matn, son, summa, sana, ro'yxat, belgi, telefon, havola, xodim). */
 export function CustomFieldInput({ field, value, onChange, id, invalid }: {
   field: CustomField
   value: FieldValue
@@ -12,7 +30,16 @@ export function CustomFieldInput({ field, value, onChange, id, invalid }: {
   const aria = { id, 'aria-invalid': invalid || undefined }
   const cls = `input ${invalid ? 'border-danger' : ''}`
   switch (field.field_type) {
+    case 'long_text':
+      return <textarea {...aria} className={`${cls} min-h-24`} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
+    case 'phone':
+      return <input {...aria} type="tel" className={cls} placeholder="+998 90 123 45 67" value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
+    case 'url':
+      return <input {...aria} type="url" className={cls} placeholder="https://" value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
+    case 'user':
+      return <UserSelect value={value} onChange={onChange} aria={aria} cls={cls} />
     case 'number':
+    case 'money':
       return <input {...aria} className={cls} inputMode="decimal" value={value == null ? '' : String(value)} onChange={(e) => onChange(e.target.value)} />
     case 'date':
       return <input {...aria} type="date" className={cls} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />

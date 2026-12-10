@@ -1,13 +1,17 @@
 """Konstruktor qoidalari. Boshqa modullar (crm, activity) shu funksiyalar orqali tekshiradi."""
+import re
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from django.db import transaction
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
-from apps.accounts.models import Role
+from apps.accounts.models import User
 
-from .models import CardSection, CustomField, FieldType, Stage
+from .formula import evaluate
+from .models import CustomField, FieldAccess, FieldType, Stage
+
+URL_RE = re.compile(r"^https?://[^\s/$.?#].[^\s]*$", re.IGNORECASE)
 
 
 def _coerce(field: CustomField, value):
@@ -15,11 +19,32 @@ def _coerce(field: CustomField, value):
     if value is None or value == "":
         return None
     t = field.field_type
-    if t == FieldType.TEXT:
+    if t in (FieldType.TEXT, FieldType.LONG_TEXT):
         if not isinstance(value, str):
             raise ValueError("matn bo'lishi kerak")
-        return value.strip()
-    if t == FieldType.NUMBER:
+        value = value.strip()
+        if len(value) > (5000 if t == FieldType.LONG_TEXT else 500):
+            raise ValueError("matn juda uzun")
+        return value
+    if t == FieldType.PHONE:
+        from apps.crm.services import normalize_phone  # aylana importdan qochish
+
+        try:
+            return normalize_phone(str(value))
+        except ValidationError:
+            raise ValueError("telefon raqami noto'g'ri (masalan +998 90 123 45 67)") from None
+    if t == FieldType.URL:
+        value = str(value).strip()
+        if not URL_RE.match(value) or len(value) > 500:
+            raise ValueError("havola http:// yoki https:// bilan boshlanishi kerak")
+        return value
+    if t == FieldType.USER:
+        if isinstance(value, bool) or not str(value).isdigit():
+            raise ValueError("xodim id'si bo'lishi kerak")
+        if not User.objects.filter(pk=int(value), is_active=True).exists():
+            raise ValueError("bunday faol xodim yo'q")
+        return int(value)
+    if t in (FieldType.NUMBER, FieldType.MONEY):
         if isinstance(value, bool):
             raise ValueError("son bo'lishi kerak")
         try:
@@ -49,21 +74,35 @@ def _coerce(field: CustomField, value):
     raise ValueError("noma'lum maydon turi")
 
 
-def visible_sections(role: str) -> set[str]:
-    if role in (Role.OFFICE_MANAGER, Role.ROP):
-        return {CardSection.OPERATOR, CardSection.OFFICE}
-    return {CardSection.OPERATOR}
+def access_map(role: str, *, active_only: bool = False) -> dict[str, str]:
+    """{kod: edit/view/hidden} — shu rol uchun. Arxivlangan maydonlar ham (lentadagi tarix uchun)."""
+    qs = CustomField.objects.all()
+    if active_only:
+        qs = qs.filter(is_active=True)
+    return {f.code: f.access_for(role) for f in qs}
+
+
+def apply_formulas(data: dict) -> dict:
+    """Faol formula maydonlarini qayta hisoblaydi (qo'lda yozilmaydi)."""
+    result = dict(data)
+    for f in CustomField.objects.filter(is_active=True, field_type=FieldType.FORMULA):
+        value = evaluate(f.formula, result)
+        if value is None:
+            result.pop(f.code, None)
+        else:
+            result[f.code] = value
+    return result
 
 
 def validate_custom_data(data: dict, *, role: str, current: dict | None = None) -> dict:
     """Kelgan qiymatlarni tekshiradi va `current` ustiga qo'shib qaytaradi (qisman yangilash).
 
-    Noma'lum yoki o'chirilgan maydon kodi, noto'g'ri tur va rolga ko'rinmaydigan maydonga yozish — xato.
-    Eski (o'chirilgan) maydonlarning `current` dagi qiymati saqlanib qoladi: ma'lumot yo'qolmaydi."""
+    Noma'lum yoki arxivlangan maydon kodi, noto'g'ri tur va rol tahrirlay olmaydigan maydonga yozish — xato.
+    Arxivlangan maydonlarning `current` dagi qiymati saqlanib qoladi: ma'lumot yo'qolmaydi.
+    Formula maydonlari oxirida qayta hisoblanadi."""
     if not isinstance(data, dict):
         raise ValidationError({"custom_data": "Obyekt (kalit: qiymat) bo'lishi kerak."})
     fields = {f.code: f for f in CustomField.objects.filter(code__in=data.keys(), is_active=True)}
-    allowed = visible_sections(role)
     result = dict(current or {})
     errors = {}
     for code, value in data.items():
@@ -71,7 +110,10 @@ def validate_custom_data(data: dict, *, role: str, current: dict | None = None) 
         if field is None:
             errors[code] = "Bunday maydon yo'q yoki o'chirilgan."
             continue
-        if field.section not in allowed:
+        if field.field_type == FieldType.FORMULA:
+            errors[code] = f"{field.name}: hisoblanadigan maydon, qo'lda o'zgartirilmaydi."
+            continue
+        if field.access_for(role) != FieldAccess.EDIT:
             raise PermissionDenied(f"'{field.name}' maydoniga yozish huquqingiz yo'q.")
         try:
             cleaned = _coerce(field, value)
@@ -84,13 +126,17 @@ def validate_custom_data(data: dict, *, role: str, current: dict | None = None) 
             result[code] = cleaned
     if errors:
         raise ValidationError({"custom_data": errors})
-    return result
+    return apply_formulas(result)
 
 
 def hidden_field_codes(role: str) -> set[str]:
-    """Rolga ko'rinmaydigan maydon kodlari (operator — ofis kartochkasini ko'rmaydi), o'chirilganlari ham."""
-    hidden = {CardSection.OPERATOR, CardSection.OFFICE} - visible_sections(role)
-    return set(CustomField.objects.filter(section__in=hidden).values_list("code", flat=True)) if hidden else set()
+    """Rolga ko'rinmaydigan maydon kodlari (sukut: operator ofis kartochkasini ko'rmaydi), arxivlanganlari ham."""
+    return {code for code, a in access_map(role).items() if a == FieldAccess.HIDDEN}
+
+
+def readonly_field_codes(role: str) -> set[str]:
+    """Rol to'ldira olmaydigan maydonlar (yashirin yoki faqat ko'radi)."""
+    return {code for code, a in access_map(role).items() if a != FieldAccess.EDIT}
 
 
 def missing_required_fields(stage: Stage, custom_data: dict) -> list[dict]:

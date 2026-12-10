@@ -17,7 +17,7 @@ from django.db.models import (Case, Count, DecimalField, Exists, ExpressionWrapp
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
 
-from apps.configurator.models import CustomField, FieldType, ReferenceItem, StageKind
+from apps.configurator.models import NUMERIC_TYPES, CustomField, FieldType, ReferenceItem, StageKind
 from apps.crm.models import Lead, Quality, StageHistory
 from apps.crm.services import default_pipeline
 from apps.dashboard.models import SalesPlan
@@ -139,7 +139,7 @@ def _marketing_numbers(r: dict) -> dict:
 
 # ---------- mijoz portreti ----------
 
-PORTRAIT_FIELD_TYPES = (FieldType.SELECT, FieldType.MULTISELECT, FieldType.CHECKBOX, FieldType.NUMBER)
+PORTRAIT_FIELD_TYPES = (FieldType.SELECT, FieldType.MULTISELECT, FieldType.CHECKBOX, *NUMERIC_TYPES)
 
 
 def _number(value) -> Decimal | None:
@@ -170,8 +170,8 @@ def portrait(scope: Scope, basis: str = "leads") -> dict:
 
     fields = list(CustomField.objects.filter(is_active=True, field_type__in=PORTRAIT_FIELD_TYPES)
                   .order_by("order", "id"))
-    choice_counts = {f.code: Counter() for f in fields if f.field_type != FieldType.NUMBER}
-    numbers: dict[str, list[Decimal]] = {f.code: [] for f in fields if f.field_type == FieldType.NUMBER}
+    choice_counts = {f.code: Counter() for f in fields if f.field_type not in NUMERIC_TYPES}
+    numbers: dict[str, list[Decimal]] = {f.code: [] for f in fields if f.field_type in NUMERIC_TYPES}
     filled = Counter()
     total = 0
     for data in leads.values_list("custom_data", flat=True).iterator(chunk_size=2000):
@@ -179,7 +179,7 @@ def portrait(scope: Scope, basis: str = "leads") -> dict:
         data = data or {}
         for f in fields:
             value = data.get(f.code)
-            if f.field_type == FieldType.NUMBER:
+            if f.field_type in NUMERIC_TYPES:
                 n = _number(value)
                 if n is not None:
                     numbers[f.code].append(n)
@@ -200,7 +200,7 @@ def portrait(scope: Scope, basis: str = "leads") -> dict:
     for f in fields:
         item = {"field": f.id, "code": f.code, "name": f.name, "field_type": f.field_type,
                 "filled": filled[f.code], "empty": total - filled[f.code], "values": [], "stats": None}
-        if f.field_type == FieldType.NUMBER:
+        if f.field_type in NUMERIC_TYPES:
             nums = numbers[f.code]
             if nums:
                 item["stats"] = {"min": str(min(nums)), "max": str(max(nums)),

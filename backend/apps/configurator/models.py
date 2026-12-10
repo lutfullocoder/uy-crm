@@ -28,6 +28,30 @@ class FieldType(models.TextChoices):
     SELECT = "select", "Ro'yxat (bitta)"
     MULTISELECT = "multiselect", "Ro'yxat (bir nechta)"
     CHECKBOX = "checkbox", "Belgi"
+    LONG_TEXT = "long_text", "Uzun matn"
+    MONEY = "money", "Summa"
+    PHONE = "phone", "Telefon"
+    URL = "url", "Havola"
+    USER = "user", "Xodim"
+    FORMULA = "formula", "Formula (hisoblanadi)"
+
+
+NUMERIC_TYPES = ("number", "money", "formula")
+
+
+class FieldAccess(models.TextChoices):
+    """Maydon rol uchun: tahrirlaydi, faqat ko'radi yoki yashirin (kartochka TZ 2)."""
+
+    EDIT = "edit", "Tahrirlaydi"
+    VIEW = "view", "Faqat ko'radi"
+    HIDDEN = "hidden", "Yashirin"
+
+
+# ROP har doim tahrirlaydi; qolgan rollar uchun sozlanmagan bo'lsa bo'lim bo'yicha sukut.
+DEFAULT_ACCESS = {
+    "operator": {"operator": "edit", "office_manager": "edit"},
+    "office": {"operator": "hidden", "office_manager": "edit"},
+}
 
 
 class CardSection(models.TextChoices):
@@ -47,6 +71,12 @@ class CustomField(OrderedActiveModel):
     options = models.JSONField("variantlar", default=list, blank=True,
                                help_text="select / multiselect uchun satrlar ro'yxati")
     is_required = models.BooleanField("har doim majburiy", default=False)
+    access = models.JSONField("rollar uchun ruxsat", default=dict, blank=True,
+                              help_text='{"operator": "edit|view|hidden", "office_manager": ...}; '
+                                        "bo'sh bo'lsa bo'lim bo'yicha sukut")
+    formula = models.CharField("formula", max_length=300, blank=True,
+                               help_text="Faqat formula turida: maydon kodlari, raqamlar va + - * / ( ). "
+                                         "Masalan: budget_usd - paid_usd")
 
     class Meta(OrderedActiveModel.Meta):
         verbose_name = "qo'shimcha maydon"
@@ -58,10 +88,36 @@ class CustomField(OrderedActiveModel):
                 raise ValidationError({"options": "Ro'yxat turidagi maydonga kamida bitta variant kerak."})
         elif self.options:
             raise ValidationError({"options": "Variantlar faqat ro'yxat turidagi maydonga beriladi."})
-        if self.is_required and self.section == CardSection.OFFICE:
-            # Operator ofis maydonini ko'rmaydi — "har doim majburiy" bo'lsa, u lidni hech qayerga o'tkaza olmaydi.
-            raise ValidationError({"is_required": "Ofis kartochkasi maydoni «har doim majburiy» bo'la olmaydi: "
-                                                  "operator uni ko'rmaydi. Kerakli etapda majburiy qiling."})
+        access = self.access or {}
+        if not isinstance(access, dict) or any(
+                role not in ("operator", "office_manager") or value not in FieldAccess.values
+                for role, value in access.items()):
+            raise ValidationError({"access": "Kalit: operator / office_manager, qiymat: edit / view / hidden."})
+        if self.field_type == FieldType.FORMULA:
+            from .formula import FormulaError, parse  # aylana importdan qochish
+
+            try:
+                parse(self.formula, exclude=self.code)
+            except FormulaError as exc:
+                raise ValidationError({"formula": str(exc)}) from None
+            if self.is_required:
+                raise ValidationError({"is_required": "Formula maydoni hisoblanadi, uni majburiy qilib bo'lmaydi."})
+        elif self.formula:
+            raise ValidationError({"formula": "Formula faqat formula turidagi maydonga yoziladi."})
+        if self.is_required and self.access_for("operator") != FieldAccess.EDIT:
+            # Operator to'ldira olmaydigan maydon "har doim majburiy" bo'lsa, u lidni hech qayerga o'tkaza olmaydi.
+            raise ValidationError({"is_required": "Operator to'ldira olmaydigan maydon (masalan ofis kartochkasi) "
+                                                  "«har doim majburiy» bo'la olmaydi. Kerakli etapda majburiy qiling."})
+
+    def access_for(self, role: str) -> str:
+        """Shu rol uchun ruxsat: edit / view / hidden. Formula hech kimga tahrirlanmaydi."""
+        if role == "rop":
+            value = FieldAccess.EDIT
+        else:
+            value = (self.access or {}).get(role) or DEFAULT_ACCESS.get(self.section, {}).get(role, FieldAccess.HIDDEN)
+        if self.field_type == FieldType.FORMULA and value == FieldAccess.EDIT:
+            return FieldAccess.VIEW
+        return value
 
     def __str__(self):
         return self.name

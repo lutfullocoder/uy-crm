@@ -12,8 +12,22 @@ const TYPES: Record<string, string> = {
   select: "Ro'yxat",
   multiselect: "Ro'yxat (bir nechta)",
   checkbox: 'Belgi (ha/yo‘q)',
+  long_text: 'Uzun matn',
+  money: 'Summa',
+  phone: 'Telefon',
+  url: 'Havola',
+  user: 'Xodim',
+  formula: 'Formula (hisoblanadi)',
 }
 const SECTIONS: Record<string, string> = { operator: 'Operator', office: 'Ofis' }
+type Access = 'edit' | 'view' | 'hidden'
+const ACCESS: Record<Access, string> = { edit: 'Tahrirlaydi', view: "Faqat ko'radi", hidden: 'Yashirin' }
+const ROLES = [['operator', 'Operator'], ['office_manager', 'Ofis menejeri']] as const
+/** Backend DEFAULT_ACCESS bilan bir xil: bo'lim bo'yicha sukut. */
+const DEFAULT_ACCESS: Record<string, Record<string, Access>> = {
+  operator: { operator: 'edit', office_manager: 'edit' },
+  office: { operator: 'hidden', office_manager: 'edit' },
+}
 
 function FieldForm({ field, onClose }: { field?: CustomField; onClose: () => void }) {
   const m = useConfigMutations<CustomField>('/config/fields/')
@@ -25,13 +39,28 @@ function FieldForm({ field, onClose }: { field?: CustomField; onClose: () => voi
     group: field?.group ?? '',
     options: Array.isArray(field?.options) ? (field.options as string[]).join('\n') : '',
     is_required: field?.is_required ?? false,
+    formula: field?.formula ?? '',
+    access: { ...((field?.access ?? {}) as Record<string, Access>) },
   })
   const save = field ? m.update : m.create
   const isList = f.field_type === 'select' || f.field_type === 'multiselect'
+  const isFormula = f.field_type === 'formula'
+  const accessOf = (role: string): Access => {
+    const a = f.access[role] ?? DEFAULT_ACCESS[f.section]?.[role] ?? 'hidden'
+    return isFormula && a === 'edit' ? 'view' : a
+  }
+  const operatorCanEdit = accessOf('operator') === 'edit' && !isFormula
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    const body = { ...f, options: isList ? f.options.split('\n').map((s) => s.trim()).filter(Boolean) : [] }
+    const access = Object.fromEntries(ROLES.map(([r]) => [r, accessOf(r)]))
+    const body = {
+      ...f,
+      access,
+      formula: isFormula ? f.formula : '',
+      is_required: operatorCanEdit && f.is_required,
+      options: isList ? f.options.split('\n').map((s) => s.trim()).filter(Boolean) : [],
+    }
     if (field) m.update.mutate({ id: field.id, body }, { onSuccess: onClose })
     else m.create.mutate(body, { onSuccess: onClose })
   }
@@ -47,7 +76,7 @@ function FieldForm({ field, onClose }: { field?: CustomField; onClose: () => voi
               <option key={k} value={k}>{v}</option>
             ))}
           </select>
-          <select className="input" value={f.section} onChange={(e) => setF({ ...f, section: e.target.value as typeof f.section, is_required: e.target.value === 'office' ? false : f.is_required })} aria-label="Bo'lim">
+          <select className="input" value={f.section} onChange={(e) => setF({ ...f, section: e.target.value as typeof f.section, access: {} })} aria-label="Bo'lim">
             {Object.entries(SECTIONS).map(([k, v]) => (
               <option key={k} value={k}>{v} bo'limi</option>
             ))}
@@ -57,14 +86,34 @@ function FieldForm({ field, onClose }: { field?: CustomField; onClose: () => voi
         {isList && (
           <textarea className="input min-h-24" placeholder={'Variantlar — har biri yangi qatorda'} value={f.options} onChange={(e) => setF({ ...f, options: e.target.value })} />
         )}
-        <label className={`flex items-center gap-2 text-sm ${f.section === 'office' ? 'text-muted' : ''}`}>
-          <input type="checkbox" checked={f.is_required} disabled={f.section === 'office'} onChange={(e) => setF({ ...f, is_required: e.target.checked })} />{' '}
+        {isFormula && (
+          <div>
+            <input className="input font-mono" placeholder="Masalan: budget_usd - paid_usd" value={f.formula} onChange={(e) => setF({ ...f, formula: e.target.value })} required aria-label="Formula" />
+            <p className="mt-1 text-xs text-muted">Son yoki summa turidagi maydon kodlari, raqamlar va + − × ÷ ( ). Qo'lda o'zgartirilmaydi, saqlanganda o'zi hisoblanadi.</p>
+          </div>
+        )}
+        <fieldset className="space-y-2">
+          <legend className="label">Kim nima qila oladi (ROP — hammasini)</legend>
+          {ROLES.map(([role, label]) => (
+            <div key={role} className="flex items-center justify-between gap-2 text-sm">
+              <span>{label}</span>
+              <select className="input w-44" value={accessOf(role)} aria-label={`${label} uchun ruxsat`}
+                onChange={(e) => setF({ ...f, access: { ...f.access, [role]: e.target.value as Access } })}>
+                {(Object.keys(ACCESS) as Access[]).filter((a) => !(isFormula && a === 'edit')).map((a) => (
+                  <option key={a} value={a}>{ACCESS[a]}</option>
+                ))}
+              </select>
+            </div>
+          ))}
+        </fieldset>
+        <label className={`flex items-center gap-2 text-sm ${operatorCanEdit ? '' : 'text-muted'}`}>
+          <input type="checkbox" checked={operatorCanEdit && f.is_required} disabled={!operatorCanEdit} onChange={(e) => setF({ ...f, is_required: e.target.checked })} />{' '}
           Har doim majburiy (har qanday etapga o'tishda)
         </label>
-        {f.section === 'office' && (
+        {!operatorCanEdit && (
           <p className="text-xs text-muted">
-            Ofis maydoni har doim majburiy bo'la olmaydi — operator uni ko'rmaydi. Kerak bo'lsa, Etaplar bo'limida ofis menejeri
-            ishlaydigan etapga majburiy qiling.
+            Operator to'ldira olmaydigan maydon har doim majburiy bo'la olmaydi. Kerak bo'lsa, Etaplar bo'limida kerakli
+            etapga majburiy qiling.
           </p>
         )}
         {save.isError && <ErrorBox error={save.error} />}

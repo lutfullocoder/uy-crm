@@ -17,7 +17,13 @@ class CustomFieldSerializer(serializers.ModelSerializer):
     class Meta:
         model = CustomField
         fields = ["id", "name", "code", "field_type", "section", "group", "options",
-                  "is_required", "order", "is_active"]
+                  "is_required", "access", "formula", "my_access", "order", "is_active"]
+
+    my_access = serializers.SerializerMethodField(help_text="Joriy foydalanuvchi uchun: edit / view / hidden")
+
+    def get_my_access(self, obj) -> str:
+        request = self.context.get("request")
+        return obj.access_for(getattr(getattr(request, "user", None), "role", ""))
 
     def validate_code(self, value):
         if self.instance and self.instance.code != value:
@@ -30,7 +36,8 @@ class CustomFieldSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
-        kept = ("field_type", "options", "section", "is_required")  # qisman yangilashda ham to'liq tekshiruv
+        # qisman yangilashda ham to'liq tekshiruv
+        kept = ("code", "field_type", "options", "section", "is_required", "access", "formula")
         instance = CustomField(**{**({f: getattr(self.instance, f) for f in kept} if self.instance else {}), **attrs})
         try:
             instance.clean()

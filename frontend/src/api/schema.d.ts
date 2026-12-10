@@ -3519,6 +3519,15 @@ export interface components {
             options?: unknown;
             /** Har doim majburiy */
             is_required?: boolean;
+            /**
+             * Rollar uchun ruxsat
+             * @description {"operator": "edit|view|hidden", "office_manager": ...}; bo'sh bo'lsa bo'lim bo'yicha sukut
+             */
+            access?: unknown;
+            /** @description Faqat formula turida: maydon kodlari, raqamlar va + - * / ( ). Masalan: budget_usd - paid_usd */
+            formula?: string;
+            /** @description Joriy foydalanuvchi uchun: edit / view / hidden */
+            readonly my_access: string;
             /** Tartib */
             order?: number;
             /** Faol */
@@ -3548,6 +3557,13 @@ export interface components {
             options?: unknown;
             /** Har doim majburiy */
             is_required?: boolean;
+            /**
+             * Rollar uchun ruxsat
+             * @description {"operator": "edit|view|hidden", "office_manager": ...}; bo'sh bo'lsa bo'lim bo'yicha sukut
+             */
+            access?: unknown;
+            /** @description Faqat formula turida: maydon kodlari, raqamlar va + - * / ( ). Masalan: budget_usd - paid_usd */
+            formula?: string;
             /** Tartib */
             order?: number;
             /** Faol */
@@ -3746,9 +3762,15 @@ export interface components {
          *     * `select` - Ro'yxat (bitta)
          *     * `multiselect` - Ro'yxat (bir nechta)
          *     * `checkbox` - Belgi
+         *     * `long_text` - Uzun matn
+         *     * `money` - Summa
+         *     * `phone` - Telefon
+         *     * `url` - Havola
+         *     * `user` - Xodim
+         *     * `formula` - Formula (hisoblanadi)
          * @enum {string}
          */
-        FieldTypeEnum: "text" | "number" | "date" | "select" | "multiselect" | "checkbox";
+        FieldTypeEnum: "text" | "number" | "date" | "select" | "multiselect" | "checkbox" | "long_text" | "money" | "phone" | "url" | "user" | "formula";
         FinanceBlock: {
             contracts_signed: number;
             /** @description valyuta -> summa */
@@ -5005,6 +5027,13 @@ export interface components {
             options?: unknown;
             /** Har doim majburiy */
             is_required?: boolean;
+            /**
+             * Rollar uchun ruxsat
+             * @description {"operator": "edit|view|hidden", "office_manager": ...}; bo'sh bo'lsa bo'lim bo'yicha sukut
+             */
+            access?: unknown;
+            /** @description Faqat formula turida: maydon kodlari, raqamlar va + - * / ( ). Masalan: budget_usd - paid_usd */
+            formula?: string;
             /** Tartib */
             order?: number;
             /** Faol */
@@ -6251,8 +6280,14 @@ export interface operations {
                  *     * `select` - Ro'yxat (bitta)
                  *     * `multiselect` - Ro'yxat (bir nechta)
                  *     * `checkbox` - Belgi
+                 *     * `long_text` - Uzun matn
+                 *     * `money` - Summa
+                 *     * `phone` - Telefon
+                 *     * `url` - Havola
+                 *     * `user` - Xodim
+                 *     * `formula` - Formula (hisoblanadi)
                  */
-                field_type?: "checkbox" | "date" | "multiselect" | "number" | "select" | "text";
+                field_type?: "checkbox" | "date" | "formula" | "long_text" | "money" | "multiselect" | "number" | "phone" | "select" | "text" | "url" | "user";
                 /** @description ROP: o'chirilganlarni ham ko'rsatish */
                 include_inactive?: "1" | "true";
                 /** @description Which field to use when ordering the results. */
