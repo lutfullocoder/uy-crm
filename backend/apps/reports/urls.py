@@ -15,5 +15,6 @@ urlpatterns = [
     path("kpi/", views.KpiReportView.as_view(), name="report-kpi"),
     path("forecast/", views.ForecastReportView.as_view(), name="report-forecast"),
     path("export/", views.ReportExportView.as_view(), name="report-export"),
+    path("leads-export/", views.LeadsExportView.as_view(), name="report-leads-export"),
     path("", include(router.urls)),
 ]

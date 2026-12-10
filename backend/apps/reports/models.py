@@ -44,6 +44,7 @@ class ReportKind(models.TextChoices):
     FINANCE = "finance", "Moliya"
     KPI = "kpi", "KPI"
     FORECAST = "forecast", "Sotuv prognozi"
+    LEADS = "leads", "Lidlar ro'yxati"
 
 
 class ExportLog(models.Model):

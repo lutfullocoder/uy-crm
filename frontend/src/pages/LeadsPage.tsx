@@ -1,9 +1,10 @@
-import { Columns3, List, Plus, Search, SlidersHorizontal, Upload } from 'lucide-react'
+import { Columns3, Download, List, Plus, Search, SlidersHorizontal, Upload } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useLeadSummary, usePipelines } from '../api/queries'
 import { money } from '../lib/format'
-import { ErrorBox, PageLoader } from '../components/ui'
+import { ErrorBox, PageLoader, Spinner } from '../components/ui'
+import { buildQuery, downloadFile } from '../api/client'
 import { FiltersPanel } from './leads/FiltersPanel'
 import { Kanban } from './leads/Kanban'
 import { useAuth } from '../auth/AuthContext'
@@ -21,6 +22,8 @@ export function LeadsPage() {
   const [showFilters, setShowFilters] = useState(activeCount > 0)
   const [creating, setCreating] = useState(false)
   const [importing, setImporting] = useState(false)
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState<unknown>(null)
   const { hasRole } = useAuth()
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const toggle = (ids: number[], on: boolean) =>
@@ -56,6 +59,19 @@ export function LeadsPage() {
   const uzs = sumRows.reduce((a, r) => a + Number(r.amount_uzs), 0)
   const amountText = [usd ? money(usd, 'USD') : '', uzs ? money(uzs, 'UZS') : ''].filter(Boolean).join(' + ') || money(0, 'USD')
 
+  async function exportLeads() {
+    setExporting(true)
+    setExportError(null)
+    try {
+      const f = view === 'kanban' ? kanbanFilters : filters
+      await downloadFile(`/reports/leads-export/${buildQuery({ ...f, pipeline: pipeline?.id, ordering: undefined })}`)
+    } catch (err) {
+      setExportError(err)
+    } finally {
+      setExporting(false)
+    }
+  }
+
   return (
     <div className="flex h-full flex-col">
       <div className="flex flex-wrap items-center gap-2 px-4 pb-4 pt-4 md:px-6 md:pt-6">
@@ -88,6 +104,12 @@ export function LeadsPage() {
           {total} ta lid · {amountText}
         </span>
         {hasRole('rop') && (
+          <Button variant="outline" onClick={exportLeads} disabled={exporting} aria-busy={exporting || undefined}
+            aria-label="Excel'ga eksport" title="Joriy filtr bo'yicha lidlarni Excel'ga yuklab olish">
+            {exporting ? <Spinner className="h-4 w-4" /> : <Download size={16} />} <span className="hidden lg:inline">Eksport</span>
+          </Button>
+        )}
+        {hasRole('rop') && (
           <Button variant="outline" onClick={() => setImporting(true)} aria-label="Excel'dan import" title="Eski lidlar bazasini Excel'dan yuklash">
             <Upload size={16} /> <span className="hidden lg:inline">Import</span>
           </Button>
@@ -96,6 +118,7 @@ export function LeadsPage() {
           <Plus size={16} /> <span className="hidden sm:inline">Qo'shish</span>
         </Button>
       </div>
+      {exportError != null && <div className="px-4 pb-4 md:px-6"><ErrorBox error={exportError} /></div>}
       {showFilters && (
         <div className="px-4 md:px-6">
           <FiltersPanel filters={filters} stages={stages} showStage={view === 'list'} pipeline={pipeline?.id} update={update} />

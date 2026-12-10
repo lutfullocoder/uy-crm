@@ -11,6 +11,7 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core'
 import { useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { CheckCircle2, Plus, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError } from '../../api/client'
@@ -22,6 +23,7 @@ import { needsDialog } from '../../lib/stageRules'
 import { Spinner } from '../../components/ui'
 import { money, shortMoney } from '../../lib/format'
 import { LeadMiniCard } from './LeadMiniCard'
+import { QuickAdd } from './QuickAdd'
 import { Button } from '@/components/ui/button'
 
 type Pages = InfiniteData<Paginated<Lead>>
@@ -37,8 +39,17 @@ function DraggableLead({ lead }: { lead: Lead }) {
   )
 }
 
-function Column({ stage, summary, filters, board, boardPending }: { stage: Stage; summary?: StageSummary; filters: LeadFilters; board: Lead[]; boardPending: boolean }) {
+function Column({ stage, pipeline, summary, filters, board, boardPending, onNeedsDialog }: {
+  stage: Stage
+  pipeline: number
+  summary?: StageSummary
+  filters: LeadFilters
+  board: Lead[]
+  boardPending: boolean
+  onNeedsDialog: (lead: Lead, error: unknown) => void
+}) {
   const { setNodeRef, isOver } = useDroppable({ id: `stage-${stage.id}`, data: { stage } })
+  const [adding, setAdding] = useState(false)
   // Avval umumiy so'rovdagi lidlar; "Ko'proq" bosilsa — shu etap alohida sahifalanadi.
   const [own, setOwn] = useState(false)
   const q = useStageLeads(stage.id, filters, own)
@@ -55,9 +66,15 @@ function Column({ stage, summary, filters, board, boardPending }: { stage: Stage
       <div className="mb-2 rounded-lg border-t-4 bg-panel px-4 py-2 shadow-xs" style={{ borderTopColor: stage.color || 'var(--color-stage)' }}>
         <div className="flex items-center justify-between gap-2">
           <span className="truncate text-sm font-semibold">{stage.name}</span>
-          <span className="rounded-full bg-stage px-2 py-1 text-xs font-semibold text-on-stage">
-            {summary?.count ?? board.length}
-          </span>
+          <div className="flex shrink-0 items-center gap-1">
+            <span className="rounded-full bg-stage px-2 py-1 text-xs font-semibold text-on-stage">
+              {summary?.count ?? board.length}
+            </span>
+            <Button variant="ghost" size="icon-xs" className="max-md:size-8" onClick={() => setAdding((v) => !v)}
+              aria-expanded={adding} aria-label={`${stage.name} etapiga tez qo'shish`} title="Tez qo'shish">
+              <Plus />
+            </Button>
+          </div>
         </div>
         <div className="mt-1 h-4 truncate text-xs text-muted tabular-nums">{total || money(0, 'USD')}</div>
       </div>
@@ -67,6 +84,7 @@ function Column({ stage, summary, filters, board, boardPending }: { stage: Stage
           isOver ? 'bg-primary/10 ring-2 ring-primary/30' : ''
         }`}
       >
+        {adding && <QuickAdd stage={stage} pipeline={pipeline} onClose={() => setAdding(false)} onNeedsDialog={onNeedsDialog} />}
         {boardPending && <Spinner className="mx-auto my-4" />}
         {leads.map((l) => (
           <DraggableLead key={l.id} lead={l} />
@@ -81,10 +99,29 @@ function Column({ stage, summary, filters, board, boardPending }: { stage: Stage
   )
 }
 
+/** Sudrash paytida ekran pastida chiqadigan yopiq etap (amoCRM: «Успешно / Не реализовано»). */
+function CloseZone({ stage }: { stage: Stage }) {
+  const { setNodeRef, isOver } = useDroppable({ id: `stage-${stage.id}`, data: { stage } })
+  const won = stage.kind === 'won'
+  return (
+    <div
+      ref={setNodeRef}
+      className={`flex h-16 flex-1 items-center justify-center rounded-lg border-2 border-dashed text-sm font-semibold transition ${
+        won ? 'border-success/60 text-success-text' : 'border-danger/60 text-danger-text'
+      } ${isOver ? (won ? 'bg-success/20' : 'bg-danger/20') : 'bg-panel'}`}
+    >
+      {won ? <CheckCircle2 size={18} className="mr-2" /> : <XCircle size={18} className="mr-2" />}
+      {stage.name}
+    </div>
+  )
+}
+
 export function Kanban({ stages, pipeline, filters }: { stages: Stage[]; pipeline: number; filters: LeadFilters }) {
   const qc = useQueryClient()
   const summary = useLeadSummary(pipeline, filters)
-  const board = useBoardLeads(pipeline, filters)
+  // Doskada faqat ochiq etaplar lidlari olinadi — yopilganlar ochiq ustunlar joyini egallamaydi.
+  const openIds = stages.filter((s) => (s.kind ?? 'open') === 'open').map((s) => s.id)
+  const board = useBoardLeads(pipeline, { ...filters, stage: filters.stage ?? openIds })
   const move = useMoveLead()
   const customFields = useCustomFields()
   const [active, setActive] = useState<Lead | null>(null)
@@ -145,6 +182,9 @@ export function Kanban({ stages, pipeline, filters }: { stages: Stage[]; pipelin
   }
 
   const summaryBy = new Map(summary.data?.map((s) => [s.stage, s]))
+  // Yopiq etaplar (sotib oldi / olmadi) ustun emas: sudraganda pastda chiqadi, soni oxirgi qatorda.
+  const openStages = stages.filter((s) => (s.kind ?? 'open') === 'open')
+  const closedStages = stages.filter((s) => (s.kind ?? 'open') !== 'open')
   const byStage = new Map<number, Lead[]>()
   for (const l of board.data?.results ?? []) byStage.set(l.stage.id, [...(byStage.get(l.stage.id) ?? []), l])
 
@@ -152,10 +192,37 @@ export function Kanban({ stages, pipeline, filters }: { stages: Stage[]; pipelin
     <>
       <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setActive(null)}>
         <div className="flex h-full gap-4 overflow-x-auto px-4 pb-4 md:px-6">
-          {stages.map((s) => (
-            <Column key={s.id} stage={s} summary={summaryBy.get(s.id)} filters={filters} board={byStage.get(s.id) ?? []} boardPending={board.isPending} />
+          {openStages.map((s) => (
+            <Column key={s.id} stage={s} pipeline={pipeline} summary={summaryBy.get(s.id)} filters={filters} board={byStage.get(s.id) ?? []}
+              boardPending={board.isPending} onNeedsDialog={(lead, error) => setDialog({ lead, stage: s, error })} />
           ))}
+          {closedStages.length > 0 && (
+            <div className="flex w-56 shrink-0 flex-col gap-2">
+              <div className="px-1 text-xs font-medium uppercase tracking-wide text-faint">Yopilganlar</div>
+              {closedStages.map((s) => (
+                <Link
+                  key={s.id}
+                  to={`/leads?view=list&stage=${s.id}`}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-line bg-panel px-4 py-2 text-sm shadow-xs transition hover:border-input"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: s.color || 'var(--color-neutral)' }} aria-hidden />
+                    <span className="truncate">{s.name}</span>
+                  </span>
+                  <span className="font-semibold tabular-nums">{summaryBy.get(s.id)?.count ?? 0}</span>
+                </Link>
+              ))}
+              <p className="px-1 text-xs text-muted">Lidni yopish uchun kartani sudrang — pastda shu etaplar chiqadi.</p>
+            </div>
+          )}
         </div>
+        {active && closedStages.length > 0 && (
+          <div className="fixed inset-x-0 bottom-0 z-40 flex gap-4 border-t border-line bg-bg/95 p-4 shadow-lg backdrop-blur md:left-56" aria-label="Lidni yopish">
+            {closedStages.map((s) => (
+              <CloseZone key={s.id} stage={s} />
+            ))}
+          </div>
+        )}
         <DragOverlay>{active && <LeadMiniCard lead={active} dragging />}</DragOverlay>
       </DndContext>
       {dialog && <MoveDialog lead={dialog.lead} stage={dialog.stage} initialError={dialog.error} onClose={() => setDialog(null)} />}

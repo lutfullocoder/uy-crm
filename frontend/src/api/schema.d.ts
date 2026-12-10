@@ -2428,6 +2428,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reports/leads-export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Lidlar ro'yxatini Excel'ga yuklab olish — lidlar sahifasidagi filtrlar bilan (q, stage, source, tag…).
+         *     Faqat ROP: faylda telefon raqamlari bor. Har yuklab olish eksport jurnaliga yoziladi.
+         */
+        get: operations["reports_leads_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reports/losses/": {
         parameters: {
             query?: never;
@@ -5568,9 +5588,10 @@ export interface components {
          *     * `finance` - Moliya
          *     * `kpi` - KPI
          *     * `forecast` - Sotuv prognozi
+         *     * `leads` - Lidlar ro'yxati
          * @enum {string}
          */
-        ReportEnum: "marketing" | "portrait" | "losses" | "finance" | "kpi" | "forecast";
+        ReportEnum: "marketing" | "portrait" | "losses" | "finance" | "kpi" | "forecast" | "leads";
         /**
          * @description * `task` - Ochiq vazifa (sana, soat)
          *     * `note` - Izoh
@@ -11651,8 +11672,9 @@ export interface operations {
                  *     * `finance` - Moliya
                  *     * `kpi` - KPI
                  *     * `forecast` - Sotuv prognozi
+                 *     * `leads` - Lidlar ro'yxati
                  */
-                report: "marketing" | "portrait" | "losses" | "finance" | "kpi" | "forecast";
+                report: "marketing" | "portrait" | "losses" | "finance" | "kpi" | "forecast" | "leads";
                 /** @description Faqat ROP uchun: shu xodim bo'yicha */
                 user?: number;
             };
@@ -11690,8 +11712,9 @@ export interface operations {
                  *     * `finance` - Moliya
                  *     * `kpi` - KPI
                  *     * `forecast` - Sotuv prognozi
+                 *     * `leads` - Lidlar ro'yxati
                  */
-                report?: "finance" | "forecast" | "kpi" | "losses" | "marketing" | "portrait";
+                report?: "finance" | "forecast" | "kpi" | "leads" | "losses" | "marketing" | "portrait";
                 /** @description A search term. */
                 search?: string;
                 user?: number;
@@ -11813,6 +11836,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KpiRow"][];
+                };
+            };
+        };
+    };
+    reports_leads_export: {
+        parameters: {
+            query?: {
+                /** @description Lidlar ro'yxatidagi filtrlarning hammasi qabul qilinadi */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Fayl */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
         };

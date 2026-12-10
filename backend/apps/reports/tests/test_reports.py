@@ -391,3 +391,29 @@ def test_export_pdf_with_cyrillic_names(client_for, rop, office, make_lead, make
         assert b"DejaVu" in r.content  # kirill harflari uchun shrift ichiga joylangan
     assert ExportLog.objects.filter(file_format="pdf").count() == len(REPORTS)
     assert c.get("/api/reports/export/", {"report": "kpi", "file_format": "docx"}).status_code == 400
+
+
+def test_leads_export_xlsx_with_filters_and_audit(client_for, rop, operator, make_lead, sources):
+    CustomField.objects.create(name="Budjet", code="budget", field_type=FieldType.NUMBER)
+    a = make_lead(name="Ali Valiyev", source=sources["Sayt"], custom_data={"budget": 80000})
+    make_lead(name="Bobur Karimov", source=sources["Instagram"])
+
+    c = client_for(rop)
+    r = c.get("/api/reports/leads-export/", {"source": sources["Sayt"].id})
+    assert r.status_code == 200
+    assert r["Content-Type"].startswith("application/vnd.openxmlformats")
+    assert 'filename="lidlar_' in r["Content-Disposition"]
+    ws = load_workbook(BytesIO(r.content))["Lidlar"]
+    headers = [cell.value for cell in ws[1]]
+    assert headers[:4] == ["ID", "Mijoz", "Telefon", "Etap"] and headers[-1] == "Budjet"
+    # Filtr bo'yicha faqat bitta lid.
+    assert ws.max_row == 2
+    assert ws["A2"].value == a.id and ws["B2"].value == "Ali Valiyev" and ws.cell(2, len(headers)).value == 80000
+
+    assert c.get("/api/reports/leads-export/", {"q": "Bobur"}).status_code == 200
+    log = ExportLog.objects.first()
+    assert log.report == "leads" and log.user == rop and log.params == {"q": "Bobur"}
+
+    # Faylda telefon raqamlari bor — operator yuklab ololmaydi.
+    assert client_for(operator).get("/api/reports/leads-export/").status_code == 403
+    assert ExportLog.objects.count() == 2

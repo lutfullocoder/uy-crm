@@ -1,16 +1,23 @@
 """Hisobotlar API. Hammasi faqat ROP uchun: kompaniya bo'yicha marketing, moliya va xodimlar ko'rsatkichlari."""
 from django.http import HttpResponse
+from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiResponse, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import mixins, viewsets
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.permissions import IsRop
+from apps.configurator.models import CustomField
+from apps.configurator.services import hidden_field_codes
+from apps.crm import services as crm_services
+from apps.crm.filters import LeadFilter
 from apps.dashboard.services import build_scope
 
 from . import services
 from .export import FORMATS
+from .leads_export import MAX_ROWS, leads_xlsx
 from .models import AdSpend, ExportLog, ReportKind
 from .serializers import (AdSpendSerializer, ExportLogSerializer, ExportQuerySerializer, FinanceReportSerializer,
                           ForecastReportSerializer, KpiRowSerializer, LossesReportSerializer,
@@ -110,6 +117,42 @@ class ReportExportView(APIView):
         name = f"{kind}_{scope.date_from:%Y%m%d}_{scope.date_to:%Y%m%d}.{d['file_format']}"
         response = HttpResponse(content, content_type=content_type)
         response["Content-Disposition"] = f'attachment; filename="{name}"'
+        return response
+
+
+class LeadsExportView(APIView):
+    """Lidlar ro'yxatini Excel'ga yuklab olish — lidlar sahifasidagi filtrlar bilan (q, stage, source, tag…).
+    Faqat ROP: faylda telefon raqamlari bor. Har yuklab olish eksport jurnaliga yoziladi."""
+
+    permission_classes = [IsRop]
+
+    @extend_schema(operation_id="reports_leads_export", filters=False,
+                   parameters=[OpenApiParameter("q", str,
+                                                description="Lidlar ro'yxatidagi filtrlarning hammasi qabul qilinadi")],
+                   responses={(200, FORMATS["xlsx"][1]): OpenApiResponse(OpenApiTypes.BINARY, description="Fayl")})
+    def get(self, request):
+        qs = crm_services.annotate_state(crm_services.visible_leads(request.user))
+        flt = LeadFilter(request.query_params, queryset=qs, request=request)
+        if not flt.is_valid():
+            raise ValidationError(flt.errors)
+        qs = (flt.qs.select_related("contact", "stage", "responsible", "office_manager", "source", "loss_reason")
+              .prefetch_related("tags", "contact__phones").order_by("-created_at", "-id"))
+        count = qs.count()
+        if count > MAX_ROWS:
+            raise ValidationError(
+                {"detail": f"{count} ta lid — bitta faylga ko'pi bilan {MAX_ROWS}. Filtrni toraytiring."})
+        fields = list(CustomField.objects.filter(is_active=True)
+                      .exclude(code__in=hidden_field_codes(request.user.role)).order_by("section", "order", "id"))
+        params = {k: request.query_params.getlist(k) if len(request.query_params.getlist(k)) > 1 else v
+                  for k, v in request.query_params.items()}
+        info = [("Lidlar soni", str(count)),
+                ("Filtrlar", ", ".join(f"{k}={v}" for k, v in params.items()) or "Yo'q"),
+                ("Yuklab oldi", str(request.user))]
+        content = leads_xlsx(qs, fields, info)
+        ExportLog.objects.create(user=request.user, report=ReportKind.LEADS, file_format="xlsx", params=params,
+                                 ip=request.META.get("REMOTE_ADDR") or None)
+        response = HttpResponse(content, content_type=FORMATS["xlsx"][1])
+        response["Content-Disposition"] = f'attachment; filename="lidlar_{timezone.localdate():%Y%m%d}.xlsx"'
         return response
 
 

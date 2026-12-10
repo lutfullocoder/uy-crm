@@ -42,7 +42,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 | `telephony` | tayyor | `telephony/calls` (+`originate`, `recording`), `telephony/onlinepbx/<token>` (webhook) |
 | `dashboard` | tayyor | `dashboard`, `dashboard/staff`, `dashboard/plans` |
 | `contracts` | tayyor | `contracts` (+`sign`, `generate`, `document`, `schedule`), `payments` (+`approve`, `reject`, `receipt`), `contract-templates` (+`placeholders`, `default`) |
-| `reports` | tayyor (Excel, PDF) | `reports/marketing`, `reports/portrait`, `reports/losses`, `reports/finance`, `reports/kpi`, `reports/forecast`, `reports/export`, `reports/ad-spend`, `reports/exports` |
+| `reports` | tayyor (Excel, PDF) | `reports/marketing`, `reports/portrait`, `reports/losses`, `reports/finance`, `reports/kpi`, `reports/forecast`, `reports/export`, `reports/leads-export`, `reports/ad-spend`, `reports/exports` |
 | SMS, chat, Payme/Click | keyingi | |
 
 ## Qoidalar
@@ -238,6 +238,7 @@ Pul hech qachon valyutalar orasida qo'shilmaydi — har summa `{valyuta: summa}`
   kim yuklab oldi; keyin jadvallar, pul ustunlari valyuta bo'yicha alohida. PDF: A4 yotiq, xuddi shu jadvallar;
   shrift DejaVu Sans (`apps/reports/fonts`, litsenziyasi yonida) — kirill harfli ismlar ham chiqadi. Har yuklab olish
   `reports/exports` jurnaliga yoziladi (kim, qachon, format, filtrlar, IP) — jurnal faqat o'qiladi.
+- `GET reports/leads-export?<lidlar ro'yxati filtrlari>` — lidlar ro'yxati Excel'da (faqat ROP, telefon raqamlari bor): ID, mijoz, telefonlar, etap, holat, mas'ul, manba, summa, teglar, keyingi vazifa, sanalar va ROP'ga ko'rinadigan qo'shimcha maydonlar; ikkinchi varaqda filtrlar. Ko'pi bilan 20 000 lid (ko'p bo'lsa 400 — filtrni toraytiring). Har yuklab olish `reports/exports` jurnaliga `report=leads` bilan yoziladi.
 
 ## Shartnoma va to'lovlar (contracts)
 
