@@ -26,8 +26,10 @@
   --warning-text: #f2b233;
   --danger: #e5484d;
   --danger-solid: #d93a40;
+  --danger-hover: #b02e33;
   --danger-text: #ff6b6f;
   --neutral: #52525b;
+  --input-line: #71717a;
   --overlay: rgb(0 0 0 / 0.6);
 }
 
@@ -40,14 +42,16 @@
   --text: #09090b;
   --muted: #63636b;
   --faint: #63636b;
-  --primary-text: #1e6fd9;
+  --primary-text: #1d5fbf;
   /* fon sifatida TZ yashili qoladi (ustida to'q matn), matn uchun — to'qroq */
   --success-text: #1b7a43;
   --warning-text: #8a6100;
   --danger: #c9353a;
   --danger-solid: #c9353a;
-  --danger-text: #c9353a;
+  --danger-text: #b42d32;
+  --danger-hover: #b02e33;
   --neutral: #a1a1aa;
+  --input-line: #8a8a93;
   --overlay: rgb(9 9 11 / 0.45);
 }
 
@@ -66,7 +70,7 @@
   --muted-foreground: var(--muted);
   --destructive: var(--danger-solid);
   --border: var(--line);
-  --input: var(--line);
+  --input: var(--input-line);
   --ring: var(--primary-text);
   --radius: 0.625rem;
 }
@@ -89,6 +93,7 @@
   --color-danger: var(--danger);
   --color-danger-text: var(--danger-text);
   --color-danger-solid: var(--danger-solid);
+  --color-danger-hover: var(--danger-hover);
   --color-neutral: var(--neutral);
   --color-overlay: var(--overlay);
   --color-background: var(--background);
@@ -123,7 +128,7 @@
 
 html, body, #root { height: 100%; }
 @layer base {
-  * { @apply border-line outline-ring/50; }
+  * { @apply border-line outline-ring; }
   body { @apply bg-bg text-sm text-text antialiased; }
   /* Hamma interaktiv elementda klaviatura fokusi ko'rinsin (DESIGN.md §8). Utility (ring) bo'lsa o'sha yutadi. */
   :where(a, button, [role="tab"], summary, input[type="checkbox"], input[type="radio"]):focus-visible {
@@ -135,22 +140,22 @@ html, body, #root { height: 100%; }
 
 /* Eski klass nomlari shadcn/ui Button, Input, Card, Label ko'rinishiga keltirilgan. */
 @utility btn {
-  @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0;
+  @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0;
 }
 @utility btn-primary {
-  @apply btn bg-primary text-white shadow-xs hover:bg-primary/90;
+  @apply btn bg-primary text-white shadow-xs hover:bg-primary-hover;
 }
 @utility btn-ghost {
   @apply btn text-muted hover:bg-panel-2 hover:text-text;
 }
 @utility btn-outline {
-  @apply btn border border-line bg-bg text-text shadow-xs hover:bg-panel-2 dark:bg-line/30 dark:hover:bg-line/50;
+  @apply btn border border-line bg-bg text-text shadow-xs focus-visible:border-ring hover:bg-panel-2 dark:bg-line/30 dark:hover:bg-line/50;
 }
 @utility btn-danger {
-  @apply btn bg-danger-solid text-white shadow-xs hover:bg-danger-solid/90;
+  @apply btn bg-danger-solid text-white shadow-xs hover:bg-danger-hover;
 }
 @utility input {
-  @apply h-9 w-full min-w-0 rounded-md border border-line bg-transparent px-3 py-1 text-sm text-text shadow-xs transition-[color,box-shadow] outline-none placeholder:text-faint focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger aria-invalid:ring-danger/20 dark:bg-line/30;
+  @apply h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-sm text-text shadow-xs transition-[color,box-shadow] outline-none placeholder:text-faint focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger aria-invalid:ring-danger/20 dark:bg-line/30;
 }
 @utility card {
   @apply rounded-xl border border-line bg-panel shadow-sm;
@@ -197,4 +202,5 @@ textarea.input { height: auto; padding-top: 8px; padding-bottom: 8px; }
   --danger-solid: #d93a40;
   --danger-text: #ff6b6f;
   --neutral: #52525b;
+  --input-line: #71717a;
 }

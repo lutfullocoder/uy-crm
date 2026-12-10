@@ -1,128 +1,156 @@
 # Uy CRM — dizayn tizimi
 
-Manba: TZ 11–13-bo'limlar (ustun), keyin `ui-ux-pro-max` qoidalari. TZ bilan ziddiyat bo'lsa TZ yutadi.
-Uslub: to'q ko'k-kulrang ish muhiti (sukut bo'yicha), och rejim ixtiyoriy. Bezak yo'q: soya minimal, gradient yo'q.
-Logotip, rang va ikonkalar o'zimizniki — boshqa CRM'dan hech narsa ko'chirilmaydi.
+Manba (ustunlik tartibida): **buyurtmachi qarorlari** (sana bilan belgilangan) → TZ 11–13-bo'limlar → `ui-ux-pro-max` qoidalari.
+**10.12.2026, buyurtmachi qarori:** frontend shadcn/ui uslubiga o'tkazildi — neytral rux (zinc) palitra, shadcn komponentlari va burchaklari. Bu TZ 11'dagi fon/panel/matn qiymatlaridan (`#111C28`, `#1A2836`, `#E8EEF4`) va 8px burchakdan ustun turadi. TZ'dan saqlanadi: to'q rejim sukut, och rejim bor; holat ranglari (yashil/sariq/qizil/kulrang) ma'nosi; etap belgisi `#FFC861`; lid kartochkasi har doim to'q; Inter, 14/18/32px; Lucide; 8px karrali oraliq.
+Bezak yo'q: gradient yo'q, soya faqat §3 dagi joylarda. Logotip, rang va ikonkalar o'zimizniki — boshqa CRM'dan hech narsa ko'chirilmaydi.
 
-## 1. Rang tokenlari
+## 1. Rang tokenlari (10.12.2026, buyurtmachi qarori — shadcn/zinc)
 
-Kodda faqat token nomi ishlatiladi (`bg-panel`, `text-muted`), xom hex yoki `slate-*` emas.
+Kodda faqat token nomi (`bg-panel`, `text-muted`), xom hex, `zinc-*`/`slate-*` emas. Kontrast WCAG 2.x formulasi bilan hisoblangan.
+`*` — 10.12.2026 tekshiruvida o'zgartirilgan qiymat (kodga kiritilgan).
 
-| Token | To'q (asosiy) | Och | Qayerda |
-|---|---|---|---|
-| `bg` | `#111C28` (TZ) | `#F4F6F9` | sahifa foni |
-| `panel` | `#1A2836` (TZ) | `#FFFFFF` | menyu, karta, oyna |
-| `panel-2` | `#22344A` | `#EEF2F6` | hover foni, kiritish maydoni foni |
-| `line` | `#2A3D52` | `#DDE3EA` | chegara, ajratuvchi |
-| `text` | `#E8EEF4` (TZ) | `#0F1A24` | asosiy matn |
-| `muted` | `#9FB0C2` | `#5B6B7C` | ikkinchi darajali matn (≥4.5:1) |
-| `faint` | `#8C9DB0` | `#5F6E7E` | placeholder, yordamchi matn (≥4.5:1 `panel` va `panel-2` ustida; 08.12.2026 tuzatildi: eski `#7A8B9C`/`#6B7A8A` 3.6–4.3:1 edi). Lid kartochkasida (`.lead-scope`, maydon foni `#1F3D53`) `#9FB0C2` |
-| `primary` | `#2671D9` (TZ `#2F80ED` dan to'qroq, 08.12.2026 qaror) | `#2671D9` | asosiy tugma, faol menyu |
-| `primary-hover` | `#1D5FBF` | `#1D5FBF` | hover/pressed (buyurtmachi tasdiqlagan) |
-| `primary-text` | `#5B9BF5` | `#1E6FD9` | fondagi havola va faol ikonka matni |
-| `success` | `#27AE60` (TZ) | `#27AE60` (fon) | yaxshi, bo'sh kvartira, bugungi vazifa (fon/chiziq/nuqta) |
-| `success-text` | `#4CC27F` | `#1B7A43` | yashil **matn** (ochda `#1F8A4C` oqda 4.38:1 — yetmaydi) |
-| `warning` | `#F2B233` (TZ) | `#8A6100` (matn) / `#F2B233` (fon) | ogohlantirish, bron, "vazifa yo'q" |
-| `danger` | `#E5484D` (TZ) | `#C9353A` | xato, muddati o'tgan: chiziq, nuqta, chegara, `bg-danger/15` |
-| `danger-solid` | `#D93A40` | `#C9353A` | **ustida oq matn bo'lgan** qizil fon: menyu hisoblagichi, sotilgan katak, xavfli tugma (oq 4.5:1+). `#E5484D` + oq = 3.9:1, 12–14px semibold ham "katta matn" emas |
-| `danger-text` | `#FF6B6F` | `#C9353A` | to'q fonda qizil **matn** (`#E5484D` matnda 3.8:1 — yetmaydi) |
-| `neutral` | `#5B6B7C` | `#A9B4C0` | sotuvda emas, keyingi vazifa; ustidagi matn **`text-text`** (to'q 4.7:1, och 8.4:1), oq emas (ochda 2.1:1) |
+| Token | To'q (sukut) | Och | `.lead-scope` | Qayerda / kontrast |
+|---|---|---|---|---|
+| `bg` | `#0A0A0B` | `#FAFAFA` | `#0F0F11` | sahifa foni (kartochkada = lenta foni) |
+| `panel` | `#151517` | `#FFFFFF` | `#18181B` | menyu, karta, oyna, popover (kartochkada = maydonlar foni) |
+| `panel-2` | `#222225` | `#F4F4F5` | `#232327` | hover, tanlangan qator, TabsList, secondary |
+| `line` | `#2A2A2E` | `#E4E4E7` | `#2E2E33` | karta/jadval chegarasi, ajratuvchi (bezak; 3:1 talab qilinmaydi) |
+| `input`* | `#71717A` | `#8A8A93` | `#71717A` | **forma maydoni, select, checkbox chegarasi** — fonda ≥3:1 (to'q 3.8–4.1, och 3.3–3.4). `line` bilan bir xil bo'lmasin (1.3:1) |
+| `text` | `#FAFAFA` | `#09090B` | `#FAFAFA` | asosiy matn (≥15:1) |
+| `muted` | `#A1A1AA` | `#63636B` | `#A1A1AA` | ikkinchi darajali matn. To'q: bg 7.7, panel 7.1, panel-2 6.2. Och: bg 5.7, panel 6.0, panel-2 5.4 |
+| `faint` | `#8E8E96` | `#63636B` | `#A1A1AA` | placeholder, vaqt. To'q: panel 5.6, panel-2 4.9; **`bg-line` ustida 4.4 — ishlatilmaydi** |
+| `primary` | `#2671D9` | `#2671D9` | — | asosiy tugma foni (oq matn 4.7:1). **Matn rangi emas** (to'q panelda 3.9:1) |
+| `primary-hover` | `#1D5FBF` | `#1D5FBF` | — | primary hover/pressed (oq 6.1:1). `bg-primary/90` emas — ochda oq bilan 4.0:1 |
+| `primary-text` | `#5B9BF5` | `#1D5FBF`* | `#5B9BF5` | havola, faol menyu/tab matni, `ring`. Och: eski `#1E6FD9` `bg-primary/15` da 3.98, panel-2 da 4.41 edi; yangi 4.8–5.6 |
+| `success` | `#27AE60` | `#27AE60` | `#27AE60` | fon/chiziq/nuqta; ustidagi matn `#111C28` (6.0) |
+| `success-text` | `#4CC27F` | `#1B7A43` | `#4CC27F` | yashil matn (och panel-2 da 4.9) |
+| `warning` | `#F2B233` | `#F2B233` | `#F2B233` | fon/chiziq; ustidagi matn `#111C28` |
+| `warning-text` | `#F2B233` | `#8A6100` | `#F2B233` | sariq matn (`text-warning` ochda 1.8 — taqiq) |
+| `danger` | `#E5484D` | `#C9353A` | `#E5484D` | chiziq, nuqta, chegara, `bg-danger/15` |
+| `danger-solid` | `#D93A40` | `#C9353A` | `#D93A40` | oq matnli qizil fon (4.5 / 5.2); = shadcn `--destructive` |
+| `danger-hover`* | `#B02E33` | `#B02E33` | `#B02E33` | xavfli tugma hover (oq 6.4). `bg-danger-solid/90` emas — ochda 4.48 |
+| `danger-text` | `#FF6B6F` | `#B42D32`* | `#FF6B6F` | qizil **matn**. Och: eski `#C9353A` `bg-danger/15` da 4.15 edi; yangi 5.0. `text-destructive`/`text-danger-solid` matnda ishlatilmaydi (to'q popoverda 4.0) |
+| `neutral` | `#52525B` | `#A1A1AA` | `#52525B` | sotuvda emas, keyingi vazifa; ustida `text-text` (7.4 / 7.8) |
+| `ring` | = `primary-text` | = `primary-text` | = `primary-text` | fokus halqasi, **to'liq shaffoflikda** (§5) |
+| `overlay` | `rgb(0 0 0/.6)` | `rgb(9 9 11/.45)` | — | Dialog/AlertDialog orqa foni (`bg-overlay`, `bg-black/50` emas) |
 
-Lid kartochkasi (TZ 12, ikkala rejimda ham to'q qoladi — bu kartochkaning o'z uslubi):
+Lid kartochkasi (TZ 12 — ikkala rejimda to'q; 10.12.2026 dan neytral):
 
 | Token | Qiymat | Qayerda |
 |---|---|---|
-| `card-head` | `#04222F` | kartochka sarlavhasi |
-| `card-field` | `#173042` | chap ustun maydonlari foni |
-| `card-feed` | `#0F2130` | tarix lentasi foni |
+| `card-head` | `#0D0D0F` | kartochka sarlavhasi |
+| `card-field` | `#18181B` | maydonlar foni (= `.lead-scope` `panel`) |
+| `card-feed` | `#0F0F11` | lenta foni (= `.lead-scope` `bg`) |
 | `accent` | `#4C8BF7` | faol chiziq (joriy etap, faol tab tagi) |
-| `stage` | `#FFC861` | etap belgisi; ustidagi matn `#111C28` (11.2:1) |
+| `stage` | `#FFC861` (TZ) | etap belgisi; ustida `on-stage` `#111C28` (11.2:1), hech qachon `text-text` |
 
-Holat juftliklari (fon / ustidagi matn): `primary`/oq (4.7:1; hover `#1D5FBF` — 6.1:1). TZ'dagi `#2F80ED` oq matn bilan 3.87:1 bergani uchun buyurtmachi qarori bilan `#2671D9` olindi,
-`success` fon ustida matn `#111C28` (6:1), oq emas (2.9:1); qizil fon + oq matn faqat `danger-solid` bilan; `neutral` fon + `text-text`; `stage` fon + `on-stage` (`#111C28`), hech qachon `text-text` (to'qda 1.3:1);
-`warning` fon + `#111C28`. Yumshoq fon: `color-mix(in oklab, <token> 16%, transparent)` → Tailwind `bg-danger/15`.
+Holat juftliklari: `primary`+oq; `success`/`warning`/`stage`+`#111C28`; qizil fon+oq faqat `danger-solid`; `neutral`+`text-text`. Yumshoq fon `bg-<token>/15` — ustidagi matn `*-text` tokeni (yuqoridagi qiymatlar bilan ≥4.5).
+Yuzalar farqi (panel/bg 1.04–1.09:1) faqat `line` chegara + soya bilan beriladi — kartaning chegarasi olib tashlanmaydi.
 
 ## 2. Shrift
 
-- Oila: **Inter** (o'z serverimizdan, `@fontsource-variable/inter` yoki `public/fonts`, `font-display: swap`), zaxira PT Sans, keyin `system-ui`.
+- Oila: **Inter** (`@fontsource-variable/inter`, o'z serverimizdan), zaxira PT Sans, keyin `system-ui`.
 - Raqamlar: jadval, summa, dashboard — `tabular-nums`.
 
 | Token | O'lcham / qator | Og'irlik | Qayerda |
 |---|---|---|---|
-| `text-xs` | 12 / 16 | 400–500 | yorliq, vaqt, badge (minimal; 10–11px taqiqlanadi) |
-| `text-sm` | 14 / 20 | 400 | **asosiy matn** (TZ) |
+| `text-xs` | 12 / 16 | 400–500 | yorliq, vaqt, badge (10–11px taqiqlanadi) |
+| `text-sm` | 14 / 20 | 400–500 | **asosiy matn** (TZ), tugma, label, tab |
 | `text-base` | 16 / 24 | 400 | telefonda kiritish maydoni (iOS zoom bo'lmasin) |
-| `text-lg` | 18 / 26 | 600 | **sahifa/bo'lim sarlavhasi** (TZ) |
+| `text-lg` | 18 / 26 | 600 | **sahifa sarlavhasi, DialogTitle** (TZ) |
 | `text-kpi` | 32 / 36 | 600 | **dashboard raqami** (TZ) |
 
-`text-xl`/`text-2xl` sarlavhada ishlatilmaydi — sarlavha 18px.
+`text-xl`/`text-2xl` sarlavhada ishlatilmaydi.
 
-## 3. Oraliq, burchak, soya
+## 3. Oraliq, burchak, soya (10.12.2026, shadcn)
 
-- Oraliq 8px karrali: `2`(8) `4`(16) `6`(24) `8`(32). `1`(4px) faqat ikonka-matn orasida ruxsat. `1.5`, `2.5`, `0.5` ishlatilmaydi.
-- Burchak: hamma narsa `rounded-lg` = **8px** (TZ). Istisno: avatar/hisoblagich `rounded-full`. `rounded-xl/2xl` yo'q.
-- Soya: to'q rejimda yo'q (chegara `line` yetadi); faqat sudralayotgan karta va ochiladigan oyna `shadow-lg`.
-- Balandliklar: tugma/maydon 40px (`h-10`), telefonda 44px (`h-11`); top bar 56px; mobil pastki menyu 56px + safe-area.
+- Oraliq 8px karrali: `2`(8) `4`(16) `6`(24) `8`(32). `1`(4px) ikonka-matn orasida, `1.5`(6px) faqat shadcn komponent ichida (label–maydon, menyu bandi).
+- Burchak — `--radius: 0.625rem` (10px) dan:
+  | Klass | px | Qayerda |
+  |---|---|---|
+  | `rounded-sm` | 6 | menyu bandi, kichik chip ichi |
+  | `rounded-md` | 8 | **tugma, maydon, select, tab trigger, badge-kvadrat** (TZ 8px shu yerda saqlanadi) |
+  | `rounded-lg` | 10 | Dialog, AlertDialog, TabsList, popover/dropdown |
+  | `rounded-xl` | 14 | `card` (plitka, panel bloklari, kanban ustun sarlavhasi) |
+  | `rounded-full` | — | avatar, hisoblagich, teg-chip, Badge |
+  Boshqa qiymat (`rounded-2xl`, `rounded-[…]`) ishlatilmaydi.
+- Soya: `shadow-xs` — tugma (primary, outline, danger) va maydon; `shadow-sm` — `card`, faol Tab (default variant); `shadow-md` — DropdownMenu/popover; `shadow-lg` — Dialog, sudralayotgan kanban karta. Boshqa joyda soya yo'q.
+- Balandlik: tugma/maydon/select `h-9` (36px), kichik `h-8`; **telefonda hamma interaktiv element ≥44px** (`index.css` media-qoidasi, o'chirilmaydi). Top bar 56px; mobil pastki menyu 56px + safe-area.
 
 ## 4. Tailwind v4 ga tushirish (`src/index.css`)
 
-```css
-@import "tailwindcss";
-@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+Tartib: (1) bizning tokenlar `:root` (to'q), `[data-theme="light"]`, `.lead-scope`; (2) shadcn nomlari `:root, .lead-scope` da bizning tokenlarga bog'lanadi; (3) `@theme inline` ikkalasini ham Tailwind rangiga aylantiradi.
 
-:root {               /* to'q — sukut */
-  color-scheme: dark;
-  --bg:#111C28; --panel:#1A2836; --panel-2:#22344A; --line:#2A3D52;
-  --text:#E8EEF4; --muted:#9FB0C2; --faint:#8C9DB0;
-  --primary:#2671D9; --primary-hover:#1D5FBF; --primary-text:#5B9BF5;
-  --success:#27AE60; --success-text:#4CC27F; --warning:#F2B233; --warning-text:#F2B233;
-  --danger:#E5484D; --danger-solid:#D93A40; --danger-text:#FF6B6F; --neutral:#5B6B7C;
+```css
+@import "@fontsource-variable/inter";
+@import "tailwindcss";
+@import "tw-animate-css";
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+/* shadcn `dark:` = och rejim yoqilmagan holat YOKI lid kartochkasi ichi */
+@custom-variant dark (&:where(:root:not([data-theme="light"]) *, .lead-scope, .lead-scope *));
+
+:root { color-scheme: dark; --bg:#0a0a0b; --panel:#151517; --panel-2:#222225; --line:#2a2a2e; --input-line:#71717a;
+  --text:#fafafa; --muted:#a1a1aa; --faint:#8e8e96; --primary:#2671d9; --primary-hover:#1d5fbf; --primary-text:#5b9bf5;
+  --success:#27ae60; --success-text:#4cc27f; --warning:#f2b233; --warning-text:#f2b233; --danger:#e5484d;
+  --danger-solid:#d93a40; --danger-hover:#b02e33; --danger-text:#ff6b6f; --neutral:#52525b; --overlay:rgb(0 0 0/.6); }
+[data-theme="light"] { color-scheme: light; --bg:#fafafa; --panel:#fff; --panel-2:#f4f4f5; --line:#e4e4e7; --input-line:#8a8a93;
+  --text:#09090b; --muted:#63636b; --faint:#63636b; --primary-text:#1d5fbf; --success-text:#1b7a43; --warning-text:#8a6100;
+  --danger:#c9353a; --danger-solid:#c9353a; --danger-text:#b42d32; --neutral:#a1a1aa; --overlay:rgb(9 9 11/.45); }
+.lead-scope { color-scheme: dark; --bg:#0f0f11; --panel:#18181b; --panel-2:#232327; --line:#2e2e33; --input-line:#71717a;
+  --text:#fafafa; --muted:#a1a1aa; --faint:#a1a1aa; --primary-text:#5b9bf5; /* holat ranglari — to'q qiymatlar */ }
+
+:root, .lead-scope {            /* shadcn nomlari → bizning tokenlar */
+  --background:var(--bg); --foreground:var(--text); --card:var(--panel); --card-foreground:var(--text);
+  --popover:var(--panel); --popover-foreground:var(--text); --primary-foreground:#fff;
+  --secondary:var(--panel-2); --secondary-foreground:var(--text); --muted-foreground:var(--muted);
+  --destructive:var(--danger-solid); --border:var(--line); --input:var(--input-line); --ring:var(--primary-text);
+  --radius:0.625rem;
 }
-[data-theme="light"] {
-  color-scheme: light;
-  --bg:#F4F6F9; --panel:#FFFFFF; --panel-2:#EEF2F6; --line:#DDE3EA;
-  --text:#0F1A24; --muted:#5B6B7C; --faint:#5F6E7E; --primary-text:#1E6FD9;
-  --success-text:#1B7A43; --warning-text:#8A6100;
-  --danger:#C9353A; --danger-solid:#C9353A; --danger-text:#C9353A; --neutral:#A9B4C0;
-}
-@theme inline {
-  --color-bg:var(--bg); --color-panel:var(--panel); --color-panel-2:var(--panel-2); --color-line:var(--line);
-  --color-text:var(--text); --color-muted:var(--muted); --color-faint:var(--faint);
-  --color-primary:var(--primary); --color-primary-hover:var(--primary-hover); --color-primary-text:var(--primary-text);
-  --color-success:var(--success); --color-warning:var(--warning); --color-danger:var(--danger);
-  --color-danger-text:var(--danger-text); --color-danger-solid:var(--danger-solid); --color-neutral:var(--neutral);
-  --color-success-text:var(--success-text); --color-warning-text:var(--warning-text); --color-on-stage:#111C28;
-  --color-card-head:#04222F; --color-card-field:#173042; --color-card-feed:#0F2130;
-  --color-accent:#4C8BF7; --color-stage:#FFC861;
-  --font-sans:"Inter","PT Sans",ui-sans-serif,system-ui,sans-serif;
+@theme inline { /* --color-<token>: var(--<token>) har ikki nom to'plami uchun; qo'shimcha: */
+  --color-card-head:#0d0d0f; --color-card-field:#18181b; --color-card-feed:#0f0f11;
+  --color-accent:#4c8bf7; --color-stage:#ffc861; --color-on-stage:#111c28;
+  --font-sans:"Inter Variable","Inter","PT Sans",ui-sans-serif,system-ui,sans-serif;
   --text-kpi:2rem; --text-kpi--line-height:2.25rem;
-  --radius-lg:8px;
+  --radius-sm:calc(var(--radius) - 4px); --radius-md:calc(var(--radius) - 2px);
+  --radius-lg:var(--radius); --radius-xl:calc(var(--radius) + 4px);
 }
-body { @apply bg-bg text-text text-sm antialiased; }
 ```
 
-Rejim `<html data-theme>` da, `localStorage` ga yoziladi; birinchi kirishda — to'q. Almashtirgich: foydalanuvchi menyusida (Sun/Moon ikonka).
-`@utility btn-*`, `input`, `card`, `label` lar faqat shu tokenlardan quriladi.
+Qoidalar:
+- Rejim `<html data-theme>` da, `localStorage` ga yoziladi; sukut — to'q. Almashtirgich foydalanuvchi blokida (Sun/Moon, `aria-label`).
+- `@theme` ga yangi rang faqat token sifatida qo'shiladi; shadcn komponent fayllarida `bg-accent`, `text-accent-foreground` kabi bizda **boshqa ma'noli** nomlar ishlatilmaydi (`accent` = kartochka faol chizig'i) — hover uchun `bg-panel-2 text-text`.
+- `.lead-scope` ichidan Portal orqali chiqadigan **DropdownMenuContent / Popover / Tooltip** ga `className="lead-scope"` beriladi — aks holda ochiq rejimda to'q kartochka ustida oq menyu chiqadi. Dialog/AlertDialog global rejimga bo'ysunadi (overlay bilan alohida qatlam).
+- `btn-*`, `input`, `card`, `label` utility'lari faqat shu tokenlardan quriladi (§5).
 
-## 5. Komponent holatlari
+## 5. Komponentlar va holatlar (10.12.2026, shadcn/ui)
 
-| Komponent | default | hover | pressed | focus | disabled | error | loading |
-|---|---|---|---|---|---|---|---|
-| Tugma primary | `bg-primary text-white font-semibold` | `bg-primary-hover` | `bg-primary-hover scale-[.98]` | `ring-2 ring-primary-text ring-offset-2 ring-offset-bg` | `opacity-50 cursor-not-allowed` | — | spinner + matn ("Saqlanmoqda…"), `disabled`, kenglik o'zgarmaydi |
-| Tugma outline | `border-line bg-panel text-text` | `bg-panel-2` | `bg-panel-2 border-muted` | yuqoridagi ring | shu | — | shu |
-| Tugma ghost/ikonka | `text-muted`, min 40×40 (tel 44×44), `aria-label` majburiy | `bg-panel-2 text-text` | shu | shu | shu | — | shu |
-| Xavfli tugma | `bg-danger-solid text-white` | `brightness-110` | — | shu | shu | — | shu |
-| Maydon | `bg-panel-2 border-line h-10` | `border-muted` | — | `border-primary ring-2 ring-primary/30` | `opacity-60` | `border-danger` + ostida `text-danger-text text-xs` xabar, `aria-invalid`, `aria-describedby` | o'ng ichida spinner |
-| Joyida tahrirlash | matn + hover'da qalamcha | `bg-panel-2` | → maydon | Enter saqlaydi, Esc bekor | — | maydon ostida xato | "Saqlandi ✓" 2s |
-| Karta | `bg-panel border-line rounded-lg` | `border-primary/50` | — | ring | — | — | skeleton (`bg-panel-2 animate-pulse`) |
-| Chip/teg | `bg-panel-2 text-text rounded-full h-7 px-3` | `bg-line` | faol: `bg-primary/15 text-primary-text border-primary` | ring | — | — | — |
-| Oyna (Modal) | `bg-panel`, fon `bg-black/60` | — | — | ochilganda birinchi maydonga, Tab ichida aylanadi, yopilganda qaytadi | — | yuqorida xato bloki | — |
+**Qaysi biri ishlatiladi:**
+- **Yangi kodda** quyidagilar faqat `@/components/ui/*` dan: `Dialog` (forma, ma'lumot oynasi; eski `Modal` — Dialog ustidagi o'ram, ishlatsa bo'ladi), `AlertDialog` (o'chirish/bekor qilish tasdig'i — faqat `useConfirm()` orqali, to'g'ridan-to'g'ri emas), `DropdownMenu` ("…" menyu, raqam/variant tanlash), `Tabs` (bo'lim/filtr/ko'rinish almashtirgich), `Tooltip`, `Checkbox`, `Switch`, `Select` (qidiruvsiz ro'yxat). O'z-o'zidan yozilgan oyna, menyu, tab (`role="tab"` qo'lda) — taqiq: fokus tuzog'i, Esc, klaviatura Radix'da tayyor.
+- **Tugma, maydon, karta, yorliq** — eski klasslar qoladi va shadcn ko'rinishida: `btn-primary` = `<Button>`, `btn-outline` = `variant="outline"`, `btn-ghost` = `variant="ghost"`, `btn-danger` = `variant="destructive"`, `input` = `<Input>`, `card` = `<Card>`, `label` = `<Label>`. Bitta sahifada ikkalasini aralashtirish mumkin, ko'rinish bir xil bo'lishi shart. Yangi faylda `@/components/ui/button` afzal.
+- Variantlar cheklovi: `Button variant="link"` va `Badge variant="link"` → matn `text-primary-text` (`text-primary` emas). `variant="secondary"` faqat neytral kichik amal uchun. Tabs: sahifa bo'limlari (Sozlamalar, Hisobotlar) — `TabsList variant="line"`; ixcham filtr/ko'rinish (Lenta, Kanban/Ro'yxat, Vazifalar telefonda) — default (segment).
 
-- **Bo'sh holat**: ikonka (24px, `text-faint`) + 1 qator nima bo'lgani + **nima qilish kerak** + tugma. Masalan: "Bugun vazifa yo'q. Lidlarga o'ting" [Lidlar].
-- **Xato bloki**: `bg-danger/15 border-danger/40 text-danger-text`, ichida "Qayta urinish" tugmasi.
-- **Toast**: pastda o'rtada, `bg-panel border-line`, `role="status"`, 5s; xato bo'lsa `role="alert"`.
-- **Tasdiq**: o'chirish/bekor qilish — `ConfirmDialog` (Modal), `window.confirm` emas. Matn: nima o'chadi + qaytarib bo'ladimi.
-- **Yuklanish**: sahifa birinchi ochilganda skeleton (ustun/karta shaklida), butun ekranli spinner emas. 300ms dan qisqa bo'lsa ko'rsatilmaydi.
+**Fokus (hamma komponent):** `focus-visible:ring-[3px] focus-visible:ring-ring` **+** chegarali elementda `focus-visible:border-ring`. `ring-ring/50` yolg'iz ishlatilmaydi — fonga nisbatan 2.5:1 (to'q) va 2.05:1 (och), talab ≥3:1; to'liq `ring` 7.0 / 4.8. Menyu bandida fokus = `bg-panel-2` foni (Radix `focus:`), halqa emas. `outline-none` faqat ring bilan birga.
+
+| Komponent | default | hover | pressed/faol | disabled | error | loading |
+|---|---|---|---|---|---|---|
+| Tugma primary | `bg-primary text-white shadow-xs h-9 rounded-md font-medium` | `bg-primary-hover` | `bg-primary-hover` | `opacity-50 pointer-events-none` | — | `Spinner` + matn, `disabled`, `aria-busy`, kenglik o'zgarmaydi |
+| Tugma outline | `border-line bg-bg` (to'q: `bg-line/30`) `text-text shadow-xs` | `bg-panel-2` | shu | shu | — | shu |
+| Tugma ghost/ikonka | `text-muted`; ikonka-tugma `size-9`, **`aria-label` majburiy** | `bg-panel-2 text-text` | shu | shu | — | shu |
+| Xavfli tugma | `bg-danger-solid text-white` (to'q: `/60` — oq 8.4) | `bg-danger-hover` | shu | shu | — | shu |
+| Maydon (Input/Textarea/Select) | `h-9 border-input bg-transparent` (to'q: `bg-line/30`) `shadow-xs`, placeholder `text-faint` | — | fokus: `border-ring ring-[3px] ring-ring` | `opacity-50 cursor-not-allowed` | `aria-invalid` → `border-danger ring-danger/20` + ostida `text-xs text-danger-text`, `aria-describedby` | o'ngda spinner |
+| Label | `text-sm font-medium text-text`, `htmlFor` | — | — | `peer-disabled:opacity-50` | — | — |
+| Karta | `card` = `rounded-xl border-line bg-panel shadow-sm` | bosiladigan bo'lsa `border-primary/50` | — | — | — | `Skeleton` (`bg-panel-2 animate-pulse`) |
+| Chip/teg | `bg-panel-2 text-text rounded-full h-7 px-3` | `bg-line` | faol: `bg-primary/15 text-primary-text border-primary` | — | — | — |
+| Dialog | `DialogContent`: `bg-panel` (`bg-background` emas), `rounded-lg border shadow-lg`, overlay `bg-overlay`; sarlavha `DialogTitle` 18px; X tugma `aria-label`/`sr-only` "Yopish" | — | ochilganda birinchi maydonga fokus, Esc — eng ustidagisi, fokus qaytadi | — | tepada `ErrorBox` | yuborish tugmasida spinner |
+| AlertDialog | sarlavha savol shaklida ("Lid #1 o'chirilsinmi?"), `Description` — nima o'chadi, qaytadimi; tartib: `Bekor` (chapda, birinchi fokus) · amal (o'ngda, xavfli bo'lsa `destructive`) | — | Esc = Bekor; overlay bosilganda yopilmaydi | — | — | amal tugmasida spinner, oyna yopilmaydi |
+| DropdownMenu | `bg-popover rounded-lg shadow-md`, band `h-8 rounded-sm` (telefonda 44px) | fokus `bg-panel-2` | — | `opacity-50` | xavfli band: `text-danger-text`, fokus `bg-danger/15` (`text-destructive` emas) | — |
+| Tabs | default: list `bg-panel-2 rounded-lg`, faol `bg-panel shadow-sm text-text`, nofaol `text-muted`; line: faol tagi 2px `text-text`/`after:bg-foreground` | `text-text` | — | `opacity-50` | — | — |
+
+- **Bo'sh holat**: ikonka (24px, `text-faint`) + nima bo'lgani + **nima qilish kerak** + tugma ("Bugun vazifa yo'q. Lidlarga o'ting" [Lidlar]).
+- **Xato bloki**: `bg-danger/15 border-danger/40 text-danger-text` + "Qayta urinish".
+- **Toast**: pastda o'rtada, `bg-panel border-line shadow-md`, `role="status"`, 5s; xato `role="alert"`.
+- **Tasdiq**: o'chirish/bekor qilish — `useConfirm()` (AlertDialog), `window.confirm` emas.
+- **Yuklanish**: skeleton (karta/ustun shaklida), 300ms dan qisqa bo'lsa ko'rinmaydi; butun ekranli spinner emas.
 
 ## 6. Ekran skeleti
 
@@ -158,7 +186,7 @@ Rejim `<html data-theme>` da, `localStorage` ga yoziladi; birinchi kirishda — 
 
 **Hisobotlar (ROP, 09.12.2026).** Ish stoli uslubining davomi — yangi komponent emas.
 - Filtr qatori Ish stoli bilan bir xil: davr segmenti tugmalari `btn` (h-10), xodim/loyiha `select.input w-auto`, oxirida hisoblangan davr matni (`text-xs text-muted tabular-nums`, "01.12.2026 — 31.12.2026"). Davrga bog'liq bo'lmagan tab (Prognoz) — segment o'rniga `text-xs text-muted` "Hozirgi holat".
-- Tablar Sozlamalar bilan bir xil ko'rinish (`border-b-2`, faol `border-primary text-primary-text`). `role="tab"` qo'yilsa — to'liq naqsh: `aria-controls` + `role="tabpanel" aria-labelledby`, roving `tabIndex` (faol 0, qolgan -1), ←/→/Home/End. Aks holda rol qo'yilmaydi, faolida `aria-current="page"`. Telefonda faol tab `scrollIntoView({inline:'nearest'})`.
+- Tablar Sozlamalar bilan bir xil: `Tabs` + `TabsList variant="line"` (§5); rol, `aria-controls`, ←/→/Home/End Radix'da tayyor — qo'lda qo'shilmaydi. Telefonda faol tab `scrollIntoView({inline:'nearest'})`.
 - Ko'rsatkich plitkasi (`Stat`): `card p-4`, yorliq `text-sm text-muted`, bitta son — `text-kpi font-semibold tabular-nums` (Ish stoli `Tile` bilan bir xil); pul (1–2 valyuta, har biri alohida qatorda) — `text-lg font-semibold`. Izoh `text-xs text-muted`, `truncate` bo'lsa to'liq matn `title` da ham. Son lidlarga tegishli bo'lsa butun plitka `Link` (lidlar ro'yxati shu filtr bilan) — TZ "raqam bosilsa ro'yxat", 2 bosish.
 - Jadval: `card` ichida, sarlavha qatori `bg-panel-2 text-xs font-medium text-muted`, `th` va birinchi ustun `whitespace-nowrap`; katak `px-4 py-2`; raqam/summa/sana — `text-right tabular-nums`; qiymat yo'q — "—" (0 emas, bo'sh emas); valyutalar qo'shilmaydi, har biri alohida qatorda; jami — `tfoot border-t border-line font-semibold`. Lidlar soni ko'rsatilgan katak — `Link text-primary-text hover:underline` (lidlar ro'yxatiga, filtr bilan). Matnli havolalar ham `text-primary-text` (rangsiz havola yo'q).
 - Jadval kengligi konteynerdan oshsa: o'rovchi `overflow-x-auto` + `tabIndex={0} role="region" aria-label={sarlavha}` (klaviatura bilan suriladi, fokus halqasi ko'rinadi); birinchi ustun `sticky left-0 z-10 bg-panel` (sarlavhada `bg-panel-2`). Yon tomonda yashirin ustun borligini o'ng chetdagi soya ko'rsatadi (`shadow-[inset_-8px_0_8px_-8px_rgb(0_0_0/0.4)]`).
@@ -171,12 +199,12 @@ Rejim `<html data-theme>` da, `localStorage` ga yoziladi; birinchi kirishda — 
 ## 8. Accessibility
 
 - Kontrast: matn ≥4.5:1, katta matn/ikonka ≥3:1 — yuqoridagi tokenlar tekshirilgan; yangi rang qo'shilsa tekshiriladi.
-- Fokus: har interaktiv elementda `focus-visible:ring-2 ring-primary-text ring-offset-2 ring-offset-bg`; `outline-none` faqat ring bilan.
+- Fokus: §5 — `focus-visible:ring-[3px] ring-ring` (to'liq shaffoflik, ≥3:1), chegarali elementda `border-ring`; `outline-none` faqat ring bilan. `ring-ring/50` yolg'iz taqiq.
 - Ikonka-tugmada `aria-label` (title yetmaydi). Bildirishnoma soni `aria-label`da.
 - Teginish maydoni telefonda ≥44×44, elementlar orasi ≥8px.
 - Rang yolg'iz ma'no bermaydi: muddati o'tgan = qizil + ikonka/matn; shaxmatka = rang + afsona + `aria-label`.
 - Forma: har maydonda `<label for>`, xato `aria-describedby`, majburiy `*` + `aria-required`.
-- Oyna: `role="dialog" aria-modal aria-labelledby`, fokus ichida qamaladi, Esc yopadi, fokus qaytadi.
+- Oyna: faqat `Dialog`/`AlertDialog` (Radix: `role`, `aria-modal`, fokus tuzog'i, Esc, fokus qaytishi tayyor); har oynada `DialogTitle`, tavsif yo'q bo'lsa `aria-describedby={undefined}`.
 - Klaviatura: kanbanda kartani klaviatura bilan ko'chirish (dnd-kit `KeyboardSensor`) yoki "Etap" menyusi.
 - `prefers-reduced-motion`: animatsiyalar (`animate-pulse`, sudrash burilishi, smooth scroll) o'chadi — `motion-reduce:` variantlari.
 - Telefonda kiritish maydoni 16px. Matn 12px dan kichik emas.

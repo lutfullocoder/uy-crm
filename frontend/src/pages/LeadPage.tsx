@@ -151,7 +151,7 @@ export function LeadPage() {
                     <MoreHorizontal size={18} />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuContent align="end" className="lead-scope w-52">
                   <DropdownMenuItem variant="destructive" onSelect={removeLead}>
                     <Trash2 /> Lidni o'chirish
                   </DropdownMenuItem>
