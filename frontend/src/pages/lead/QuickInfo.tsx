@@ -57,7 +57,7 @@ function AmountEditor({ lead }: { lead: Lead }) {
   )
 }
 
-export function QuickInfo({ lead }: { lead: Lead }) {
+export function QuickInfo({ lead, onAddTask }: { lead: Lead; onAddTask?: () => void }) {
   const { hasRole } = useAuth()
   const isRop = hasRole('rop')
   const update = useUpdateLead(lead.id)
@@ -75,7 +75,14 @@ export function QuickInfo({ lead }: { lead: Lead }) {
             <TaskItem key={t.id} task={t} />
           ))}
           {tasks.data && !tasks.data.results.length && (
-            <div className="rounded-lg bg-warning/15 px-4 py-2 text-xs text-warning-text">Ochiq vazifa yo'q</div>
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-warning/15 px-4 py-2 text-xs text-warning-text">
+              Ochiq vazifa yo'q
+              {onAddTask && (
+                <button type="button" className="font-medium underline underline-offset-2 hover:no-underline" onClick={onAddTask}>
+                  Vazifa qo'shish
+                </button>
+              )}
+            </div>
           )}
           {tasks.isPending && <Skeleton lines={2} />}
         </div>

@@ -86,7 +86,7 @@ function AfterCallDialog({ lead, call, onClose }: { lead: Lead; call: Call; onCl
 
 /** Sarlavhadagi "Qo'ng'iroq" tugmasi: bir nechta raqamda qaysi biriga so'raydi, qo'ng'iroq davomida
  *  "davom etmoqda" holatida turadi va tugagach natija oynasini ochadi. */
-export function CallButton({ lead }: { lead: Lead }) {
+export function CallButton({ lead, block = false }: { lead: Lead; block?: boolean }) {
   const originate = useOriginate()
   const phones = lead.contact.phones
   const [since, setSince] = useState<number | null>(null)
@@ -127,20 +127,20 @@ export function CallButton({ lead }: { lead: Lead }) {
   const busy = originate.isPending || since !== null
   const trigger = (
     <Button
- 
+      className={block ? "w-full" : undefined}
       title="onlinePBX orqali qo'ng'iroq: avval sizning telefoningiz jiringlaydi"
       aria-label={since !== null ? "Qo'ng'iroq davom etmoqda" : "Qo'ng'iroq qilish"}
       disabled={busy}
       onClick={phones.length > 1 ? undefined : () => start(phones[0])}
     >
       <Phone size={16} />{' '}
-      <span className="hidden sm:inline">
+      <span className={block ? undefined : "hidden sm:inline"}>
         {originate.isPending ? 'Ulanmoqda…' : since !== null ? "Qo'ng'iroq davom etmoqda" : "Qo'ng'iroq"}
       </span>
     </Button>
   )
   return (
-    <div className="relative">
+    <div className={block ? "relative w-full" : "relative"}>
       {phones.length > 1 ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>

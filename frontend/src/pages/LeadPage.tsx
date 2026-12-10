@@ -1,16 +1,20 @@
-import { AlertTriangle, ArrowLeft, MoreHorizontal, Trash2, Building2, CalendarDays, Info, CheckSquare, MessageSquare, PhoneCall, ScrollText, Wallet, X, type LucideIcon } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Link, useNavigate, useParams } from 'react-router'
+import { ArrowLeft, Check, Merge, MoreHorizontal, Search, Trash2, Building2, CalendarDays, Info, CheckSquare, MessageSquare, PhoneCall, ScrollText, Wallet, X, type LucideIcon } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Card } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { useNavigate, useParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { useCustomFields } from '../api/config'
-import { useDeleteLead, useLead, useMoveLead, usePipelines } from '../api/queries'
+import { useDeleteLead, useLead, useMergeLead, useMoveLead, usePipelines } from '../api/queries'
 import { useAuth } from '../auth/AuthContext'
 import { useConfirm } from '../components/confirmContext'
 import type { Stage } from '../api/types'
 import { MoveDialog } from '../components/MoveDialog'
 import { needsDialog } from '../lib/stageRules'
-import { ErrorBox, PageLoader } from '../components/ui'
+import { ErrorBox, Modal, PageLoader } from '../components/ui'
 import { phone } from '../lib/format'
 import { Composer } from './lead/Composer'
 import { ContactBlock } from './lead/ContactBlock'
@@ -26,7 +30,7 @@ import { DuplicateWarning } from './lead/DuplicateWarning'
 import { LeadStats } from './lead/LeadStats'
 import { ScriptPanel } from './lead/ScriptPanel'
 import { CallButton } from './lead/CallFlow'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 type PanelKey = 'info' | 'script' | 'calls' | 'meetings' | 'realty' | 'payments'
@@ -71,10 +75,19 @@ export function LeadPage() {
   const [composerTab, setComposerTab] = useState<'note' | 'task'>('note')
   const [composerKey, setComposerKey] = useState(0)
   const [panel, setPanel] = useState<PanelKey | null>(null)
+  const [tab, setTab] = useState<'info' | 'activity'>('info')
+  const [merging, setMerging] = useState(false)
+  const stripRef = useRef<HTMLDivElement>(null)
   const remove = useDeleteLead()
   const navigate = useNavigate()
   const confirm = useConfirm()
   const isRop = useAuth().hasRole('rop')
+
+  const stageId = lead.data?.stage.id
+  useEffect(() => {
+    // Joriy etap ko'rinadigan joyga keltiriladi (TZ 4).
+    stripRef.current?.querySelector('[data-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [stageId, pipelines.data])
 
   if (lead.isPending) return <PageLoader />
   if (lead.isError) return <div className="p-6"><ErrorBox error={lead.error} onRetry={() => lead.refetch()} /></div>
@@ -123,61 +136,116 @@ export function LeadPage() {
   const mainPhone = l.contact.phones[0]
   const closed = l.stage.kind !== 'open'
   const canReopen = !closed || isRop
+  const currentIdx = stages.findIndex((s) => s.id === l.stage.id)
+
+  function goBack() {
+    // Ro'yxatdan kelgan bo'lsa — o'sha filtr va sahifaga qaytadi (TZ 4).
+    if ((window.history.state?.idx ?? 0) > 0) navigate(-1)
+    else navigate('/leads')
+  }
+
+  const info = (
+    <div className="space-y-4">
+      <DuplicateWarning lead={l} />
+      <ContactBlock lead={l} />
+      <QuickInfo lead={l} onAddTask={() => { setTab('activity'); openComposer('task') }} />
+      <CustomFieldsCard lead={l} />
+      <FilesCard leadId={l.id} />
+    </div>
+  )
+  const activity = (
+    <div className="space-y-4">
+      <div id="composer">
+        <Composer key={composerKey} leadId={l.id} initialTab={composerTab} />
+      </div>
+      {/* Tezkor bo'limlar: o'ngdan panel ochadi */}
+      <nav className="flex gap-2 overflow-x-auto" aria-label="Tezkor bo'limlar">
+        {RAIL.map(({ key, label, icon: Icon }) => (
+          <Button key={key} variant={panel === key ? 'secondary' : 'outline'} size="sm" className="shrink-0" aria-pressed={panel === key}
+            onClick={() => setPanel(panel === key ? null : key)}>
+            <Icon /> {label}
+          </Button>
+        ))}
+      </nav>
+      <Card className="bg-card-feed p-4">
+        <h3 className="mb-4 text-sm font-semibold">Voqealar lentasi</h3>
+        <Feed leadId={l.id} />
+      </Card>
+    </div>
+  )
 
   return (
-    <div className="lead-scope min-h-full bg-card-feed text-text">
-      {/* Sarlavha: eng ko'p ishlatiladigan amallar shu yerda */}
+    <div className="lead-scope min-h-full bg-card-feed pb-20 text-text md:pb-0">
+      {/* A. Sarlavha va etap paneli — doim ko'rinadi */}
       <div className="sticky top-0 z-30 border-b border-line bg-card-head">
-        <div className="flex flex-wrap items-center gap-2 px-4 py-2 md:px-6">
-          <Link to="/leads" data-slot="button" className={cn(buttonVariants({ variant: 'ghost' }), 'w-10 px-0')} aria-label="Lidlar ro'yxatiga qaytish">
-            <ArrowLeft size={18} />
-          </Link>
+        <div className="flex items-center gap-2 px-4 py-2 md:px-6">
+          <Button variant="ghost" className="w-10 px-0" onClick={goBack} aria-label="Lidlar ro'yxatiga qaytish">
+            <ArrowLeft />
+          </Button>
           <div className="min-w-0 flex-1">
-            <div className="truncate font-semibold">{l.name || 'Nomsiz mijoz'}</div>
-            <div className="text-xs text-muted">
+            <div className="truncate text-lg font-semibold leading-tight">{l.name || 'Nomsiz mijoz'}</div>
+            <div className="truncate text-xs text-muted tabular-nums">
               Lid #{l.id} {mainPhone && `· ${phone(mainPhone)}`}
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <CallButton lead={l} />
-            <Button variant="outline" onClick={() => openComposer('task')} aria-label="Vazifa qo'yish">
-              <CheckSquare size={16} /> <span className="hidden lg:inline">Vazifa</span>
+            <div className="hidden md:block"><CallButton lead={l} /></div>
+            <Button variant="outline" onClick={() => { setTab('activity'); openComposer('task') }} aria-label="Vazifa qo'yish">
+              <CheckSquare /> <span className="hidden lg:inline">Vazifa</span>
             </Button>
-            <Button variant="outline" onClick={() => openComposer('note')} aria-label="Izoh yozish">
-              <MessageSquare size={16} /> <span className="hidden lg:inline">Izoh</span>
+            <Button variant="outline" onClick={() => { setTab('activity'); openComposer('note') }} aria-label="Izoh yozish">
+              <MessageSquare /> <span className="hidden lg:inline">Izoh</span>
             </Button>
-            {isRop && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="w-10 px-0" aria-label="Boshqa amallar">
-                    <MoreHorizontal size={18} />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="lead-scope w-52">
-                  <DropdownMenuItem variant="destructive" onSelect={removeLead}>
-                    <Trash2 /> Lidni o'chirish
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="w-10 px-0" aria-label="Boshqa amallar">
+                  <MoreHorizontal />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="lead-scope w-56">
+                <DropdownMenuItem onSelect={() => navigate(`/leads?view=list&q=${encodeURIComponent(mainPhone ?? l.name ?? '')}`)}>
+                  <Search /> Dublikat topish
+                </DropdownMenuItem>
+                {isRop && (
+                  <>
+                    <DropdownMenuItem onSelect={() => setMerging(true)}>
+                      <Merge /> Boshqa lidni birlashtirish
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem variant="destructive" onSelect={removeLead}>
+                      <Trash2 /> Lidni o'chirish
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
-        {/* Etaplar chizig'i — bir bosishda etapni almashtirish */}
-        <div className="flex gap-1 overflow-x-auto px-4 pb-2 md:px-6">
-          {stages.map((s) => {
+        {/* Etap paneli: o'tilganlari belgili, joriysi rangli va necha kun turgani bilan */}
+        <div ref={stripRef} className="flex gap-1 overflow-x-auto px-4 pb-2 md:px-6" aria-label="Etaplar">
+          {stages.map((s, i) => {
             const current = s.id === l.stage.id
+            const passed = currentIdx >= 0 && i < currentIdx && s.kind === 'open'
             return (
               <button
                 key={s.id}
+                data-current={current || undefined}
                 onClick={() => changeStage(s.id)}
                 disabled={move.isPending || (!current && !canReopen)}
-                className={`h-11 shrink-0 rounded-lg px-2 text-xs md:h-8 font-medium transition ${
-                  current ? 'bg-stage font-semibold text-on-stage shadow-[inset_0_-3px_0_var(--color-accent)]' : 'bg-panel-2 text-muted hover:bg-line hover:text-text'
-                }`}
+                className={cn(
+                  'inline-flex h-11 shrink-0 items-center gap-1 rounded-md px-2.5 text-xs font-medium transition md:h-8',
+                  current
+                    ? 'bg-stage font-semibold text-on-stage'
+                    : passed
+                      ? 'bg-panel-2 text-text hover:bg-line'
+                      : 'bg-panel-2/50 text-muted hover:bg-line hover:text-text',
+                )}
                 aria-current={current ? 'step' : undefined}
                 title={current ? 'Joriy etap' : canReopen ? `${s.name} etapiga o'tkazish` : 'Yopilgan lidni faqat ROP qayta ochadi'}
               >
+                {passed && <Check size={12} aria-hidden />}
                 {s.name}
+                {current && <span className="ml-1 rounded bg-on-stage/15 px-1 tabular-nums">{l.days_in_stage} kun</span>}
               </button>
             )
           })}
@@ -186,47 +254,21 @@ export function LeadPage() {
         {move.isError && !dialogStage && <div className="px-4 pb-2 md:px-6"><ErrorBox error={move.error} /></div>}
       </div>
 
-      {/* Telefon: tugmalar qatori → yozish+lenta → maydonlar. Planshet: 2 ustun. Keng ekran: maydonlar | lenta | 72px tugmalar. */}
-      <div className="grid items-start gap-4 p-4 [grid-template-areas:'rail''feed''contact'] md:grid-cols-[300px_minmax(0,1fr)] md:p-6 md:[grid-template-areas:'rail_rail''contact_feed'] xl:grid-cols-[320px_minmax(0,1fr)_72px] xl:[grid-template-areas:'contact_feed_rail']">
-        <div className="space-y-4 [grid-area:contact]">
-          <DuplicateWarning lead={l} />
-          <ContactBlock lead={l} />
-          <QuickInfo lead={l} />
-          <CustomFieldsCard lead={l} />
-          <FilesCard leadId={l.id} />
-        </div>
-        <div className="space-y-4 [grid-area:feed]">
-          {!l.has_open_task && (
-            <button
-              className="flex w-full items-center gap-2 rounded-lg border border-warning/40 bg-warning/15 px-4 py-2 text-left text-sm text-warning-text hover:bg-warning/25"
-              onClick={() => openComposer('task')}
-            >
-              <AlertTriangle size={16} /> Vazifa yo'q — keyingi qadamni belgilang
-            </button>
-          )}
-          <div id="composer">
-            <Composer key={composerKey} leadId={l.id} initialTab={composerTab} />
-          </div>
-          <div className="rounded-lg border border-line bg-card-feed p-4">
-            <h3 className="mb-4 text-sm font-semibold">Voqealar lentasi</h3>
-            <Feed leadId={l.id} />
-          </div>
-        </div>
-        <nav className="flex gap-2 overflow-x-auto [grid-area:rail] xl:sticky xl:top-28 xl:flex-col" aria-label="Lid bo'limlari">
-          {RAIL.map(({ key, label, icon: Icon }) => (
-            <button
-              key={key}
-              onClick={() => setPanel(panel === key ? null : key)}
-              aria-pressed={panel === key}
-              className={`flex h-11 shrink-0 items-center gap-2 rounded-lg border px-4 text-xs font-medium xl:h-16 xl:w-[72px] xl:flex-col xl:justify-center xl:gap-1 xl:px-0 ${
-                panel === key ? 'border-accent bg-primary/15 text-primary-text' : 'border-line bg-panel text-muted hover:text-text'
-              }`}
-            >
-              <Icon size={20} />
-              {label}
-            </button>
-          ))}
-        </nav>
+      {/* Telefon: ikki tab. Kompyuter: B (≈35%) | C (≈65%). */}
+      <Tabs value={tab} onValueChange={(v) => setTab(v as 'info' | 'activity')} className="px-4 pt-4 md:hidden">
+        <TabsList className="w-full">
+          <TabsTrigger value="info">Ma'lumotlar</TabsTrigger>
+          <TabsTrigger value="activity">Faoliyat</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <div className="grid items-start gap-6 p-4 md:grid-cols-[minmax(0,35fr)_minmax(0,65fr)] md:p-6">
+        <div className={cn(tab !== 'info' && 'max-md:hidden')}>{info}</div>
+        <div className={cn(tab !== 'activity' && 'max-md:hidden')}>{activity}</div>
+      </div>
+
+      {/* Telefonda «Qo'ng'iroq» pastda qotirilgan */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card-head p-3 md:hidden">
+        <CallButton lead={l} block />
       </div>
 
       {panel === 'info' && <SidePanel title="Qisqa ma'lumot" onClose={() => setPanel(null)}><LeadStats lead={l} /></SidePanel>}
@@ -240,9 +282,38 @@ export function LeadPage() {
         </SidePanel>
       )}
 
+      {merging && <MergeDialog leadId={l.id} onClose={() => setMerging(false)} />}
       {dialogStage && (
         <MoveDialog lead={l} stage={dialogStage} initialError={dialogError} onClose={() => { setDialogStage(null); setDialogError(null) }} />
       )}
     </div>
+  )
+}
+
+/** ROP: boshqa lidni (ID bo'yicha) shu lidga qo'shish — izoh, vazifa, fayl, qo'ng'iroqlar ko'chadi, u lid o'chadi. */
+function MergeDialog({ leadId, onClose }: { leadId: number; onClose: () => void }) {
+  const [source, setSource] = useState('')
+  const merge = useMergeLead(leadId)
+  const n = Number(source)
+  return (
+    <Modal title="Boshqa lidni birlashtirish" onClose={onClose}>
+      <form
+        className="space-y-4"
+        onSubmit={(e) => { e.preventDefault(); if (n > 0 && n !== leadId) merge.mutate(n, { onSuccess: onClose }) }}
+      >
+        <p className="text-sm text-muted">
+          Ko'rsatilgan lidning izohlari, vazifalari, fayllari, qo'ng'iroqlari va telefonlari Lid #{leadId} ga ko'chadi, u lid esa o'chadi.
+        </p>
+        <div>
+          <Label htmlFor="merge-src" className="mb-1.5">Qo'shiladigan lid ID</Label>
+          <Input id="merge-src" inputMode="numeric" autoFocus value={source} onChange={(e) => setSource(e.target.value.replace(/\D/g, ''))} placeholder="Masalan 125" />
+        </div>
+        {merge.isError && <ErrorBox error={merge.error} />}
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="ghost" onClick={onClose}>Bekor qilish</Button>
+          <Button type="submit" disabled={!(n > 0) || n === leadId || merge.isPending}>Birlashtirish</Button>
+        </div>
+      </form>
+    </Modal>
   )
 }
