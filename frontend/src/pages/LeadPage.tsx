@@ -152,8 +152,9 @@ export function LeadPage() {
   const extra = sectionCount('operator')
   const office = sectionCount('office')
   const leftTabs: { key: LeftTab; label: string; count?: string }[] = [
-    { key: 'main', label: 'Asosiy' },
-    ...(extra.total ? [{ key: 'extra' as const, label: "Qo'shimcha", count: `${extra.filled}/${extra.total}` }] : []),
+    // Biznes uchun mijoz ma'lumotlari (qo'shimcha maydonlar) asosiy; tizim maydonlari va kontakt — «Qo'shimcha».
+    { key: 'main', label: 'Asosiy', ...(extra.total ? { count: `${extra.filled}/${extra.total}` } : {}) },
+    { key: 'extra', label: "Qo'shimcha" },
     ...(office.total ? [{ key: 'office' as const, label: 'Ofis', count: `${office.filled}/${office.total}` }] : []),
     { key: 'files', label: 'Fayllar' },
     { key: 'stats', label: 'Statistika' },
@@ -284,12 +285,16 @@ export function LeadPage() {
             {activeLeft === 'main' && (
               <>
                 <div className="px-4 pt-3 empty:hidden"><DuplicateWarning lead={l} /></div>
+                <CustomFieldsSection section="operator" lead={l} />
+              </>
+            )}
+            {activeLeft === 'extra' && (
+              <>
                 <QuickInfo lead={l} />
                 <div className="mx-4 border-t border-line" />
                 <ContactBlock lead={l} />
               </>
             )}
-            {activeLeft === 'extra' && <CustomFieldsSection section="operator" lead={l} />}
             {activeLeft === 'office' && <CustomFieldsSection section="office" lead={l} />}
             {activeLeft === 'files' && <div className="p-4"><FilesCard leadId={l.id} /></div>}
             {activeLeft === 'stats' && <div className="p-4"><LeadStats lead={l} /></div>}

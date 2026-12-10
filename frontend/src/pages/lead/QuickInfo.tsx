@@ -58,7 +58,7 @@ function AmountEditor({ lead }: { lead: Lead }) {
   )
 }
 
-/** «Asosiy» tab: lidning tizim maydonlari (amoCRM'dagi «Основное»). */
+/** «Qo'shimcha» tab: lidning tizim maydonlari (mas'ul, summa, manba, sanalar). */
 export function QuickInfo({ lead }: { lead: Lead }) {
   const { hasRole } = useAuth()
   const isRop = hasRole('rop')
