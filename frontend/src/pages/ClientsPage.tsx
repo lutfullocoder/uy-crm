@@ -3,14 +3,14 @@ import { Search } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { api } from '../api/client'
-import type { Contact, Paginated } from '../api/types'
-import { Avatar, Empty, ErrorBox, PageHeader, Spinner } from '../components/ui'
+import type { ContactList, Paginated } from '../api/types'
+import { Avatar, Empty, ErrorBox, PageHeader, Spinner, StageBadge } from '../components/ui'
 import { dateOnly, phone } from '../lib/format'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
 
-/** Mijozlar (kontaktlar): qidiruv, telefonlar; bosilsa shu mijozning lidlari. */
+/** Mijozlar (kontaktlar): qidiruv, telefonlar. Bosilsa mijozning eng so'nggi lidi ochiladi; bir nechta lid bo'lsa har biri alohida. */
 export function ClientsPage() {
   const [sp, setSp] = useSearchParams()
   const q = sp.get('q') ?? ''
@@ -18,7 +18,7 @@ export function ClientsPage() {
   const [text, setText] = useState(q)
   const list = useQuery({
     queryKey: ['contacts', q, page],
-    queryFn: () => api<Paginated<Contact>>('/contacts/', { query: { search: q || undefined, page, ordering: '-created_at' } }),
+    queryFn: () => api<Paginated<ContactList>>('/contacts/', { query: { search: q || undefined, page, ordering: '-created_at' } }),
     placeholderData: keepPreviousData,
   })
   const go = (patch: Record<string, string>) =>
@@ -45,19 +45,31 @@ export function ClientsPage() {
       <Card className="divide-y divide-line">
         {rows.map((c) => {
           const first = c.phones[0]
+          const latest = c.leads[0]
+          // Lid yo'q bo'lsa (kamdan-kam) — eski yo'l: lidlar ro'yxatida qidirish.
+          const href = latest ? `/leads/${latest.id}` : `/leads?view=list&q=${encodeURIComponent(first ?? c.full_name ?? '')}`
           return (
-            <Link
-              key={c.id}
-              to={`/leads?view=list&q=${encodeURIComponent(first ?? c.full_name ?? '')}`}
-              className="flex items-center gap-4 p-4 hover:bg-panel-2"
-            >
-              <Avatar name={c.full_name || '?'} seed={c.id} size={36} />
-              <div className="min-w-0 flex-1">
-                <div className="truncate font-medium">{c.full_name || 'Ismsiz'}</div>
-                <div className="truncate text-xs text-muted tabular-nums">{c.phones.map(phone).join(' · ') || "Telefon yo'q"}</div>
-              </div>
-              <span className="hidden text-xs text-muted sm:block">{dateOnly(c.created_at)}</span>
-            </Link>
+            <div key={c.id} className="flex items-center gap-4 p-4 hover:bg-panel-2">
+              <Link to={href} className="flex min-w-0 flex-1 items-center gap-4" aria-label={`${c.full_name || 'Ismsiz'} — lid kartasini ochish`}>
+                <Avatar name={c.full_name || '?'} seed={c.id} size={36} />
+                <div className="min-w-0 flex-1">
+                  <div className="truncate font-medium">{c.full_name || 'Ismsiz'}</div>
+                  <div className="truncate text-xs text-muted tabular-nums">{c.phones.map(phone).join(' · ') || "Telefon yo'q"}</div>
+                </div>
+              </Link>
+              {c.leads.length > 1 ? (
+                <div className="hidden max-w-[45%] flex-wrap justify-end gap-1.5 sm:flex" aria-label={`${c.leads.length} ta lid`}>
+                  {c.leads.map((l) => (
+                    <Link key={l.id} to={`/leads/${l.id}`} className="rounded-md hover:opacity-80" title={`Lid #${l.id}`}>
+                      <StageBadge name={l.stage.name} color={l.stage.color} />
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                latest && <span className="hidden sm:block"><StageBadge name={latest.stage.name} color={latest.stage.color} /></span>
+              )}
+              <span className="hidden text-xs text-muted md:block">{dateOnly(c.created_at)}</span>
+            </div>
           )
         })}
         {list.isLoading && <div className="flex justify-center p-8"><Spinner /></div>}

@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from django.db import IntegrityError
 from django.http import HttpResponse
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Prefetch, Q, Sum
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -19,7 +19,7 @@ from . import excel, services
 from .filters import LeadFilter
 from .models import Contact, ContactPhone, Currency, Lead
 from .serializers import (
-    AddPhoneSerializer, BulkResultSerializer, BulkSerializer, ContactSerializer, LeadCreateSerializer,
+    AddPhoneSerializer, BulkResultSerializer, BulkSerializer, ContactListSerializer, LeadCreateSerializer,
     LeadImportResultSerializer, LeadImportSerializer, LeadMergeSerializer, LeadMoveSerializer,
     LeadSerializer, LeadUpdateSerializer, PhoneCheckSerializer, StageHistorySerializer, StageSummarySerializer,
     TagCountSerializer,
@@ -239,7 +239,7 @@ class ContactViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Up
                      viewsets.GenericViewSet):
     """Mijozlar bazasi. Faqat o'zi ko'ra oladigan lidlarning mijozlari."""
 
-    serializer_class = ContactSerializer
+    serializer_class = ContactListSerializer
     search_fields = ["full_name", "phones__phone"]
     http_method_names = ["get", "post", "patch", "head", "options"]
 
@@ -247,13 +247,15 @@ class ContactViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Up
         if getattr(self, "swagger_fake_view", False):
             return Contact.objects.none()
         user = self.request.user
-        qs = Contact.objects.prefetch_related("phones").order_by("-created_at")
+        leads = services.visible_leads(user).select_related("stage").order_by("-updated_at")
+        qs = Contact.objects.prefetch_related(
+            "phones", Prefetch("leads", queryset=leads, to_attr="visible_leads")
+        ).order_by("-created_at")
         if user.role == Role.ROP:
             return qs
-        lead_ids = services.visible_leads(user).values("contact_id")
-        return qs.filter(id__in=lead_ids)
+        return qs.filter(id__in=services.visible_leads(user).values("contact_id"))
 
-    @extend_schema(request=AddPhoneSerializer, responses=ContactSerializer)
+    @extend_schema(request=AddPhoneSerializer, responses=ContactListSerializer)
     @action(detail=True, methods=["post"], url_path="phones")
     def add_phone(self, request, pk=None):
         contact = self.get_object()
@@ -265,4 +267,4 @@ class ContactViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Up
             return Response({"detail": "Bu raqam boshqa mijozda bor.", "contact_id": other.contact_id},
                             status=status.HTTP_409_CONFLICT)
         ContactPhone.objects.get_or_create(contact=contact, phone=phone)
-        return Response(ContactSerializer(get_object_or_404(self.get_queryset(), pk=contact.pk)).data)
+        return Response(ContactListSerializer(get_object_or_404(self.get_queryset(), pk=contact.pk)).data)

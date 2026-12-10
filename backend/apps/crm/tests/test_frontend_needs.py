@@ -206,3 +206,20 @@ def test_template_file_can_be_downloaded(rop, operator, client_for):
     resp = client_for(operator).get(f"/api/contract-templates/{tpl.id}/file/")
     assert resp.status_code == 200 and b"".join(resp.streaming_content) == data
     assert isinstance(client_for(rop).get("/api/contract-templates/placeholders/").json(), list)
+
+
+def test_contacts_list_includes_only_visible_leads(stages, operator, make_user, rop, client_for):
+    other = make_user(role=Role.OPERATOR)
+    mine = lead_of(operator, "+998901110001", name="Ikki lidli")
+    theirs = lead_of(other, "+998901110002")
+    theirs.contact = mine.contact
+    theirs.save(update_fields=["contact"])
+
+    rows = client_for(operator).get("/api/contacts/").json()["results"]
+    row = next(r for r in rows if r["id"] == mine.contact_id)
+    assert [x["id"] for x in row["leads"]] == [mine.id]
+    assert row["leads"][0]["stage"]["name"] == "Yangi"
+
+    rows = client_for(rop).get("/api/contacts/").json()["results"]
+    row = next(r for r in rows if r["id"] == mine.contact_id)
+    assert {x["id"] for x in row["leads"]} == {mine.id, theirs.id}

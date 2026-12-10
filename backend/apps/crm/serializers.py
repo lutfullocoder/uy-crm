@@ -43,6 +43,27 @@ class ContactSerializer(serializers.ModelSerializer):
         read_only_fields = ["created_at"]
 
 
+class ContactLeadSerializer(serializers.ModelSerializer):
+    stage = StageRefSerializer(read_only=True)
+
+    class Meta:
+        model = Lead
+        fields = ["id", "stage", "updated_at"]
+
+
+class ContactListSerializer(ContactSerializer):
+    """Mijozlar sahifasi: mijoz + foydalanuvchi ko'ra oladigan lidlari (yangisi birinchi)."""
+
+    leads = serializers.SerializerMethodField()
+
+    class Meta(ContactSerializer.Meta):
+        fields = [*ContactSerializer.Meta.fields, "leads"]
+
+    @extend_schema_field(ContactLeadSerializer(many=True))
+    def get_leads(self, obj):
+        return ContactLeadSerializer(getattr(obj, "visible_leads", []), many=True).data
+
+
 class LeadSerializer(serializers.ModelSerializer):
     contact = ContactSerializer(read_only=True)
     stage = StageRefSerializer(read_only=True)

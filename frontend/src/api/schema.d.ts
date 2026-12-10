@@ -3314,6 +3314,28 @@ export interface components {
              */
             readonly created_at: string;
         };
+        ContactLead: {
+            readonly id: number;
+            readonly stage: components["schemas"]["StageRef"];
+            /**
+             * O'zgartirilgan
+             * Format: date-time
+             */
+            readonly updated_at: string;
+        };
+        /** @description Mijozlar sahifasi: mijoz + foydalanuvchi ko'ra oladigan lidlari (yangisi birinchi). */
+        ContactList: {
+            readonly id: number;
+            /** Ism */
+            full_name?: string;
+            readonly phones: string[];
+            /**
+             * Yaratilgan
+             * Format: date-time
+             */
+            readonly created_at: string;
+            readonly leads: components["schemas"]["ContactLead"][];
+        };
         Contract: {
             readonly id: number;
             /** Raqam */
@@ -4616,7 +4638,7 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Call"][];
         };
-        PaginatedContactList: {
+        PaginatedContactListList: {
             /** @example 123 */
             count: number;
             /**
@@ -4629,7 +4651,7 @@ export interface components {
              * @example http://api.example.org/accounts/?page=2
              */
             previous?: string | null;
-            results: components["schemas"]["Contact"][];
+            results: components["schemas"]["ContactList"][];
         };
         PaginatedContractList: {
             /** @example 123 */
@@ -4983,7 +5005,8 @@ export interface components {
              */
             payment_reminder_days?: number;
         };
-        PatchedContactRequest: {
+        /** @description Mijozlar sahifasi: mijoz + foydalanuvchi ko'ra oladigan lidlari (yangisi birinchi). */
+        PatchedContactListRequest: {
             /** Ism */
             full_name?: string;
         };
@@ -7663,7 +7686,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedContactList"];
+                    "application/json": components["schemas"]["PaginatedContactListList"];
                 };
             };
         };
@@ -7685,7 +7708,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Contact"];
+                    "application/json": components["schemas"]["ContactList"];
                 };
             };
         };
@@ -7702,9 +7725,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedContactRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedContactRequest"];
-                "multipart/form-data": components["schemas"]["PatchedContactRequest"];
+                "application/json": components["schemas"]["PatchedContactListRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedContactListRequest"];
+                "multipart/form-data": components["schemas"]["PatchedContactListRequest"];
             };
         };
         responses: {
@@ -7713,7 +7736,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Contact"];
+                    "application/json": components["schemas"]["ContactList"];
                 };
             };
         };
@@ -7741,7 +7764,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Contact"];
+                    "application/json": components["schemas"]["ContactList"];
                 };
             };
         };
