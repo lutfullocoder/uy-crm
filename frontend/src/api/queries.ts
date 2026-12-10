@@ -146,10 +146,13 @@ export const useLead = (id: number) =>
   // Kartochka TZ 11: boshqa xodimning o'zgarishi 10 soniyada ko'rinadi (faqat sahifa ochiq turganda).
   useQuery({ queryKey: ['lead', id], queryFn: () => api<Lead>(`/leads/${id}/`), refetchInterval: 10_000 })
 
-export const useLeadFeed = (id: number) =>
+export type FeedFilter = '' | 'notes' | 'tasks' | 'calls' | 'system'
+
+export const useLeadFeed = (id: number, only: FeedFilter = '') =>
   useInfiniteQuery({
-    queryKey: ['lead', id, 'feed'],
-    queryFn: ({ pageParam }) => api<Feed>(`/leads/${id}/feed/`, { query: { before: pageParam, limit: 50 } }),
+    queryKey: ['lead', id, 'feed', only],
+    queryFn: ({ pageParam }) =>
+      api<Feed>(`/leads/${id}/feed/`, { query: { before: pageParam, limit: 50, only: only || undefined } }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.next_before ?? undefined,
     refetchInterval: 10_000,

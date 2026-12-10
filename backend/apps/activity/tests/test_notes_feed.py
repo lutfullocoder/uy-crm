@@ -135,3 +135,18 @@ def test_feed_forbidden_for_foreign_lead(funnel, make_user, new_lead, client_for
     a, b = make_user(role=Role.OPERATOR), make_user(role=Role.OPERATOR)
     lead = new_lead(a)
     assert client_for(b).get(f"/api/leads/{lead['id']}/feed/").status_code == 404
+
+
+def test_feed_filter(funnel, operator, new_lead, client_for):
+    lead = new_lead(operator)
+    c = client_for(operator)
+    c.post("/api/notes/", {"lead": lead["id"], "text": "Izoh"}, format="json")
+    c.post("/api/tasks/", {"lead": lead["id"], "due_preset": "1h"}, format="json")
+    LeadEvent.objects.create(lead_id=lead["id"], kind=EventKind.CALL, data={"direction": "inbound"})
+    url = f"/api/leads/{lead['id']}/feed/"
+    kinds = lambda only: [(i["type"], i["data"].get("kind")) for i in c.get(url, {"only": only}).data["items"]]  # noqa: E731
+    assert kinds("notes") and all(t == "note" for t, _ in kinds("notes"))
+    assert all(t == "task" for t, _ in kinds("tasks")) and kinds("tasks")
+    assert kinds("calls") == [("event", "call")]
+    assert kinds("system") and all(t == "event" and k != "call" for t, k in kinds("system"))
+    assert c.get(url, {"only": "x"}).status_code == 400

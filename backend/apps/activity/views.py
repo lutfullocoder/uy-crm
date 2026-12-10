@@ -214,13 +214,16 @@ class NoteViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gen
 
 
 FEED_HIDDEN_EVENTS = {EventKind.NOTE_ADDED, EventKind.TASK_CREATED}  # izoh va vazifa o'zi lentada chiqadi
+FEED_FILTERS = ("notes", "tasks", "calls", "system")
 
 
 class LeadFeedView(APIView):
     """Lid lentasi (TZ 12, o'rta qism): voqealar, izohlar, vazifalar — vaqt bo'yicha.
-    Eng yangisidan boshlab `limit` ta; davomini ?before=<next_before> bilan oling."""
+    Eng yangisidan boshlab `limit` ta; davomini ?before=<next_before> bilan oling.
+    ?only=notes|tasks|calls|system — kartochka TZ 8 filtri (sukut: hammasi)."""
 
-    @extend_schema(parameters=[OpenApiParameter("before", str), OpenApiParameter("limit", int)],
+    @extend_schema(parameters=[OpenApiParameter("before", str), OpenApiParameter("limit", int),
+                               OpenApiParameter("only", str, enum=list(FEED_FILTERS))],
                    responses=FeedSerializer)
     def get(self, request, pk):
         lead = services.lead_for(request.user, pk)
@@ -241,10 +244,19 @@ class LeadFeedView(APIView):
         hidden = hidden_field_codes(request.user.role)
         if hidden:
             events = events.exclude(kind=EventKind.FIELD_CHANGED, data__field__in=[f"cf:{c}" for c in hidden])
-        events = page(events.select_related("actor"), "created_at")
-        notes = page(lead.notes.select_related("author").prefetch_related("mentions"), "created_at")
-        tasks = page(lead.tasks.select_related("task_type", "responsible", "created_by", "completed_by",
-                                               "lead__contact"), "created_at")
+        only = request.query_params.get("only") or ""
+        if only and only not in FEED_FILTERS:
+            raise ValidationError({"only": f"Quyidagilardan biri: {', '.join(FEED_FILTERS)}"})
+        if only == "calls":
+            events = events.filter(kind=EventKind.CALL)
+        elif only == "system":
+            events = events.exclude(kind=EventKind.CALL)
+        events = page(events.select_related("actor"), "created_at") if only in ("", "calls", "system") else []
+        notes = (page(lead.notes.select_related("author").prefetch_related("mentions"), "created_at")
+                 if only in ("", "notes") else [])
+        tasks = (page(lead.tasks.select_related("task_type", "responsible", "created_by", "completed_by",
+                                                "lead__contact"), "created_at")
+                 if only in ("", "tasks") else [])
         items = ([{"type": "event", "at": e.created_at, "data": EventSerializer(e).data} for e in events]
                  + [{"type": "note", "at": n.created_at, "data": NoteSerializer(n).data} for n in notes]
                  + [{"type": "task", "at": t.created_at, "data": TaskSerializer(t).data} for t in tasks])

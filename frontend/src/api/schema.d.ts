@@ -1311,6 +1311,7 @@ export interface paths {
         /**
          * @description Lid lentasi (TZ 12, o'rta qism): voqealar, izohlar, vazifalar — vaqt bo'yicha.
          *     Eng yangisidan boshlab `limit` ta; davomini ?before=<next_before> bilan oling.
+         *     ?only=notes|tasks|calls|system — kartochka TZ 8 filtri (sukut: hammasi).
          */
         get: operations["leads_feed_retrieve"];
         put?: never;
@@ -9324,6 +9325,7 @@ export interface operations {
             query?: {
                 before?: string;
                 limit?: number;
+                only?: "calls" | "notes" | "system" | "tasks";
             };
             header?: never;
             path: {

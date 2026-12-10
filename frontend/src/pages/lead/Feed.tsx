@@ -1,6 +1,7 @@
-import { CheckSquare, History, MessageSquare, Pin } from 'lucide-react'
+import { CheckSquare, ChevronDown, History, MessageSquare, Pin } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useCustomFields } from '../../api/config'
-import { useLeadFeed } from '../../api/queries'
+import { useLeadFeed, type FeedFilter } from '../../api/queries'
 import type { FeedItem, LeadEvent, Note, Task } from '../../api/types'
 import { Empty, ErrorBox, Spinner } from '../../components/ui'
 import { Attachment } from '../../components/Attachment'
@@ -128,15 +129,84 @@ function Item({ item }: { item: FeedItem }) {
   return <EventRow e={item.data as LeadEvent} />
 }
 
+const FILTERS: [FeedFilter, string][] = [
+  ['', 'Hammasi'],
+  ['notes', 'Izohlar'],
+  ['tasks', 'Vazifalar'],
+  ['calls', "Qo'ng'iroqlar"],
+  ['system', 'Tizim'],
+]
+
+type Row = { key: string; items: FeedItem[] }
+
+/** Bir xodimning bir daqiqa ichidagi tizim voqealari bitta qatorga yig'iladi (masalan lid yaratilishi va teglar). */
+function groupRows(items: FeedItem[]): Row[] {
+  const rows: Row[] = []
+  const keyOf = (it: FeedItem) => `${it.type}-${(it.data as { id?: number }).id}-${it.at}`
+  for (const it of items) {
+    const e = it.type === 'event' ? (it.data as LeadEvent) : null
+    const last = rows.at(-1)
+    const prev = last?.items.at(-1)
+    const pe = prev?.type === 'event' ? (prev.data as LeadEvent) : null
+    if (e && pe && e.kind !== 'call' && pe.kind !== 'call' && (e.actor?.id ?? 0) === (pe.actor?.id ?? 0)
+        && Math.abs(new Date(prev!.at).getTime() - new Date(it.at).getTime()) < 60_000) {
+      last!.items.push(it)
+    } else {
+      rows.push({ key: keyOf(it), items: [it] })
+    }
+  }
+  return rows
+}
+
+function GroupRow({ row }: { row: Row }) {
+  const [open, setOpen] = useState(false)
+  if (row.items.length === 1) return <Item item={row.items[0]} />
+  return (
+    <div className="space-y-2">
+      <Item item={row.items[0]} />
+      {open ? row.items.slice(1).map((it, i) => <Item key={i} item={it} />) : (
+        <button className="ml-11 flex items-center gap-1 text-xs text-muted hover:text-text" onClick={() => setOpen(true)} aria-expanded={false}>
+          <ChevronDown size={12} /> Yana {row.items.length - 1} ta voqea
+        </button>
+      )}
+    </div>
+  )
+}
+
 export function Feed({ leadId }: { leadId: number }) {
-  const q = useLeadFeed(leadId)
-  if (q.isPending) return <Spinner className="mx-auto my-6" />
-  if (q.isError) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />
-  const pinned = q.data.pages[0]?.pinned ?? []
+  const [only, setOnly] = useState<FeedFilter>('')
+  const q = useLeadFeed(leadId, only)
+  const sentinel = useRef<HTMLDivElement>(null)
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = q
+  // Pastga yetganda keyingi 50 ta o'zi yuklanadi.
+  useEffect(() => {
+    const el = sentinel.current
+    if (!el || !hasNextPage) return
+    const io = new IntersectionObserver((entries) => {
+      if (entries[0]?.isIntersecting && !isFetchingNextPage) fetchNextPage()
+    })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
+
+  const tabs = (
+    <div role="tablist" aria-label="Lenta filtri" className="flex gap-1 overflow-x-auto">
+      {FILTERS.map(([key, label]) => (
+        <button key={key || 'all'} role="tab" aria-selected={only === key} onClick={() => setOnly(key)}
+          className={`h-9 shrink-0 rounded-full px-3 text-xs font-medium ${only === key ? 'bg-primary/15 text-primary-text' : 'text-muted hover:bg-panel-2 hover:text-text'}`}>
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+  if (q.isPending) return <div className="space-y-4">{tabs}<Spinner className="mx-auto my-6" /></div>
+  if (q.isError) return <div className="space-y-4">{tabs}<ErrorBox error={q.error} onRetry={() => q.refetch()} /></div>
+  const pinned = only === '' || only === 'notes' ? (q.data.pages[0]?.pinned ?? []) : []
   const items = q.data.pages.flatMap((p) => p.items)
 
   return (
     <div className="space-y-4">
+      {tabs}
       {pinned.length > 0 && (
         <div className="space-y-2 rounded-lg border border-warning/40 bg-warning/15 p-4">
           <div className="flex items-center gap-1 text-xs font-medium text-warning-text">
@@ -148,11 +218,12 @@ export function Feed({ leadId }: { leadId: number }) {
         </div>
       )}
       <div className="space-y-4">
-        {items.map((it) => (
-          <Item key={`${it.type}-${(it.data as { id?: number }).id}-${it.at}`} item={it} />
+        {groupRows(items).map((row) => (
+          <GroupRow key={row.key} row={row} />
         ))}
       </div>
-      {!items.length && <Empty hint="Yuqoridagi maydonda birinchi izohni yozing yoki vazifa qo'ying.">Hali hech narsa yo'q</Empty>}
+      {!items.length && (only ? <Empty>Bu turda yozuv yo'q</Empty> : <Empty hint="Yuqoridagi maydonda birinchi izohni yozing yoki vazifa qo'ying.">Hali hech narsa yo'q</Empty>)}
+      <div ref={sentinel} aria-hidden />
       {q.hasNextPage && (
         <button className="btn-ghost w-full text-xs" onClick={() => q.fetchNextPage()} disabled={q.isFetchingNextPage}>
           {q.isFetchingNextPage ? 'Yuklanmoqda…' : 'Oldingilarini ko‘rsatish'}
