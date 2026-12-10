@@ -225,3 +225,7 @@ class StageSummarySerializer(serializers.Serializer):
 
 class AddPhoneSerializer(serializers.Serializer):
     phone = serializers.CharField(max_length=32)
+
+
+class LeadMergeSerializer(serializers.Serializer):
+    source = serializers.IntegerField(help_text="Qo'shiladigan (o'chadigan) lid id'si")

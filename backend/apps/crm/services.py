@@ -232,6 +232,9 @@ def move_lead(lead: Lead, to_stage: Stage, by: User, updates: dict | None = None
     `extras` — yangi vazifa / izoh (kanbanda sudrab tashlaganda ochiladigan kichik oyna).
     Majburiy narsa yetishmasa — 400 va hech narsa saqlanmaydi (tranzaksiya qaytariladi)."""
     lead = Lead.objects.select_for_update().get(pk=lead.pk)
+    if lead.stage.kind != StageKind.OPEN and by.role != Role.ROP:
+        # Kartochka TZ 4: yopilgan (WON / LOST) lidni qayta ochish — faqat ROP.
+        raise PermissionDenied("Yopilgan lidni faqat ROP qayta ochadi.")
     if to_stage.pipeline_id != lead.pipeline_id or not to_stage.is_active:
         raise ValidationError({"stage": "Etap shu voronkadagi faol etap bo'lishi kerak."})
     if to_stage.id == lead.stage_id:
@@ -420,3 +423,76 @@ def move_leads_out_of_stage(stage: Stage, move_to: Stage, by: User | None = None
     closed_at = None if move_to.kind == StageKind.OPEN else now
     return Lead.objects.filter(id__in=[lead.id for lead in leads]).update(
         stage=move_to, stage_changed_at=now, closed_at=closed_at, updated_at=now)
+
+
+# ---------- o'chirish va birlashtirish (faqat ROP) ----------
+
+def _only_rop(by: User) -> None:
+    if by.role != Role.ROP:
+        raise PermissionDenied("Faqat ROP.")
+
+
+@transaction.atomic
+def delete_lead(lead: Lead, by: User) -> None:
+    """Lidni butunlay o'chiradi. Bron, sotuv yoki shartnomasi bor lid o'chirilmaydi — u yopiladi."""
+    _only_rop(by)
+    lead = Lead.objects.select_for_update().get(pk=lead.pk)
+    blockers = [r.related_model._meta.verbose_name for r in Lead._meta.related_objects
+                if r.on_delete.__name__ == "PROTECT"
+                and r.related_model._base_manager.filter(**{r.field.name: lead}).exists()]
+    if blockers:
+        raise ValidationError({"detail": f"Lidda {', '.join(map(str, blockers))} bor — o'chirib bo'lmaydi. "
+                                         "Uni yo'qotilgan etapga o'tkazing yoki boshqa lid bilan birlashtiring."})
+    contact = lead.contact
+    lead.delete()
+    if not contact.leads.exists():
+        contact.delete()
+
+
+@transaction.atomic
+def merge_leads(target: Lead, source: Lead, by: User) -> Lead:
+    """`source` ni `target` ga qo'shadi va o'chiradi. Ikkala lidning lentasi, vazifalari, izohlari,
+    qo'ng'iroqlari, uchrashuv/bron/shartnomalari `target` da qoladi. Telefonlar va teglar qo'shiladi,
+    `target` dagi bo'sh maydonlar `source` dan to'ldiriladi (to'ldirilganlari o'zgarmaydi)."""
+    _only_rop(by)
+    if target.pk == source.pk:
+        raise ValidationError({"source": "Lidni o'zi bilan birlashtirib bo'lmaydi."})
+    target = Lead.objects.select_for_update().get(pk=target.pk)
+    source = Lead.objects.select_for_update().get(pk=source.pk)
+    if target.pipeline_id != source.pipeline_id:
+        raise ValidationError({"source": "Lidlar bitta voronkada bo'lishi kerak."})
+
+    # Bog'liq yozuvlar (boshqa modullarni import qilmasdan): har bir FK `target` ga ko'chadi.
+    for rel in Lead._meta.related_objects:
+        if rel.many_to_one or rel.one_to_many:
+            rel.related_model._base_manager.filter(**{rel.field.name: source}).update(**{rel.field.name: target})
+
+    filled = []
+    for code, value in source.custom_data.items():
+        if target.custom_data.get(code) in (None, "", []):
+            target.custom_data[code] = value
+            filled.append(code)
+    for field in ("amount", "source", "quality", "campaign", "responsible", "office_manager"):
+        if not getattr(target, field) and getattr(source, field):
+            setattr(target, field, getattr(source, field))
+            if field == "amount":
+                target.currency = source.currency
+    target.tags.add(*source.tags.all())
+    target.repeat_count += source.repeat_count + 1
+
+    source_contact = source.contact
+    if source_contact.pk != target.contact_id:
+        phones = list(source_contact.phones.values_list("phone", flat=True))
+        ContactPhone.objects.filter(contact=source_contact).update(contact=target.contact, is_primary=False)
+        if not target.contact.full_name and source_contact.full_name:
+            target.contact.full_name = source_contact.full_name
+            target.contact.save(update_fields=["full_name", "updated_at"])
+    else:
+        phones = []
+    target.save()
+    log_event(target, EventKind.LEAD_MERGED, by, source_id=source.pk,
+              source_name=source_contact.full_name, phones=phones, filled=filled)
+    source.delete()
+    if source_contact.pk != target.contact_id and not source_contact.leads.exists():
+        source_contact.delete()
+    return target

@@ -1,10 +1,12 @@
-import { AlertTriangle, ArrowLeft, Building2, CalendarDays, Info, CheckSquare, MessageSquare, Phone, PhoneCall, ScrollText, Wallet, X, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, MoreHorizontal, Trash2, Building2, CalendarDays, Info, CheckSquare, MessageSquare, Phone, PhoneCall, ScrollText, Wallet, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { useCustomFields } from '../api/config'
 import { useOriginate } from '../api/deals'
-import { useLead, useMoveLead, usePipelines } from '../api/queries'
+import { useDeleteLead, useLead, useMoveLead, usePipelines } from '../api/queries'
+import { useAuth } from '../auth/AuthContext'
+import { useConfirm } from '../components/confirmContext'
 import type { Stage } from '../api/types'
 import { MoveDialog } from '../components/MoveDialog'
 import { needsDialog } from '../lib/stageRules'
@@ -67,6 +69,11 @@ export function LeadPage() {
   const [composerTab, setComposerTab] = useState<'note' | 'task'>('note')
   const [composerKey, setComposerKey] = useState(0)
   const [panel, setPanel] = useState<PanelKey | null>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const remove = useDeleteLead()
+  const navigate = useNavigate()
+  const confirm = useConfirm()
+  const isRop = useAuth().hasRole('rop')
 
   if (lead.isPending) return <PageLoader />
   if (lead.isError) return <div className="p-6"><ErrorBox error={lead.error} onRetry={() => lead.refetch()} /></div>
@@ -96,6 +103,17 @@ export function LeadPage() {
       )
   }
 
+  async function removeLead() {
+    setMenuOpen(false)
+    const ok = await confirm({
+      title: `Lid #${l.id} o'chirilsinmi?`,
+      message: "Lid, uning izohlari, vazifalari va lentasi butunlay o'chadi. Bron, sotuv yoki shartnomasi bo'lsa o'chirilmaydi. Takror lid bo'lsa, o'chirish o'rniga birlashtiring.",
+      confirmLabel: "O'chirish",
+      danger: true,
+    })
+    if (ok) remove.mutate(l.id, { onSuccess: () => navigate('/leads') })
+  }
+
   function openComposer(tab: 'note' | 'task') {
     setComposerTab(tab)
     setComposerKey((k) => k + 1)
@@ -103,6 +121,8 @@ export function LeadPage() {
   }
 
   const mainPhone = l.contact.phones[0]
+  const closed = l.stage.kind !== 'open'
+  const canReopen = !closed || isRop
 
   return (
     <div className="lead-scope min-h-full bg-card-feed text-text">
@@ -136,6 +156,20 @@ export function LeadPage() {
             <button className="btn-outline" onClick={() => openComposer('note')} aria-label="Izoh yozish">
               <MessageSquare size={16} /> <span className="hidden lg:inline">Izoh</span>
             </button>
+            {isRop && (
+              <div className="relative">
+                <button className="btn-ghost w-10 px-0" aria-label="Boshqa amallar" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
+                  <MoreHorizontal size={18} />
+                </button>
+                {menuOpen && (
+                  <div role="menu" className="absolute right-0 top-11 z-40 w-52 rounded-lg border border-line bg-panel p-1 shadow-lg">
+                    <button role="menuitem" className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-danger-text hover:bg-panel-2" onClick={removeLead}>
+                      <Trash2 size={14} /> Lidni o'chirish
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
         {/* Etaplar chizig'i — bir bosishda etapni almashtirish */}
@@ -146,18 +180,19 @@ export function LeadPage() {
               <button
                 key={s.id}
                 onClick={() => changeStage(s.id)}
-                disabled={move.isPending}
+                disabled={move.isPending || (!current && !canReopen)}
                 className={`h-11 shrink-0 rounded-lg px-2 text-xs md:h-8 font-medium transition ${
                   current ? 'bg-stage font-semibold text-on-stage shadow-[inset_0_-3px_0_var(--color-accent)]' : 'bg-panel-2 text-muted hover:bg-line hover:text-text'
                 }`}
                 aria-current={current ? 'step' : undefined}
-                title={current ? 'Joriy etap' : `${s.name} etapiga o'tkazish`}
+                title={current ? 'Joriy etap' : canReopen ? `${s.name} etapiga o'tkazish` : 'Yopilgan lidni faqat ROP qayta ochadi'}
               >
                 {s.name}
               </button>
             )
           })}
         </div>
+        {remove.isError && <div className="px-4 pb-2 md:px-6"><ErrorBox error={remove.error} /></div>}
         {move.isError && !dialogStage && <div className="px-4 pb-2 md:px-6"><ErrorBox error={move.error} /></div>}
         {originate.isError && (
           <div className="flex items-center gap-2 px-4 pb-2 md:px-6">

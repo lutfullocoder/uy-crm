@@ -1258,13 +1258,13 @@ export interface paths {
         };
         /**
          * @description Lidlar. Har kim faqat o'z doirasini ko'radi (services.visible_leads).
-         *     O'chirish yo'q: lid yopiladi (yo'qotilgan etapga o'tkaziladi).
+         *     O'chirish va birlashtirish — faqat ROP; bron/sotuv/shartnomasi bor lid o'chirilmaydi.
          */
         get: operations["leads_list"];
         put?: never;
         /**
          * @description Lidlar. Har kim faqat o'z doirasini ko'radi (services.visible_leads).
-         *     O'chirish yo'q: lid yopiladi (yo'qotilgan etapga o'tkaziladi).
+         *     O'chirish va birlashtirish — faqat ROP; bron/sotuv/shartnomasi bor lid o'chirilmaydi.
          */
         post: operations["leads_create"];
         delete?: never;
@@ -1282,17 +1282,21 @@ export interface paths {
         };
         /**
          * @description Lidlar. Har kim faqat o'z doirasini ko'radi (services.visible_leads).
-         *     O'chirish yo'q: lid yopiladi (yo'qotilgan etapga o'tkaziladi).
+         *     O'chirish va birlashtirish — faqat ROP; bron/sotuv/shartnomasi bor lid o'chirilmaydi.
          */
         get: operations["leads_retrieve"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * @description Lidlar. Har kim faqat o'z doirasini ko'radi (services.visible_leads).
+         *     O'chirish va birlashtirish — faqat ROP; bron/sotuv/shartnomasi bor lid o'chirilmaydi.
+         */
+        delete: operations["leads_destroy"];
         options?: never;
         head?: never;
         /**
          * @description Lidlar. Har kim faqat o'z doirasini ko'radi (services.visible_leads).
-         *     O'chirish yo'q: lid yopiladi (yo'qotilgan etapga o'tkaziladi).
+         *     O'chirish va birlashtirish — faqat ROP; bron/sotuv/shartnomasi bor lid o'chirilmaydi.
          */
         patch: operations["leads_partial_update"];
         trace?: never;
@@ -1326,11 +1330,28 @@ export interface paths {
         };
         /**
          * @description Lidlar. Har kim faqat o'z doirasini ko'radi (services.visible_leads).
-         *     O'chirish yo'q: lid yopiladi (yo'qotilgan etapga o'tkaziladi).
+         *     O'chirish va birlashtirish — faqat ROP; bron/sotuv/shartnomasi bor lid o'chirilmaydi.
          */
         get: operations["leads_history_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/{id}/merge/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Dublikatni shu lidga qo'shadi (`source` o'chadi, lentasi shu yerda qoladi). */
+        post: operations["leads_merge_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1365,7 +1386,7 @@ export interface paths {
         put?: never;
         /**
          * @description Lidlar. Har kim faqat o'z doirasini ko'radi (services.visible_leads).
-         *     O'chirish yo'q: lid yopiladi (yo'qotilgan etapga o'tkaziladi).
+         *     O'chirish va birlashtirish — faqat ROP; bron/sotuv/shartnomasi bor lid o'chirilmaydi.
          */
         post: operations["leads_bulk_create"];
         delete?: never;
@@ -3705,6 +3726,7 @@ export interface components {
          *     * `cancel_requested` - Bekor qilish so'raldi
          *     * `cancel_rejected` - Bekor qilish rad etildi
          *     * `form_submitted` - Forma to'ldirildi
+         *     * `lead_merged` - Lid birlashtirildi
          *     * `contract_created` - Shartnoma tuzildi
          *     * `contract_signed` - Shartnoma imzolandi
          *     * `contract_completed` - Shartnoma yakunlandi
@@ -3716,7 +3738,7 @@ export interface components {
          *     * `message` - Xabar
          * @enum {string}
          */
-        EventKindEnum: "lead_created" | "lead_returned" | "stage_changed" | "responsible_changed" | "office_manager_changed" | "field_changed" | "tag_added" | "tag_removed" | "task_created" | "task_completed" | "note_added" | "meeting_scheduled" | "meeting_rescheduled" | "meeting_arrived" | "meeting_no_show" | "meeting_cancelled" | "booking_created" | "booking_extended" | "booking_expired" | "booking_cancelled" | "sale_created" | "sale_cancelled" | "cancel_requested" | "cancel_rejected" | "form_submitted" | "contract_created" | "contract_signed" | "contract_completed" | "contract_cancelled" | "payment_added" | "payment_approved" | "payment_rejected" | "call" | "message";
+        EventKindEnum: "lead_created" | "lead_returned" | "stage_changed" | "responsible_changed" | "office_manager_changed" | "field_changed" | "tag_added" | "tag_removed" | "task_created" | "task_completed" | "note_added" | "meeting_scheduled" | "meeting_rescheduled" | "meeting_arrived" | "meeting_no_show" | "meeting_cancelled" | "booking_created" | "booking_extended" | "booking_expired" | "booking_cancelled" | "sale_created" | "sale_cancelled" | "cancel_requested" | "cancel_rejected" | "form_submitted" | "lead_merged" | "contract_created" | "contract_signed" | "contract_completed" | "contract_cancelled" | "payment_added" | "payment_approved" | "payment_rejected" | "call" | "message";
         ExportLog: {
             readonly id: number;
             user?: number | null;
@@ -4076,6 +4098,10 @@ export interface components {
             row: number;
             phone: string;
             reason: string;
+        };
+        LeadMergeRequest: {
+            /** @description Qo'shiladigan (o'chadigan) lid id'si */
+            source: number;
         };
         /** @description Faqat yuborilgan maydonlar o'zgaradi. Etap bu yerda emas — POST /leads/{id}/move/. */
         LeadMoveRequest: {
@@ -9236,6 +9262,27 @@ export interface operations {
             };
         };
     };
+    leads_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this lid. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     leads_partial_update: {
         parameters: {
             query?: never;
@@ -9365,6 +9412,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedStageHistoryList"];
+                };
+            };
+        };
+    };
+    leads_merge_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this lid. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadMergeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LeadMergeRequest"];
+                "multipart/form-data": components["schemas"]["LeadMergeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lead"];
                 };
             };
         };

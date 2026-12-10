@@ -177,6 +177,24 @@ export function useMoveLead() {
   })
 }
 
+/** Faqat ROP: lidni o'chirish (bron/sotuv/shartnomasi bo'lsa server rad etadi). */
+export function useDeleteLead() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => api<void>(`/leads/${id}/`, { method: 'DELETE' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['leads'] }),
+  })
+}
+
+/** Faqat ROP: `source` lid `id` ga qo'shiladi va o'chadi. */
+export function useMergeLead(id: number) {
+  const invalidate = useInvalidateLead()
+  return useMutation({
+    mutationFn: (source: number) => api<Lead>(`/leads/${id}/merge/`, { method: 'POST', body: { source } }),
+    onSuccess: () => invalidate(id),
+  })
+}
+
 export function useUpdateLead(id: number) {
   const invalidate = useInvalidateLead()
   return useMutation({

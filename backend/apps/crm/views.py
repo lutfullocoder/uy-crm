@@ -20,7 +20,7 @@ from .filters import LeadFilter
 from .models import Contact, ContactPhone, Currency, Lead
 from .serializers import (
     AddPhoneSerializer, BulkResultSerializer, BulkSerializer, ContactSerializer, LeadCreateSerializer,
-    LeadImportResultSerializer, LeadImportSerializer, LeadMoveSerializer,
+    LeadImportResultSerializer, LeadImportSerializer, LeadMergeSerializer, LeadMoveSerializer,
     LeadSerializer, LeadUpdateSerializer, PhoneCheckSerializer, StageHistorySerializer, StageSummarySerializer,
     TagCountSerializer,
 )
@@ -35,14 +35,14 @@ def _only_rop(user):
 
 
 class LeadViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.CreateModelMixin,
-                  mixins.UpdateModelMixin, viewsets.GenericViewSet):
+                  mixins.UpdateModelMixin, mixins.DestroyModelMixin, viewsets.GenericViewSet):
     """Lidlar. Har kim faqat o'z doirasini ko'radi (services.visible_leads).
-    O'chirish yo'q: lid yopiladi (yo'qotilgan etapga o'tkaziladi)."""
+    O'chirish va birlashtirish — faqat ROP; bron/sotuv/shartnomasi bor lid o'chirilmaydi."""
 
     serializer_class = LeadSerializer
     filterset_class = LeadFilter
     ordering_fields = ["created_at", "stage_changed_at", "last_activity_at", "amount"]
-    http_method_names = ["get", "post", "patch", "head", "options"]
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
@@ -106,6 +106,21 @@ class LeadViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Creat
         if not kwargs.get("partial"):
             return Response({"detail": "PATCH ishlating."}, status=status.HTTP_405_METHOD_NOT_ALLOWED)
         return super().update(request, *args, **kwargs)
+
+    def destroy(self, request, *args, **kwargs):
+        services.delete_lead(self.get_object(), request.user)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @extend_schema(request=LeadMergeSerializer, responses=LeadSerializer)
+    @action(detail=True, methods=["post"])
+    def merge(self, request, pk=None):
+        """Dublikatni shu lidga qo'shadi (`source` o'chadi, lentasi shu yerda qoladi)."""
+        target = self.get_object()
+        ser = LeadMergeSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        source = get_object_or_404(services.visible_leads(request.user), pk=ser.validated_data["source"])
+        lead = services.merge_leads(target, source, request.user)
+        return Response(LeadSerializer(self.get_queryset().get(pk=lead.pk), context=self.get_serializer_context()).data)
 
     @extend_schema(request=LeadMoveSerializer, responses=LeadSerializer)
     @action(detail=True, methods=["post"])

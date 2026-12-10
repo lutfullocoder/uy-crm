@@ -146,6 +146,7 @@ class EventKind(models.TextChoices):
     CANCEL_REQUESTED = "cancel_requested", "Bekor qilish so'raldi"
     CANCEL_REJECTED = "cancel_rejected", "Bekor qilish rad etildi"
     FORM_SUBMITTED = "form_submitted", "Forma to'ldirildi"
+    LEAD_MERGED = "lead_merged", "Lid birlashtirildi"
     CONTRACT_CREATED = "contract_created", "Shartnoma tuzildi"
     CONTRACT_SIGNED = "contract_signed", "Shartnoma imzolandi"
     CONTRACT_COMPLETED = "contract_completed", "Shartnoma yakunlandi"

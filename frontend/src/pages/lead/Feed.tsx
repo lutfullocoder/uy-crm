@@ -61,6 +61,9 @@ function EventRow({ e }: { e: LeadEvent }) {
       <div className="min-w-0 flex-1 text-sm">
         <span className="font-medium text-text">{e.kind_display}</span>
         {call && <span className="text-muted"> · {call}</span>}
+        {e.kind === 'lead_merged' && (
+          <span className="text-muted"> · Lid #{String(d.source_id)}{d.source_name ? ` (${String(d.source_name)})` : ''} shu lidga qo'shildi</span>
+        )}
         {change && (
           <span className="text-muted">
             {' '}
@@ -107,9 +110,9 @@ function TaskRow({ t }: { t: Task }) {
         <CheckSquare size={14} />
       </div>
       <div className="min-w-0 flex-1 text-sm">
-        <span className="font-medium text-text">{t.task_type?.name ?? 'Vazifa'}</span>
-        <span className="text-muted"> · muddat {dateTime(t.due_at)}</span>
-        {t.text && <div className="text-muted">{t.text}</div>}
+        <span className={`font-medium ${done ? 'text-muted line-through' : 'text-text'}`}>{t.task_type?.name ?? 'Vazifa'}</span>
+        <span className="text-muted"> · {done ? 'bajarildi' : 'muddat'} {dateTime(done ? t.completed_at! : t.due_at)}</span>
+        {t.text && <div className={`text-muted ${done ? 'line-through' : ''}`}>{t.text}</div>}
         {done && t.result && <div className="text-xs text-success-text">Natija: {t.result}</div>}
         <div className="text-xs text-muted">
           {t.created_by?.full_name ?? '—'} → {t.responsible?.full_name ?? '—'} · {dateTime(t.created_at)}
