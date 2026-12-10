@@ -9,7 +9,7 @@ import { ErrorBox } from '../../components/ui'
 import { Input } from '@/components/ui/input'
 
 /** Teglar: "+ teg" — Enter qo'shadi (yangi nom bo'lsa teg yaratiladi), × — olib tashlaydi. */
-export function TagEditor({ lead }: { lead: Lead }) {
+export function TagEditor({ lead, compact = false }: { lead: Lead; compact?: boolean }) {
   const all = useConfigList<Tag>('/config/tags/')
   const update = useUpdateLead(lead.id)
   const [text, setText] = useState('')
@@ -36,8 +36,8 @@ export function TagEditor({ lead }: { lead: Lead }) {
   }
 
   return (
-    <div className="py-2">
-      <div className="mb-1 text-sm text-muted">Teglar</div>
+    <div className={compact ? '' : 'py-2'}>
+      {!compact && <div className="mb-1 text-sm text-muted">Teglar</div>}
       <div className="flex flex-wrap items-center gap-1">
         {lead.tags.map((t) => (
           <span key={t.id} className="inline-flex h-7 items-center gap-1 rounded-full bg-panel-2 pr-1 pl-2 text-xs">

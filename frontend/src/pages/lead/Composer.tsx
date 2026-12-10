@@ -9,12 +9,11 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Input } from '@/components/ui/input'
-import { Card } from '@/components/ui/card'
 
 const MAX_MB = 20
 
-/** Izoh yoki vazifa yozish — kartaning o'rtasida, bir bosishda. */
-export function Composer({ leadId, initialTab = 'note' }: { leadId: number; initialTab?: 'note' | 'task' }) {
+/** Izoh yoki vazifa yozish — lenta ostida qotirilgan panel (amoCRM uslubi). */
+export function Composer({ leadId, initialTab = 'note', focus = false }: { leadId: number; initialTab?: 'note' | 'task'; focus?: boolean }) {
   const [tab, setTab] = useState<'note' | 'task'>(initialTab)
   const [text, setText] = useState('')
   const [pinned, setPinned] = useState(false)
@@ -64,8 +63,8 @@ export function Composer({ leadId, initialTab = 'note' }: { leadId: number; init
   }
 
   return (
-    <Card asChild><form onSubmit={submit} className="p-4">
-      <div className="mb-2 flex gap-1">
+    <form onSubmit={submit} className="shrink-0 border-t border-line bg-card-head px-4 py-3 md:px-6">
+      <div className="mb-2 flex gap-1 max-md:mb-1">
         <Button type="button" onClick={() => setTab('note')} variant={tab === 'note' ? 'secondary' : 'ghost'} className="px-2 py-2">
           <MessageSquare size={15} /> Izoh
         </Button>
@@ -81,7 +80,8 @@ export function Composer({ leadId, initialTab = 'note' }: { leadId: number; init
         }}
         onDragOver={(e) => { if (tab === 'note' && e.dataTransfer.types.includes('Files')) e.preventDefault() }}
         onDrop={(e) => { const f = e.dataTransfer.files[0]; if (f && tab === 'note') { e.preventDefault(); pick(f) } }}
-        className="min-h-16 resize-y"
+        autoFocus={focus}
+        className="max-h-48 min-h-12 resize-y md:min-h-16 bg-card-feed dark:bg-card-feed"
         placeholder={tab === 'note' ? 'Izoh yozing…' : 'Vazifa matni (ixtiyoriy)'}
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -123,11 +123,14 @@ export function Composer({ leadId, initialTab = 'note' }: { leadId: number; init
           </div>
         </div>
       )}
-      {tab === 'note' && (
-        <div className="mt-2 flex flex-wrap items-center gap-2">
+      {error && <div className="mt-2"><ErrorBox error={error} /></div>}
+      {(fileError || voice.error) && <p className="mt-1 text-xs text-danger-text">{fileError || voice.error}</p>}
+      <div className="mt-2 flex flex-wrap items-center gap-1">
+        {tab === 'note' && (
+          <>
           <input ref={fileRef} type="file" className="hidden" onChange={(e) => pick(e.target.files?.[0])} aria-label="Fayl tanlash" />
-          <Button type="button" variant="ghost" className="h-10 px-2 text-xs" onClick={() => fileRef.current?.click()} disabled={voice.recording}>
-            <Paperclip size={15} /> Fayl yoki rasm
+          <Button type="button" variant="ghost" className="h-10 px-2 text-xs" onClick={() => fileRef.current?.click()} disabled={voice.recording} aria-label="Fayl yoki rasm biriktirish">
+            <Paperclip size={15} /> <span className="max-sm:hidden">Fayl yoki rasm</span>
           </Button>
           {voice.supported &&
             (voice.recording ? (
@@ -135,8 +138,8 @@ export function Composer({ leadId, initialTab = 'note' }: { leadId: number; init
                 <Square size={13} className="fill-current" /> To'xtatish · {Math.floor(voice.seconds / 60)}:{String(voice.seconds % 60).padStart(2, '0')}
               </Button>
             ) : (
-              <Button type="button" variant="ghost" className="h-10 px-2 text-xs" onClick={voice.start}>
-                <Mic size={15} /> Ovozli xabar
+              <Button type="button" variant="ghost" className="h-10 px-2 text-xs" onClick={voice.start} aria-label="Ovozli xabar yozish">
+                <Mic size={15} /> <span className="max-sm:hidden">Ovozli xabar</span>
               </Button>
             ))}
           {file && (
@@ -148,23 +151,16 @@ export function Composer({ leadId, initialTab = 'note' }: { leadId: number; init
               </Button>
             </span>
           )}
-          {(fileError || voice.error) && <span className="text-xs text-danger-text">{fileError || voice.error}</span>}
-        </div>
-      )}
-      {error && <div className="mt-2"><ErrorBox error={error} /></div>}
-      <div className="mt-2 flex items-center justify-between">
-        {tab === 'note' ? (
-          <label className="flex items-center gap-2 text-xs text-muted">
-            <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} />
-            <Pin size={12} /> Tepaga mahkamlash
-          </label>
-        ) : (
-          <span />
+            <label className="flex h-10 items-center gap-2 px-2 text-xs text-muted" title="Tepaga mahkamlash">
+              <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} />
+              <Pin size={12} /> <span className="max-sm:hidden">Mahkamlash</span>
+            </label>
+          </>
         )}
-        <Button  disabled={pending || voice.recording}>
+        <Button className="ml-auto" disabled={pending || voice.recording}>
           {pending ? 'Saqlanmoqda…' : tab === 'note' ? 'Yozish' : "Vazifa qo'yish"}
         </Button>
       </div>
-    </form></Card>
+    </form>
   )
 }

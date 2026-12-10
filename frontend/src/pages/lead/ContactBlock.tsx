@@ -7,7 +7,6 @@ import { Avatar, ErrorBox } from '../../components/ui'
 import { phone } from '../../lib/format'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Card } from '@/components/ui/card'
 
 export function ContactBlock({ lead }: { lead: Lead }) {
   const c = lead.contact
@@ -31,9 +30,10 @@ export function ContactBlock({ lead }: { lead: Lead }) {
   }
 
   return (
-    <Card className="p-4">
-      <div className="flex items-center gap-4">
-        <Avatar name={c.full_name || '?'} seed={c.id} size={52} />
+    <section className="px-4 py-3" aria-label="Kontakt">
+      <h4 className="pb-2 text-xs font-medium uppercase tracking-wide text-faint">Kontakt</h4>
+      <div className="flex items-center gap-3">
+        <Avatar name={c.full_name || '?'} seed={c.id} size={40} />
         <div className="min-w-0 flex-1">
           {editing ? (
             <form onSubmit={saveName} className="flex items-center gap-1">
@@ -47,7 +47,7 @@ export function ContactBlock({ lead }: { lead: Lead }) {
             </form>
           ) : (
             <button className="group flex max-w-full items-center gap-2 text-left" onClick={() => setEditing(true)}>
-              <span className="truncate text-lg font-semibold">{c.full_name || 'Nomsiz mijoz'}</span>
+              <span className="truncate text-sm font-semibold">{c.full_name || 'Nomsiz mijoz'}</span>
               <Pencil size={14} className="shrink-0 text-muted group-hover:text-primary-text" />
             </button>
           )}
@@ -56,9 +56,9 @@ export function ContactBlock({ lead }: { lead: Lead }) {
       </div>
       {update.isError && <div className="mt-2"><ErrorBox error={update.error} /></div>}
 
-      <div className="mt-4 space-y-2">
+      <div className="mt-3 space-y-1">
         {c.phones.map((p, i) => (
-          <div key={p} className="flex items-center gap-1 rounded-lg bg-panel-2 pl-4 text-sm">
+          <div key={p} className="flex items-center gap-1 rounded-md pl-2 text-sm hover:bg-panel-2">
             <button
               type="button"
               className="flex min-h-10 flex-1 items-center gap-2 text-left"
@@ -99,6 +99,6 @@ export function ContactBlock({ lead }: { lead: Lead }) {
         )}
         {addPhone.isError && <ErrorBox error={addPhone.error} />}
       </div>
-    </Card>
+    </section>
   )
 }

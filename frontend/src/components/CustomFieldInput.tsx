@@ -2,6 +2,12 @@ import { useUsers } from '../api/queries'
 import type { CustomField } from '../api/types'
 import { fieldOptions, type FieldValue } from '../lib/customFields'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+
+/** shadcn Input bilan bir xil ko'rinish. */
+const BOXED = 'h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-sm text-text shadow-xs outline-none placeholder:text-faint focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring aria-invalid:border-danger dark:bg-line/30 max-md:text-base'
+/** Kartadagi qator ichida: qiymat oddiy matndek ko'rinadi, ustiga borganda yoki tahrirda chegara chiqadi. */
+const INLINE = 'h-8 w-full min-w-0 rounded-md border border-transparent bg-transparent px-2 text-sm text-text outline-none placeholder:text-faint hover:border-line focus-visible:border-ring focus-visible:bg-panel-2 aria-invalid:border-danger max-md:text-base'
 
 function UserSelect({ value, onChange, aria, cls }: {
   value: FieldValue
@@ -21,18 +27,19 @@ function UserSelect({ value, onChange, aria, cls }: {
 }
 
 /** Qo'shimcha maydon turiga qarab kiritish elementi (matn, son, summa, sana, ro'yxat, belgi, telefon, havola, xodim). */
-export function CustomFieldInput({ field, value, onChange, id, invalid }: {
+export function CustomFieldInput({ field, value, onChange, id, invalid, inline = false }: {
   field: CustomField
   value: FieldValue
   onChange: (v: FieldValue) => void
   id: string
   invalid?: boolean
+  inline?: boolean
 }) {
   const aria = { id, 'aria-invalid': invalid || undefined }
-  const cls = `input ${invalid ? 'border-danger' : ''}`
+  const cls = cn(inline ? INLINE : BOXED, invalid && 'border-danger')
   switch (field.field_type) {
     case 'long_text':
-      return <textarea {...aria} className={`${cls} min-h-24`} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
+      return <textarea {...aria} className={cn(cls, inline ? 'h-auto min-h-16 py-1' : 'h-auto min-h-24')} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
     case 'phone':
       return <input {...aria} type="tel" className={cls} placeholder="+998 90 123 45 67" value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
     case 'url':
@@ -65,7 +72,7 @@ export function CustomFieldInput({ field, value, onChange, id, invalid }: {
                 type="button"
                 aria-pressed={on}
                 onClick={() => onChange(on ? selected.filter((x) => x !== o) : [...selected, o])}
-                className={`min-h-10 rounded-full border px-4 text-sm ${on ? 'border-primary bg-primary/15 font-medium text-primary-text' : 'border-line text-muted hover:text-text'}`}
+                className={`${inline ? 'min-h-8 px-2 text-xs' : 'min-h-10 px-4 text-sm'} rounded-full border ${on ? 'border-primary bg-primary/15 font-medium text-primary-text' : 'border-line text-muted hover:text-text'}`}
               >
                 {o}
               </button>
@@ -83,7 +90,7 @@ export function CustomFieldInput({ field, value, onChange, id, invalid }: {
               type="button"
               aria-pressed={value === v}
               onClick={() => onChange(value === v ? null : v)}
-              variant={value === v ? 'default' : 'outline'} className="flex-1"
+              variant={value === v ? 'default' : 'outline'} size={inline ? 'sm' : 'default'} className="flex-1"
             >
               {l}
             </Button>

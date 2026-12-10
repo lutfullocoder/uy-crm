@@ -1,4 +1,3 @@
-import { Pencil } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { ApiError } from '../../api/client'
 import { useCustomFields } from '../../api/config'
@@ -8,10 +7,6 @@ import { CustomFieldInput } from '../../components/CustomFieldInput'
 import { ErrorBox, Skeleton } from '../../components/ui'
 import { canEditField, formatFieldValue, groupFields, isEmptyValue, toApiValue, type FieldValue } from '../../lib/customFields'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
-import { Card } from '@/components/ui/card'
-
-const SECTION_TITLE: Record<string, string> = { operator: "Qo'shimcha ma'lumot", office: 'Ofis kartochkasi' }
 
 /** 400 javobidagi maydon xatolari: {"custom_data": {"kod": "xabar"}} */
 function fieldErrors(err: unknown): Record<string, string> {
@@ -27,72 +22,80 @@ function conflictFields(err: unknown): Record<string, unknown> | null {
   return c && typeof c === 'object' ? (c as Record<string, unknown>) : null
 }
 
-function SectionCard({ title, fields, lead }: { title: string; fields: CustomField[]; lead: Lead }) {
+/** amoCRM uslubi: maydonlar doim tahrirga ochiq qatorlar; biror qiymat o'zgarsa pastda «Saqlash» paneli chiqadi. */
+export function CustomFieldsPanel({ fields, lead }: { fields: CustomField[]; lead: Lead }) {
   const update = useUpdateLead(lead.id)
   const users = useUsers(fields.some((f) => f.field_type === 'user'))
   const userName = (id: number) => users.data?.results.find((u) => u.id === id)?.full_name
-  const editable = fields.filter(canEditField)
   const data = (lead.custom_data ?? {}) as Record<string, FieldValue>
-  const [draft, setDraft] = useState<Record<string, FieldValue> | null>(null)
-  const [draftBase, setDraftBase] = useState<Record<string, FieldValue> | null>(null)
+  // Tahrir boshlangandagi qiymatlar (409 tekshiruvi uchun) va o'zgartirilganlari.
+  const [draft, setDraft] = useState<Record<string, FieldValue>>({})
+  const [base, setBase] = useState<Record<string, FieldValue>>({})
   const conflicts = conflictFields(update.error)
   const errors = fieldErrors(update.error)
-  const filled = fields.filter((f) => !isEmptyValue(data[f.code])).length
+  const dirty = Object.keys(draft).length > 0
+
+  function change(f: CustomField, v: FieldValue) {
+    if (!(f.code in base)) setBase({ ...base, [f.code]: data[f.code] ?? null })
+    setDraft({ ...draft, [f.code]: v })
+  }
+  function cancel() {
+    setDraft({})
+    setBase({})
+    update.reset()
+  }
 
   function save(e: FormEvent) {
     e.preventDefault()
-    if (!draft) return
     // Faqat o'zgargan maydonlar yuboriladi — lentada har biri alohida yoziladi.
     const changed: Record<string, FieldValue> = {}
-    for (const f of editable) {
+    for (const f of fields) {
+      if (!(f.code in draft)) continue
       const v = toApiValue(f, draft[f.code])
       if (JSON.stringify(v ?? null) !== JSON.stringify(data[f.code] ?? null)) changed[f.code] = v
     }
-    if (!Object.keys(changed).length) return setDraft(null)
-    // Tahrir boshlangandagi qiymatlar: shu orada boshqa xodim o'zgartirgan bo'lsa server 409 qaytaradi.
-    const base = Object.fromEntries(Object.keys(changed).map((code) => [code, draftBase?.[code] ?? null]))
-    update.mutate({ custom_data: changed, base_custom_data: base }, { onSuccess: () => setDraft(null) })
+    if (!Object.keys(changed).length) return cancel()
+    const baseData = Object.fromEntries(Object.keys(changed).map((code) => [code, base[code] ?? null]))
+    update.mutate({ custom_data: changed, base_custom_data: baseData }, { onSuccess: () => { setDraft({}); setBase({}) } })
   }
 
+  const groups = groupFields(fields)
   return (
-    <Card asChild><section className="p-4" aria-label={title}>
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">
-          {title} <span className="font-normal text-muted">{filled}/{fields.length}</span>
-        </h3>
-        {!draft && editable.length > 0 && (
-          <Button variant="ghost" className="h-10 px-2 text-xs" onClick={() => { update.reset(); setDraft({ ...data }); setDraftBase({ ...data }) }}>
-            <Pencil size={14} /> Tahrirlash
-          </Button>
-        )}
-      </div>
-
-      {draft ? (
-        <form onSubmit={save} className="space-y-4">
-          {groupFields(editable).map(([group, list]) => (
-            <fieldset key={group} className="space-y-2">
-              <legend className="mb-1 text-xs font-medium uppercase tracking-wide text-muted">{group}</legend>
+    <form onSubmit={save} className="flex min-h-full flex-col">
+      <div className="flex-1 space-y-4 px-4 py-2">
+        {groups.map(([group, list]) => (
+          <section key={group} aria-label={group}>
+            {groups.length > 1 && <h4 className="pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-faint">{group}</h4>}
+            <dl>
               {list.map((f) => {
                 const id = `cf-${f.code}`
+                const value = f.code in draft ? draft[f.code] : data[f.code]
+                const empty = isEmptyValue(data[f.code])
                 return (
-                  <div key={f.code}>
-                    <Label className="mb-1.5" htmlFor={id}>
-                      {f.name}
-                      {f.is_required && <span className="text-danger-text"> *</span>}
-                    </Label>
-                    <CustomFieldInput
-                      id={id}
-                      field={f}
-                      value={draft[f.code]}
-                      invalid={!!errors[f.code]}
-                      onChange={(v) => setDraft({ ...draft, [f.code]: v })}
-                    />
-                    {errors[f.code] && <p className="mt-1 text-xs text-danger-text">{errors[f.code]}</p>}
+                  <div key={f.code} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-2 py-0.5">
+                    <dt className="min-w-0 pt-1.5 text-sm text-muted">
+                      <label htmlFor={canEditField(f) ? id : undefined} className="break-words">
+                        {f.name}
+                        {f.is_required && empty && <span className="text-danger-text"> *</span>}
+                      </label>
+                    </dt>
+                    <dd className="min-w-0">
+                      {canEditField(f) ? (
+                        <CustomFieldInput id={id} field={f} value={value} invalid={!!errors[f.code]} inline onChange={(v) => change(f, v)} />
+                      ) : (
+                        <div className={`px-2 py-1.5 text-sm ${empty ? 'text-faint' : 'text-text'}`}>{formatFieldValue(f, data[f.code], userName)}</div>
+                      )}
+                      {errors[f.code] && <p className="px-2 text-xs text-danger-text">{errors[f.code]}</p>}
+                    </dd>
                   </div>
                 )
               })}
-            </fieldset>
-          ))}
+            </dl>
+          </section>
+        ))}
+      </div>
+      {dirty && (
+        <div className="sticky bottom-0 space-y-2 border-t border-line bg-card-head px-4 py-3">
           {conflicts && (
             <div className="rounded-lg bg-warning/15 px-4 py-2 text-sm text-warning-text" role="alert">
               Siz tahrirlayotgan paytda boshqa xodim yangiladi:{' '}
@@ -101,56 +104,27 @@ function SectionCard({ title, fields, lead }: { title: string; fields: CustomFie
                 return `${f?.name ?? code} — ${f ? formatFieldValue(f, v, userName) : String(v ?? '—')}`
               }).join('; ')}
               . Yangi qiymatni ko'rib, qayta saqlang.
-              <button type="button" className="ml-2 font-medium underline" onClick={() => { update.reset(); setDraftBase({ ...data }) }}>
+              <button type="button" className="ml-2 font-medium underline" onClick={() => { update.reset(); setBase(Object.fromEntries(Object.keys(base).map((k) => [k, data[k] ?? null]))) }}>
                 Tushundim
               </button>
             </div>
           )}
           {update.isError && !conflicts && !Object.keys(errors).length && <ErrorBox error={update.error} />}
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={() => setDraft(null)}>Bekor qilish</Button>
-            <Button  disabled={update.isPending}>{update.isPending ? 'Saqlanmoqda…' : 'Saqlash'}</Button>
+          <div className="flex gap-2">
+            <Button disabled={update.isPending}>{update.isPending ? 'Saqlanmoqda…' : 'Saqlash'}</Button>
+            <Button type="button" variant="ghost" onClick={cancel}>Bekor qilish</Button>
           </div>
-        </form>
-      ) : (
-        <div className="space-y-2">
-          {groupFields(fields).map(([group, list]) => (
-            <dl key={group} className="divide-y divide-line">
-              {groupFields(fields).length > 1 && <div className="pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-muted">{group}</div>}
-              {list.map((f) => {
-                const empty = isEmptyValue(data[f.code])
-                return (
-                  <div key={f.code} className="flex items-start justify-between gap-4 py-2 text-sm">
-                    <dt className="shrink-0 text-muted">
-                      {f.name}
-                      {f.is_required && empty && <span className="text-danger-text"> *</span>}
-                    </dt>
-                    <dd className={`min-w-0 text-right ${empty ? 'text-muted' : 'font-medium text-text'}`}>{formatFieldValue(f, data[f.code], userName)}</dd>
-                  </div>
-                )
-              })}
-            </dl>
-          ))}
         </div>
       )}
-    </section></Card>
+    </form>
   )
 }
 
-/** Lid kartasidagi qo'shimcha maydonlar (Sozlamalar → Maydonlar). Bo'limlar: operator va ofis. */
-export function CustomFieldsCard({ lead }: { lead: Lead }) {
-  const fields = useCustomFields()
-  if (fields.isPending) return <Card className="p-4"><Skeleton lines={3} /></Card>
-  if (fields.isError) return <ErrorBox error={fields.error} onRetry={() => fields.refetch()} />
-  const sections = (['operator', 'office'] as const)
-    .map((s) => [s, fields.data.filter((f) => (f.section ?? 'operator') === s)] as const)
-    .filter(([, list]) => list.length)
-  if (!sections.length) return null
-  return (
-    <>
-      {sections.map(([s, list]) => (
-        <SectionCard key={s} title={SECTION_TITLE[s]} fields={list} lead={lead} />
-      ))}
-    </>
-  )
+export function CustomFieldsSection({ section, lead }: { section: 'operator' | 'office'; lead: Lead }) {
+  const query = useCustomFields()
+  const list = (query.data ?? []).filter((f) => (f.section ?? 'operator') === section)
+  if (query.isPending) return <div className="p-4"><Skeleton lines={4} /></div>
+  if (query.isError) return <div className="p-4"><ErrorBox error={query.error} onRetry={() => query.refetch()} /></div>
+  if (!list.length) return <p className="p-4 text-sm text-muted">Bu bo'limda maydon yo'q. ROP ularni Sozlamalar → Maydonlar'da qo'shadi.</p>
+  return <CustomFieldsPanel key={lead.id} fields={list} lead={lead} />
 }

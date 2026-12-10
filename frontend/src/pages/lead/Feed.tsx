@@ -1,11 +1,12 @@
 import { CheckSquare, ChevronDown, History, MessageSquare, Pin } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useCustomFields } from '../../api/config'
-import { useLeadFeed, type FeedFilter } from '../../api/queries'
+import { useLeadFeed, useLeadTasks, type FeedFilter } from '../../api/queries'
 import type { FeedItem, LeadEvent, Note, Task } from '../../api/types'
 import { Empty, ErrorBox, Spinner } from '../../components/ui'
 import { Attachment } from '../../components/Attachment'
+import { TaskItem } from '../../components/TaskItem'
 import { formatFieldValue } from '../../lib/customFields'
 import { dateTime, money } from '../../lib/format'
 import { Button } from '@/components/ui/button'
@@ -175,63 +176,157 @@ function GroupRow({ row }: { row: Row }) {
   )
 }
 
-export function Feed({ leadId }: { leadId: number }) {
+const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
+
+/** Sana ajratgichi: «Bugun», «Kecha» yoki «12-dekabr» (boshqa yil bo'lsa yili bilan). */
+function dayLabel(iso: string): string {
+  const d = new Date(iso)
+  const today = new Date()
+  const start = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+  const diff = Math.round((start(today) - start(d)) / 86_400_000)
+  if (diff === 0) return 'Bugun'
+  if (diff === 1) return 'Kecha'
+  const base = `${d.getDate()}-${MONTHS[d.getMonth()]}`
+  return d.getFullYear() === today.getFullYear() ? base : `${base} ${d.getFullYear()}`
+}
+const dayKey = (iso: string) => new Date(iso).toDateString()
+
+/**
+ * amoCRM uslubidagi lenta: eskilari tepada, yangilari pastda (yozish paneli yonida).
+ * Tepaga aylantirganda oldingi 50 ta o'zi yuklanadi; ochiq vazifalar lenta oxirida turadi.
+ */
+export function Feed({ leadId, onAddTask }: { leadId: number; onAddTask?: () => void }) {
   const [only, setOnly] = useState<FeedFilter>('')
   const q = useLeadFeed(leadId, only)
+  const tasks = useLeadTasks(leadId)
+  const scroller = useRef<HTMLDivElement>(null)
   const sentinel = useRef<HTMLDivElement>(null)
+  const olderFrom = useRef<{ height: number; top: number } | null>(null)
+  const lastKey = useRef<string | null>(null)
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = q
-  // Pastga yetganda keyingi 50 ta o'zi yuklanadi.
+
+  const loadOlder = useCallback(() => {
+    const el = scroller.current
+    if (!el || !hasNextPage || isFetchingNextPage) return
+    olderFrom.current = { height: el.scrollHeight, top: el.scrollTop }
+    fetchNextPage()
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
+
+  // Tepaga yetganda oldingi 50 ta o'zi yuklanadi.
   useEffect(() => {
     const el = sentinel.current
     if (!el || !hasNextPage) return
-    const io = new IntersectionObserver((entries) => {
-      if (entries[0]?.isIntersecting && !isFetchingNextPage) fetchNextPage()
-    })
+    const io = new IntersectionObserver((entries) => entries[0]?.isIntersecting && loadOlder(), { root: scroller.current })
     io.observe(el)
     return () => io.disconnect()
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
+  }, [hasNextPage, loadOlder])
 
-  const tabs = (
-    <Tabs value={only} onValueChange={(v) => setOnly(v as FeedFilter)}>
-      <TabsList className="max-w-full justify-start overflow-x-auto" aria-label="Lenta filtri">
-        {FILTERS.map(([key, label]) => (
-          <TabsTrigger key={key || 'all'} value={key} className="flex-none px-3 text-xs">
-            {label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-    </Tabs>
-  )
-  if (q.isPending) return <div className="space-y-4">{tabs}<Spinner className="mx-auto my-6" /></div>
-  if (q.isError) return <div className="space-y-4">{tabs}<ErrorBox error={q.error} onRetry={() => q.refetch()} /></div>
-  const pinned = only === '' || only === 'notes' ? (q.data.pages[0]?.pinned ?? []) : []
-  const items = q.data.pages.flatMap((p) => p.items)
+  const pages = q.data?.pages
+  const newest = pages?.[0]?.items[0]
+  const newestKey = newest ? `${only}-${newest.type}-${(newest.data as { id?: number }).id}-${newest.at}` : `${only}-empty`
+  useLayoutEffect(() => {
+    const el = scroller.current
+    if (!el || !pages) return
+    if (olderFrom.current) {
+      // Oldingilar tepaga qo'shildi — ko'rinib turgan joy siljimaydi.
+      el.scrollTop = el.scrollHeight - olderFrom.current.height + olderFrom.current.top
+      olderFrom.current = null
+      return
+    }
+    if (lastKey.current === newestKey) return
+    // Birinchi ochilganda yoki yangi yozuv kelganda (pastga yaqin bo'lsa) — oxiriga tushadi.
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 160
+    if (lastKey.current === null || !lastKey.current.startsWith(`${only}-`) || nearBottom) el.scrollTop = el.scrollHeight
+    lastKey.current = newestKey
+  }, [pages, newestKey, only])
+
+  const pinned = only === '' || only === 'notes' ? (pages?.[0]?.pinned ?? []) : []
+  const items = (pages ?? []).flatMap((p) => p.items).slice().reverse()
+  const rows = groupRows(items)
+  const openTasks = only === '' || only === 'tasks' ? (tasks.data?.results ?? []) : []
 
   return (
-    <div className="space-y-4">
-      {tabs}
-      {pinned.length > 0 && (
-        <div className="space-y-2 rounded-lg border border-warning/40 bg-warning/15 p-4">
-          <div className="flex items-center gap-1 text-xs font-medium text-warning-text">
-            <Pin size={12} /> Mahkamlangan
-          </div>
-          {pinned.map((n) => (
-            <NoteRow key={n.id} n={n} />
-          ))}
-        </div>
-      )}
-      <div className="space-y-4">
-        {groupRows(items).map((row) => (
-          <GroupRow key={row.key} row={row} />
-        ))}
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex shrink-0 items-center gap-2 border-b border-line px-4 py-2">
+        <Tabs value={only} onValueChange={(v) => { lastKey.current = null; setOnly(v as FeedFilter) }} className="min-w-0">
+          <TabsList className="max-w-full justify-start overflow-x-auto" aria-label="Lenta filtri">
+            {FILTERS.map(([key, label]) => (
+              <TabsTrigger key={key || 'all'} value={key} className="flex-none px-3 text-xs">
+                {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
       </div>
-      {!items.length && (only ? <Empty>Bu turda yozuv yo'q</Empty> : <Empty hint="Yuqoridagi maydonda birinchi izohni yozing yoki vazifa qo'ying.">Hali hech narsa yo'q</Empty>)}
-      <div ref={sentinel} aria-hidden />
-      {q.hasNextPage && (
-        <Button variant="ghost" className="w-full text-xs" onClick={() => q.fetchNextPage()} disabled={q.isFetchingNextPage}>
-          {q.isFetchingNextPage ? 'Yuklanmoqda…' : 'Oldingilarini ko‘rsatish'}
-        </Button>
+
+      {pinned.length > 0 && (
+        <details className="shrink-0 border-b border-warning/40 bg-warning/10 px-4 py-2">
+          <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-warning-text">
+            <Pin size={12} /> Mahkamlangan ({pinned.length})
+          </summary>
+          <div className="mt-2 max-h-56 space-y-2 overflow-y-auto">
+            {pinned.map((n) => (
+              <NoteRow key={n.id} n={n} />
+            ))}
+          </div>
+        </details>
       )}
+
+      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-6" aria-live="polite">
+        {q.isPending && <Spinner className="mx-auto my-6" />}
+        {q.isError && <ErrorBox error={q.error} onRetry={() => q.refetch()} />}
+        {q.data && (
+          <>
+            <div ref={sentinel} aria-hidden />
+            {q.hasNextPage && (
+              <Button variant="ghost" className="mb-2 w-full text-xs" onClick={loadOlder} disabled={q.isFetchingNextPage}>
+                {q.isFetchingNextPage ? 'Yuklanmoqda…' : 'Oldingilarini ko‘rsatish'}
+              </Button>
+            )}
+            {!items.length && (only ? <Empty>Bu turda yozuv yo'q</Empty> : <Empty hint="Pastdagi maydonda birinchi izohni yozing yoki vazifa qo'ying.">Hali hech narsa yo'q</Empty>)}
+            <div className="space-y-4">
+              {rows.map((row, i) => {
+                const at = row.items[0].at
+                const newDay = i === 0 || dayKey(rows[i - 1].items[0].at) !== dayKey(at)
+                return (
+                  <Fragment key={row.key}>
+                    {newDay && (
+                      <div className="flex items-center gap-3 pt-2 text-xs text-faint" role="separator">
+                        <span className="h-px flex-1 bg-line" />
+                        <span className="font-medium">{dayLabel(at)}</span>
+                        <span className="h-px flex-1 bg-line" />
+                      </div>
+                    )}
+                    <GroupRow row={row} />
+                  </Fragment>
+                )
+              })}
+            </div>
+            {(only === '' || only === 'tasks') && (
+              <div className="mt-6 space-y-2">
+                <div className="flex items-center gap-3 text-xs text-faint" role="separator">
+                  <span className="h-px flex-1 bg-line" />
+                  <span className="font-medium">Rejadagi vazifalar</span>
+                  <span className="h-px flex-1 bg-line" />
+                </div>
+                {openTasks.map((t) => (
+                  <TaskItem key={t.id} task={t} />
+                ))}
+                {tasks.data && !openTasks.length && (
+                  <div className="flex items-center justify-between gap-2 rounded-lg bg-warning/15 px-4 py-2 text-xs text-warning-text">
+                    Ochiq vazifa yo'q — keyingi qadamni rejalashtiring
+                    {onAddTask && (
+                      <button type="button" className="font-medium underline underline-offset-2 hover:no-underline" onClick={onAddTask}>
+                        Vazifa qo'yish
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </div>
   )
 }
