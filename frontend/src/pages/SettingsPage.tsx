@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PageHeader } from '../components/ui'
 import { FieldsTab } from './settings/FieldsTab'
 import { GeneralTab } from './settings/GeneralTab'
@@ -55,17 +56,15 @@ export function SettingsPage() {
   return (
     <div className="p-4 md:p-6">
       <PageHeader title="Sozlamalar" />
-      <div className="mb-4 flex gap-1 overflow-x-auto border-b border-line">
-        {TABS.map((t) => (
-          <button
-            key={t.key}
-            onClick={() => setSp({ tab: t.key }, { replace: true })}
-            className={`shrink-0 border-b-2 px-4 py-2 text-sm font-medium ${tab.key === t.key ? 'border-primary text-primary-text' : 'border-transparent text-muted hover:text-text'}`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <Tabs value={tab.key} onValueChange={(v) => setSp({ tab: v }, { replace: true })} className="mb-4">
+        <TabsList variant="line" className="max-w-full justify-start overflow-x-auto" aria-label="Sozlamalar bo'limi">
+          {TABS.map((t) => (
+            <TabsTrigger key={t.key} value={t.key} className="flex-none px-3">
+              {t.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
       <div key={tab.key}>{tab.el}</div>
     </div>
   )

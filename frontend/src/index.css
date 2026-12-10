@@ -1,18 +1,22 @@
 @import "@fontsource-variable/inter";
 @import "tailwindcss";
+@import "tw-animate-css";
 
 /* Rejim: <html data-theme="light"> — och, aks holda to'q (sukut). Qiymatlar: DESIGN.md §1, §4. */
 @custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+/* shadcn `dark:` — to'q rejim sukut bo'yicha; lid kartochkasi har doim to'q. */
+@custom-variant dark (&:where(:root:not([data-theme="light"]) *, .lead-scope, .lead-scope *));
 
+/* shadcn/ui uslubi (10.12.2026, buyurtmachi qarori): neytral rux (zinc) fon, brend ko'k tugma saqlanadi. */
 :root {
   color-scheme: dark;
-  --bg: #111c28;
-  --panel: #1a2836;
-  --panel-2: #22344a;
-  --line: #2a3d52;
-  --text: #e8eef4;
-  --muted: #9fb0c2;
-  --faint: #8c9db0;
+  --bg: #0a0a0b;
+  --panel: #151517;
+  --panel-2: #222225;
+  --line: #2a2a2e;
+  --text: #fafafa;
+  --muted: #a1a1aa;
+  --faint: #8e8e96;
   --primary: #2671d9;
   --primary-hover: #1d5fbf;
   --primary-text: #5b9bf5;
@@ -23,19 +27,19 @@
   --danger: #e5484d;
   --danger-solid: #d93a40;
   --danger-text: #ff6b6f;
-  --neutral: #5b6b7c;
+  --neutral: #52525b;
   --overlay: rgb(0 0 0 / 0.6);
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #f4f6f9;
+  --bg: #fafafa;
   --panel: #ffffff;
-  --panel-2: #eef2f6;
-  --line: #dde3ea;
-  --text: #0f1a24;
-  --muted: #5b6b7c;
-  --faint: #5f6e7e;
+  --panel-2: #f4f4f5;
+  --line: #e4e4e7;
+  --text: #09090b;
+  --muted: #63636b;
+  --faint: #63636b;
   --primary-text: #1e6fd9;
   /* fon sifatida TZ yashili qoladi (ustida to'q matn), matn uchun — to'qroq */
   --success-text: #1b7a43;
@@ -43,8 +47,28 @@
   --danger: #c9353a;
   --danger-solid: #c9353a;
   --danger-text: #c9353a;
-  --neutral: #a9b4c0;
-  --overlay: rgb(15 26 36 / 0.45);
+  --neutral: #a1a1aa;
+  --overlay: rgb(9 9 11 / 0.45);
+}
+
+/* shadcn komponentlari o'qiydigan nomlar — bizning tokenlarga bog'langan.
+   .lead-scope ham qayta e'lon qiladi, aks holda u yerda :root qiymati qolardi. */
+:root, .lead-scope {
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--panel);
+  --card-foreground: var(--text);
+  --popover: var(--panel);
+  --popover-foreground: var(--text);
+  --primary-foreground: #ffffff;
+  --secondary: var(--panel-2);
+  --secondary-foreground: var(--text);
+  --muted-foreground: var(--muted);
+  --destructive: var(--danger-solid);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--primary-text);
+  --radius: 0.625rem;
 }
 
 @theme inline {
@@ -67,52 +91,72 @@
   --color-danger-solid: var(--danger-solid);
   --color-neutral: var(--neutral);
   --color-overlay: var(--overlay);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
   /* Lid kartochkasi — ikkala rejimda ham to'q (TZ 12). */
-  --color-card-head: #04222f;
-  --color-card-field: #173042;
-  --color-card-feed: #0f2130;
+  --color-card-head: #0d0d0f;
+  --color-card-field: #18181b;
+  --color-card-feed: #0f0f11;
   --color-accent: #4c8bf7;
   --color-stage: #ffc861;
   --color-on-stage: #111c28;
   --font-sans: "Inter Variable", "Inter", "PT Sans", ui-sans-serif, system-ui, sans-serif;
   --text-kpi: 2rem;
   --text-kpi--line-height: 2.25rem;
-  --radius-lg: 8px;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
 html, body, #root { height: 100%; }
-body { @apply bg-bg text-sm text-text antialiased; }
-
-/* Hamma interaktiv elementda klaviatura fokusi ko'rinsin (DESIGN.md §8) */
-:where(a, button, [role="tab"], summary, input[type="checkbox"], input[type="radio"]):focus-visible {
-  outline: 2px solid var(--primary-text);
-  outline-offset: 2px;
-  border-radius: 8px;
+@layer base {
+  * { @apply border-line outline-ring/50; }
+  body { @apply bg-bg text-sm text-text antialiased; }
+  /* Hamma interaktiv elementda klaviatura fokusi ko'rinsin (DESIGN.md §8). Utility (ring) bo'lsa o'sha yutadi. */
+  :where(a, button, [role="tab"], summary, input[type="checkbox"], input[type="radio"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
 }
 
+/* Eski klass nomlari shadcn/ui Button, Input, Card, Label ko'rinishiga keltirilgan. */
 @utility btn {
-  @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-primary-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0;
 }
 @utility btn-primary {
-  @apply btn bg-primary font-semibold text-white hover:bg-primary-hover active:scale-[.98];
+  @apply btn bg-primary text-white shadow-xs hover:bg-primary/90;
 }
 @utility btn-ghost {
   @apply btn text-muted hover:bg-panel-2 hover:text-text;
 }
 @utility btn-outline {
-  @apply btn border border-line bg-panel text-text hover:bg-panel-2;
+  @apply btn border border-line bg-bg text-text shadow-xs hover:bg-panel-2 dark:bg-line/30 dark:hover:bg-line/50;
 }
 @utility btn-danger {
-  @apply btn bg-danger-solid font-semibold text-white hover:brightness-110;
+  @apply btn bg-danger-solid text-white shadow-xs hover:bg-danger-solid/90;
 }
 @utility input {
-  @apply h-10 w-full rounded-lg border border-line bg-panel-2 px-3 text-sm text-text outline-none placeholder:text-faint hover:border-muted focus:border-primary focus:ring-2 focus:ring-primary/30 disabled:opacity-60;
+  @apply h-9 w-full min-w-0 rounded-md border border-line bg-transparent px-3 py-1 text-sm text-text shadow-xs transition-[color,box-shadow] outline-none placeholder:text-faint focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger aria-invalid:ring-danger/20 dark:bg-line/30;
 }
 @utility card {
-  @apply rounded-lg border border-line bg-panel;
+  @apply rounded-xl border border-line bg-panel shadow-sm;
 }
 @utility label {
-  @apply mb-1 block text-xs font-medium text-muted;
+  @apply mb-1.5 block text-sm leading-none font-medium text-text;
 }
 
 /* Skeleton 300ms dan keyin ko'rinadi */
@@ -138,13 +182,13 @@ textarea.input { height: auto; padding-top: 8px; padding-bottom: 8px; }
 /* Lid kartochkasi: ikkala rejimda ham to'q (TZ 12). Ichidagi `card` = maydonlar foni, sahifa = lenta foni. */
 .lead-scope {
   color-scheme: dark;
-  --bg: #0f2130;
-  --panel: #173042;
-  --panel-2: #1f3d53;
-  --line: #26475e;
-  --text: #e8eef4;
-  --muted: #9fb0c2;
-  --faint: #9fb0c2;
+  --bg: #0f0f11;
+  --panel: #18181b;
+  --panel-2: #232327;
+  --line: #2e2e33;
+  --text: #fafafa;
+  --muted: #a1a1aa;
+  --faint: #a1a1aa;
   --primary-text: #5b9bf5;
   --success: #27ae60;
   --success-text: #4cc27f;
@@ -152,5 +196,5 @@ textarea.input { height: auto; padding-top: 8px; padding-bottom: 8px; }
   --danger: #e5484d;
   --danger-solid: #d93a40;
   --danger-text: #ff6b6f;
-  --neutral: #5b6b7c;
+  --neutral: #52525b;
 }

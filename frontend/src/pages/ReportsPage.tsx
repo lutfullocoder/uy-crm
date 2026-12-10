@@ -1,5 +1,6 @@
 import { Download, FileText } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useSearchParams } from 'react-router'
 import { useProjects, useUsers } from '../api/queries'
 import { exportReport, periodRange, reportReady, type ReportKind, type ReportParams } from '../api/reports'
@@ -92,19 +93,15 @@ export function ReportsPage() {
         {exportBtn('pdf', 'PDF', FileText)}
       </PageHeader>
 
-      <div className="mb-4 flex gap-1 overflow-x-auto border-b border-line" aria-label="Hisobot turi">
-        {TABS.map((t) => (
-          <button
-            key={t.key}
-            ref={tab === t.key ? activeTab : undefined}
-            aria-current={tab === t.key ? 'page' : undefined}
-            onClick={() => set({ tab: t.key === 'marketing' ? undefined : t.key })}
-            className={`shrink-0 border-b-2 px-4 py-2 text-sm font-medium ${tab === t.key ? 'border-primary text-primary-text' : 'border-transparent text-muted hover:text-text'}`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <Tabs value={tab} onValueChange={(v) => set({ tab: v === 'marketing' ? undefined : v })} className="mb-4">
+        <TabsList variant="line" className="max-w-full justify-start overflow-x-auto" aria-label="Hisobot turi">
+          {TABS.map((t) => (
+            <TabsTrigger key={t.key} value={t.key} ref={tab === t.key ? activeTab : undefined} className="flex-none px-3">
+              {t.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {usesPeriod && (

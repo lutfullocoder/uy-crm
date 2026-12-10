@@ -1,5 +1,6 @@
 import { CheckSquare, ChevronDown, History, MessageSquare, Pin } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useCustomFields } from '../../api/config'
 import { useLeadFeed, type FeedFilter } from '../../api/queries'
 import type { FeedItem, LeadEvent, Note, Task } from '../../api/types'
@@ -190,14 +191,15 @@ export function Feed({ leadId }: { leadId: number }) {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage])
 
   const tabs = (
-    <div role="tablist" aria-label="Lenta filtri" className="flex gap-1 overflow-x-auto">
-      {FILTERS.map(([key, label]) => (
-        <button key={key || 'all'} role="tab" aria-selected={only === key} onClick={() => setOnly(key)}
-          className={`h-9 shrink-0 rounded-full px-3 text-xs font-medium ${only === key ? 'bg-primary/15 text-primary-text' : 'text-muted hover:bg-panel-2 hover:text-text'}`}>
-          {label}
-        </button>
-      ))}
-    </div>
+    <Tabs value={only} onValueChange={(v) => setOnly(v as FeedFilter)}>
+      <TabsList className="max-w-full justify-start overflow-x-auto" aria-label="Lenta filtri">
+        {FILTERS.map(([key, label]) => (
+          <TabsTrigger key={key || 'all'} value={key} className="flex-none px-3 text-xs">
+            {label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   )
   if (q.isPending) return <div className="space-y-4">{tabs}<Spinner className="mx-auto my-6" /></div>
   if (q.isError) return <div className="space-y-4">{tabs}<ErrorBox error={q.error} onRetry={() => q.refetch()} /></div>

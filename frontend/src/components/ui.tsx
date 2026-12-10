@@ -1,5 +1,7 @@
-import { RotateCcw, X, type LucideIcon } from 'lucide-react'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { RotateCcw, type LucideIcon } from 'lucide-react'
+import { type ReactNode } from 'react'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { cn } from '@/lib/utils'
 import { avatarColor, initials } from '../lib/format'
 
 export function Avatar({ name, seed, size = 40 }: { name: string; seed?: string | number; size?: number }) {
@@ -104,6 +106,7 @@ export function Empty({ children, hint, action, icon: Icon }: { children: ReactN
   )
 }
 
+/** Umumiy oyna — shadcn Dialog ustida (fokus tuzog'i, Esc faqat eng ustidagisini yopadi). */
 export function Modal({
   title,
   onClose,
@@ -115,36 +118,18 @@ export function Modal({
   children: ReactNode
   wide?: boolean
 }) {
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    // Ichma-ich oynalarda Esc faqat eng ustidagisini yopadi.
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      const all = document.querySelectorAll('[role="dialog"]')
-      if (all[all.length - 1] === ref.current) onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-overlay sm:items-center" onClick={onClose}>
-      <div
-        className={`max-h-[90vh] w-full overflow-y-auto rounded-t-lg bg-panel p-6 shadow-xl sm:rounded-lg ${wide ? 'sm:max-w-2xl' : 'sm:max-w-md'}`}
-        onClick={(e) => e.stopPropagation()}
-        ref={ref}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent
+        className={cn('max-h-[90vh] overflow-y-auto', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}
+        aria-describedby={undefined}
       >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-base font-semibold">{title}</h2>
-          <button className="btn-ghost -mr-2 p-2" onClick={onClose} aria-label="Yopish">
-            <X size={18} />
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        <div>{children}</div>
+      </DialogContent>
+    </Dialog>
   )
 }
 

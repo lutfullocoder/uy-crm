@@ -1,6 +1,15 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { ConfirmContext, type ConfirmFn, type ConfirmOptions } from './confirmContext'
-import { Modal } from './ui'
 
 export function ConfirmProvider({ children }: { children: ReactNode }) {
   const [opts, setOpts] = useState<ConfirmOptions | null>(null)
@@ -20,17 +29,27 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
   return (
     <ConfirmContext.Provider value={confirm}>
       {children}
-      {opts && (
-        <Modal title={opts.title} onClose={() => close(false)}>
-          {opts.message && <p className="mb-4 text-sm text-muted">{opts.message}</p>}
-          <div className="flex justify-end gap-2">
-            <button className="btn-outline" onClick={() => close(false)}>Bekor</button>
-            <button className={opts.danger ? 'btn-danger' : 'btn-primary'} onClick={() => close(true)} autoFocus>
-              {opts.confirmLabel ?? 'Tasdiqlash'}
-            </button>
-          </div>
-        </Modal>
-      )}
+      <AlertDialog open={!!opts} onOpenChange={(open) => !open && close(false)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{opts?.title}</AlertDialogTitle>
+            {opts?.message ? (
+              <AlertDialogDescription>{opts.message}</AlertDialogDescription>
+            ) : (
+              <AlertDialogDescription className="sr-only">{opts?.title}</AlertDialogDescription>
+            )}
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => close(false)}>Bekor</AlertDialogCancel>
+            <AlertDialogAction
+              variant={opts?.danger ? 'destructive' : 'default'}
+              onClick={() => close(true)}
+            >
+              {opts?.confirmLabel ?? 'Tasdiqlash'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </ConfirmContext.Provider>
   )
 }

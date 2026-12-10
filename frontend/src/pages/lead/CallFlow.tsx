@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Phone } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { api } from '../../api/client'
 import { useOriginate } from '../../api/deals'
 import { useTaskTypes } from '../../api/queries'
@@ -84,7 +85,6 @@ function AfterCallDialog({ lead, call, onClose }: { lead: Lead; call: Call; onCl
 export function CallButton({ lead }: { lead: Lead }) {
   const originate = useOriginate()
   const phones = lead.contact.phones
-  const [picking, setPicking] = useState(false)
   const [since, setSince] = useState<number | null>(null)
   const [ended, setEnded] = useState<Call | null>(null)
   const seen = useRef<Set<number>>(new Set())
@@ -116,36 +116,41 @@ export function CallButton({ lead }: { lead: Lead }) {
   }, [calls.data, since])
 
   function start(p?: string) {
-    setPicking(false)
     originate.mutate({ lead: lead.id, phone: p }, { onSuccess: () => setSince(Date.now()) })
   }
 
   if (!phones.length) return null
   const busy = originate.isPending || since !== null
+  const trigger = (
+    <button
+      className="btn-primary"
+      title="onlinePBX orqali qo'ng'iroq: avval sizning telefoningiz jiringlaydi"
+      aria-label={since !== null ? "Qo'ng'iroq davom etmoqda" : "Qo'ng'iroq qilish"}
+      disabled={busy}
+      onClick={phones.length > 1 ? undefined : () => start(phones[0])}
+    >
+      <Phone size={16} />{' '}
+      <span className="hidden sm:inline">
+        {originate.isPending ? 'Ulanmoqda…' : since !== null ? "Qo'ng'iroq davom etmoqda" : "Qo'ng'iroq"}
+      </span>
+    </button>
+  )
   return (
     <div className="relative">
-      <button
-        className="btn-primary"
-        title="onlinePBX orqali qo'ng'iroq: avval sizning telefoningiz jiringlaydi"
-        aria-label={since !== null ? "Qo'ng'iroq davom etmoqda" : "Qo'ng'iroq qilish"}
-        aria-haspopup={phones.length > 1 ? 'menu' : undefined}
-        disabled={busy}
-        onClick={() => (phones.length > 1 ? setPicking((o) => !o) : start(phones[0]))}
-      >
-        <Phone size={16} />{' '}
-        <span className="hidden sm:inline">
-          {originate.isPending ? 'Ulanmoqda…' : since !== null ? "Qo'ng'iroq davom etmoqda" : "Qo'ng'iroq"}
-        </span>
-      </button>
-      {picking && (
-        <div role="menu" className="absolute right-0 top-11 z-40 w-56 rounded-lg border border-line bg-panel p-1 shadow-lg">
-          <div className="px-3 py-1 text-xs text-muted">Qaysi raqamga?</div>
-          {phones.map((p, i) => (
-            <button key={p} role="menuitem" className="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm hover:bg-panel-2" onClick={() => start(p)}>
-              {fmtPhone(p)} <span className="text-xs text-muted">{i === 0 ? 'asosiy' : "qo'shimcha"}</span>
-            </button>
-          ))}
-        </div>
+      {phones.length > 1 ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuLabel className="text-xs font-normal text-muted">Qaysi raqamga?</DropdownMenuLabel>
+            {phones.map((p, i) => (
+              <DropdownMenuItem key={p} className="justify-between" onSelect={() => start(p)}>
+                {fmtPhone(p)} <span className="text-xs text-muted">{i === 0 ? 'asosiy' : "qo'shimcha"}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : (
+        trigger
       )}
       {originate.isError && (
         <div className="absolute right-0 top-11 z-40 w-72 space-y-2 rounded-lg bg-panel p-2 shadow-lg">

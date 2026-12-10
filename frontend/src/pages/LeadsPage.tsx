@@ -1,5 +1,6 @@
 import { Columns3, List, Plus, Search, SlidersHorizontal, Upload } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useLeadSummary, usePipelines } from '../api/queries'
 import { money } from '../lib/format'
 import { ErrorBox, PageLoader } from '../components/ui'
@@ -57,26 +58,16 @@ export function LeadsPage() {
     <div className="flex h-full flex-col">
       <div className="flex flex-wrap items-center gap-2 px-4 pb-4 pt-4 md:px-6 md:pt-6">
         <h1 className="mr-2 text-lg font-semibold">{pipeline?.name || 'Lidlar'}</h1>
-        <div className="flex rounded-lg border border-line bg-panel p-1" role="tablist" aria-label="Ko'rinish">
-          <button
-            className={`btn h-8 px-2 ${view === 'kanban' ? 'bg-primary/15 text-primary-text' : 'text-muted'}`}
-            onClick={() => update({ view: undefined })}
-            role="tab"
-            aria-selected={view === 'kanban'}
-            aria-label="Kanban"
-          >
-            <Columns3 size={16} /> <span className="hidden sm:inline">Kanban</span>
-          </button>
-          <button
-            className={`btn h-8 px-2 ${view === 'list' ? 'bg-primary/15 text-primary-text' : 'text-muted'}`}
-            onClick={() => update({ view: 'list' })}
-            role="tab"
-            aria-selected={view === 'list'}
-            aria-label="Ro'yxat"
-          >
-            <List size={16} /> <span className="hidden sm:inline">Ro'yxat</span>
-          </button>
-        </div>
+        <Tabs value={view} onValueChange={(v) => update({ view: v === 'list' ? 'list' : undefined })}>
+          <TabsList aria-label="Ko'rinish">
+            <TabsTrigger value="kanban" aria-label="Kanban" className="px-2.5">
+              <Columns3 /> <span className="hidden sm:inline">Kanban</span>
+            </TabsTrigger>
+            <TabsTrigger value="list" aria-label="Ro'yxat" className="px-2.5">
+              <List /> <span className="hidden sm:inline">Ro'yxat</span>
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
         <div className="relative order-last w-full sm:order-none sm:w-64">
           <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
           <input className="input pl-10" placeholder="Ism yoki telefon" aria-label="Lid qidirish" value={search} onChange={(e) => setSearch(e.target.value)} />

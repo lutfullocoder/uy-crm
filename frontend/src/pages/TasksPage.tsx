@@ -1,6 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { CheckCheck } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { api } from '../api/client'
 import { useTaskCounts, type TaskBucket } from '../api/queries'
 import type { Paginated, Task } from '../api/types'
@@ -98,21 +99,17 @@ export function TasksPage() {
       ) : (
         <>
           {/* Telefon: 3 tab (rangli nuqta + son) */}
-          <div className="mb-4 flex rounded-lg border border-line bg-panel p-1 lg:hidden" role="tablist">
-            {COLS.map((c) => (
-              <button
-                key={c.key}
-                role="tab"
-                aria-selected={mobileCol === c.key}
-                onClick={() => set({ col: c.key })}
-                className={`flex h-10 flex-1 items-center justify-center gap-2 rounded-lg text-sm ${mobileCol === c.key ? 'bg-panel-2 font-semibold text-text' : 'text-muted'}`}
-              >
-                <span className={`h-2 w-2 rounded-full ${c.dot}`} aria-hidden />
-                {c.label}
-                {countOf(c.key) != null && <span className="text-xs tabular-nums text-muted">{countOf(c.key)}</span>}
-              </button>
-            ))}
-          </div>
+          <Tabs value={mobileCol} onValueChange={(v) => set({ col: v })} className="mb-4 lg:hidden">
+            <TabsList className="h-11 w-full">
+              {COLS.map((c) => (
+                <TabsTrigger key={c.key} value={c.key}>
+                  <span className={`h-2 w-2 rounded-full ${c.dot}`} aria-hidden />
+                  {c.label}
+                  {countOf(c.key) != null && <span className="text-xs tabular-nums text-muted">{countOf(c.key)}</span>}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
           {/* Keng ekran: uch ustun yonma-yon */}
           <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-3">
             {COLS.map((c) => (

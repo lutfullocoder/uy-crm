@@ -1,5 +1,6 @@
 import { AlertTriangle, ArrowLeft, MoreHorizontal, Trash2, Building2, CalendarDays, Info, CheckSquare, MessageSquare, PhoneCall, ScrollText, Wallet, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { useCustomFields } from '../api/config'
@@ -68,7 +69,6 @@ export function LeadPage() {
   const [composerTab, setComposerTab] = useState<'note' | 'task'>('note')
   const [composerKey, setComposerKey] = useState(0)
   const [panel, setPanel] = useState<PanelKey | null>(null)
-  const [menuOpen, setMenuOpen] = useState(false)
   const remove = useDeleteLead()
   const navigate = useNavigate()
   const confirm = useConfirm()
@@ -103,7 +103,6 @@ export function LeadPage() {
   }
 
   async function removeLead() {
-    setMenuOpen(false)
     const ok = await confirm({
       title: `Lid #${l.id} o'chirilsinmi?`,
       message: "Lid, uning izohlari, vazifalari va lentasi butunlay o'chadi. Bron, sotuv yoki shartnomasi bo'lsa o'chirilmaydi. Takror lid bo'lsa, o'chirish o'rniga birlashtiring.",
@@ -146,18 +145,18 @@ export function LeadPage() {
               <MessageSquare size={16} /> <span className="hidden lg:inline">Izoh</span>
             </button>
             {isRop && (
-              <div className="relative">
-                <button className="btn-ghost w-10 px-0" aria-label="Boshqa amallar" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
-                  <MoreHorizontal size={18} />
-                </button>
-                {menuOpen && (
-                  <div role="menu" className="absolute right-0 top-11 z-40 w-52 rounded-lg border border-line bg-panel p-1 shadow-lg">
-                    <button role="menuitem" className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-danger-text hover:bg-panel-2" onClick={removeLead}>
-                      <Trash2 size={14} /> Lidni o'chirish
-                    </button>
-                  </div>
-                )}
-              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="btn-ghost w-10 px-0" aria-label="Boshqa amallar">
+                    <MoreHorizontal size={18} />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-52">
+                  <DropdownMenuItem variant="destructive" onSelect={removeLead}>
+                    <Trash2 /> Lidni o'chirish
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
           </div>
         </div>
