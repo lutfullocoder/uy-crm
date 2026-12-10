@@ -1,7 +1,7 @@
 # Uy CRM — dizayn tizimi
 
 Manba (ustunlik tartibida): **buyurtmachi qarorlari** (sana bilan belgilangan) → TZ 11–13-bo'limlar → `ui-ux-pro-max` qoidalari.
-**10.12.2026, buyurtmachi qarori:** frontend shadcn/ui uslubiga o'tkazildi — neytral rux (zinc) palitra, shadcn komponentlari va burchaklari. Bu TZ 11'dagi fon/panel/matn qiymatlaridan (`#111C28`, `#1A2836`, `#E8EEF4`) va 8px burchakdan ustun turadi. TZ'dan saqlanadi: to'q rejim sukut, och rejim bor; holat ranglari (yashil/sariq/qizil/kulrang) ma'nosi; etap belgisi `#FFC861`; lid kartochkasi har doim to'q; Inter, 14/18/32px; Lucide; 8px karrali oraliq.
+**10.12.2026, buyurtmachi qarori:** frontend shadcn/ui uslubiga o'tkazildi — neytral rux (zinc) palitra, shadcn komponentlari va burchaklari. Bu TZ 11'dagi fon/panel/matn qiymatlaridan (`#111C28`, `#1A2836`, `#E8EEF4`) va 8px burchakdan ustun turadi. TZ'dan saqlanadi: to'q rejim sukut, och rejim bor; holat ranglari (yashil/sariq/qizil/kulrang) ma'nosi; etap belgisi `#FFC861`; lid kartochkasi rejimga bo'ysunadi (10.12.2026, buyurtmachi: och rejimda ham och); Inter, 14/18/32px; Lucide; 8px karrali oraliq.
 Bezak yo'q: gradient yo'q, soya faqat §3 dagi joylarda. Logotip, rang va ikonkalar o'zimizniki — boshqa CRM'dan hech narsa ko'chirilmaydi.
 
 ## 1. Rang tokenlari (10.12.2026, buyurtmachi qarori — shadcn/zinc)
@@ -34,7 +34,7 @@ Kodda faqat token nomi (`bg-panel`, `text-muted`), xom hex, `zinc-*`/`slate-*` e
 | `ring` | = `primary-text` | = `primary-text` | = `primary-text` | fokus halqasi, **to'liq shaffoflikda** (§5) |
 | `overlay` | `rgb(0 0 0/.6)` | `rgb(9 9 11/.45)` | — | Dialog/AlertDialog orqa foni (`bg-overlay`, `bg-black/50` emas) |
 
-Lid kartochkasi (TZ 12 — ikkala rejimda to'q; 10.12.2026 dan neytral):
+Lid kartochkasi (to'q rejim qiymatlari; och rejimda umumiy och tokenlar, `card-head` #FFFFFF, `card-feed` #FAFAFA — 10.12.2026):
 
 | Token | Qiymat | Qayerda |
 |---|---|---|

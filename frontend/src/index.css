@@ -4,8 +4,8 @@
 
 /* Rejim: <html data-theme="light"> — och, aks holda to'q (sukut). Qiymatlar: DESIGN.md §1, §4. */
 @custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
-/* shadcn `dark:` — to'q rejim sukut bo'yicha; lid kartochkasi har doim to'q. */
-@custom-variant dark (&:where(:root:not([data-theme="light"]) *, .lead-scope, .lead-scope *));
+/* shadcn `dark:` — to'q rejim sukut bo'yicha. Lid kartochkasi ham tanlangan rejimga bo'ysunadi. */
+@custom-variant dark (&:where(:root:not([data-theme="light"]) *));
 
 /* shadcn/ui uslubi (10.12.2026, buyurtmachi qarori): neytral rux (zinc) fon, brend ko'k tugma saqlanadi. */
 :root {
@@ -31,6 +31,10 @@
   --neutral: #52525b;
   --input-line: #71717a;
   --overlay: rgb(0 0 0 / 0.6);
+  /* lid kartochkasi: chap panel va lenta foni */
+  --card-head: #0d0d0f;
+  --card-field: #18181b;
+  --card-feed: #0f0f11;
 }
 
 [data-theme="light"] {
@@ -53,6 +57,9 @@
   --neutral: #a1a1aa;
   --input-line: #8a8a93;
   --overlay: rgb(9 9 11 / 0.45);
+  --card-head: #ffffff;
+  --card-field: #f4f4f5;
+  --card-feed: #fafafa;
 }
 
 /* shadcn komponentlari o'qiydigan nomlar — bizning tokenlarga bog'langan.
@@ -110,10 +117,10 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  /* Lid kartochkasi — ikkala rejimda ham to'q (TZ 12). */
-  --color-card-head: #0d0d0f;
-  --color-card-field: #18181b;
-  --color-card-feed: #0f0f11;
+  /* Lid kartochkasi — tanlangan rejim bo'yicha (10.12.2026, buyurtmachi). */
+  --color-card-head: var(--card-head);
+  --color-card-field: var(--card-field);
+  --color-card-feed: var(--card-feed);
   --color-accent: #4c8bf7;
   --color-stage: #ffc861;
   --color-on-stage: #111c28;
@@ -157,8 +164,8 @@ html, body, #root { height: 100%; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
-/* Lid kartochkasi: ikkala rejimda ham to'q (TZ 12). Ichidagi `card` = maydonlar foni, sahifa = lenta foni. */
-.lead-scope {
+/* Lid kartochkasi (to'q rejim): biroz boshqacha kulranglar. Och rejimda umumiy och tokenlar ishlaydi. */
+:root:not([data-theme="light"]) .lead-scope {
   color-scheme: dark;
   --bg: #0f0f11;
   --panel: #18181b;
