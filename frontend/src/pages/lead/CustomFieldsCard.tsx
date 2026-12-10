@@ -17,6 +17,13 @@ function fieldErrors(err: unknown): Record<string, string> {
   return cd && typeof cd === 'object' ? (cd as Record<string, string>) : {}
 }
 
+/** 409 javobidagi to'qnashuvlar: {"conflicts": {"kod": joriy qiymat}} */
+function conflictFields(err: unknown): Record<string, unknown> | null {
+  if (!(err instanceof ApiError) || err.status !== 409 || !err.data || typeof err.data !== 'object') return null
+  const c = (err.data as { conflicts?: unknown }).conflicts
+  return c && typeof c === 'object' ? (c as Record<string, unknown>) : null
+}
+
 function SectionCard({ title, fields, lead }: { title: string; fields: CustomField[]; lead: Lead }) {
   const update = useUpdateLead(lead.id)
   const users = useUsers(fields.some((f) => f.field_type === 'user'))
@@ -24,6 +31,8 @@ function SectionCard({ title, fields, lead }: { title: string; fields: CustomFie
   const editable = fields.filter(canEditField)
   const data = (lead.custom_data ?? {}) as Record<string, FieldValue>
   const [draft, setDraft] = useState<Record<string, FieldValue> | null>(null)
+  const [draftBase, setDraftBase] = useState<Record<string, FieldValue> | null>(null)
+  const conflicts = conflictFields(update.error)
   const errors = fieldErrors(update.error)
   const filled = fields.filter((f) => !isEmptyValue(data[f.code])).length
 
@@ -37,7 +46,9 @@ function SectionCard({ title, fields, lead }: { title: string; fields: CustomFie
       if (JSON.stringify(v ?? null) !== JSON.stringify(data[f.code] ?? null)) changed[f.code] = v
     }
     if (!Object.keys(changed).length) return setDraft(null)
-    update.mutate({ custom_data: changed }, { onSuccess: () => setDraft(null) })
+    // Tahrir boshlangandagi qiymatlar: shu orada boshqa xodim o'zgartirgan bo'lsa server 409 qaytaradi.
+    const base = Object.fromEntries(Object.keys(changed).map((code) => [code, draftBase?.[code] ?? null]))
+    update.mutate({ custom_data: changed, base_custom_data: base }, { onSuccess: () => setDraft(null) })
   }
 
   return (
@@ -47,7 +58,7 @@ function SectionCard({ title, fields, lead }: { title: string; fields: CustomFie
           {title} <span className="font-normal text-muted">{filled}/{fields.length}</span>
         </h3>
         {!draft && editable.length > 0 && (
-          <button className="btn-ghost h-10 px-2 text-xs" onClick={() => { update.reset(); setDraft({ ...data }) }}>
+          <button className="btn-ghost h-10 px-2 text-xs" onClick={() => { update.reset(); setDraft({ ...data }); setDraftBase({ ...data }) }}>
             <Pencil size={14} /> Tahrirlash
           </button>
         )}
@@ -79,7 +90,20 @@ function SectionCard({ title, fields, lead }: { title: string; fields: CustomFie
               })}
             </fieldset>
           ))}
-          {update.isError && !Object.keys(errors).length && <ErrorBox error={update.error} />}
+          {conflicts && (
+            <div className="rounded-lg bg-warning/15 px-4 py-2 text-sm text-warning-text" role="alert">
+              Siz tahrirlayotgan paytda boshqa xodim yangiladi:{' '}
+              {Object.entries(conflicts).map(([code, v]) => {
+                const f = fields.find((x) => x.code === code)
+                return `${f?.name ?? code} — ${f ? formatFieldValue(f, v, userName) : String(v ?? '—')}`
+              }).join('; ')}
+              . Yangi qiymatni ko'rib, qayta saqlang.
+              <button type="button" className="ml-2 font-medium underline" onClick={() => { update.reset(); setDraftBase({ ...data }) }}>
+                Tushundim
+              </button>
+            </div>
+          )}
+          {update.isError && !conflicts && !Object.keys(errors).length && <ErrorBox error={update.error} />}
           <div className="flex justify-end gap-2">
             <button type="button" className="btn-ghost" onClick={() => setDraft(null)}>Bekor qilish</button>
             <button className="btn-primary" disabled={update.isPending}>{update.isPending ? 'Saqlanmoqda…' : 'Saqlash'}</button>

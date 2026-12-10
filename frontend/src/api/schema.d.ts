@@ -4120,6 +4120,10 @@ export interface components {
             custom_data?: {
                 [key: string]: unknown;
             };
+            /** @description Tahrir boshlangandagi qiymatlar {kod: qiymat}. Shu orada boshqa xodim o'zgartirgan bo'lsa 409 va `conflicts` qaytadi (ma'lumot ustiga yozilmaydi). */
+            base_custom_data?: {
+                [key: string]: unknown;
+            };
             tags?: number[];
             stage: number;
             /** @description O'tish bilan birga qo'yiladigan vazifa */
@@ -5104,6 +5108,10 @@ export interface components {
             responsible?: number | null;
             office_manager?: number | null;
             custom_data?: {
+                [key: string]: unknown;
+            };
+            /** @description Tahrir boshlangandagi qiymatlar {kod: qiymat}. Shu orada boshqa xodim o'zgartirgan bo'lsa 409 va `conflicts` qaytadi (ma'lumot ustiga yozilmaydi). */
+            base_custom_data?: {
                 [key: string]: unknown;
             };
             tags?: number[];

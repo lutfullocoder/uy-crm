@@ -57,3 +57,18 @@ def test_merge_with_itself_is_rejected(client_for, rop, operator, funnel, new_le
     a = new_lead(operator)
     res = client_for(rop).post(f"/api/leads/{a['id']}/merge/", {"source": a["id"]}, format="json")
     assert res.status_code == 400
+
+
+def test_concurrent_edit_is_not_overwritten(client_for, rop, operator, funnel, new_lead):
+    lead = new_lead(operator)
+    url = f"/api/leads/{lead['id']}/"
+    # ROP saqladi, operator esa eski (bo'sh) qiymatdan tahrir boshlagan edi
+    assert client_for(rop).patch(url, {"custom_data": {"budget": 100}}, format="json").status_code == 200
+    res = client_for(operator).patch(url, {"custom_data": {"budget": 200}, "base_custom_data": {"budget": None}},
+                                     format="json")
+    assert res.status_code == 409
+    assert res.data["conflicts"] == {"budget": "100"}  # DRF xato tafsilotlarini matnga aylantiradi
+    assert Lead.objects.get(pk=lead["id"]).custom_data["budget"] == 100
+    ok = client_for(operator).patch(url, {"custom_data": {"budget": 200}, "base_custom_data": {"budget": 100}},
+                                    format="json")
+    assert ok.status_code == 200

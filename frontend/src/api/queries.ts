@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { api, listOf } from './client'
+import { ApiError, api, listOf } from './client'
 import type {
   Building,
   Dashboard,
@@ -143,20 +143,23 @@ export const useTagCounts = (pipeline: number | undefined, filters: LeadFilters)
   })
 
 export const useLead = (id: number) =>
-  useQuery({ queryKey: ['lead', id], queryFn: () => api<Lead>(`/leads/${id}/`) })
+  // Kartochka TZ 11: boshqa xodimning o'zgarishi 10 soniyada ko'rinadi (faqat sahifa ochiq turganda).
+  useQuery({ queryKey: ['lead', id], queryFn: () => api<Lead>(`/leads/${id}/`), refetchInterval: 10_000 })
 
 export const useLeadFeed = (id: number) =>
   useInfiniteQuery({
     queryKey: ['lead', id, 'feed'],
-    queryFn: ({ pageParam }) => api<Feed>(`/leads/${id}/feed/`, { query: { before: pageParam, limit: 30 } }),
+    queryFn: ({ pageParam }) => api<Feed>(`/leads/${id}/feed/`, { query: { before: pageParam, limit: 50 } }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.next_before ?? undefined,
+    refetchInterval: 10_000,
   })
 
 export const useLeadTasks = (id: number) =>
   useQuery({
     queryKey: ['lead', id, 'tasks'],
     queryFn: () => api<Paginated<Task>>('/tasks/', { query: { lead: id, bucket: 'open' } }),
+    refetchInterval: 10_000,
   })
 
 function useInvalidateLead() {
@@ -200,6 +203,8 @@ export function useUpdateLead(id: number) {
   return useMutation({
     mutationFn: (body: Record<string, unknown>) => api<Lead>(`/leads/${id}/`, { method: 'PATCH', body }),
     onSuccess: () => invalidate(id),
+    // 409: boshqa xodim yangilagan — yangi qiymatlarni darhol ko'rsatish uchun.
+    onError: (e) => e instanceof ApiError && e.status === 409 && invalidate(id),
   })
 }
 

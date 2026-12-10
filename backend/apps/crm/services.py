@@ -5,7 +5,7 @@ from datetime import timedelta
 from django.db import transaction
 from django.db.models import Case, CharField, Exists, F, Min, OuterRef, Q, QuerySet, Value, When
 from django.utils import timezone
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
 
 from apps.accounts.models import Role, User
 from apps.configurator.models import CompanySettings, Pipeline, ReferenceKind, Stage, StageKind
@@ -278,9 +278,25 @@ EDITABLE_FIELDS = {"amount", "currency", "quality", "loss_reason", "loss_comment
 ROP_ONLY_FIELDS = {"responsible"}
 
 
+class EditConflict(APIException):
+    status_code = 409
+    default_detail = "Ma'lumot boshqa xodim tomonidan yangilangan."
+    default_code = "conflict"
+
+
 def apply_updates(lead: Lead, updates: dict, by: User) -> None:
     """Lid maydonlarini yangilaydi (saqlamaydi). Mas'ulni faqat ROP almashtiradi.
-    Ofis menejerini operator ham tanlaydi (uchrashuv belgilash), boshqasi — faqat ROP."""
+    Ofis menejerini operator ham tanlaydi (uchrashuv belgilash), boshqasi — faqat ROP.
+    `base_custom_data` — tahrir boshlangandagi qiymatlar: shu orada boshqa xodim o'zgartirgan bo'lsa 409."""
+    updates = dict(updates)
+    base = updates.pop("base_custom_data", None)
+    if base:
+        conflicts = {code: lead.custom_data.get(code) for code, old in base.items()
+                     if lead.custom_data.get(code) != old}
+        if conflicts:
+            raise EditConflict({"detail": "Bu maydonlar siz tahrirlayotgan paytda boshqa xodim tomonidan "
+                                          "yangilangan. Yangi qiymatni ko'rib, qayta saqlang.",
+                                "conflicts": conflicts})
     unknown = set(updates) - EDITABLE_FIELDS - {"custom_data", "tags", "name"}
     if unknown:
         raise ValidationError({f: "Bu maydonni bu yerda o'zgartirib bo'lmaydi." for f in unknown})

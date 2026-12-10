@@ -114,6 +114,9 @@ class LeadUpdateSerializer(serializers.Serializer):
     office_manager = serializers.PrimaryKeyRelatedField(queryset=User.objects.all(), required=False,
                                                         allow_null=True)
     custom_data = serializers.DictField(required=False)
+    base_custom_data = serializers.DictField(
+        required=False, help_text="Tahrir boshlangandagi qiymatlar {kod: qiymat}. Shu orada boshqa xodim "
+                                  "o'zgartirgan bo'lsa 409 va `conflicts` qaytadi (ma'lumot ustiga yozilmaydi).")
     tags = serializers.PrimaryKeyRelatedField(queryset=Tag.objects.filter(is_active=True), many=True,
                                               required=False)
 
