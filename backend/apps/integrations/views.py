@@ -24,7 +24,7 @@ log = logging.getLogger(__name__)
 
 
 class LeadFormViewSet(viewsets.ModelViewSet):
-    """Sayt formalari (ROP). O'chirish — faqat faolsizlantirish."""
+    """Sayt formalari (ROP). Lid kelmagan forma butunlay o'chiriladi, lid kelgani — faqat faolsizlantiriladi."""
 
     serializer_class = LeadFormSerializer
     permission_classes = [IsRop]
@@ -32,6 +32,9 @@ class LeadFormViewSet(viewsets.ModelViewSet):
     queryset = LeadForm.objects.all()
 
     def perform_destroy(self, instance):
+        if instance.submissions == 0:
+            instance.delete()
+            return
         instance.is_active = False
         instance.save(update_fields=["is_active"])
 

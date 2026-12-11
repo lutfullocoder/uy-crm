@@ -149,6 +149,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 - **Sayt formasi:** ROP forma yaratadi → `POST /api/integrations/forms/{token}/submit/` (autentifikatsiyasiz, CORS ochiq,
   IP bo'yicha 20/daqiqa). Maydonlar: `phone`, `name`, `comment`, `page_url`, `utm_*`, `fields{}`.
   `website` — bot tuzog'i (to'ldirilsa jim o'tkazib yuboriladi). Javobda lid ma'lumoti qaytmaydi. Token sizsa — `regenerate-token`.
+  O'chirish: lid kelmagan forma bazadan butunlay o'chadi, lid kelgani faqat faolsizlantiriladi (`is_active=false`).
   ```js
   fetch(URL, {method: "POST", headers: {"Content-Type": "application/json"},
               body: JSON.stringify({phone, name, utm_source, utm_campaign, page_url: location.href})})

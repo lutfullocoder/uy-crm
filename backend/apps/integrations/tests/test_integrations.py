@@ -104,6 +104,18 @@ def test_form_admin_rop_only(client_for, rop, operator, site_source, funnel):
                                 format="json").status_code == 400
 
 
+def test_form_delete_unused_removed_used_deactivated(client_for, rop, form):
+    unused = LeadForm.objects.create(name="Bo'sh")
+    assert client_for(rop).delete(f"/api/integrations/forms/{unused.id}/").status_code == 204
+    assert not LeadForm.objects.filter(pk=unused.pk).exists()
+
+    assert submit(client_for(), form, phone="+998901234567", name="Ali").status_code == 201
+    assert client_for(rop).delete(f"/api/integrations/forms/{form.id}/").status_code == 204
+    form.refresh_from_db()
+    assert form.is_active is False
+    assert submit(client_for(), form, phone="+998901234568").status_code == 404
+
+
 # ---------- Meta ----------
 
 @pytest.fixture
