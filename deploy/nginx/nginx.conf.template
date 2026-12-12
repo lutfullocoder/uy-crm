@@ -1,8 +1,11 @@
 # Uy CRM: HTTPS, frontend statik, /api va /admin -> gunicorn. /media tashqariga berilmaydi
 # (fayllar faqat ruxsat tekshiradigan API orqali).
 
+# api konteyneri qayta yaratilsa IP o'zgaradi: Docker DNS orqali qayta aniqlanadi (nginx'ni qayta yoqish shart emas).
 upstream api {
-    server api:8000;
+    zone api 64k;
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    server api:8000 resolve;
 }
 
 server {
