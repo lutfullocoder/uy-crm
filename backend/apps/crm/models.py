@@ -22,10 +22,11 @@ class Contact(TimeStampedModel):
 
 
 class ContactPhone(models.Model):
-    """Telefon `+998901234567` ko'rinishida saqlanadi va butun tizimda yagona — takror lidni shu ushlaydi."""
+    """Telefon `+998901234567` ko'rinishida saqlanadi (tanilmagan format — kiritilgandek, `clean_phone`)
+    va butun tizimda yagona — takror lidni shu ushlaydi."""
 
     contact = models.ForeignKey(Contact, verbose_name="mijoz", related_name="phones", on_delete=models.CASCADE)
-    phone = models.CharField("telefon", max_length=20, unique=True)
+    phone = models.CharField("telefon", max_length=64, unique=True)
     is_primary = models.BooleanField("asosiy", default=False)
 
     class Meta:

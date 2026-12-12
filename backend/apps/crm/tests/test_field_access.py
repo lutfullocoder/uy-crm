@@ -18,10 +18,14 @@ def test_new_field_types_are_validated(client_for, operator, funnel, new_lead):
     CustomField.objects.create(name="Tavsiya qilgan", code="referrer", field_type=FieldType.USER)
     lead = new_lead(operator)
 
-    bad = _patch(client_for, operator, lead["id"], {"price": "abc", "work_phone": "12", "site": "ftp://x",
-                                                     "referrer": 99999})
+    bad = _patch(client_for, operator, lead["id"], {"price": "abc", "site": "ftp://x", "referrer": 99999})
     assert bad.status_code == 400
-    assert set(bad.data["custom_data"]) == {"price", "work_phone", "site", "referrer"}
+    assert set(bad.data["custom_data"]) == {"price", "site", "referrer"}
+
+    # Telefon formati talab qilinmaydi: tanilmagan qiymat kiritilgandek saqlanadi
+    odd = _patch(client_for, operator, lead["id"], {"work_phone": "  12  "})
+    assert odd.status_code == 200, odd.data
+    assert odd.data["custom_data"]["work_phone"] == "12"
 
     ok = _patch(client_for, operator, lead["id"], {"about": "Uzun\nmatn", "price": "150000",
                                                     "work_phone": "90 123 45 67", "site": "https://uy.uz",

@@ -16,7 +16,9 @@ from apps.automation.models import NotificationKind
 from apps.automation.services import lead_title, next_work_moment, notify
 from apps.configurator.models import CompanySettings, ReferenceItem, ReferenceKind, TaskType
 from apps.crm.models import EventKind, Lead
-from apps.crm.services import find_lead_by_phone, intake_lead, log_event, normalize_phone, touch, visible_leads
+from apps.crm.services import (
+    clean_phone, find_lead_by_phone, intake_lead, log_event, normalize_phone, touch, visible_leads,
+)
 
 from . import pbx
 from .models import Call, CallDirection, CallStatus
@@ -235,7 +237,7 @@ def originate(user: User, lead: Lead, phone: str = "") -> str:
         raise PermissionDenied("Bu lid sizga biriktirilmagan.")
     phones = list(lead.contact.phones.order_by("-is_primary", "id").values_list("phone", flat=True))
     if phone:
-        phone = normalize_phone(phone)
+        phone = clean_phone(phone)
         if phone not in phones:
             raise ValidationError({"phone": "Bu raqam mijozga tegishli emas."})
     elif phones:

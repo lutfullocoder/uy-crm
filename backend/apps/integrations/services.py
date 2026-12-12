@@ -45,7 +45,7 @@ def submit_form(form: LeadForm, data: dict) -> Lead:
             break
         extra[_clip(key, 60)] = _clip(value, 500)
     with transaction.atomic():
-        lead, _ = _intake(phone=_clip(data.get("phone"), 40), name=_clip(data.get("name"), 150),
+        lead, _ = _intake(phone=_clip(data.get("phone"), 200), name=_clip(data.get("name"), 150),
                           source=form.source, pipeline=form.pipeline, campaign=utm.get("utm_campaign", ""), utm=utm)
         log_event(lead, EventKind.FORM_SUBMITTED, None, channel="site", form={"id": form.id, "name": form.name},
                   page_url=_clip(data.get("page_url"), 500), comment=_clip(data.get("comment"), 2000),

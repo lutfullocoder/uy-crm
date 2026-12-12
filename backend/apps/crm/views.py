@@ -146,7 +146,7 @@ class LeadViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Creat
     @action(detail=False, methods=["get"], url_path="check-phone")
     def check_phone(self, request):
         """Takror raqam ogohlantirishi (TZ 12): qaysi mijoz, qaysi etapda."""
-        phone = services.normalize_phone(request.query_params.get("phone", ""))
+        phone = services.clean_phone(request.query_params.get("phone", ""))
         lead = services.find_lead_by_phone(phone)
         if lead is None:
             return Response({"exists": False, "lead_id": None, "contact_name": "", "stage": "",
@@ -261,7 +261,7 @@ class ContactViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Up
         contact = self.get_object()
         ser = AddPhoneSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
-        phone = services.normalize_phone(ser.validated_data["phone"])
+        phone = services.clean_phone(ser.validated_data["phone"])
         other = ContactPhone.objects.filter(phone=phone).exclude(contact=contact).first()
         if other:
             return Response({"detail": "Bu raqam boshqa mijozda bor.", "contact_id": other.contact_id},

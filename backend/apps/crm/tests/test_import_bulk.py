@@ -84,7 +84,7 @@ def test_import_skips_existing_and_repeated_phones(funnel, rop, new_lead, client
 def test_any_row_error_saves_nothing(funnel, rop, client_for):
     res = _post(client_for(rop), [
         ("901234567", "Aziz"),
-        ("12345", "Xato raqam"),
+        ("", "Raqamsiz"),
         ("931112233", "Vali", "Noma'lum manba"),
         ("941112233", "Sobir", None, None, None, None, None, "ko'p"),
         ("951112233", "Ali", None, None, "Yangi", "Qimmat"),

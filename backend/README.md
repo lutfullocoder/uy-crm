@@ -50,7 +50,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 - Sozlamalardagi hamma narsa soft delete: `DELETE` → `is_active=false`. ROP `?include_inactive=1` bilan ko'radi.
 - Etapni o'chirish faqat `POST /config/stages/{id}/archive/ {"move_to": id}` orqali.
 - Qo'shimcha maydon qiymatlari `apps.configurator.services.validate_custom_data` orqali tekshiriladi.
-- Maydon turlari: matn, uzun matn, son, summa, sana, ro'yxat, ko'p tanlov, ha/yo'q, telefon (+998 ga keltiriladi),
+- Maydon turlari: matn, uzun matn, son, summa, sana, ro'yxat, ko'p tanlov, ha/yo'q, telefon (tanilsa +998 ga keltiriladi, tanilmasa kiritilgandek saqlanadi),
   havola (http/https), xodim (id), formula. Formula (`formula`: `budget_usd - paid_usd`) xavfsiz hisoblanadi
   (`apps/configurator/formula.py`, eval yo'q): faqat son/summa maydon kodlari, raqamlar, `+ - * / ( )`; bo'sh maydon 0,
   hammasi bo'sh bo'lsa natija bo'sh. Qo'lda yozib bo'lmaydi — har saqlashda qayta hisoblanadi.
@@ -63,7 +63,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 
 ## Lidlar (crm)
 
-- Telefon `+998XXXXXXXXX` ko'rinishiga keltiriladi va yagona. Raqam qayta tushsa yangi lid ochilmaydi:
+- Telefon `+998XXXXXXXXX` ko'rinishiga keltiriladi va yagona. Format talab qilinmaydi (`clean_phone`): tanilmagan
+  raqam yoki matn (forma, import, qo'lda) bo'sh joylari tekislanib kiritilgandek saqlanadi (64 belgigacha), faqat bo'sh rad etiladi. Raqam qayta tushsa yangi lid ochilmaydi:
   eski lidga "Qaytgan" belgisi qo'yiladi, yo'qotilgan bo'lsa voronka boshiga qaytadi.
 - Etap faqat `POST /leads/{id}/move/` orqali o'zgaradi. Majburiy maydonlar shu so'rovda yuboriladi;
   yetishmasa 400 va hech narsa saqlanmaydi. Xodim ko'rmaydigan (ofis) maydon yetishmasa, `detail` da kim o'tkazishi aytiladi.

@@ -22,7 +22,7 @@ from apps.configurator.models import CustomField, ReferenceItem, ReferenceKind, 
 from apps.configurator.services import validate_custom_data
 
 from .models import Contact, ContactPhone, EventKind, Lead, LeadEvent, StageHistory
-from .services import LOSS_REASON_KINDS, _ref, _user_ref, default_pipeline, first_stage, normalize_phone
+from .services import LOSS_REASON_KINDS, _ref, _user_ref, clean_phone, default_pipeline, first_stage
 
 MAX_ROWS = 10_000
 
@@ -113,7 +113,7 @@ def _text(value) -> str:
 
 def _phone(value, title: str) -> str:
     try:
-        return normalize_phone(_text(value))
+        return clean_phone(_text(value))
     except ValidationError:
         raise ValueError(f"{title}: raqam noto'g'ri ({_text(value)})") from None
 

@@ -105,7 +105,7 @@ class LeadSerializer(serializers.ModelSerializer):
 
 class LeadCreateSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=200, required=False, allow_blank=True)
-    phone = serializers.CharField(max_length=32)
+    phone = serializers.CharField(max_length=200)
     pipeline = serializers.PrimaryKeyRelatedField(queryset=Pipeline.objects.all(), required=False)
     source = serializers.PrimaryKeyRelatedField(queryset=ReferenceItem.objects.all(), required=False,
                                                 allow_null=True)
@@ -248,7 +248,7 @@ class StageSummarySerializer(serializers.Serializer):
 
 
 class AddPhoneSerializer(serializers.Serializer):
-    phone = serializers.CharField(max_length=32)
+    phone = serializers.CharField(max_length=200)
 
 
 class LeadMergeSerializer(serializers.Serializer):

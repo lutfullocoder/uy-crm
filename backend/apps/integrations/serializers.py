@@ -30,7 +30,7 @@ class LeadFormSerializer(serializers.ModelSerializer):
 class FormSubmitSerializer(serializers.Serializer):
     """Sayt yuboradigan maydonlar. `website` — botlar uchun tuzoq (bo'sh bo'lishi kerak)."""
 
-    phone = serializers.CharField(max_length=40)
+    phone = serializers.CharField(max_length=200)
     name = serializers.CharField(max_length=150, required=False, allow_blank=True)
     comment = serializers.CharField(max_length=2000, required=False, allow_blank=True)
     page_url = serializers.CharField(max_length=500, required=False, allow_blank=True)

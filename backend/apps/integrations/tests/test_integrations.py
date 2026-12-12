@@ -73,8 +73,14 @@ def test_site_form_bad_token_and_inactive(client_for, form):
 
 
 def test_site_form_bad_phone(client_for, form):
-    res = submit(client_for(), form, phone="123")
+    """Format talab qilinmaydi: tanilmagan raqam kiritilgandek saqlanadi, bo'sh raqam — rad etiladi."""
+    res = submit(client_for(), form, phone="  ")
     assert res.status_code == 400 and not Lead.objects.exists()
+    res = submit(client_for(), form, phone="Telegramdan  yozing")
+    assert res.status_code == 201
+    assert Lead.objects.get().contact.phones.get().phone == "Telegramdan yozing"
+    submit(client_for(), form, phone="Telegramdan yozing")  # takror — yangi lid ochilmaydi
+    assert Lead.objects.count() == 1
 
 
 def test_site_form_honeypot(client_for, form):

@@ -27,12 +27,12 @@ def _coerce(field: CustomField, value):
             raise ValueError("matn juda uzun")
         return value
     if t == FieldType.PHONE:
-        from apps.crm.services import normalize_phone  # aylana importdan qochish
+        from apps.crm.services import clean_phone  # aylana importdan qochish
 
         try:
-            return normalize_phone(str(value))
+            return clean_phone(value)
         except ValidationError:
-            raise ValueError("telefon raqami noto'g'ri (masalan +998 90 123 45 67)") from None
+            raise ValueError("telefon kiritilmagan") from None
     if t == FieldType.URL:
         value = str(value).strip()
         if not URL_RE.match(value) or len(value) > 500:

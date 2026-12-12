@@ -62,6 +62,21 @@ def normalize_phone(raw: str) -> str:
     raise ValidationError({"phone": "Telefon raqami noto'g'ri. Masalan: +998 90 123 45 67"})
 
 
+PHONE_MAX_LENGTH = 64
+
+
+def clean_phone(raw) -> str:
+    """Lid qabul qilishda format talab qilinmaydi: tanilgan raqam `+998...` ko'rinishiga keltiriladi,
+    tanilmagani (chala raqam, matn) bo'sh joylari tekislanib, kiritilgandek saqlanadi. Bo'sh bo'lmasin."""
+    try:
+        return normalize_phone(str(raw or ""))
+    except ValidationError:
+        text = " ".join(str(raw or "").split())[:PHONE_MAX_LENGTH]
+        if not text:
+            raise ValidationError({"phone": "Telefon kiritilmagan."}) from None
+        return text
+
+
 def find_lead_by_phone(phone: str) -> Lead | None:
     cp = ContactPhone.objects.filter(phone=phone).select_related("contact").first()
     if cp is None:
@@ -149,7 +164,7 @@ def intake_lead(*, phone: str, name: str = "", source=None, pipeline: Pipeline |
     """Lid yaratadi. Raqam bazada bo'lsa yangi karta ochilmaydi — eski lidga qo'shiladi (TZ 3.5):
     'Qaytgan' belgisi qo'yiladi, yo'qotilgan bo'lsa voronka boshiga qaytadi.
     Qaytaradi: (lid, yangi_yaratildimi)."""
-    phone = normalize_phone(phone)
+    phone = clean_phone(phone)
     check_reference(source, {ReferenceKind.SOURCE}, "source")
 
     existing = (Lead.objects.select_for_update()
