@@ -349,7 +349,46 @@ def staff_rating(scope: Scope) -> list[dict]:
 
 # ---------- kunlik hisobot (Telegram) ----------
 
-def _staff_day(u: User, start: datetime, end: datetime) -> list[str]:
+# Pul lid kartochkasidagi qo'shimcha maydonlarda: "To'langan summa" (so'm, jami) va "To'lov usuli".
+PAID_FIELD, METHOD_FIELD = "paid_amount", "pay_method"
+MAIN_METHODS = ("Payme", "Click")
+
+
+def _num(value) -> Decimal:
+    try:
+        return Decimal(str(value).replace(" ", "").replace(",", ".")) if value not in (None, "") else Decimal(0)
+    except ArithmeticError:
+        return Decimal(0)
+
+
+def _som(value: Decimal) -> str:
+    return f"{int(value):,}".replace(",", " ") + " so'm"
+
+
+def day_income(start: datetime, end: datetime) -> list[tuple[int | None, str, Decimal]]:
+    """Kun davomida tushgan pul: "To'langan summa" shu kuni qanchaga o'zgargan bo'lsa (yangi − eski).
+    Har yozuv: (lidning mas'ul xodimi, to'lov usuli, summa). Usul — lidning "To'lov usuli" maydonidan."""
+    events = LeadEvent.objects.filter(created_at__gte=start, created_at__lt=end, kind=EventKind.FIELD_CHANGED,
+                                      data__field=f"cf:{PAID_FIELD}").select_related("lead")
+    rows = []
+    for e in events:
+        delta = _num(e.data.get("new")) - _num(e.data.get("old"))
+        if delta:
+            method = (e.lead.custom_data or {}).get(METHOD_FIELD) or ""
+            rows.append((e.lead.responsible_id, method if method in MAIN_METHODS else "Boshqa", delta))
+    return rows
+
+
+def _income_line(rows) -> str:
+    total = sum((r[2] for r in rows), Decimal(0))
+    by_method = Counter()
+    for _, method, amount in rows:
+        by_method[method] += amount
+    parts = [f"{m} {_som(by_method[m])}" for m in (*MAIN_METHODS, "Boshqa") if by_method[m]]
+    return _som(total) + (" (" + ", ".join(parts) + ")" if parts else "")
+
+
+def _staff_day(u: User, start: datetime, end: datetime, income: list | None = None) -> list[str]:
     """Bitta xodimning kun davomidagi ishi — faqat noldan farqli qatorlar."""
     period = Q(created_at__gte=start, created_at__lt=end)
     events = LeadEvent.objects.filter(period, actor=u)
@@ -386,6 +425,9 @@ def _staff_day(u: User, start: datetime, end: datetime) -> list[str]:
         lines.append(f"Vazifalar: {done} bajarildi" + (f", {overdue} muddati o'tgan" if overdue else ""))
     if meetings or sales:
         lines.append(f"Uchrashuv: {meetings}, sotuv: {sales}")
+    mine = [r for r in income or [] if r[0] == u.id]
+    if mine:
+        lines.append("Tushum: " + _income_line(mine))
     return lines
 
 
@@ -394,9 +436,11 @@ def daily_report_text(day: date | None = None) -> str:
     day = day or timezone.localdate()
     start, end = _local_start(day), _local_start(day + timedelta(days=1))
     total = Lead.objects.filter(created_at__gte=start, created_at__lt=end).count()
-    blocks = [f"Kunlik hisobot — {day:%d.%m.%Y}\nBugun tushgan lidlar: {total}"]
+    income = day_income(start, end)
+    head = f"Kunlik hisobot — {day:%d.%m.%Y}\nBugun tushgan lidlar: {total}\nJami tushum: " + _income_line(income)
+    blocks = [head]
     staff = User.objects.filter(is_active=True, role__in=[Role.OPERATOR, Role.OFFICE_MANAGER])
     for u in staff.order_by("role", "first_name", "id"):
-        lines = _staff_day(u, start, end) or ["Bugun faoliyat yo'q"]
+        lines = _staff_day(u, start, end, income) or ["Bugun faoliyat yo'q"]
         blocks.append(f"👤 {u}\n" + "\n".join(f"• {line}" for line in lines))
     return "\n\n".join(blocks)

@@ -216,6 +216,9 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
   qatorlar: ishlagan mijozlar (o'zi harakat qilgan yoki qo'ng'iroq qilgan lidlar soni), qo'ng'iroqlar va gaplashgan
   daqiqa, yangi lidlar, qaysi etapga nechta o'tkazgani, izohlar, bajarilgan va muddati o'tgan vazifalar, uchrashuv
   va sotuv. Ishi bo'lmagan xodim — "Bugun faoliyat yo'q". Uzun matn Telegram'ga bir necha xabar bo'lib ketadi.
+  Tushum: lid kartochkasidagi "To'langan summa" (`cf:paid_amount`, so'm) shu kuni qanchaga o'zgargan bo'lsa —
+  shuncha pul tushgan; usuli "To'lov usuli" (`cf:pay_method`) dan: Payme, Click, qolgani "Boshqa". Sarlavhada
+  jami tushum, har xodim blokida — o'z lidlaridan (mas'ul bo'yicha) tushgan pul.
 
 ## Hisobotlar (reports)
 

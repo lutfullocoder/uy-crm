@@ -238,3 +238,27 @@ def test_daily_report_waits_for_report_time(rop):
     early = timezone.localtime().replace(hour=10)
     assert send_daily_report(now=early) == 0
     assert services.daily_report_text().startswith("Kunlik hisobot")
+
+
+def test_daily_report_income_by_staff_and_method(rop, operator, make_user, make_lead):
+    from apps.configurator.models import CustomField, FieldType
+    from apps.crm.services import update_lead
+
+    CustomField.objects.create(name="To'langan summa", code="paid_amount", field_type=FieldType.NUMBER)
+    CustomField.objects.create(name="To'lov usuli", code="pay_method", field_type=FieldType.SELECT,
+                               options=["Payme", "Click", "Naqd"])
+    other = make_user(role=Role.OPERATOR)
+    a, b, c = make_lead(operator), make_lead(operator), make_lead(other)
+    update_lead(a, {"custom_data": {"pay_method": "Payme", "paid_amount": 500000}}, rop)
+    update_lead(b, {"custom_data": {"pay_method": "Click", "paid_amount": 300000}}, rop)
+    b.refresh_from_db()
+    update_lead(b, {"custom_data": {**b.custom_data, "paid_amount": 800000}}, rop)  # qolgan qismi to'landi
+    update_lead(c, {"custom_data": {"pay_method": "Naqd", "paid_amount": 200000}}, rop)
+
+    text = services.daily_report_text()
+    assert ("Jami tushum: 1 500 000 so'm (Payme 500 000 so'm, Click 800 000 so'm, Boshqa 200 000 so'm)"
+            in text)
+    mine = text.split(f"👤 {operator}\n")[1].split("\n\n")[0]
+    assert "Tushum: 1 300 000 so'm (Payme 500 000 so'm, Click 800 000 so'm)" in mine
+    theirs = text.split(f"👤 {other}\n")[1].split("\n\n")[0]
+    assert "Tushum: 200 000 so'm (Boshqa 200 000 so'm)" in theirs
