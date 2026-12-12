@@ -38,8 +38,29 @@ def api_call(method: str, payload: dict, timeout: int = 10) -> dict:
     return data
 
 
+def split_text(text: str, limit: int = 4000) -> list[str]:
+    """Telegram bitta xabarga ~4096 belgi oladi: uzun matn qatorlar bo'yicha bo'laklarga bo'linadi."""
+    parts, cur = [], ""
+    for line in text.split("\n"):
+        while len(line) > limit:
+            if cur:
+                parts.append(cur)
+                cur = ""
+            parts.append(line[:limit])
+            line = line[limit:]
+        if cur and len(cur) + 1 + len(line) > limit:
+            parts.append(cur)
+            cur = line
+        else:
+            cur = f"{cur}\n{line}" if cur else line
+    if cur:
+        parts.append(cur)
+    return parts or [""]
+
+
 def send_message(chat_id: str, text: str) -> None:
-    api_call("sendMessage", {"chat_id": chat_id, "text": text[:4000], "disable_web_page_preview": True})
+    for part in split_text(text):
+        api_call("sendMessage", {"chat_id": chat_id, "text": part, "disable_web_page_preview": True})
 
 
 def make_link_code(user) -> str:

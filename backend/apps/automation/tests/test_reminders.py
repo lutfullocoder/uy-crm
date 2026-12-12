@@ -185,3 +185,11 @@ def test_user_cannot_set_chat_id_directly(client_for, rop, operator):
     assert res.status_code == 200
     operator.refresh_from_db()
     assert operator.telegram_chat_id == "" and operator.accepts_leads is False
+
+
+def test_telegram_long_text_split():
+    text = "\n".join(f"qator {i} " + "x" * 90 for i in range(100))
+    parts = telegram.split_text(text)
+    assert len(parts) > 1 and all(len(p) <= 4000 for p in parts)
+    assert "\n".join(parts) == text
+    assert telegram.split_text("y" * 9000) == ["y" * 4000, "y" * 4000, "y" * 1000]

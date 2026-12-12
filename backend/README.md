@@ -210,7 +210,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 - `dashboard/plans` — oylik reja (uchrashuv, sotuv, summa). ROP qo'yadi; `user` bo'sh — kompaniya rejasi.
   Xodim o'z rejasini va kompaniya rejasini ko'radi.
 - Kunlik hisobot: sozlamadagi `daily_report_time` (sukut bo'yicha 19:00) dan keyin har ROP'ga kuniga bir marta
-  tizim ichida va Telegram'da qisqa hisobot.
+  tizim ichida va Telegram'da qisqa hisobot. Har operator va ofis menejeri uchun alohida blok, faqat noldan farqli
+  qatorlar: ishlagan mijozlar (o'zi harakat qilgan yoki qo'ng'iroq qilgan lidlar soni), qo'ng'iroqlar va gaplashgan
+  daqiqa, yangi lidlar, qaysi etapga nechta o'tkazgani, izohlar, bajarilgan va muddati o'tgan vazifalar, uchrashuv
+  va sotuv. Ishi bo'lmagan xodim — "Bugun faoliyat yo'q". Uzun matn Telegram'ga bir necha xabar bo'lib ketadi.
 
 ## Hisobotlar (reports)
 

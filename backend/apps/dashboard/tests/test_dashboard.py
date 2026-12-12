@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from apps.accounts.models import Role
 from apps.activity.models import Task
+from apps.activity.services import create_note
 from apps.automation.models import Notification, NotificationKind
 from apps.configurator.models import CompanySettings, Pipeline, ReferenceItem, ReferenceKind, Stage, StageKind
 from apps.crm.models import Lead, Quality
@@ -208,7 +209,26 @@ def test_daily_report_sent_once_after_report_time(rop, operator, make_lead):
     assert send_daily_report() == 1
     assert send_daily_report() == 0  # bugun allaqachon yuborilgan
     n = Notification.objects.get(user=rop, kind=NotificationKind.DAILY_REPORT)
-    assert "Lidlar: 1 yangi" in n.text and "Qo'ng'iroqlar" in n.text
+    assert "Bugun tushgan lidlar: 1" in n.text and str(operator) in n.text
+
+
+def test_daily_report_per_staff(rop, operator, make_user, make_lead, funnel):
+    idle = make_user(role=Role.OPERATOR)
+    leads = [make_lead(operator) for _ in range(3)]
+    move_lead(leads[0], funnel["contact"], operator)
+    move_lead(leads[1], funnel["contact"], operator)
+    move_lead(leads[2], funnel["meeting"], operator)
+    create_note(leads[0], operator, text="Qayta qo'ng'iroq qilaman")
+    call(leads[0], operator)
+    text = services.daily_report_text()
+    mine = text.split(f"👤 {operator}\n")[1].split("\n\n")[0]
+    assert "Mijozlar bilan ishladi: 3" in mine
+    assert "Qo'ng'iroqlar: 1, gaplashdi 1 (2 daq)" in mine
+    assert "Yangi lidlar: 3" in mine
+    assert "Etapga o'tkazdi: 3 (Aloqa 2, Uchrashuv 1)" in mine
+    assert "Izohlar: 1" in mine
+    assert f"👤 {idle}\n• Bugun faoliyat yo'q" in text
+    assert str(rop) not in text  # faqat operator va ofis menejerlari
 
 
 def test_daily_report_waits_for_report_time(rop):

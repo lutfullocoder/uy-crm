@@ -15,10 +15,10 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from apps.accounts.models import Role, User
-from apps.activity.models import Task
+from apps.activity.models import Note, Task
 from apps.activity.services import bucket_filter
 from apps.configurator.models import Pipeline, StageKind
-from apps.crm.models import Lead, Quality, StageHistory
+from apps.crm.models import EventKind, Lead, LeadEvent, Quality, StageHistory
 from apps.crm.services import LeadState, annotate_state, default_pipeline, visible_leads
 from apps.meetings.models import Meeting, MeetingStatus
 from apps.realty.models import Booking, DealStatus, Sale
@@ -349,31 +349,54 @@ def staff_rating(scope: Scope) -> list[dict]:
 
 # ---------- kunlik hisobot (Telegram) ----------
 
+def _staff_day(u: User, start: datetime, end: datetime) -> list[str]:
+    """Bitta xodimning kun davomidagi ishi — faqat noldan farqli qatorlar."""
+    period = Q(created_at__gte=start, created_at__lt=end)
+    events = LeadEvent.objects.filter(period, actor=u)
+    worked = set(events.values_list("lead_id", flat=True))
+    calls = Call.objects.filter(started_at__gte=start, started_at__lt=end, user=u)
+    worked |= set(calls.exclude(lead=None).values_list("lead_id", flat=True))
+    call = calls.aggregate(total=Count("id"), answered=Count("id", filter=Q(status=CallStatus.ANSWERED)),
+                           talk=Sum("talk_seconds"))
+    moves = Counter((e.get("new") or {}).get("name", "?") for e in
+                    events.filter(kind=EventKind.STAGE_CHANGED).values_list("data", flat=True))
+    owner = Q(office_manager=u) if u.role == Role.OFFICE_MANAGER else Q(responsible=u)
+    new_leads = Lead.objects.filter(period, owner).count()
+    notes = Note.objects.filter(period, author=u).count()
+    done = Task.objects.filter(completed_by=u, completed_at__gte=start, completed_at__lt=end).count()
+    overdue = bucket_filter(Task.objects.filter(responsible=u), "overdue").count()
+    meetings = Meeting.objects.filter(period, booked_by=u).exclude(status=MeetingStatus.CANCELLED).count()
+    sales = Sale.objects.filter(period, lead__in=Lead.objects.filter(owner)).exclude(
+        status=DealStatus.CANCELLED).count()
+
+    lines = []
+    if worked:
+        lines.append(f"Mijozlar bilan ishladi: {len(worked)}")
+    if call["total"]:
+        lines.append(f"Qo'ng'iroqlar: {call['total']}, gaplashdi {call['answered']} "
+                     f"({round((call['talk'] or 0) / 60)} daq)")
+    if new_leads:
+        lines.append(f"Yangi lidlar: {new_leads}")
+    if moves:
+        lines.append(f"Etapga o'tkazdi: {sum(moves.values())} ("
+                     + ", ".join(f"{name} {n}" for name, n in moves.most_common()) + ")")
+    if notes:
+        lines.append(f"Izohlar: {notes}")
+    if done or overdue:
+        lines.append(f"Vazifalar: {done} bajarildi" + (f", {overdue} muddati o'tgan" if overdue else ""))
+    if meetings or sales:
+        lines.append(f"Uchrashuv: {meetings}, sotuv: {sales}")
+    return lines
+
+
 def daily_report_text(day: date | None = None) -> str:
+    """ROP uchun: har operator va ofis menejeri kun davomida nima qilgani. Qisqa, faqat bor ish."""
     day = day or timezone.localdate()
-    rop = User(role=Role.ROP)
-    scope = Scope(viewer=rop, start=_local_start(day), end=_local_start(day + timedelta(days=1)),
-                  date_from=day, date_to=day)
-    leads, calls, tasks, sales = leads_block(scope), calls_block(scope), tasks_block(scope), sales_block(scope)
-    lines = [
-        f"Kunlik hisobot — {day:%d.%m.%Y}",
-        f"Lidlar: {leads['created']} yangi, {leads['returned']} qayta murojaat",
-        f"Qo'ng'iroqlar: {calls['inbound']} kiruvchi, {calls['outbound']} chiquvchi, {calls['missed']} javobsiz, "
-        f"{calls['talk_minutes']} daqiqa",
-        f"Uchrashuvlar: {sales['meetings_booked']} belgilandi, {sales['meetings_held']} keldi, "
-        f"{sales['no_show']} kelmadi",
-        f"Bron: {sales['bookings']}, sotuv: {sales['sales']}"
-        + (" (" + ", ".join(f"{v} {k}" for k, v in sales["revenue"].items()) + ")" if sales["revenue"] else ""),
-        f"Vazifalar: {tasks['overdue']} muddati o'tgan, {tasks['leads_without_task']} lid vazifasiz",
-    ]
-    finance = finance_block(scope)
-    if finance["received"] or finance["overdue"]:
-        fmt = lambda d: ", ".join(f"{v} {k}" for k, v in d.items()) or "0"  # noqa: E731
-        lines.append(f"To'lovlar: tushdi {fmt(finance['received'])}; muddati o'tgan qarz {fmt(finance['overdue'])} "
-                     f"({finance['debtors']} shartnoma)")
-    top = [r for r in staff_rating(scope) if r["sales"] or r["meetings"] or r["calls_answered"]][:3]
-    if top:
-        lines.append("Eng faol: " + "; ".join(
-            f"{r['name']} — {r['sales']} sotuv, {r['meetings']} uchrashuv, {r['calls_answered']} qo'ng'iroq"
-            for r in top))
-    return "\n".join(lines)
+    start, end = _local_start(day), _local_start(day + timedelta(days=1))
+    total = Lead.objects.filter(created_at__gte=start, created_at__lt=end).count()
+    blocks = [f"Kunlik hisobot — {day:%d.%m.%Y}\nBugun tushgan lidlar: {total}"]
+    staff = User.objects.filter(is_active=True, role__in=[Role.OPERATOR, Role.OFFICE_MANAGER])
+    for u in staff.order_by("role", "first_name", "id"):
+        lines = _staff_day(u, start, end) or ["Bugun faoliyat yo'q"]
+        blocks.append(f"👤 {u}\n" + "\n".join(f"• {line}" for line in lines))
+    return "\n\n".join(blocks)
