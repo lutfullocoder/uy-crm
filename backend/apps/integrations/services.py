@@ -213,6 +213,9 @@ def handle_telegram_update(update: dict) -> None:
     elif text == "/stop":
         if User.objects.filter(telegram_chat_id=chat_id).update(telegram_chat_id=""):
             reply, markup = "Xabarlar o'chirildi.", {"remove_keyboard": True}
+    kind = "tugma" if text == REPORT_BUTTON else (text.split()[0] if text.startswith("/") else "boshqa")
+    log.info("Telegram: %s, ulangan=%s, javob=%s", kind,
+             User.objects.filter(telegram_chat_id=chat_id).exists(), (reply or "")[:30].replace("\n", " "))
     if reply and telegram.enabled():
         try:
             telegram.send_message(chat_id, reply, markup)
