@@ -1,3 +1,4 @@
+import re
 from datetime import timedelta
 
 import pytest
@@ -164,6 +165,7 @@ def test_telegram_link_flow(client_for, operator, settings, monkeypatch):
     url = client_for(operator).get("/api/notifications/telegram-link/").data["url"]
     assert url.startswith("https://t.me/uycrm_bot?start=")
     code = url.split("start=")[1]
+    assert re.fullmatch(r"[A-Za-z0-9_-]{1,64}", code)  # Telegram start parametri talabi
     update = {"message": {"chat": {"id": 777, "type": "private"}, "text": f"/start {code}"}}
     hook = "/api/integrations/telegram/webhook/"
     assert client_for().post(hook, update, format="json").status_code == 403  # sirsiz
@@ -230,3 +232,14 @@ def test_telegram_report_button(client_for, rop, operator, settings, monkeypatch
     assert press(200)["text"] == "Hisobot faqat rahbar (ROP) uchun."
     assert press(300)["text"].startswith("Bot hali CRM hisobingizga ulanmagan")
     assert "Telegram'ga ulash" in press(301, "/start")["text"]  # havolasiz Start — yo'l-yo'riq
+
+
+def test_telegram_link_code_expires_and_rejects_tampering(operator, monkeypatch):
+    code = telegram.make_link_code(operator)
+    assert telegram.read_link_code(code) == operator.pk
+    pk, ts, sig = code.split("_")
+    assert telegram.read_link_code(f"{pk}_{ts}_{'0' * len(sig)}") is None  # soxta imzo
+    assert telegram.read_link_code("1_2") is None and telegram.read_link_code("x_y_z") is None
+    real = telegram.time.time()
+    monkeypatch.setattr(telegram.time, "time", lambda: real + telegram.LINK_MAX_AGE + 5)
+    assert telegram.read_link_code(code) is None  # 24 soatdan keyin eskiradi

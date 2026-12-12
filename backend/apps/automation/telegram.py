@@ -1,11 +1,13 @@
 """Telegram Bot API bilan ishlash. Token faqat muhit o'zgaruvchisida (TELEGRAM_BOT_TOKEN)."""
 import json
 import logging
+import time
 import urllib.error
 import urllib.request
 
 from django.conf import settings
-from django.core import signing
+from django.utils.crypto import constant_time_compare, salted_hmac
+from django.utils.http import base36_to_int, int_to_base36 as base36
 
 log = logging.getLogger(__name__)
 LINK_SALT = "telegram-link"
@@ -68,15 +70,28 @@ def send_message(chat_id: str, text: str, reply_markup: dict | None = None) -> N
         api_call("sendMessage", payload)
 
 
+def _link_sig(payload: str) -> str:
+    return salted_hmac(LINK_SALT, payload).hexdigest()[:24]
+
+
 def make_link_code(user) -> str:
-    return signing.dumps(user.pk, salt=LINK_SALT, compress=True)
+    """Telegram /start parametri faqat A-Z a-z 0-9 _ - va 64 belgigacha bo'ladi: id, vaqt va imzo shu harflarda."""
+    payload = f"{base36(user.pk)}_{base36(int(time.time()))}"
+    return f"{payload}_{_link_sig(payload)}"
 
 
 def read_link_code(code: str) -> int | None:
-    try:
-        return signing.loads(code, salt=LINK_SALT, max_age=LINK_MAX_AGE)
-    except signing.BadSignature:
+    parts = code.split("_")
+    if len(parts) != 3:
         return None
+    payload = f"{parts[0]}_{parts[1]}"
+    if not constant_time_compare(parts[2], _link_sig(payload)):
+        return None
+    try:
+        pk, ts = base36_to_int(parts[0]), base36_to_int(parts[1])
+    except ValueError:
+        return None
+    return pk if 0 <= time.time() - ts <= LINK_MAX_AGE else None
 
 
 def link_url(user) -> str | None:
