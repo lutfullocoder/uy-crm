@@ -159,6 +159,9 @@ def _finish(ml: MetaLead, status: str, error: str) -> MetaLead:
 # ---------- Telegram bot (xodimni ulash) ----------
 
 REPORT_BUTTON = "📊 Hisobot olish"
+NOT_LINKED = ("Bot hali CRM hisobingizga ulanmagan.\n"
+              "Ulash: crm.savdoapp.uz → yuqoridagi qo'ng'iroqcha (bildirishnomalar) → "
+              "«Telegram'ga ulash» → botda Start.")
 ROP_KEYBOARD = {"keyboard": [[{"text": REPORT_BUTTON}]], "resize_keyboard": True, "is_persistent": True}
 
 
@@ -168,7 +171,7 @@ def _report_reply(chat_id: str) -> tuple[str, dict | None]:
 
     user = User.objects.filter(telegram_chat_id=chat_id, is_active=True).first()
     if user is None:
-        return "Avval CRM'dagi profilingizdan botni ulang.", None
+        return NOT_LINKED, None
     if user.role != Role.ROP:
         return "Hisobot faqat rahbar (ROP) uchun.", None
     return daily_report_text(), ROP_KEYBOARD
@@ -203,8 +206,10 @@ def handle_telegram_update(update: dict) -> None:
             if linked.role == Role.ROP:
                 reply += f" Hisobot uchun «{REPORT_BUTTON}» tugmasini bosing."
                 markup = ROP_KEYBOARD
+        elif code:
+            reply = "Havola eskirgan yoki noto'g'ri. CRM'dan yangi havola oling."
         else:
-            reply = "Havola eskirgan yoki noto'g'ri. CRM'dagi profilingizdan yangi havola oling."
+            reply = NOT_LINKED
     elif text == "/stop":
         if User.objects.filter(telegram_chat_id=chat_id).update(telegram_chat_id=""):
             reply, markup = "Xabarlar o'chirildi.", {"remove_keyboard": True}

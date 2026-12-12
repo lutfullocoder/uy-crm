@@ -228,4 +228,5 @@ def test_telegram_report_button(client_for, rop, operator, settings, monkeypatch
     operator.telegram_chat_id = "200"
     operator.save(update_fields=["telegram_chat_id"])
     assert press(200)["text"] == "Hisobot faqat rahbar (ROP) uchun."
-    assert press(300)["text"].startswith("Avval CRM")
+    assert press(300)["text"].startswith("Bot hali CRM hisobingizga ulanmagan")
+    assert "Telegram'ga ulash" in press(301, "/start")["text"]  # havolasiz Start — yo'l-yo'riq
