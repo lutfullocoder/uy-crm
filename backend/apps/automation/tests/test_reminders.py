@@ -193,3 +193,39 @@ def test_telegram_long_text_split():
     assert len(parts) > 1 and all(len(p) <= 4000 for p in parts)
     assert "\n".join(parts) == text
     assert telegram.split_text("y" * 9000) == ["y" * 4000, "y" * 4000, "y" * 1000]
+
+
+def test_telegram_report_button(client_for, rop, operator, settings, monkeypatch):
+    from apps.integrations.services import REPORT_BUTTON
+
+    settings.TELEGRAM_BOT_TOKEN = "t"
+    settings.TELEGRAM_WEBHOOK_SECRET = "hook-secret"
+    sent = []
+    monkeypatch.setattr(telegram, "api_call", lambda method, payload, timeout=10: sent.append(payload) or {"ok": 1})
+    hook = "/api/integrations/telegram/webhook/"
+
+    def press(chat_id, text=REPORT_BUTTON):
+        sent.clear()
+        update = {"message": {"chat": {"id": chat_id, "type": "private"}, "text": text}}
+        assert client_for().post(hook, update, format="json",
+                                 HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN="hook-secret").status_code == 200
+        return sent[-1]
+
+    # ROP botga ulanadi — tugma chiqadi
+    settings.TELEGRAM_BOT_USERNAME = "uycrm_bot"
+    code = client_for(rop).get("/api/notifications/telegram-link/").data["url"].split("start=")[1]
+    msg = press(100, f"/start {code}")
+    assert msg["reply_markup"]["keyboard"][0][0]["text"] == REPORT_BUTTON
+
+    # tugma bosilganda bugungi hisobot keladi
+    msg = press(100)
+    assert msg["text"].startswith("Kunlik hisobot") and str(operator) in msg["text"]
+    assert press(100, "/hisobot")["text"].startswith("Kunlik hisobot")
+    # kodsiz /start ham tugmani qaytaradi
+    assert "reply_markup" in press(100, "/start")
+
+    # operator hisobot ololmaydi, ulanmagan odam ham
+    operator.telegram_chat_id = "200"
+    operator.save(update_fields=["telegram_chat_id"])
+    assert press(200)["text"] == "Hisobot faqat rahbar (ROP) uchun."
+    assert press(300)["text"].startswith("Avval CRM")

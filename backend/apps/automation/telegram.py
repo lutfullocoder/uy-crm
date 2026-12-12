@@ -58,9 +58,14 @@ def split_text(text: str, limit: int = 4000) -> list[str]:
     return parts or [""]
 
 
-def send_message(chat_id: str, text: str) -> None:
-    for part in split_text(text):
-        api_call("sendMessage", {"chat_id": chat_id, "text": part, "disable_web_page_preview": True})
+def send_message(chat_id: str, text: str, reply_markup: dict | None = None) -> None:
+    """reply_markup (tugmalar) oxirgi bo'lakka qo'shiladi."""
+    parts = split_text(text)
+    for i, part in enumerate(parts):
+        payload = {"chat_id": chat_id, "text": part, "disable_web_page_preview": True}
+        if reply_markup and i == len(parts) - 1:
+            payload["reply_markup"] = reply_markup
+        api_call("sendMessage", payload)
 
 
 def make_link_code(user) -> str:

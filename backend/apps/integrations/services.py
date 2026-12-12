@@ -12,7 +12,7 @@ from django.db.models import F
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from apps.accounts.models import User
+from apps.accounts.models import Role, User
 from apps.crm.models import EventKind, Lead
 from apps.crm.services import intake_lead, log_event
 
@@ -158,6 +158,22 @@ def _finish(ml: MetaLead, status: str, error: str) -> MetaLead:
 
 # ---------- Telegram bot (xodimni ulash) ----------
 
+REPORT_BUTTON = "📊 Hisobot olish"
+ROP_KEYBOARD = {"keyboard": [[{"text": REPORT_BUTTON}]], "resize_keyboard": True, "is_persistent": True}
+
+
+def _report_reply(chat_id: str) -> tuple[str, dict | None]:
+    """'Hisobot olish' tugmasi: faqat botga ulangan ROP bugungi xodimlar hisobotini oladi."""
+    from apps.dashboard.services import daily_report_text
+
+    user = User.objects.filter(telegram_chat_id=chat_id, is_active=True).first()
+    if user is None:
+        return "Avval CRM'dagi profilingizdan botni ulang.", None
+    if user.role != Role.ROP:
+        return "Hisobot faqat rahbar (ROP) uchun.", None
+    return daily_report_text(), ROP_KEYBOARD
+
+
 def handle_telegram_update(update: dict) -> None:
     from apps.automation import telegram
 
@@ -167,22 +183,33 @@ def handle_telegram_update(update: dict) -> None:
     if chat.get("type") != "private" or not chat.get("id"):
         return
     chat_id = str(chat["id"])
-    reply = None
-    if text.startswith("/start"):
+    reply, markup = None, None
+    if text in (REPORT_BUTTON, "/hisobot"):
+        reply, markup = _report_reply(chat_id)
+    elif text.startswith("/start"):
         code = text.removeprefix("/start").strip()
         user_id = telegram.read_link_code(code) if code else None
         user = User.objects.filter(pk=user_id, is_active=True).first() if user_id else None
-        if user is None:
-            reply = "Havola eskirgan yoki noto'g'ri. CRM'dagi profilingizdan yangi havola oling."
-        else:
+        linked = User.objects.filter(telegram_chat_id=chat_id, is_active=True).first() if not code else None
+        if user is not None:
             User.objects.filter(telegram_chat_id=chat_id).exclude(pk=user.pk).update(telegram_chat_id="")
             User.objects.filter(pk=user.pk).update(telegram_chat_id=chat_id)
             reply = f"{user.get_full_name() or user.username}, Uy CRM xabarlari shu yerga keladi."
+            if user.role == Role.ROP:
+                reply += f"\nIstalgan paytda «{REPORT_BUTTON}» tugmasini bosing."
+                markup = ROP_KEYBOARD
+        elif linked is not None:
+            reply = "Bot ulangan."
+            if linked.role == Role.ROP:
+                reply += f" Hisobot uchun «{REPORT_BUTTON}» tugmasini bosing."
+                markup = ROP_KEYBOARD
+        else:
+            reply = "Havola eskirgan yoki noto'g'ri. CRM'dagi profilingizdan yangi havola oling."
     elif text == "/stop":
         if User.objects.filter(telegram_chat_id=chat_id).update(telegram_chat_id=""):
-            reply = "Xabarlar o'chirildi."
+            reply, markup = "Xabarlar o'chirildi.", {"remove_keyboard": True}
     if reply and telegram.enabled():
         try:
-            telegram.send_message(chat_id, reply)
+            telegram.send_message(chat_id, reply, markup)
         except telegram.TelegramError:
             log.warning("Telegram javobini yuborib bo'lmadi")

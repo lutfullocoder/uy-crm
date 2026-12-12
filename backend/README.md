@@ -160,6 +160,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
   tarmoq xatosida 6 martagacha qayta urinadi, `meta/leads/?status=failed` — jurnal, `retry` — qo'lda.
   Bir leadgen ikki marta kelsa ikkinchi lid yaratilmaydi.
 - **Telegram bot:** `setWebhook` da `url=.../api/integrations/telegram/webhook/` va `secret_token=TELEGRAM_WEBHOOK_SECRET`.
+  Buyruqlar: `/start <kod>` — ulash, `/stop` — uzish, «📊 Hisobot olish» tugmasi yoki `/hisobot` — bugungi xodimlar
+  hisoboti darhol. Tugma va hisobot faqat ulangan ROP'ga; operatorga "faqat rahbar uchun" javobi.
 - Kalitlar faqat muhitda: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, `META_APP_SECRET`,
   `META_VERIFY_TOKEN` (`.env` faylga, u gitga tushmaydi).
 
