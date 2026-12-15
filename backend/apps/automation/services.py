@@ -20,9 +20,15 @@ log = logging.getLogger(__name__)
 
 # ---------- bildirishnoma ----------
 
+# Telegram'ga faqat shu turlar ketadi (15.12.2026 qaror: botda faqat ROP'ning kunlik hisoboti).
+# Qolgan xabarlar tizim ichida (qo'ng'iroqcha) saqlanadi.
+TELEGRAM_KINDS = frozenset({NotificationKind.DAILY_REPORT})
+
+
 def notify(user: User, kind: str, title: str, text: str = "", *, lead: Lead | None = None, key: str = "",
            dedupe_minutes: int | None = None) -> Notification | None:
-    """Tizim ichida saqlaydi, Telegram ulangan bo'lsa tranzaksiyadan keyin fon vazifasi bilan yuboradi.
+    """Tizim ichida saqlaydi. TELEGRAM_KINDS dagi tur bo'lsa va Telegram ulangan bo'lsa,
+    tranzaksiyadan keyin fon vazifasi bilan Telegram'ga ham yuboradi.
     dedupe_minutes: shu vaqt ichida xuddi shu (kind, key) bo'lsa qayta yubormaydi."""
     if not user.is_active:
         return None
@@ -31,7 +37,7 @@ def notify(user: User, kind: str, title: str, text: str = "", *, lead: Lead | No
             created_at__gte=timezone.now() - timedelta(minutes=dedupe_minutes)).exists():
         return None
     n = Notification.objects.create(user=user, kind=kind, title=title[:200], text=text, lead=lead, key=key)
-    if user.telegram_chat_id and settings.TELEGRAM_BOT_TOKEN:
+    if kind in TELEGRAM_KINDS and user.telegram_chat_id and settings.TELEGRAM_BOT_TOKEN:
         from .tasks import send_telegram
 
         transaction.on_commit(lambda: _safe_delay(send_telegram, n.id))

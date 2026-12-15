@@ -139,9 +139,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 - **Ish vaqtidan tashqari** lid navbatda turadi va ish boshlanganda eskisidan boshlab taqsimlanadi.
   Ish vaqti: `config/settings` → `work_start`, `work_end`, `work_days`. Ta'tildagi operator: `accepts_leads=false`.
   Faol operator bo'lmasa ROP'ga soatiga bir marta xabar. `GET/POST /distribution/` — navbat holati, qo'lda taqsimlash.
-- **Xabarlar** tizim ichida (`/notifications/`) va Telegram'da: yangi lid, qayta murojaat, vazifadan 15 daqiqa oldin,
+- **Xabarlar** tizim ichida (`/notifications/`): yangi lid, qayta murojaat, vazifadan 15 daqiqa oldin,
   vazifa 30 daqiqa kechiksa — ROP'ga (TZ 3.6), uchrashuvdan 1 soat oldin, bron muddati tugadi,
   bekor qilish so'rovi (ROP'ga), harakatsiz lidlar (kuniga bir marta ROP'ga). Daqiqalar sozlamalarda.
+  **Telegram'ga faqat ROP'ning kunlik hisoboti ketadi** (`TELEGRAM_KINDS`); qolganlari faqat tizim ichida.
 - **Telegram ulash:** xodim `GET /notifications/telegram-link/` havolasini ochib Start bosadi (24 soat amal qiladi).
   Chat id ni qo'lda kiritib bo'lmaydi — begona chatga xabar ketmasin.
 - **Celery:** `worker` va `beat` docker-compose'da. `REDIS_URL` berilmasa vazifalar shu jarayonda bajariladi.

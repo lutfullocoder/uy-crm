@@ -127,11 +127,22 @@ def test_telegram_sent_after_commit(operator, settings, monkeypatch, django_capt
     operator.telegram_chat_id = "555"
     operator.save()
     with django_capture_on_commit_callbacks(execute=True):
-        n = services.notify(operator, NotificationKind.NEW_LEAD, "Yangi lid: Aziz", "5 daqiqada qo'ng'iroq")
-    assert sent == [{"chat_id": "555", "text": "Yangi lid: Aziz\n5 daqiqada qo'ng'iroq",
+        n = services.notify(operator, NotificationKind.DAILY_REPORT, "Kunlik hisobot", "Lidlar: 5")
+    assert sent == [{"chat_id": "555", "text": "Kunlik hisobot\nLidlar: 5",
                      "disable_web_page_preview": True}]
     n.refresh_from_db()
     assert n.telegram_sent_at is not None
+
+
+@pytest.mark.parametrize("kind", [k for k in NotificationKind if k != NotificationKind.DAILY_REPORT])
+def test_only_daily_report_goes_to_telegram(kind, operator, settings, django_capture_on_commit_callbacks):
+    """Boshqa xabarlar faqat tizim ichida: Telegram ulangan bo'lsa ham botga ketmaydi."""
+    settings.TELEGRAM_BOT_TOKEN = "test-token"
+    operator.telegram_chat_id = "555"
+    operator.save()
+    with django_capture_on_commit_callbacks() as callbacks:
+        n = services.notify(operator, kind, "x")
+    assert n is not None and callbacks == []
 
 
 def test_telegram_error_recorded(operator, settings, monkeypatch):
@@ -155,7 +166,7 @@ def test_telegram_error_recorded(operator, settings, monkeypatch):
 def test_no_telegram_without_chat(operator, settings, django_capture_on_commit_callbacks):
     settings.TELEGRAM_BOT_TOKEN = "test-token"
     with django_capture_on_commit_callbacks() as callbacks:
-        services.notify(operator, NotificationKind.NEW_LEAD, "x")
+        services.notify(operator, NotificationKind.DAILY_REPORT, "x")
     assert callbacks == []
 
 
