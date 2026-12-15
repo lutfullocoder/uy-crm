@@ -13,6 +13,7 @@ import { KpiTab } from './reports/KpiTab'
 import { LossesTab } from './reports/LossesTab'
 import { MarketingTab } from './reports/MarketingTab'
 import { PortraitTab } from './reports/PortraitTab'
+import { useRealtyEnabled } from '../api/config'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Input } from '@/components/ui/input'
@@ -31,11 +32,14 @@ const TABS: { key: ReportKind; label: string }[] = [
 /** Hisobotlar (faqat ROP): marketing, KPI, moliya, yo'qotishlar, mijoz portreti, sotuv prognozi + Excel eksport. */
 export function ReportsPage() {
   const [sp, setSp] = useSearchParams()
+  // Mijoz portreti (xona, maydon) — faqat ko'chmas mulk moduli bilan.
+  const realty = useRealtyEnabled()
+  const tabs = realty ? TABS : TABS.filter((t) => t.key !== 'portrait')
   const users = useUsers(true)
   const projects = useProjects()
   const [exporting, setExporting] = useState<'xlsx' | 'pdf' | null>(null)
   const [exportError, setExportError] = useState<unknown>(null)
-  const tab = TABS.find((t) => t.key === sp.get('tab'))?.key ?? 'marketing'
+  const tab = tabs.find((t) => t.key === sp.get('tab'))?.key ?? 'marketing'
   const activeTab = useRef<HTMLButtonElement>(null)
   // Telefonda faol tab ko'rinib tursin (gorizontal surilgan ro'yxatda).
   useEffect(() => {
@@ -98,7 +102,7 @@ export function ReportsPage() {
 
       <Tabs value={tab} onValueChange={(v) => set({ tab: v === 'marketing' ? undefined : v })} className="mb-4">
         <TabsList variant="line" className="max-w-full justify-start overflow-x-auto" aria-label="Hisobot turi">
-          {TABS.map((t) => (
+          {tabs.map((t) => (
             <TabsTrigger key={t.key} value={t.key} ref={tab === t.key ? activeTab : undefined} className="flex-none px-3">
               {t.label}
             </TabsTrigger>

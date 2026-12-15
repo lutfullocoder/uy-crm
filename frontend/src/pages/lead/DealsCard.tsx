@@ -1,6 +1,7 @@
 import { Home, KeyRound, Package } from 'lucide-react'
 import { useState } from 'react'
 import { useBookings, useProducts, useSales } from '../../api/deals'
+import { useRealtyEnabled } from '../../api/config'
 import { useAuth } from '../../auth/AuthContext'
 import { DealActions } from '../../components/DealActions'
 import { DealDialog } from '../../components/DealDialog'
@@ -18,6 +19,7 @@ export function DealsCard({ leadId }: { leadId: number }) {
   const sales = useSales({ lead: leadId })
   const products = useProducts()
   const hasProducts = !!products.data?.length
+  const realty = useRealtyEnabled()
   const [dialog, setDialog] = useState<'bookings' | 'sales' | 'product' | null>(null)
   const empty = !bookings.data?.length && !sales.data?.length
 
@@ -32,12 +34,16 @@ export function DealsCard({ leadId }: { leadId: number }) {
                 <Package size={13} /> Mahsulot
               </Button>
             )}
-            <Button variant="outline" className="px-2 py-1 text-xs" onClick={() => setDialog('bookings')}>
-              <KeyRound size={13} /> Bron
-            </Button>
-            <Button variant="outline" className="px-2 py-1 text-xs" onClick={() => setDialog('sales')}>
-              <Home size={13} /> Kvartira
-            </Button>
+            {realty && (
+              <>
+                <Button variant="outline" className="px-2 py-1 text-xs" onClick={() => setDialog('bookings')}>
+                  <KeyRound size={13} /> Bron
+                </Button>
+                <Button variant="outline" className="px-2 py-1 text-xs" onClick={() => setDialog('sales')}>
+                  <Home size={13} /> Kvartira
+                </Button>
+              </>
+            )}
           </div>
         )}
       </div>

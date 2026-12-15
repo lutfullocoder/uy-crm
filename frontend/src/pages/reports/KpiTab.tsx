@@ -5,6 +5,7 @@ import { ErrorBox } from '../../components/ui'
 import { money, ROLE_LABELS } from '../../lib/format'
 import { moneyMap, pct } from '../dashboard/format'
 import { Busy, LeadsLink, Money, Section, Table, TabSkeleton } from './common'
+import { useRealtyEnabled } from '../../api/config'
 
 function PlanCell({ fact, plan, percent }: { fact: string | number; plan: string | number | null | undefined; percent: number | null | undefined }) {
   if (plan == null) return <>{fact}</>
@@ -18,6 +19,7 @@ function PlanCell({ fact, plan, percent }: { fact: string | number; plan: string
 }
 
 export function KpiTab({ params }: { params: ReportParams }) {
+  const realty = useRealtyEnabled()
   const r = useReport('kpi', params)
   if (r.isError) return <ErrorBox error={r.error} onRetry={() => r.refetch()} />
   if (!r.data) return <TabSkeleton />
@@ -54,7 +56,7 @@ export function KpiTab({ params }: { params: ReportParams }) {
             { label: "Qo'ng'iroq (chiq./javob)", render: (x) => `${x.calls_outbound} / ${x.calls_answered}`, num: true },
             { label: 'Suhbat', render: (x) => `${x.talk_minutes} daq`, num: true },
             { label: 'Uchrashuv', render: (x) => <PlanCell fact={x.meetings} plan={x.plan_meetings} percent={x.meetings_pct} />, num: true },
-            { label: 'Bron', render: (x) => x.bookings, num: true },
+            ...(realty ? [{ label: 'Bron', render: (x: KpiRow) => x.bookings, num: true }] : []),
             { label: 'Sotuv', render: (x) => <PlanCell fact={x.sales} plan={x.plan_sales} percent={x.plan_pct} />, num: true },
             {
               label: 'Summa',

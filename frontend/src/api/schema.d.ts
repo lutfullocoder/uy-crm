@@ -3377,6 +3377,16 @@ export interface components {
              * @description To'lov sanasidan shuncha kun oldin eslatiladi
              */
             payment_reminder_days?: number;
+            /**
+             * Ko'chmas mulk moduli
+             * @description Shaxmatka, kvartira, bron. O'chiq bo'lsa sotuv faqat mahsulot bilan (kurs, xizmat)
+             */
+            realty_enabled?: boolean;
+            /**
+             * Soha shabloni
+             * @description Oxirgi qo'llangan shablon: uy, kurs, umumiy
+             */
+            readonly preset: string;
         };
         Contact: {
             readonly id: number;
@@ -5094,6 +5104,11 @@ export interface components {
              * @description To'lov sanasidan shuncha kun oldin eslatiladi
              */
             payment_reminder_days?: number;
+            /**
+             * Ko'chmas mulk moduli
+             * @description Shaxmatka, kvartira, bron. O'chiq bo'lsa sotuv faqat mahsulot bilan (kurs, xizmat)
+             */
+            realty_enabled?: boolean;
         };
         /** @description Mijozlar sahifasi: mijoz + foydalanuvchi ko'ra oladigan lidlari (yangisi birinchi). */
         PatchedContactListRequest: {

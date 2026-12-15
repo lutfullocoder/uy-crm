@@ -19,8 +19,8 @@ Belgilar: ✅ tayyor · 🔄 jarayonda · ⏳ navbatda · ❓ qaror kutilmoqda
 
 ### Universal CRM ([UNIVERSAL.md](UNIVERSAL.md))
 - [x] Umumiy sotuv: Mahsulot katalogi, kvartirasiz sotuv, shartnoma va hisoblar mahsulot sotuvida.
-- [ ] Yoqiladigan modullar (Ko'chmas mulk, Uchrashuvlar, Shartnoma).
-- [ ] Soha shablonlari (Ko'chmas mulk, O'quv markazi, Umumiy).
+- [x] Ko'chmas mulk moduli yoqiladi/o'chiriladi. [ ] Uchrashuvlar, Shartnoma modullari.
+- [x] Soha shablonlari (Ko'chmas mulk, O'quv markazi, Umumiy) — `apply_preset` buyrug'i. [ ] Sozlamalarda tanlash.
 - [ ] Hisobotlar mahsulot kesimida; nom va matnlar.
 
 ### TZ v2 (pishiriq kursi sotuvi)

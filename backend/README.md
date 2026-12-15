@@ -135,6 +135,13 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 - Voronka: "Bron qildi" faol bron, "Sotib oldi" sotuv talab qiladi; o'tish oynasida birga yaratiladi:
   `{"stage": 7, "booking": {"apartment": 12, "amount": "1000"}}`. O'tish rad etilsa bron ham saqlanmaydi.
 - Demo: `seed_defaults --demo` 2 blok × 9 qavat × 36 kvartira qo'shadi.
+- **Soha shabloni (B8):** `apply_preset uy|kurs|umumiy [--dry-run]` — etaplar, maydonlar, ro'yxatlar, vazifa turlari,
+  teglar va Ko'chmas mulk moduli (`configurator/presets.py`). Hech narsa o'chirilmaydi: boshqa shablonniki nofaol
+  bo'ladi; etap vazifasi (slot) bo'yicha qayta nomlanadi — lidlari joyida; shablonda yo'q etap arxivlanib lidlari
+  ko'chiriladi. ROP qo'shgan sozlamalarga tegilmaydi. Productionda avval `--dry-run`.
+- **Ko'chmas mulk moduli** (`config/settings` → `realty_enabled`): o'chiq bo'lsa bron va kvartira sotuvi 400
+  (mahsulot sotuvi ishlaydi); frontend kvartira/bron tugmalari, "Bronlar" plitkasi, KPI "Bron" ustuni, mijoz portreti
+  va etapdagi "Bron" talabini yashiradi. Eski bron va sotuvlar saqlanadi.
 
 ## Avtomatika (automation)
 

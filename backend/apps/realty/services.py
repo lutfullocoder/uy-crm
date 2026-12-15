@@ -37,6 +37,12 @@ def _money(value) -> str:
     return str(Decimal(value).quantize(CENT))
 
 
+def _require_realty() -> None:
+    if not CompanySettings.get().realty_enabled:
+        raise ValidationError({"detail": "Ko'chmas mulk moduli o'chirilgan (Sozlamalar → Umumiy). "
+                                         "Sotuvni mahsulot bilan yozing."})
+
+
 def _require_seller(by: User) -> None:
     if by.role not in (Role.OFFICE_MANAGER, Role.ROP):
         raise PermissionDenied("Bron va sotuvni ofis menejeri yoki ROP qiladi.")
@@ -112,6 +118,7 @@ def expire_due_bookings(now=None) -> int:
 @transaction.atomic
 def create_booking(apartment: Apartment, lead: Lead, by: User, *, amount: Decimal, days: int | None = None,
                    currency: str | None = None) -> Booking:
+    _require_realty()
     _require_seller(by)
     _require_open_lead(lead)
     if amount is None or Decimal(amount) <= 0:
@@ -161,6 +168,7 @@ def extend_booking(booking: Booking, by: User, days: int) -> Booking:
 def create_sale(apartment: Apartment, lead: Lead, by: User, *, price: Decimal) -> Sale:
     """Sotuv. Kvartira bo'sh bo'lsa yoki shu lidning faol broni bo'lsa sotiladi (bron 'sotuvga aylanadi').
     Chegirma limitdan oshsa faqat ROP sotadi (TZ 6)."""
+    _require_realty()
     _require_seller(by)
     _require_open_lead(lead)
     expire_due_bookings()

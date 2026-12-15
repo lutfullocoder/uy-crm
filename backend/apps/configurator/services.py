@@ -9,7 +9,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from apps.accounts.models import User
 
 from .formula import evaluate
-from .models import CustomField, FieldAccess, FieldType, Stage
+from .models import CompanySettings, CustomField, FieldAccess, FieldType, Pipeline, ReferenceItem, Stage, Tag, TaskType
 
 URL_RE = re.compile(r"^https?://[^\s/$.?#].[^\s]*$", re.IGNORECASE)
 
@@ -179,3 +179,126 @@ def archive_stage(stage: Stage, move_to: Stage, by=None) -> Stage:
     stage.is_active = False
     stage.save(update_fields=["is_active", "updated_at"])
     return stage
+
+
+# ---------- soha shablonlari (B8) ----------
+
+class _DryRun(Exception):
+    pass
+
+
+def apply_preset(key: str, *, dry_run: bool = False) -> list[str]:
+    """Shablonni qo'llaydi va nima o'zgarganini qaytaradi. Faqat shablonlarga tegishli narsalarga tegadi;
+    o'chirmaydi — nofaol qiladi. Etap qayta nomlanadi (lidlari joyida), keraksiz etap lidlari bilan ko'chiriladi."""
+    from .presets import PRESETS
+
+    if key not in PRESETS:
+        raise ValidationError({"preset": f"Bunday shablon yo'q. Bor: {', '.join(PRESETS)}."})
+    report: list[str] = []
+    try:
+        with transaction.atomic():
+            _apply(PRESETS[key], PRESETS.values(), report)
+            if dry_run:
+                raise _DryRun
+    except _DryRun:
+        pass
+    return report
+
+
+def _apply(preset, all_presets, report: list[str]) -> None:
+    others = [p for p in all_presets if p.key != preset.key]
+
+    # Maydonlar — kod bo'yicha.
+    wanted = {f.code for f in preset.fields}
+    fields = {}
+    for order, f in enumerate(preset.fields):
+        values = dict(name=f.name, field_type=f.field_type, section=f.section, group=f.group,
+                      options=list(f.options), order=order, is_active=True)
+        obj = CustomField.objects.filter(code=f.code).first()
+        if obj is None:
+            obj = CustomField.objects.create(code=f.code, **values)
+            report.append(f"+ maydon: {f.name}")
+        else:
+            changed = {k: v for k, v in values.items() if getattr(obj, k) != v}
+            if changed:
+                for k, v in changed.items():
+                    setattr(obj, k, v)
+                obj.save()
+                if changed.keys() - {"order"}:
+                    report.append(f"~ maydon: {f.name}")
+        fields[f.code] = obj
+    foreign = {f.code for p in others for f in p.fields} - wanted
+    for obj in CustomField.objects.filter(code__in=foreign, is_active=True):
+        obj.is_active = False
+        obj.save(update_fields=["is_active", "updated_at"])
+        report.append(f"- maydon nofaol: {obj.name}")
+
+    # Etaplar — slot bo'yicha (asosiy voronkada).
+    pipeline = (Pipeline.objects.filter(is_active=True).order_by("order", "id").first()
+                or Pipeline.objects.create(name="Sotuv bo'limi", order=0))
+    names_by_slot: dict[str, set[str]] = {}
+    for p in all_presets:
+        for st in p.stages:
+            names_by_slot.setdefault(st.slot, set()).add(st.name)
+    stage_of: dict[str, Stage] = {}
+    for order, st in enumerate(preset.stages):
+        obj = (pipeline.stages.filter(name=st.name).order_by("-is_active", "id").first()
+               or pipeline.stages.filter(name__in=names_by_slot[st.slot], is_active=True).order_by("id").first())
+        values = dict(name=st.name, color=st.color, kind=st.kind, requirements=list(st.requirements),
+                      instruction=st.instruction, order=order, is_active=True)
+        if obj is None:
+            obj = Stage.objects.create(pipeline=pipeline, **values)
+            report.append(f"+ etap: {st.name}")
+        else:
+            old_name = obj.name
+            for k, v in values.items():
+                setattr(obj, k, v)
+            obj.save()
+            if old_name != st.name:
+                report.append(f"~ etap: {old_name} → {st.name}")
+        obj.required_fields.set([fields[c] for c in st.fields])
+        stage_of[st.slot] = obj
+    used = {s.id for s in stage_of.values()}
+    for slot, names in names_by_slot.items():
+        for obj in pipeline.stages.filter(name__in=names, is_active=True).exclude(id__in=used):
+            target = stage_of.get(preset.fallback.get(slot, "")) or stage_of["new"]
+            archive_stage(obj, target)
+            report.append(f"- etap arxivlandi: {obj.name} (lidlari → {target.name})")
+
+    # Ro'yxatlar, vazifa turlari, teglar — nom bo'yicha.
+    for kind in {k for p in all_presets for k in p.references}:
+        mine = list(preset.references.get(kind, ()))
+        foreign = {n for p in others for n in p.references.get(kind, ())} - set(mine)
+        _sync_names(ReferenceItem.objects.filter(kind=kind), mine, foreign, report, "ro'yxat", {"kind": kind})
+    _sync_names(TaskType.objects.all(), list(preset.task_types),
+                {n for p in others for n in p.task_types} - set(preset.task_types), report, "vazifa turi")
+    tag_names = [n for n, _ in preset.tags]
+    _sync_names(Tag.objects.all(), tag_names, {n for p in others for n, _ in p.tags} - set(tag_names), report, "teg",
+                colors=dict(preset.tags))
+
+    settings_obj = CompanySettings.get()
+    if settings_obj.realty_enabled != preset.realty_enabled:
+        state = "yoqildi" if preset.realty_enabled else "o'chirildi"
+        report.append(f"~ Ko'chmas mulk moduli: {state}")
+    settings_obj.realty_enabled, settings_obj.preset = preset.realty_enabled, preset.key
+    settings_obj.save()
+
+
+def _sync_names(qs, names: list[str], foreign: set[str], report: list[str], label: str, extra: dict | None = None,
+                colors: dict | None = None) -> None:
+    for order, name in enumerate(names):
+        obj = qs.filter(name=name).first()
+        if obj is None:
+            defaults = {**(extra or {}), "name": name, "order": order}
+            if colors:
+                defaults["color"] = colors[name]
+            qs.model.objects.create(**defaults)
+            report.append(f"+ {label}: {name}")
+        elif not obj.is_active:
+            obj.is_active = True
+            obj.save(update_fields=["is_active", "updated_at"])
+            report.append(f"+ {label} yoqildi: {name}")
+    for obj in qs.filter(name__in=foreign, is_active=True):
+        obj.is_active = False
+        obj.save(update_fields=["is_active", "updated_at"])
+        report.append(f"- {label} nofaol: {obj.name}")

@@ -1,7 +1,7 @@
 /** Sozlamalar (ROP): ro'yxatlar, etaplar, maydonlar, xodimlar, integratsiyalar. */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, listOf } from './client'
-import type { CustomField, Paginated } from './types'
+import type { CompanySettings, CustomField, Paginated } from './types'
 
 export const configKey = (path: string, query?: object) => ['config', path, query ?? {}]
 
@@ -61,4 +61,14 @@ export function useCustomFields() {
     select: (d) => listOf(d),
     staleTime: 5 * 60_000,
   })
+}
+
+/** Umumiy sozlamalar — hamma o'qiydi (o'zgartirish ROP). Kalit GeneralTab bilan bir xil. */
+export function useCompanySettings() {
+  return useQuery({ queryKey: ['config', 'settings'], queryFn: () => api<CompanySettings>('/config/settings/'), staleTime: 5 * 60_000 })
+}
+
+/** Ko'chmas mulk moduli (shaxmatka, kvartira, bron) yoqilganmi. Yuklanguncha — yo'q (tugmalar miltillamasin). */
+export function useRealtyEnabled(): boolean {
+  return useCompanySettings().data?.realty_enabled === true
 }

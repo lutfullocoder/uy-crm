@@ -89,10 +89,10 @@ Shablonni ishlatishning ikki yo'li:
 
 | # | Ish | Sxema | Hajm |
 |---|---|---|---|
-| 1 | Modullar sozlamasi va UI/API'da yashirish | ha (bitta maydon) | kichik |
+| 1 | ✅ Ko'chmas mulk moduli (`realty_enabled`, Sozlamalar → Umumiy): o'chiq bo'lsa bron va kvartira sotuvi serverda rad etiladi, UI'da yashiriladi. Uchrashuv va Shartnoma modullari — navbatda | ha (bitta maydon) | kichik |
 | 2 | ✅ Mahsulot katalogi va umumiy `Sale` (kvartira ixtiyoriy), lid kartasida «Mahsulot» sotish, etap oynasida mahsulot | ha | o'rta |
 | 3 | ✅ Shartnoma va bo'lib to'lash mahsulot sotuvidan (backend va testlar; UI'da brauzerda sinalmagan) | yo'q | o'rta |
-| 4 | Soha shablonlari: Ko'chmas mulk, O'quv markazi, Umumiy; buyruq va Sozlamalarda tanlash | yo'q | o'rta |
+| 4 | ✅ Soha shablonlari: `apply_preset uy|kurs|umumiy [--dry-run]` (`configurator/presets.py`). Sozlamalarda tanlash — navbatda | yo'q | o'rta |
 | 5 | Hisobotlar mahsulot kesimida; Ish stoli plitkalari moduldan | yo'q | kichik |
 | 6 | Nom va matnlar, hujjatlar (README, ARCHITECTURE, DECISIONS) | yo'q | kichik |
 

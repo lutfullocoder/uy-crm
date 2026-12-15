@@ -5,6 +5,7 @@ import { buildQuery } from '../api/client'
 import { useDashboard, useDashboardStaff, useProjects, useUsers, type DashboardParams } from '../api/queries'
 import type { DashboardPeriod, User } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
+import { useRealtyEnabled } from '../api/config'
 import { Empty, ErrorBox, PageHeader, PageLoader } from '../components/ui'
 import { money, period } from '../lib/format'
 import { pct, revenueText } from './dashboard/format'
@@ -97,6 +98,7 @@ function PlanBar({ label, fact, plan, percent }: { label: string; fact: string; 
 }
 
 export function DashboardPage() {
+  const realty = useRealtyEnabled()
   const { user, hasRole } = useAuth()
   const isRop = hasRole('rop')
   const [sp, setSp] = useSearchParams()
@@ -216,8 +218,8 @@ export function DashboardPage() {
                 hint={data.calls.first_response_seconds != null ? `Birinchi javob: ${Math.round(data.calls.first_response_seconds / 60)} daq` : undefined}
               />
               <Tile label="Uchrashuvlar" value={data.sales.meetings_booked} hint={`Keldi: ${data.sales.meetings_held}, kelmadi: ${data.sales.no_show}`} to={hasRole('office_manager', 'rop') ? '/calendar' : undefined} />
-              <Tile label="Bronlar" value={data.sales.bookings} />
-              <Tile label="Sotuvlar" value={data.sales.sales} hint={`Maydon: ${Number(data.sales.sold_area)} m²`} />
+              {realty && <Tile label="Bronlar" value={data.sales.bookings} />}
+              <Tile label="Sotuvlar" value={data.sales.sales} hint={realty ? `Maydon: ${Number(data.sales.sold_area)} m²` : undefined} />
               <Tile label="Tushum" value={revenueText(data.sales.revenue)} />
             </div>
           </section>

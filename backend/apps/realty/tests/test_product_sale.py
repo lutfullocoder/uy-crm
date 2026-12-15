@@ -112,3 +112,16 @@ def test_products_api_rop_edits_others_read(client_for, rop, operator):
     assert "Python kursi" in names
     client_for(rop).delete(f"/api/config/products/{created.data['id']}/")
     assert Product.objects.get(pk=created.data["id"]).is_active is False  # o'chmaydi, nofaol bo'ladi
+
+
+def test_realty_disabled_blocks_apartment_deals(client_for, office, apt, lead_of, course):
+    """Ko'chmas mulk moduli o'chiq: bron va kvartira sotuvi yo'q, mahsulot sotuvi bor."""
+    CompanySettings.objects.update_or_create(pk=1, defaults={"realty_enabled": False})
+    lead = lead_of()
+    c = client_for(office)
+    sale = c.post("/api/realty/sales/", {"lead": lead.id, "apartment": apt.id, "price": "40000"}, format="json")
+    booking = c.post("/api/realty/bookings/", {"lead": lead.id, "apartment": apt.id, "amount": "500"},
+                     format="json")
+    assert sale.status_code == 400 and booking.status_code == 400
+    assert "Ko'chmas mulk moduli o'chirilgan" in str(sale.data)
+    assert c.post("/api/realty/sales/", {"lead": lead.id, "product": course.id}, format="json").status_code == 201

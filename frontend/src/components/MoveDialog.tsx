@@ -5,6 +5,7 @@ import { useLossReasons, useMoveLead, useTaskTypes } from '../api/queries'
 import type { ChessUnit, DuePreset, Lead, LeadMoveRequest, Stage } from '../api/types'
 import { ApartmentPicker } from './ApartmentPicker'
 import { useProducts } from '../api/deals'
+import { useRealtyEnabled } from '../api/config'
 import { SegmentedControl } from './ui/segmented'
 import { MoneyInput } from './MaskedInputs'
 import { money } from '../lib/format'
@@ -71,7 +72,8 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
   const products = useProducts()
   const hasProducts = !!products.data?.length
   const [saleKind, setSaleKind] = useState<'product' | 'apartment' | null>(null)
-  const kind = saleKind ?? (hasProducts ? 'product' : 'apartment')
+  const realty = useRealtyEnabled()
+  const kind = !realty ? 'product' : (saleKind ?? (hasProducts ? 'product' : 'apartment'))
   const [productId, setProductId] = useState('')
 
   function submit(e: FormEvent) {
@@ -229,7 +231,7 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <Label asChild><span>{need.sale ? 'Sotuv' : 'Bron'} *</span></Label>
-              {need.sale && !need.booking && hasProducts && <SaleKindSwitch value={kind} onChange={setSaleKind} />}
+              {need.sale && !need.booking && hasProducts && realty && <SaleKindSwitch value={kind} onChange={setSaleKind} />}
             </div>
             <ApartmentPicker
               value={unit}

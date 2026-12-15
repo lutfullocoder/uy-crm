@@ -9,6 +9,8 @@ import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
 
+const PRESET_LABELS: Record<string, string> = { uy: "Ko'chmas mulk", kurs: "O'quv markazi", umumiy: 'Umumiy' }
+
 const NUMBERS: { key: keyof CompanySettings; label: string; hint?: string }[] = [
   { key: 'first_call_minutes', label: "Birinchi qo'ng'iroq (daq)", hint: "Yangi lidga shu vaqt ichida qo'ng'iroq qilinmasa ogohlantirish" },
   { key: 'task_reminder_minutes', label: 'Vazifa eslatmasi (daq oldin)' },
@@ -35,6 +37,24 @@ function Form({ s }: { s: CompanySettings }) {
 
   return (
     <Card asChild><form onSubmit={submit} className="max-w-2xl space-y-4 p-4">
+      <div className="rounded-lg border border-border p-3">
+        <label className="flex items-start gap-3 text-sm">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 accent-[var(--primary)]"
+            checked={f.realty_enabled ?? true}
+            onChange={(e) => setF({ ...f, realty_enabled: e.target.checked })}
+          />
+          <span>
+            <span className="font-medium">Ko'chmas mulk moduli</span>
+            <span className="mt-0.5 block text-xs text-muted">
+              Kvartira, bron, shaxmatka va mijoz portreti. O'chirilsa sotuv faqat mahsulot bilan yoziladi (kurs, xizmat);
+              eski bron va sotuvlar saqlanib qoladi.
+            </span>
+          </span>
+        </label>
+        {s.preset && <p className="mt-2 text-xs text-muted">Soha shabloni: {PRESET_LABELS[s.preset] ?? s.preset}</p>}
+      </div>
       <div>
         <Label asChild><span className="mb-1.5">Ish kunlari va vaqti</span></Label>
         <div className="mb-2 flex flex-wrap gap-1">
@@ -57,7 +77,7 @@ function Form({ s }: { s: CompanySettings }) {
         <p className="mt-1 text-xs text-muted">Ish vaqtidan tashqari kelgan lidlar ertasi kuni taqsimlanadi.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        {NUMBERS.map((n) => (
+        {NUMBERS.filter((n) => f.realty_enabled !== false || n.key !== 'booking_days').map((n) => (
           <label key={n.key} className="block text-sm">
             <Label asChild><span className="mb-1.5">{n.label}</span></Label>
             <Input  type="number" min={0} value={String(f[n.key] ?? '')} onChange={(e) => setF({ ...f, [n.key]: Number(e.target.value) })} />

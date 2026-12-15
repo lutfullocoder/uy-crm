@@ -275,6 +275,11 @@ class CompanySettings(models.Model):
     meeting_reminder_minutes = models.PositiveSmallIntegerField("uchrashuvdan oldin eslatma (daqiqa)", default=60)
     payment_reminder_days = models.PositiveSmallIntegerField(
         "to'lovdan oldin eslatma (kun)", default=3, help_text="To'lov sanasidan shuncha kun oldin eslatiladi")
+    realty_enabled = models.BooleanField(
+        "Ko'chmas mulk moduli", default=True,
+        help_text="Shaxmatka, kvartira, bron. O'chiq bo'lsa sotuv faqat mahsulot bilan (kurs, xizmat)")
+    preset = models.CharField("soha shabloni", max_length=20, blank=True,
+                              help_text="Oxirgi qo'llangan shablon: uy, kurs, umumiy")
     daily_report_time = models.TimeField("kunlik hisobot vaqti", default=time(19),
                                          help_text="Shu vaqtdan keyin ROP'ga Telegram'da kunlik hisobot boradi")
 

@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp, Archive, Pencil, Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { moved, useConfigList, useConfigMutations } from '../../api/config'
+import { moved, useConfigList, useConfigMutations, useRealtyEnabled } from '../../api/config'
 import { usePipelines } from '../../api/queries'
 import type { CustomField, Stage } from '../../api/types'
 import { ErrorBox, Modal, PageLoader, StageBadge } from '../../components/ui'
@@ -24,6 +24,7 @@ const REQS: { key: string; label: string }[] = [
 const KINDS = { open: 'Ochiq', won: 'Muvaffaqiyatli', lost: "Yo'qotilgan" } as const
 
 function StageForm({ stage, pipeline, onClose }: { stage?: Stage; pipeline: number; onClose: () => void }) {
+  const realty = useRealtyEnabled()
   const m = useConfigMutations<Stage>('/config/stages/')
   const fields = useConfigList<CustomField>('/config/fields/')
   const [f, setF] = useState({
@@ -67,7 +68,7 @@ function StageForm({ stage, pipeline, onClose }: { stage?: Stage; pipeline: numb
         <div>
           <Label asChild><span className="mb-1.5">O'tish uchun talablar</span></Label>
           <div className="flex flex-wrap gap-2">
-            {REQS.map((r) => (
+            {REQS.filter((r) => realty || r.key !== 'booking').map((r) => (
               <button
                 type="button"
                 key={r.key}

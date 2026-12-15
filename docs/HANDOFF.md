@@ -53,9 +53,10 @@ Batafsil: [frontend/README.md](../frontend/README.md).
     - lid kartasida "Sotuv → Mahsulot", etap oynasida "Mahsulot | Kvartira";
     - shartnoma va bo'lib to'lash mahsulot sotuvidan;
     - kunlik hisobotdagi tushum sotuv yozuvidan (B9).
+    - Ko'chmas mulk moduli (`realty_enabled`) va soha shablonlari: `apply_preset kurs --dry-run`.
   - **Navbatda:**
-    - yoqiladigan modullar;
-    - soha shablonlari;
+    - shablonni Sozlamalardan tanlash;
+    - Uchrashuv va Shartnoma modullari;
     - hisobotlar mahsulot kesimida.
 - **UI/UX redizayn ([redesign/PLAN.md](redesign/PLAN.md)).**
   - **Tayyor:**
