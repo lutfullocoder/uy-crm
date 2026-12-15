@@ -267,7 +267,7 @@ export function DashboardPage() {
             />
           </Card>
 
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid gap-6 lg:grid-cols-2">
             {/* 2. Diqqat talab qiladi — kutayotgan ishlar */}
             <section>
               <SectionTitle action={<Link to="/tasks" className="text-xs text-muted hover:text-text">Vazifalar →</Link>}>Diqqat talab qiladi</SectionTitle>
@@ -289,45 +289,6 @@ export function DashboardPage() {
                 />
               </Card>
             </section>
-
-            {/* 3. Voronka */}
-            <section className="lg:col-span-2">
-              <SectionTitle action={<span className="text-xs text-muted">Kogorta: {data.funnel.cohort} lid</span>}>Voronka</SectionTitle>
-              <Card className="p-4">
-                <div className="space-y-1">
-                  <div className="hidden gap-4 px-2 pb-1 text-xs text-muted sm:flex">
-                    <span className="w-36 shrink-0">Etap</span>
-                    <span className="flex-1" />
-                    <span className="w-10 text-right">Soni</span>
-                    <span className="w-24 text-right">Summa</span>
-                    <span className="w-14 text-right">Konv.</span>
-                    <span className="w-14 text-right">O'rt. kun</span>
-                  </div>
-                  {data.funnel.stages.map((s) => {
-                    const max = Math.max(1, ...data.funnel.stages.map((x) => x.reached ?? x.count))
-                    const v = s.reached ?? s.count
-                    return (
-                      <Link key={s.stage} to={leads({ stage: [s.stage] }, false)} className="flex h-8 items-center gap-4 rounded-md px-2 text-sm transition-colors hover:bg-panel-2/60">
-                        <span className="flex w-28 shrink-0 items-center gap-2 truncate text-muted sm:w-36">
-                          <span className="size-2 shrink-0 rounded-full" style={{ background: s.color || 'var(--color-neutral)' }} aria-hidden />
-                          <span className="truncate">{s.name}</span>
-                        </span>
-                        <div className="h-1.5 flex-1 rounded-full bg-panel-2">
-                          <div className="h-1.5 rounded-full bg-primary/80" style={{ width: `${(v / max) * 100}%`, minWidth: v ? 4 : 0 }} />
-                        </div>
-                        <span className="w-10 text-right font-medium tabular-nums">{s.count}</span>
-                        <span className="hidden w-24 truncate text-right text-xs text-muted tabular-nums sm:block">{revenueText(s.amount) === '0' ? '' : revenueText(s.amount)}</span>
-                        <span className="hidden w-14 text-right text-xs text-muted tabular-nums sm:block">{s.conversion != null ? pct(s.conversion) : ''}</span>
-                        <span className="hidden w-14 text-right text-xs text-muted tabular-nums sm:block">{s.avg_days != null ? s.avg_days.toFixed(1) : ''}</span>
-                      </Link>
-                    )
-                  })}
-                </div>
-              </Card>
-            </section>
-          </div>
-
-          <div className="grid gap-6 lg:grid-cols-3">
             {/* 4. Reja / fakt */}
             <section>
               <SectionTitle>Oylik reja</SectionTitle>
@@ -353,9 +314,46 @@ export function DashboardPage() {
                 )}
               </Card>
             </section>
+          </div>
+
+            {/* 3. Voronka */}
+            <section>
+              <SectionTitle action={<span className="text-xs text-muted">Kogorta: {data.funnel.cohort} lid</span>}>Voronka</SectionTitle>
+              <Card className="p-4">
+                <div className="space-y-1">
+                  <div className="hidden gap-4 px-2 pb-1 text-xs text-muted sm:flex">
+                    <span className="w-56 shrink-0">Etap</span>
+                    <span className="flex-1" />
+                    <span className="w-10 text-right">Soni</span>
+                    <span className="w-44 text-right">Summa</span>
+                    <span className="w-14 text-right">Konv.</span>
+                    <span className="w-14 text-right">O'rt. kun</span>
+                  </div>
+                  {data.funnel.stages.map((s) => {
+                    const max = Math.max(1, ...data.funnel.stages.map((x) => x.reached ?? x.count))
+                    const v = s.reached ?? s.count
+                    return (
+                      <Link key={s.stage} to={leads({ stage: [s.stage] }, false)} className="flex h-8 items-center gap-4 rounded-md px-2 text-sm transition-colors hover:bg-panel-2/60">
+                        <span className="flex w-32 shrink-0 items-center gap-2 truncate text-muted sm:w-56">
+                          <span className="size-2 shrink-0 rounded-full" style={{ background: s.color || 'var(--color-neutral)' }} aria-hidden />
+                          <span className="truncate">{s.name}</span>
+                        </span>
+                        <div className="h-1.5 flex-1 rounded-full bg-panel-2">
+                          <div className="h-1.5 rounded-full bg-primary/80" style={{ width: `${(v / max) * 100}%`, minWidth: v ? 4 : 0 }} />
+                        </div>
+                        <span className="w-10 text-right font-medium tabular-nums">{s.count}</span>
+                        <span className="hidden w-44 truncate text-right text-xs text-muted tabular-nums sm:block" title={revenueText(s.amount)}>{revenueText(s.amount) === '0' ? '' : revenueText(s.amount)}</span>
+                        <span className="hidden w-14 text-right text-xs text-muted tabular-nums sm:block">{s.conversion != null ? pct(s.conversion) : ''}</span>
+                        <span className="hidden w-14 text-right text-xs text-muted tabular-nums sm:block">{s.avg_days != null ? s.avg_days.toFixed(1) : ''}</span>
+                      </Link>
+                    )
+                  })}
+                </div>
+              </Card>
+            </section>
 
             {/* 5. Batafsil — ikkinchi darajali raqamlar tablarda */}
-            <section className="lg:col-span-2">
+            <section>
               <SectionTitle>Batafsil</SectionTitle>
               <Card className="p-4 pt-3">
                 <Tabs defaultValue="sources">
@@ -417,7 +415,6 @@ export function DashboardPage() {
                 </Tabs>
               </Card>
             </section>
-          </div>
 
           {isRop && staff.data && <StaffTable rows={staff.data} onPick={(u) => set({ user: String(u) })} />}
         </div>
