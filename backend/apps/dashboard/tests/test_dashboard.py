@@ -240,25 +240,30 @@ def test_daily_report_waits_for_report_time(rop):
     assert services.daily_report_text().startswith("Kunlik hisobot")
 
 
-def test_daily_report_income_by_staff_and_method(rop, operator, make_user, make_lead):
-    from apps.configurator.models import CustomField, FieldType
-    from apps.crm.services import update_lead
+def test_daily_report_income_from_sales_and_payments(rop, operator, make_user, make_lead):
+    """Tushum — sotuv yozuvidan (Ish stoli bilan bir xil); to'lovlar — tasdiqlanganlari, usuli bilan."""
+    from apps.configurator.models import Product
+    from apps.contracts import services as contracts
+    from apps.contracts.models import Payment, PaymentStatus
+    from apps.realty.services import create_product_sale
 
-    CustomField.objects.create(name="To'langan summa", code="paid_amount", field_type=FieldType.NUMBER)
-    CustomField.objects.create(name="To'lov usuli", code="pay_method", field_type=FieldType.SELECT,
-                               options=["Payme", "Click", "Naqd"])
+    course = Product.objects.create(name="Pishiriq kursi", price=Decimal("1000000"), currency="UZS")
     other = make_user(role=Role.OPERATOR)
     a, b, c = make_lead(operator), make_lead(operator), make_lead(other)
-    update_lead(a, {"custom_data": {"pay_method": "Payme", "paid_amount": 500000}}, rop)
-    update_lead(b, {"custom_data": {"pay_method": "Click", "paid_amount": 300000}}, rop)
-    b.refresh_from_db()
-    update_lead(b, {"custom_data": {**b.custom_data, "paid_amount": 800000}}, rop)  # qolgan qismi to'landi
-    update_lead(c, {"custom_data": {"pay_method": "Naqd", "paid_amount": 200000}}, rop)
+    create_product_sale(course, a, rop, price=Decimal("500000"))
+    sale_b = create_product_sale(course, b, rop, price=Decimal("800000"))
+    create_product_sale(course, c, rop, price=Decimal("200000"))
+    contract = contracts.create_contract(sale_b, rop, down_payment=Decimal("300000"), months=1, client_name="Ali")
+    today = timezone.localdate()
+    Payment.objects.create(contract=contract, amount=Decimal("300000"), currency="UZS", paid_at=today,
+                           method="click", status=PaymentStatus.APPROVED)
+    Payment.objects.create(contract=contract, amount=Decimal("100000"), currency="UZS", paid_at=today,
+                           method="cash", status=PaymentStatus.PENDING)  # tasdiqlanmagan — kirmaydi
 
     text = services.daily_report_text()
-    assert ("Jami tushum: 1 500 000 so'm (Payme 500 000 so'm, Click 800 000 so'm, Boshqa 200 000 so'm)"
-            in text)
+    assert "Jami tushum: 1 500 000 so'm" in text
+    assert "Tasdiqlangan to'lovlar: 300 000 so'm (Click 300 000 so'm)" in text
     mine = text.split(f"👤 {operator}\n")[1].split("\n\n")[0]
-    assert "Tushum: 1 300 000 so'm (Payme 500 000 so'm, Click 800 000 so'm)" in mine
+    assert "Tushum: 1 300 000 so'm" in mine and "To'lovlar: 300 000 so'm (Click 300 000 so'm)" in mine
     theirs = text.split(f"👤 {other}\n")[1].split("\n\n")[0]
-    assert "Tushum: 200 000 so'm (Boshqa 200 000 so'm)" in theirs
+    assert "Tushum: 200 000 so'm" in theirs and "To'lovlar" not in theirs

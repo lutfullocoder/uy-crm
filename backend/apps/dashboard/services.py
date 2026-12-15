@@ -349,46 +349,55 @@ def staff_rating(scope: Scope) -> list[dict]:
 
 # ---------- kunlik hisobot (Telegram) ----------
 
-# Pul lid kartochkasidagi qo'shimcha maydonlarda: "To'langan summa" (so'm, jami) va "To'lov usuli".
-PAID_FIELD, METHOD_FIELD = "paid_amount", "pay_method"
-MAIN_METHODS = ("Payme", "Click")
+# Pul sotuv yozuvidan (Sale) — Ish stolidagi "Tushum" bilan bir xil ta'rif (DECISIONS, 15.12.2026).
+# Qo'shimcha: shu kuni tasdiqlangan to'lovlar (shartnoma bo'yicha) usullari bilan.
+MAIN_METHODS = ("payme", "click")
+METHOD_LABELS = {"payme": "Payme", "click": "Click", "other": "Boshqa"}
 
 
-def _num(value) -> Decimal:
-    try:
-        return Decimal(str(value).replace(" ", "").replace(",", ".")) if value not in (None, "") else Decimal(0)
-    except ArithmeticError:
-        return Decimal(0)
+def _amount(value: Decimal, currency: str) -> str:
+    text = f"{int(value):,}".replace(",", " ")
+    return f"{text} so'm" if currency == "UZS" else f"${text}"
 
 
-def _som(value: Decimal) -> str:
-    return f"{int(value):,}".replace(",", " ") + " so'm"
+def day_income(start: datetime, end: datetime) -> list[tuple[set[int], str, Decimal]]:
+    """Kun davomidagi sotuvlar (bekor qilinmagan): (lid egalari — mas'ul va ofis menejeri, valyuta, narx)."""
+    sales = (Sale.objects.filter(created_at__gte=start, created_at__lt=end).exclude(status=DealStatus.CANCELLED)
+             .values_list("lead__responsible_id", "lead__office_manager_id", "currency", "price"))
+    return [({u for u in (resp, office) if u}, cur, price) for resp, office, cur, price in sales]
 
 
-def day_income(start: datetime, end: datetime) -> list[tuple[int | None, str, Decimal]]:
-    """Kun davomida tushgan pul: "To'langan summa" shu kuni qanchaga o'zgargan bo'lsa (yangi − eski).
-    Har yozuv: (lidning mas'ul xodimi, to'lov usuli, summa). Usul — lidning "To'lov usuli" maydonidan."""
-    events = LeadEvent.objects.filter(created_at__gte=start, created_at__lt=end, kind=EventKind.FIELD_CHANGED,
-                                      data__field=f"cf:{PAID_FIELD}").select_related("lead")
-    rows = []
-    for e in events:
-        delta = _num(e.data.get("new")) - _num(e.data.get("old"))
-        if delta:
-            method = (e.lead.custom_data or {}).get(METHOD_FIELD) or ""
-            rows.append((e.lead.responsible_id, method if method in MAIN_METHODS else "Boshqa", delta))
-    return rows
+def day_payments(day: date) -> list[tuple[set[int], str, str, Decimal]]:
+    """Shu sanada to'langan va tasdiqlangan to'lovlar: (lid egalari, usul, valyuta, summa)."""
+    from apps.contracts.models import Payment, PaymentStatus
+
+    rows = (Payment.objects.filter(paid_at=day, status=PaymentStatus.APPROVED)
+            .values_list("contract__lead__responsible_id", "contract__lead__office_manager_id", "method",
+                         "currency", "amount"))
+    return [({u for u in (resp, office) if u}, m if m in MAIN_METHODS else "other", cur, amount)
+            for resp, office, m, cur, amount in rows]
 
 
 def _income_line(rows) -> str:
-    total = sum((r[2] for r in rows), Decimal(0))
+    """rows: (egalar, valyuta, summa). Valyutalar alohida: "3 000 000 so'm, $1 200"."""
+    totals = Counter()
+    for _, cur, amount in rows:
+        totals[cur] += amount
+    return ", ".join(_amount(totals[c], c) for c in ("UZS", "USD") if totals[c]) or "0 so'm"
+
+
+def _payments_line(rows) -> str:
+    total = _income_line([(o, cur, amount) for o, _, cur, amount in rows])
     by_method = Counter()
-    for _, method, amount in rows:
-        by_method[method] += amount
-    parts = [f"{m} {_som(by_method[m])}" for m in (*MAIN_METHODS, "Boshqa") if by_method[m]]
-    return _som(total) + (" (" + ", ".join(parts) + ")" if parts else "")
+    for _, m, cur, amount in rows:
+        by_method[(m, cur)] += amount
+    parts = [f"{METHOD_LABELS[m]} {_amount(by_method[(m, c)], c)}"
+             for m in (*MAIN_METHODS, "other") for c in ("UZS", "USD") if by_method[(m, c)]]
+    return total + (" (" + ", ".join(parts) + ")" if parts else "")
 
 
-def _staff_day(u: User, start: datetime, end: datetime, income: list | None = None) -> list[str]:
+def _staff_day(u: User, start: datetime, end: datetime, income: list | None = None,
+               payments: list | None = None) -> list[str]:
     """Bitta xodimning kun davomidagi ishi — faqat noldan farqli qatorlar."""
     period = Q(created_at__gte=start, created_at__lt=end)
     events = LeadEvent.objects.filter(period, actor=u)
@@ -425,9 +434,12 @@ def _staff_day(u: User, start: datetime, end: datetime, income: list | None = No
         lines.append(f"Vazifalar: {done} bajarildi" + (f", {overdue} muddati o'tgan" if overdue else ""))
     if meetings or sales:
         lines.append(f"Uchrashuv: {meetings}, sotuv: {sales}")
-    mine = [r for r in income or [] if r[0] == u.id]
+    mine = [r for r in income or [] if u.id in r[0]]
     if mine:
         lines.append("Tushum: " + _income_line(mine))
+    paid = [r for r in payments or [] if u.id in r[0]]
+    if paid:
+        lines.append("To'lovlar: " + _payments_line(paid))
     return lines
 
 
@@ -436,11 +448,13 @@ def daily_report_text(day: date | None = None) -> str:
     day = day or timezone.localdate()
     start, end = _local_start(day), _local_start(day + timedelta(days=1))
     total = Lead.objects.filter(created_at__gte=start, created_at__lt=end).count()
-    income = day_income(start, end)
+    income, payments = day_income(start, end), day_payments(day)
     head = f"Kunlik hisobot — {day:%d.%m.%Y}\nBugun tushgan lidlar: {total}\nJami tushum: " + _income_line(income)
+    if payments:
+        head += "\nTasdiqlangan to'lovlar: " + _payments_line(payments)
     blocks = [head]
     staff = User.objects.filter(is_active=True, role__in=[Role.OPERATOR, Role.OFFICE_MANAGER])
     for u in staff.order_by("role", "first_name", "id"):
-        lines = _staff_day(u, start, end, income) or ["Bugun faoliyat yo'q"]
+        lines = _staff_day(u, start, end, income, payments) or ["Bugun faoliyat yo'q"]
         blocks.append(f"👤 {u}\n" + "\n".join(f"• {line}" for line in lines))
     return "\n\n".join(blocks)

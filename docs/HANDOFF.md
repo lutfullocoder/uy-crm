@@ -46,9 +46,28 @@ Batafsil: [frontend/README.md](../frontend/README.md).
 
 ## 3. Hozir jarayonda bo'lgan ish
 
-- **TZ v2 (pishiriq kursi sotuvi, 15.12.2026, repoda yo'q) — bo'limlar tartibida qilinmoqda.** To'lov lid
-  kartochkasidagi maydonlarda qoladi (`paid_amount`, `pay_method`, `pay_date`, `remaining_amount`) — tushum va
-  sotuv shulardan hisoblanadi. **1-bo'lim (lid kirishi) tayyor:** formada faqat +998 telefon (qo'lda va importda
+- **Universal CRM (15.12.2026, [UNIVERSAL.md](UNIVERSAL.md)).** Tizim istalgan sotuv bo'limiga moslashadi (B8).
+  - **Tayyor:**
+    - Mahsulot katalogi (`config/products`, Sozlamalar → Mahsulotlar);
+    - kvartirasiz sotuv (`Sale.product`, kvartira ixtiyoriy);
+    - lid kartasida "Sotuv → Mahsulot", etap oynasida "Mahsulot | Kvartira";
+    - shartnoma va bo'lib to'lash mahsulot sotuvidan;
+    - kunlik hisobotdagi tushum sotuv yozuvidan (B9).
+  - **Navbatda:**
+    - yoqiladigan modullar;
+    - soha shablonlari;
+    - hisobotlar mahsulot kesimida.
+- **UI/UX redizayn ([redesign/PLAN.md](redesign/PLAN.md)).**
+  - **Tayyor:**
+    - 0–5 bo'laklar;
+    - lid kartasidagi "Keyingi" vazifa.
+  - **Qolgan:**
+    - saqlanmagan o'zgarish ogohlantirishi;
+    - Ish stoli, vazifalar va boshqa sahifalar.
+- **Telegram:** botga faqat kunlik hisobot (B10).
+
+- **TZ v2 (pishiriq kursi sotuvi, 15.12.2026, repoda yo'q) — bo'limlar tartibida qilinmoqda.** To'lov endi
+  sotuv yozuvidan hisoblanadi (B9). Karta maydonlari (`paid_amount`, `pay_method`) ma'lumot uchun qoladi. **1-bo'lim (lid kirishi) tayyor:** formada faqat +998 telefon (qo'lda va importda
   avvalgidek erkin), forma teglari lidga o'zi qo'yiladi, `telegram` → "Telegram username", takror arizada izoh +
   qo'ng'iroq vazifasi. Navbatda: dashboard pul raqamlari va reyting, botda "Ishni boshladim/tugatdim" va `/online`.
 

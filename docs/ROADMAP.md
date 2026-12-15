@@ -17,9 +17,15 @@ Belgilar: ✅ tayyor · 🔄 jarayonda · ⏳ navbatda · ❓ qaror kutilmoqda
 
 ## Yaqin navbat
 
+### Universal CRM ([UNIVERSAL.md](UNIVERSAL.md))
+- [x] Umumiy sotuv: Mahsulot katalogi, kvartirasiz sotuv, shartnoma va hisoblar mahsulot sotuvida.
+- [ ] Yoqiladigan modullar (Ko'chmas mulk, Uchrashuvlar, Shartnoma).
+- [ ] Soha shablonlari (Ko'chmas mulk, O'quv markazi, Umumiy).
+- [ ] Hisobotlar mahsulot kesimida; nom va matnlar.
+
 ### TZ v2 (pishiriq kursi sotuvi)
 - [x] 1. Lid kirishi: formada qat'iy +998 telefon, forma teglari, Telegram username, takror arizada izoh va vazifa.
-- [ ] 8 + 4–5. Dashboard: tushum/predoplata/sotuv kartochka maydonlaridan, xodimlar reytingi, voronka, reja.
+- [x] 8 + 4–5 (o'zgardi, B9): tushum va sotuv **sotuv yozuvidan** — Mahsulot katalogi, kvartirasiz sotuv; kunlik hisobot shunga o'tkazildi.
 - [ ] 2. Botda "Ishni boshladim/tugatdim", ish grafigi, `/online`.
 - [ ] 3, 6, 7. Avto-vazifa nazorati, ommaviy muddat, bot sotuvchi hisoboti, audit.
 
