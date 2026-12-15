@@ -1,6 +1,6 @@
 # Universal sotuv CRM: istalgan sotuv bo'limiga moslashadigan tizim
 
-Sana: 15.12.2026. Holat: **2-bosqich (umumiy Mahsulot va sotuv) tayyor**, qolganlari navbatda.
+Sana: 15.12.2026. Holat: **umumiy sotuv, Ko'chmas mulk moduli va soha shablonlari tayyor**; mahsulot katalogi qilinib, keyin buyurtmachi qarori bilan olib tashlandi (B11).
 
 ## Maqsad (buyurtmachi)
 
@@ -31,7 +31,9 @@ Qolgan qismi uy sotishga **qattiq bog'langan**:
 
 ## Yechim: yadro + modullar + soha shablonlari
 
-### A. Umumiy "Mahsulot" va sotuv (yadro)
+### A. Umumiy sotuv (yadro)
+
+> B11: katalog qilinmadi — sotuvda `title` (nima sotildi) matni. Quyidagi katalog rejasi tarix uchun.
 
 - Yangi **Mahsulot / xizmat** katalogi: nomi, narxi, valyutasi, faolmi.
   - Kurs uchun bu kurslar: "IELTS 3 oy".
@@ -52,7 +54,6 @@ Qolgan qismi uy sotishga **qattiq bog'langan**:
 | Ko'chmas mulk | shaxmatka, kvartira tanlash, bron, sotilgan m² | ✓ | — |
 | Uchrashuvlar | ofisga kelish, sinov darsi, ofis menejeri kalendari | ✓ | ✓ |
 | Shartnoma va bo'lib to'lash | shartnoma shabloni, to'lov jadvali, qarzdorlar | ✓ | ✓ |
-| Mahsulot katalogi | sotuvda mahsulot tanlash, narx | ixtiyoriy | ✓ |
 
 Modul o'chirilsa uning menyusi, tugmalari va Ish stolidagi plitkalari yashiriladi. Ma'lumoti o'chmaydi, server esa uning API'sini yopadi.
 
@@ -90,10 +91,10 @@ Shablonni ishlatishning ikki yo'li:
 | # | Ish | Sxema | Hajm |
 |---|---|---|---|
 | 1 | ✅ Ko'chmas mulk moduli (`realty_enabled`, Sozlamalar → Umumiy): o'chiq bo'lsa bron va kvartira sotuvi serverda rad etiladi, UI'da yashiriladi. Uchrashuv va Shartnoma modullari — navbatda | ha (bitta maydon) | kichik |
-| 2 | ✅ Mahsulot katalogi va umumiy `Sale` (kvartira ixtiyoriy), lid kartasida «Mahsulot» sotish, etap oynasida mahsulot | ha | o'rta |
-| 3 | ✅ Shartnoma va bo'lib to'lash mahsulot sotuvidan (backend va testlar; UI'da brauzerda sinalmagan) | yo'q | o'rta |
+| 2 | ✅ Umumiy `Sale`: kvartira yoki «nima sotildi» matni (katalog yo'q, B11); lid kartasida va etap oynasida | ha | o'rta |
+| 3 | ✅ Shartnoma va bo'lib to'lash kvartirasiz sotuvdan (backend va testlar; UI'da brauzerda sinalmagan) | yo'q | o'rta |
 | 4 | ✅ Soha shablonlari: `apply_preset uy|kurs|umumiy [--dry-run]` (`configurator/presets.py`). Sozlamalarda tanlash — navbatda | yo'q | o'rta |
-| 5 | Hisobotlar mahsulot kesimida; Ish stoli plitkalari moduldan | yo'q | kichik |
+| 5 | Hisobotlar «nima sotildi» kesimida; Ish stoli plitkalari moduldan | yo'q | kichik |
 | 6 | Nom va matnlar, hujjatlar (README, ARCHITECTURE, DECISIONS) | yo'q | kichik |
 
 Shundan keyin redizayn qolgan sahifalar bilan davom etadi.
@@ -115,7 +116,7 @@ Shundan keyin redizayn qolgan sahifalar bilan davom etadi.
 
 Endi pulni hisoblashning ikki yo'li bor:
 
-- **Sotuv yozuvi** (`Sale`): mahsulot, narx, shartnoma, bo'lib to'lash va to'lovni tasdiqlash. Ish stoli va reyting shundan hisoblaydi.
+- **Sotuv yozuvi** (`Sale`): nima sotildi, narx, shartnoma, bo'lib to'lash va to'lovni tasdiqlash. Ish stoli va reyting shundan hisoblaydi.
 - **Karta maydonlari:** kunlik hisobot shulardan hisoblaydi.
 
 Buyurtmachi bittasini tanlashi kerak:

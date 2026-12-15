@@ -15,7 +15,8 @@ Har qaror: nima, nega, qachon. Yangi qaror qo'shilsa shu ro'yxat oxiriga yozilad
 | B6 | 2026-12-09 | Shartnomani bekor qilish = **sotuvni bekor qilish** (ofis menejeri so'raydi, ROP tasdiqlaydi) | Kvartira holati va shartnoma bir-biridan ajralib qolmasin |
 | B7 | 2026-12-09 | Teg yaratish hamma xodimga ochiq; tahrirlash va o'chirish — ROP | Lid kartasidan tez belgi qo'yish (TZ 12) |
 | B8 | 2026-12-15 | **Universal CRM:** bitta tizim istalgan sotuv bo'limiga sozlamalar orqali moslashadi (uy, kurs va boshqalar). Uyga oid kod o'chirilmaydi, modul sifatida qoladi | [UNIVERSAL.md](UNIVERSAL.md) |
-| B9 | 2026-12-15 | **Pul sotuv yozuvidan (`Sale`) hisoblanadi**: kvartira yoki mahsulot (kurs, xizmat). Ish stoli, reyting, KPI va kunlik hisobotdagi "Tushum" — bekor qilinmagan sotuvlar narxi; kunlik hisobotda alohida — shu kuni tasdiqlangan to'lovlar (usuli bilan). TZ v2 dagi karta maydonlari (`paid_amount`, `pay_method`) endi tushumga kirmaydi | Bitta ta'rif hamma joyda; shartnoma, bo'lib to'lash va qarzdorlar ishlaydi |
+| B9 | 2026-12-15 | **Pul sotuv yozuvidan (`Sale`) hisoblanadi**: kvartira yoki kvartirasiz sotuv (kurs, xizmat). Ish stoli, reyting, KPI va kunlik hisobotdagi "Tushum" — bekor qilinmagan sotuvlar narxi; kunlik hisobotda alohida — shu kuni tasdiqlangan to'lovlar (usuli bilan). TZ v2 dagi karta maydonlari (`paid_amount`, `pay_method`) endi tushumga kirmaydi | Bitta ta'rif hamma joyda; shartnoma, bo'lib to'lash va qarzdorlar ishlaydi |
+| B11 | 2026-12-15 | **Mahsulot katalogi yo'q:** kvartirasiz sotuvda nima sotilgani matnda yoziladi, summa va valyuta qo'lda; chegirma hisoblanmaydi | Buyurtmachi: ro'yxat yuritish kerak emas. Oqibat: kurs bo'yicha hisobot matnga bog'liq (yozilishi bir xil bo'lishi kerak) |
 | B10 | 2026-12-15 | Telegram botga faqat ROP'ning kunlik hisoboti ketadi; qolgan xabarlar faqat tizim ichida | Buyurtmachi talabi (`automation.TELEGRAM_KINDS`) |
 
 ## Texnik qarorlar

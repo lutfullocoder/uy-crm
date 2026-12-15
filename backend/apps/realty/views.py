@@ -309,7 +309,7 @@ class SaleViewSet(DealViewSetMixin, mixins.ListModelMixin, mixins.RetrieveModelM
         if getattr(self, "swagger_fake_view", False):
             return Sale.objects.none()
         return services.visible_sales(self.request.user).select_related(
-            "apartment__building__project", "product", "lead__contact", "created_by", "cancel_requested_by",
+            "apartment__building__project", "lead__contact", "created_by", "cancel_requested_by",
             "cancelled_by")
 
     @extend_schema(request=SaleCreateSerializer, responses={201: SaleSerializer})
@@ -318,8 +318,9 @@ class SaleViewSet(DealViewSetMixin, mixins.ListModelMixin, mixins.RetrieveModelM
         ser.is_valid(raise_exception=True)
         d = ser.validated_data
         lead = lead_for(request.user, d["lead"])
-        if d.get("product") is not None:
-            sale = services.create_product_sale(d["product"], lead, request.user, price=d.get("price"))
+        if d.get("title"):
+            sale = services.create_free_sale(lead, request.user, title=d["title"], price=d["price"],
+                                             currency=d.get("currency") or "UZS")
         else:
             sale = services.create_sale(d["apartment"], lead, request.user, price=d["price"])
         return Response(SaleSerializer(self.get_queryset().get(pk=sale.pk)).data, status=status.HTTP_201_CREATED)

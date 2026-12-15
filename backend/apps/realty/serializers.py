@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
-from apps.configurator.models import Product
+from apps.common.models import Currency
 from apps.crm.serializers import UserRefSerializer
 
 from .models import Apartment, Booking, Building, Entrance, Project, Sale, UnitStatus
@@ -152,19 +152,13 @@ class BookingSerializer(DealBaseSerializer):
                   "cancel_requested_at", "cancel_requested_by", "cancelled_at", "cancelled_by"]
 
 
-class ProductRefSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    name = serializers.CharField()
-
-
 class SaleSerializer(DealBaseSerializer):
     apartment = ApartmentRefSerializer(read_only=True, allow_null=True)
-    product = ProductRefSerializer(read_only=True, allow_null=True)
-    subject = serializers.SerializerMethodField(help_text="Kvartira yoki mahsulot nomi")
+    subject = serializers.SerializerMethodField(help_text="Kvartira yoki nima sotilgani")
 
     class Meta:
         model = Sale
-        fields = ["id", "apartment", "product", "subject", "lead", "lead_name", "list_price", "price", "currency",
+        fields = ["id", "apartment", "title", "subject", "lead", "lead_name", "list_price", "price", "currency",
                   "discount_percent", "booking", "status", "created_by", "created_at", "cancel_reason",
                   "refund_amount", "cancel_requested_at", "cancel_requested_by", "cancelled_at", "cancelled_by"]
 
@@ -183,18 +177,20 @@ class BookingCreateSerializer(serializers.Serializer):
 
 
 class SaleSubjectMixin(serializers.Serializer):
-    """Kvartira yoki mahsulot — aniq bittasi. Mahsulotda narx ixtiyoriy (sukut: mahsulot narxi)."""
+    """Kvartira yoki "nima sotildi" matni — aniq bittasi; narx har doim. Valyuta kvartirasizda (sukut so'm)."""
 
     apartment = serializers.PrimaryKeyRelatedField(queryset=Apartment.objects.all(), required=False, allow_null=True)
-    product = serializers.PrimaryKeyRelatedField(queryset=Product.objects.all(), required=False, allow_null=True)
-    price = serializers.DecimalField(**MONEY, min_value=Decimal("0.01"), required=False)
+    title = serializers.CharField(max_length=160, required=False, allow_blank=True,
+                                  help_text="Kvartirasiz sotuv: kurs, xizmat yoki tovar nomi")
+    price = serializers.DecimalField(**MONEY, min_value=Decimal("0.01"))
+    currency = serializers.ChoiceField(choices=Currency.choices, required=False,
+                                       help_text="Kvartirasiz sotuvda; sukut UZS")
 
     def validate(self, attrs):
-        apt, product = attrs.get("apartment"), attrs.get("product")
-        if (apt is None) == (product is None):
-            raise serializers.ValidationError({"product": "Kvartira yoki mahsulotdan bittasini tanlang."})
-        if apt is not None and attrs.get("price") is None:
-            raise serializers.ValidationError({"price": "Narxni kiriting."})
+        apt, title = attrs.get("apartment"), (attrs.get("title") or "").strip()
+        if (apt is None) == (not title):
+            raise serializers.ValidationError({"title": "Kvartirani tanlang yoki nima sotilganini yozing."})
+        attrs["title"] = title
         return attrs
 
 

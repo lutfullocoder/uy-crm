@@ -242,17 +242,15 @@ def test_daily_report_waits_for_report_time(rop):
 
 def test_daily_report_income_from_sales_and_payments(rop, operator, make_user, make_lead):
     """Tushum — sotuv yozuvidan (Ish stoli bilan bir xil); to'lovlar — tasdiqlanganlari, usuli bilan."""
-    from apps.configurator.models import Product
     from apps.contracts import services as contracts
     from apps.contracts.models import Payment, PaymentStatus
-    from apps.realty.services import create_product_sale
+    from apps.realty.services import create_free_sale
 
-    course = Product.objects.create(name="Pishiriq kursi", price=Decimal("1000000"), currency="UZS")
     other = make_user(role=Role.OPERATOR)
     a, b, c = make_lead(operator), make_lead(operator), make_lead(other)
-    create_product_sale(course, a, rop, price=Decimal("500000"))
-    sale_b = create_product_sale(course, b, rop, price=Decimal("800000"))
-    create_product_sale(course, c, rop, price=Decimal("200000"))
+    create_free_sale(a, rop, title="Pishiriq kursi", price=Decimal("500000"))
+    sale_b = create_free_sale(b, rop, title="Pishiriq kursi", price=Decimal("800000"))
+    create_free_sale(c, rop, title="Pishiriq kursi", price=Decimal("200000"))
     contract = contracts.create_contract(sale_b, rop, down_payment=Decimal("300000"), months=1, client_name="Ali")
     today = timezone.localdate()
     Payment.objects.create(contract=contract, amount=Decimal("300000"), currency="UZS", paid_at=today,

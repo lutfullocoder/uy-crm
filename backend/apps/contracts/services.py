@@ -46,7 +46,7 @@ def require_seller(by: User) -> None:
 
 
 def visible_contracts(user: User) -> QuerySet[Contract]:
-    qs = Contract.objects.select_related("lead__contact", "sale__apartment__building__project", "sale__product") \
+    qs = Contract.objects.select_related("lead__contact", "sale__apartment__building__project") \
         .prefetch_related("lead__contact__phones")
     return qs if user.is_rop else qs.filter(lead__in=visible_leads(user))
 
@@ -250,7 +250,7 @@ def template_values(contract: Contract) -> dict:
         "client_name": contract.client_name, "client_phone": phone,
         "client_passport": contract.client_passport, "client_passport_issued": contract.client_passport_issued,
         "client_birth_date": fmt(contract.client_birth_date), "client_address": contract.client_address,
-        "product": sale.product.name if sale.product_id else "",
+        "product": sale.title,
         "project": apt.building.project.name if apt else "", "building": apt.building.name if apt else "",
         "entrance": apt.entrance.number if apt and apt.entrance_id else "", "floor": apt.floor if apt else "",
         "apartment_number": apt.number if apt else "", "rooms": apt.rooms if apt else "",
@@ -267,7 +267,7 @@ PLACEHOLDER_HELP = {
     "contract_number": "Shartnoma raqami", "contract_date": "Shartnoma sanasi", "client_name": "Mijoz F.I.Sh.",
     "client_phone": "Mijoz telefoni", "client_passport": "Pasport seriya/raqam",
     "client_passport_issued": "Pasport kim/qachon bergan", "client_birth_date": "Tug'ilgan sana",
-    "client_address": "Manzil", "product": "Mahsulot / xizmat (kurs)",
+    "client_address": "Manzil", "product": "Nima sotildi (kurs, xizmat)",
     "project": "Loyiha", "building": "Blok", "entrance": "Podyezd", "floor": "Qavat",
     "apartment_number": "Xonadon raqami", "rooms": "Xonalar", "area": "Maydon (m²)", "price_per_m2": "1 m² narxi",
     "list_price": "Prays narxi", "price": "Shartnoma summasi", "currency": "Valyuta",

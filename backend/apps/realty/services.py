@@ -14,7 +14,7 @@ from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.accounts.models import Role, User
-from apps.configurator.models import CompanySettings, Product
+from apps.configurator.models import CompanySettings
 from apps.crm.models import EventKind, Lead
 from apps.crm.services import log_event, touch, visible_leads
 
@@ -211,33 +211,30 @@ def _discount(list_price: Decimal, price: Decimal) -> Decimal:
 
 
 @transaction.atomic
-def create_product_sale(product: Product, lead: Lead, by: User, *, price: Decimal | None = None) -> Sale:
-    """Kvartirasiz sotuv: mahsulot yoki xizmat (kurs, tarif, tovar). Narx berilmasa — mahsulot narxi.
-    Chegirma va limit kvartira sotuvi bilan bir xil qoida (TZ 6)."""
+def create_free_sale(lead: Lead, by: User, *, title: str, price: Decimal, currency: str = "UZS") -> Sale:
+    """Kvartirasiz sotuv: nima sotilgani matnda (kurs, xizmat, tovar), narx qo'lda. Katalog yo'q — chegirma ham yo'q."""
     _require_seller(by)
     _require_open_lead(lead)
-    if not product.is_active:
-        raise ValidationError({"product": "Mahsulot faol emas."})
-    price = Decimal(price) if price is not None else Decimal(product.price)
+    title = (title or "").strip()
+    if not title:
+        raise ValidationError({"title": "Nima sotilganini yozing (masalan, kurs nomi)."})
+    price = Decimal(price) if price is not None else Decimal(0)
     if price <= 0:
         raise ValidationError({"price": "Narx 0 dan katta bo'lsin."})
-    discount = _discount(product.price, price)
-    if discount > CompanySettings.get().max_discount_percent and by.role != Role.ROP:
-        raise PermissionDenied(f"Chegirma {discount}% — limitdan oshdi. ROP tasdiqlashi kerak.")
-    sale = Sale.objects.create(product=product, lead=lead, list_price=product.price, price=price,
-                               currency=product.currency, discount_percent=discount, created_by=by)
-    log_event(lead, EventKind.SALE_CREATED, by, sale_id=sale.id, price=_money(price), currency=product.currency,
-              discount_percent=_money(discount), product_id=product.id, product=product.name)
+    sale = Sale.objects.create(title=title, lead=lead, list_price=price, price=price, currency=currency,
+                               created_by=by)
+    log_event(lead, EventKind.SALE_CREATED, by, sale_id=sale.id, price=_money(price), currency=currency,
+              discount_percent="0.00", title=title)
     touch(lead)
     return sale
 
 
 def deal_subject(sale: Sale) -> str:
-    """Sotuv nimasi: kvartira yoki mahsulot nomi (ro'yxat, shartnoma, hisobot uchun)."""
+    """Sotuv nimasi: kvartira yoki "nima sotildi" matni (ro'yxat, shartnoma, hisobot uchun)."""
     if sale.apartment_id:
         apt = sale.apartment
         return f"{apt.building.project.name}, {apt.building.name}, {apt.number}-xonadon"
-    return sale.product.name if sale.product_id else ""
+    return sale.title
 
 
 # ---------- bekor qilish ----------
@@ -284,7 +281,7 @@ def approve_cancel(obj: Booking | Sale, by: User) -> Booking | Sale:
         apt.status = UnitStatus.AVAILABLE
         apt.save(update_fields=["status", "updated_at"])
     kind = EventKind.BOOKING_CANCELLED if isinstance(obj, Booking) else EventKind.SALE_CANCELLED
-    ref = _apt_ref(apt) if apt is not None else {"product_id": obj.product_id, "product": obj.product.name}
+    ref = _apt_ref(apt) if apt is not None else {"title": getattr(obj, "title", "")}
     log_event(obj.lead, kind, by, id=obj.id, reason=obj.cancel_reason,
               refund_amount=_money(obj.refund_amount) if obj.refund_amount is not None else None, **ref)
     return obj
@@ -313,7 +310,7 @@ def check_active_booking(lead: Lead) -> str | None:
 
 def check_sale(lead: Lead) -> str | None:
     ok = Sale.objects.filter(lead=lead, status=DealStatus.ACTIVE).exists()
-    return None if ok else "Sotuvni belgilang (mahsulot yoki kvartira, narx)."
+    return None if ok else "Sotuvni belgilang (nima sotildi yoki kvartira, narx)."
 
 
 def create_from_move_dialog(lead: Lead, extras: dict, by: User) -> None:
@@ -322,7 +319,7 @@ def create_from_move_dialog(lead: Lead, extras: dict, by: User) -> None:
         create_booking(b["apartment"], lead, by, amount=b["amount"], days=b.get("days"))
     if extras.get("sale"):
         s = extras["sale"]
-        if s.get("product") is not None:
-            create_product_sale(s["product"], lead, by, price=s.get("price"))
+        if s.get("title"):
+            create_free_sale(lead, by, title=s["title"], price=s["price"], currency=s.get("currency") or "UZS")
         else:
             create_sale(s["apartment"], lead, by, price=s["price"])

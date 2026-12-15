@@ -48,16 +48,15 @@ Batafsil: [frontend/README.md](../frontend/README.md).
 
 - **Universal CRM (15.12.2026, [UNIVERSAL.md](UNIVERSAL.md)).** Tizim istalgan sotuv bo'limiga moslashadi (B8).
   - **Tayyor:**
-    - Mahsulot katalogi (`config/products`, Sozlamalar → Mahsulotlar);
-    - kvartirasiz sotuv (`Sale.product`, kvartira ixtiyoriy);
-    - lid kartasida "Sotuv → Mahsulot", etap oynasida "Mahsulot | Kvartira";
-    - shartnoma va bo'lib to'lash mahsulot sotuvidan;
+    - kvartirasiz sotuv (`Sale.title` — nima sotildi, summa qo'lda; mahsulot katalogi olib tashlandi, B11);
+    - lid kartasida "Sotuv → + Sotuv", etap oynasida "Kvartira | Boshqa";
+    - shartnoma va bo'lib to'lash kvartirasiz sotuvdan;
     - kunlik hisobotdagi tushum sotuv yozuvidan (B9).
     - Ko'chmas mulk moduli (`realty_enabled`) va soha shablonlari: `apply_preset kurs --dry-run`.
   - **Navbatda:**
     - shablonni Sozlamalardan tanlash;
     - Uchrashuv va Shartnoma modullari;
-    - hisobotlar mahsulot kesimida.
+    - hisobotlar "nima sotildi" kesimida.
 - **UI/UX redizayn ([redesign/PLAN.md](redesign/PLAN.md)).**
   - **Tayyor:**
     - 0–5 bo'laklar;

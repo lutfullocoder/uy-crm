@@ -119,8 +119,8 @@ APARTMENT_LINES = [
     ("", ""),
 ]
 PRODUCT_LINES = [
-    ("b", "Mahsulot / xizmat"),
-    ("", "{{product}}. Prays narxi: {{list_price}} {{currency}}"),
+    ("b", "Sotilgan xizmat yoki tovar"),
+    ("", "{{product}}"),
     ("", ""),
 ]
 

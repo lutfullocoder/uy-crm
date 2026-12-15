@@ -4,11 +4,9 @@ import { useCustomFields } from '../api/config'
 import { useLossReasons, useMoveLead, useTaskTypes } from '../api/queries'
 import type { ChessUnit, DuePreset, Lead, LeadMoveRequest, Stage } from '../api/types'
 import { ApartmentPicker } from './ApartmentPicker'
-import { useProducts } from '../api/deals'
 import { useRealtyEnabled } from '../api/config'
 import { SegmentedControl } from './ui/segmented'
 import { MoneyInput } from './MaskedInputs'
-import { money } from '../lib/format'
 import { SlotPicker, type SlotValue } from './SlotPicker'
 import { DUE_PRESETS, neededFields } from '../lib/stageRules'
 import { missingFields, toApiValue, type FieldValue, canEditField } from '../lib/customFields'
@@ -69,12 +67,11 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
   const [unit, setUnit] = useState<ChessUnit | null>(null)
   const [amount, setAmount] = useState('')
   // Sotuv: mahsulot (kurs, xizmat) yoki kvartira. Mahsulotlar bo'lsa — sukut mahsulot.
-  const products = useProducts()
-  const hasProducts = !!products.data?.length
-  const [saleKind, setSaleKind] = useState<'product' | 'apartment' | null>(null)
+  const [saleKind, setSaleKind] = useState<SaleKind | null>(null)
   const realty = useRealtyEnabled()
-  const kind = !realty ? 'product' : (saleKind ?? (hasProducts ? 'product' : 'apartment'))
-  const [productId, setProductId] = useState('')
+  const kind: SaleKind = !realty ? 'free' : (saleKind ?? 'apartment')
+  const [saleTitle, setSaleTitle] = useState('')
+  const [currency, setCurrency] = useState<'UZS' | 'USD'>('UZS')
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -94,7 +91,7 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
     }
     if (need.meeting && slot) body.meeting = { office_manager: slot.office_manager, starts_at: slot.starts_at, summary: meetingSummary }
     if (need.booking && unit) body.booking = { apartment: unit.id, amount }
-    if (need.sale && kind === 'product' && productId) body.sale = { product: Number(productId), ...(amount ? { price: amount } : {}) }
+    if (need.sale && kind === 'free' && saleTitle.trim()) body.sale = { title: saleTitle.trim(), price: amount, currency }
     if (need.sale && kind === 'apartment' && unit) body.sale = { apartment: unit.id, price: amount }
     move.mutate({ id: lead.id, body }, { onSuccess: () => (onDone ?? onClose)() })
   }
@@ -201,29 +198,27 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
           </div>
         )}
 
-        {need.sale && kind === 'product' && !need.booking && (
+        {need.sale && kind === 'free' && !need.booking && (
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <Label asChild><span>Sotuv *</span></Label>
-              <SaleKindSwitch value={kind} onChange={setSaleKind} />
+              {realty && <SaleKindSwitch value={kind} onChange={setSaleKind} />}
             </div>
-            <NativeSelect
-              className="w-full"
-              value={productId}
-              onChange={(e) => {
-                setProductId(e.target.value)
-                const p = products.data?.find((x) => String(x.id) === e.target.value)
-                setAmount(p && Number(p.price) > 0 ? String(Number(p.price)) : '')
-              }}
-              aria-label="Mahsulot yoki xizmat"
+            <Input
+              placeholder="Nima sotildi (masalan, IELTS 3 oy)"
+              value={saleTitle}
+              maxLength={160}
+              onChange={(e) => setSaleTitle(e.target.value)}
+              aria-label="Nima sotildi"
               required
-            >
-              <option value="">Mahsulot yoki xizmatni tanlang…</option>
-              {products.data?.map((p) => (
-                <option key={p.id} value={p.id}>{p.name}{Number(p.price) > 0 ? ` — ${money(p.price, p.currency)}` : ''}</option>
-              ))}
-            </NativeSelect>
-            <MoneyInput placeholder="Sotuv narxi" value={amount} onChange={setAmount} aria-label="Sotuv narxi" required />
+            />
+            <div className="grid grid-cols-[1fr_auto] gap-2">
+              <MoneyInput placeholder="Summa" value={amount} onChange={setAmount} aria-label="Summa" required />
+              <NativeSelect value={currency} onChange={(e) => setCurrency(e.target.value as 'UZS' | 'USD')} aria-label="Valyuta">
+                <option value="UZS">so'm</option>
+                <option value="USD">$</option>
+              </NativeSelect>
+            </div>
           </div>
         )}
 
@@ -231,7 +226,7 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <Label asChild><span>{need.sale ? 'Sotuv' : 'Bron'} *</span></Label>
-              {need.sale && !need.booking && hasProducts && realty && <SaleKindSwitch value={kind} onChange={setSaleKind} />}
+              {need.sale && !need.booking && realty && <SaleKindSwitch value={kind} onChange={setSaleKind} />}
             </div>
             <ApartmentPicker
               value={unit}
@@ -262,13 +257,15 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
   )
 }
 
-function SaleKindSwitch({ value, onChange }: { value: 'product' | 'apartment'; onChange: (v: 'product' | 'apartment') => void }) {
+type SaleKind = 'free' | 'apartment'
+
+function SaleKindSwitch({ value, onChange }: { value: SaleKind; onChange: (v: SaleKind) => void }) {
   return (
     <SegmentedControl
       label="Nima sotildi"
       value={value}
       onChange={onChange}
-      items={[{ value: 'product', label: 'Mahsulot' }, { value: 'apartment', label: 'Kvartira' }]}
+      items={[{ value: 'apartment', label: 'Kvartira' }, { value: 'free', label: 'Boshqa' }]}
     />
   )
 }

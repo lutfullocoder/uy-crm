@@ -10,11 +10,11 @@ from apps.accounts.models import Role
 from apps.common.permissions import IsRopOrReadOnly
 
 from . import services
-from .models import CompanySettings, CustomField, Pipeline, Product, ReferenceItem, Script, Stage, Tag, TaskType
+from .models import CompanySettings, CustomField, Pipeline, ReferenceItem, Script, Stage, Tag, TaskType
 from .serializers import (
     ArchiveStageSerializer, CompanySettingsSerializer, CustomFieldSerializer, PipelineSerializer,
     ReferenceItemSerializer,
-    ProductSerializer, ReorderSerializer, ScriptSerializer, StageSerializer, TagSerializer, TaskTypeSerializer,
+    ReorderSerializer, ScriptSerializer, StageSerializer, TagSerializer, TaskTypeSerializer,
 )
 
 
@@ -166,13 +166,6 @@ class ScriptViewSet(ConfigViewSet):
 class TaskTypeViewSet(ConfigViewSet):
     model = TaskType
     serializer_class = TaskTypeSerializer
-
-
-class ProductViewSet(ConfigViewSet):
-    """Mahsulot va xizmatlar katalogi (kurs, tarif, tovar): kvartirasiz sotuv shu ro'yxatdan."""
-
-    model = Product
-    serializer_class = ProductSerializer
 
 
 class CompanySettingsView(viewsets.GenericViewSet):

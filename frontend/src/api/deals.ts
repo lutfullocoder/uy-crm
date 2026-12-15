@@ -1,7 +1,7 @@
 /** Qo'ng'iroqlar, uchrashuvlar, bron/sotuv va kvartiralar uchun so'rovlar. */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, listOf } from './client'
-import type { Apartment, Booking, Call, DayOff, DaySlots, Installment, Meeting, Paginated, Product, Sale, WorkSchedule } from './types'
+import type { Apartment, Booking, Call, DayOff, DaySlots, Installment, Meeting, Paginated, Sale, WorkSchedule } from './types'
 
 function useInvalidate() {
   const qc = useQueryClient()
@@ -50,7 +50,7 @@ const DEAL_KEYS = ['bookings', 'sales', 'chessboard', 'buildings', 'apartment', 
 export function useCreateDeal(kind: DealKind) {
   const inv = useInvalidate()
   return useMutation({
-    mutationFn: (body: { lead: number; apartment?: number; product?: number; amount?: string; days?: number; price?: string }) =>
+    mutationFn: (body: { lead: number; apartment?: number; title?: string; currency?: 'UZS' | 'USD'; amount?: string; days?: number; price?: string }) =>
       api<Booking | Sale>(`/realty/${kind}/`, { method: 'POST', body }),
     onSuccess: () => inv(...DEAL_KEYS),
   })
@@ -145,14 +145,3 @@ export function useCrud<T>(base: string, invalidateKey: string) {
     remove: useMutation({ mutationFn: (id: number) => api(`${base}/${id}/`, { method: 'DELETE' }), onSuccess: done }),
   }
 }
-
-// ---- Mahsulotlar (kurs, xizmat, tovar) ----
-
-/** Faol mahsulotlar katalogi: kvartirasiz sotuv shu ro'yxatdan. */
-export const useProducts = () =>
-  useQuery({
-    queryKey: ['config', '/config/products/', {}],
-    queryFn: () => api<Product[] | Paginated<Product>>('/config/products/'),
-    select: (d) => listOf(d),
-    staleTime: 5 * 60_000,
-  })

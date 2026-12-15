@@ -124,12 +124,11 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
   Muddati o'tgan bron avtomatik yopiladi va kvartira bo'shaydi (`manage.py expire_bookings` — zaxira cron).
 - Sotuv: shu mijozning broni bo'lsa bron sotuvga aylanadi. Chegirma `max_discount_percent` dan oshsa faqat ROP.
   Summa va valyuta kvartiraniki bo'yicha (so'mda bo'lsa so'mda, dollarda bo'lsa dollarda).
-- **Kvartirasiz sotuv (mahsulot / xizmat, kurs):** `POST /realty/sales/ {lead, product, price?}` — narx berilmasa
-  mahsulot narxi; chegirma va limit kvartira bilan bir xil. Sotuvda `apartment` yoki `product` — aniq bittasi
-  (bazada `sale_has_subject`). Etap o'tishida ham: `sale: {product, price?}`. Shartnoma va bo'lib to'lash, Ish stoli
-  "Sotuv"/"Tushum", reyting va KPI mahsulot sotuvini ham hisoblaydi; portret (xona/maydon) faqat kvartiralar.
-  Katalog: `config/products` (o'qish — hamma, o'zgartirish — ROP, o'chirish = nofaol). Shartnoma shablonida
-  `{{product}}`; shablon bo'lmasa standart hujjatda "Mahsulot / xizmat" bloki chiqadi.
+- **Kvartirasiz sotuv (kurs, xizmat, tovar; B11):** `POST /realty/sales/ {lead, title, price, currency?}` —
+  nima sotilgani matnda, summa qo'lda, valyuta sukut UZS; katalog va chegirma yo'q. Sotuvda `apartment` yoki
+  `title` — aniq bittasi (bazada `sale_has_subject`). Etap o'tishida ham: `sale: {title, price, currency?}`.
+  Shartnoma va bo'lib to'lash, Ish stoli "Sotuv"/"Tushum", reyting va KPI bu sotuvni ham hisoblaydi; portret
+  (xona/maydon) faqat kvartiralar. Shartnoma shablonida `{{product}}` = nima sotildi.
 - Bekor qilish: ofis menejeri sabab va qaytariladigan summa bilan so'raydi → ROP tasdiqlaydi yoki rad etadi
   (`?cancel_requested=1` — kutilayotganlar). ROP o'zi bekor qilsa darhol.
 - Voronka: "Bron qildi" faol bron, "Sotib oldi" sotuv talab qiladi; o'tish oynasida birga yaratiladi:
@@ -140,7 +139,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
   bo'ladi; etap vazifasi (slot) bo'yicha qayta nomlanadi — lidlari joyida; shablonda yo'q etap arxivlanib lidlari
   ko'chiriladi. ROP qo'shgan sozlamalarga tegilmaydi. Productionda avval `--dry-run`.
 - **Ko'chmas mulk moduli** (`config/settings` → `realty_enabled`): o'chiq bo'lsa bron va kvartira sotuvi 400
-  (mahsulot sotuvi ishlaydi); frontend kvartira/bron tugmalari, "Bronlar" plitkasi, KPI "Bron" ustuni, mijoz portreti
+  (kvartirasiz sotuv ishlaydi); frontend kvartira/bron tugmalari, "Bronlar" plitkasi, KPI "Bron" ustuni, mijoz portreti
   va etapdagi "Bron" talabini yashiradi. Eski bron va sotuvlar saqlanadi.
 
 ## Avtomatika (automation)
@@ -235,7 +234,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
   qatorlar: ishlagan mijozlar (o'zi harakat qilgan yoki qo'ng'iroq qilgan lidlar soni), qo'ng'iroqlar va gaplashgan
   daqiqa, yangi lidlar, qaysi etapga nechta o'tkazgani, izohlar, bajarilgan va muddati o'tgan vazifalar, uchrashuv
   va sotuv. Ishi bo'lmagan xodim — "Bugun faoliyat yo'q". Uzun matn Telegram'ga bir necha xabar bo'lib ketadi.
-  Tushum (B9): shu kuni yozilgan, bekor qilinmagan sotuvlar narxi (kvartira yoki mahsulot) — Ish stolidagi
+  Tushum (B9): shu kuni yozilgan, bekor qilinmagan sotuvlar narxi (kvartira yoki kvartirasiz) — Ish stolidagi
   "Tushum" bilan bir xil; valyutalar alohida. "Tasdiqlangan to'lovlar": shu sanada to'langan va tasdiqlangan
   shartnoma to'lovlari, usuli bilan (Payme, Click, qolgani "Boshqa"). Har xodim blokida — o'z lidlaridan
   (mas'ul yoki ofis menejeri bo'yicha).

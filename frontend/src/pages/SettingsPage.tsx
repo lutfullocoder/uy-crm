@@ -4,7 +4,6 @@ import { PageHeader } from '../components/ui'
 import { FieldsTab } from './settings/FieldsTab'
 import { GeneralTab } from './settings/GeneralTab'
 import { IntegrationsTab } from './settings/IntegrationsTab'
-import { ProductsTab } from './settings/ProductsTab'
 import { ScriptsTab } from './settings/ScriptsTab'
 import { SimpleListTab } from './settings/SimpleListTab'
 import { StagesTab } from './settings/StagesTab'
@@ -42,7 +41,6 @@ function ReferencesTab() {
 const TABS = [
   { key: 'stages', label: 'Voronka', el: <StagesTab /> },
   { key: 'fields', label: 'Maydonlar', el: <FieldsTab /> },
-  { key: 'products', label: 'Mahsulotlar', el: <ProductsTab /> },
   { key: 'references', label: "Ro'yxatlar", el: <ReferencesTab /> },
   { key: 'tags', label: 'Teglar', el: <SimpleListTab path="/config/tags/" /> },
   { key: 'scripts', label: 'Skriptlar', el: <ScriptsTab /> },

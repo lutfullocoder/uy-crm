@@ -1,11 +1,11 @@
-import { Home, KeyRound, Package } from 'lucide-react'
+import { Home, KeyRound, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { useBookings, useProducts, useSales } from '../../api/deals'
+import { useBookings, useSales } from '../../api/deals'
 import { useRealtyEnabled } from '../../api/config'
 import { useAuth } from '../../auth/AuthContext'
 import { DealActions } from '../../components/DealActions'
 import { DealDialog } from '../../components/DealDialog'
-import { ProductSaleDialog } from '../../components/ProductSaleDialog'
+import { FreeSaleDialog } from '../../components/FreeSaleDialog'
 import { dateTime, money } from '../../lib/format'
 import { DEAL_STATUS } from '../../lib/realty'
 import { Button } from '@/components/ui/button'
@@ -17,10 +17,8 @@ export function DealsCard({ leadId }: { leadId: number }) {
   const canSell = hasRole('rop', 'office_manager')
   const bookings = useBookings({ lead: leadId })
   const sales = useSales({ lead: leadId })
-  const products = useProducts()
-  const hasProducts = !!products.data?.length
   const realty = useRealtyEnabled()
-  const [dialog, setDialog] = useState<'bookings' | 'sales' | 'product' | null>(null)
+  const [dialog, setDialog] = useState<'bookings' | 'sales' | 'free' | null>(null)
   const empty = !bookings.data?.length && !sales.data?.length
 
   return (
@@ -29,11 +27,9 @@ export function DealsCard({ leadId }: { leadId: number }) {
         <h3 className="text-sm font-semibold">Sotuv</h3>
         {canSell && (
           <div className="flex gap-1">
-            {hasProducts && (
-              <Button variant="outline" className="px-2 py-1 text-xs" onClick={() => setDialog('product')}>
-                <Package size={13} /> Mahsulot
-              </Button>
-            )}
+            <Button variant="outline" className="px-2 py-1 text-xs" onClick={() => setDialog('free')}>
+              <Plus size={13} /> Sotuv
+            </Button>
             {realty && (
               <>
                 <Button variant="outline" className="px-2 py-1 text-xs" onClick={() => setDialog('bookings')}>
@@ -52,7 +48,7 @@ export function DealsCard({ leadId }: { leadId: number }) {
           <div key={`s${s.id}`} className={`rounded-lg border p-2 text-sm ${s.status === 'active' ? 'border-danger/40 bg-danger/15' : 'border-line'}`}>
             <div className="flex justify-between gap-2">
               <span className="min-w-0 truncate font-medium">
-                Sotuv · {s.apartment ? `№${s.apartment.number}` : s.product?.name}
+                Sotuv · {s.apartment ? `№${s.apartment.number}` : s.title}
               </span>
               <span className="shrink-0 text-xs text-muted">{DEAL_STATUS[s.status ?? ''] ?? s.status}</span>
             </div>
@@ -83,7 +79,7 @@ export function DealsCard({ leadId }: { leadId: number }) {
         ))}
         {bookings.data && sales.data && empty && <div className="text-xs text-muted">Hali sotuv yo'q</div>}
       </div>
-      {dialog === 'product' && <ProductSaleDialog leadId={leadId} onClose={() => setDialog(null)} />}
+      {dialog === 'free' && <FreeSaleDialog leadId={leadId} onClose={() => setDialog(null)} />}
       {(dialog === 'bookings' || dialog === 'sales') && <DealDialog kind={dialog} leadId={leadId} onClose={() => setDialog(null)} />}
     </Card>
   )
