@@ -1,114 +1,149 @@
-import { AlertCircle } from 'lucide-react'
-import { useNavigate } from 'react-router'
+import { AlertTriangle, ArrowRightLeft, Users } from 'lucide-react'
+import { Link, useNavigate } from 'react-router'
 import { useLeadList, type LeadFilters } from '../../api/queries'
-import { Avatar, Empty, ErrorBox, PageLoader, StageBadge } from '../../components/ui'
+import type { Lead, Stage } from '../../api/types'
+import { DataTable, type Column } from '../../components/DataTable'
+import { Pagination } from '../../components/Pagination'
+import { StageMenu } from '../../components/StageMenu'
+import { Avatar, Empty, ErrorBox, ListSkeleton, StageBadge } from '../../components/ui'
 import { dateTime, isPast, money, phone, STATE_LABELS } from '../../lib/format'
+import { CallButton } from '../lead/CallFlow'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-
-const PAGE_SIZE = 50 // backend PAGE_SIZE
+import { cn } from '@/lib/utils'
 
 type Selection = { ids: Set<number>; toggle: (ids: number[], on: boolean) => void }
 
-export function LeadList({ filters, page, setPage, selection }: { filters: LeadFilters; page: number; setPage: (p: number) => void; selection?: Selection }) {
+const leadName = (l: Lead) => l.name || l.contact.full_name || 'Nomsiz mijoz'
+
+/** Keyingi vazifa: muddati o'tgan — qizil, vazifa yo'q — sariq ogohlantirish (rang + matn + ikonka). */
+function NextTask({ lead }: { lead: Lead }) {
+  if (!lead.has_open_task)
+    return (
+      <span className="inline-flex items-center gap-1 text-warning-text">
+        <AlertTriangle size={14} aria-hidden /> Vazifasiz
+      </span>
+    )
+  const overdue = isPast(lead.next_task_due)
+  return (
+    <span className={cn('inline-flex items-center gap-1.5 tabular-nums', overdue ? 'text-danger-text' : 'text-muted')}>
+      <span className={cn('h-1.5 w-1.5 rounded-full', overdue ? 'bg-danger' : 'bg-success')} aria-hidden />
+      {overdue && <span className="sr-only">Muddati o'tgan:</span>}
+      {dateTime(lead.next_task_due)}
+    </span>
+  )
+}
+
+export function LeadList({
+  filters,
+  page,
+  setPage,
+  setOrdering,
+  stages,
+  selection,
+  onReset,
+}: {
+  filters: LeadFilters
+  page: number
+  setPage: (p: number) => void
+  setOrdering: (v: string | undefined) => void
+  stages: Stage[]
+  selection?: Selection
+  onReset?: () => void
+}) {
   const q = useLeadList(filters, page)
   const nav = useNavigate()
-  if (q.isPending) return <PageLoader variant="list" />
+  if (q.isPending) return <Card className="overflow-clip"><ListSkeleton rows={8} /></Card>
   if (q.isError) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />
   const { results, count } = q.data
-  const pages = Math.max(1, Math.ceil(count / PAGE_SIZE))
-  const pageIds = results.map((l) => l.id)
-  const allOn = !!selection && pageIds.length > 0 && pageIds.every((id) => selection.ids.has(id))
+
+  const columns: Column<Lead>[] = [
+    {
+      key: 'name',
+      header: 'Mijoz',
+      cell: (l) => (
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Avatar name={leadName(l)} seed={l.contact.id} size={28} />
+          <div className="min-w-0">
+            <Link to={`/leads/${l.id}`} className="block max-w-64 truncate font-medium hover:underline focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none" onClick={(e) => e.stopPropagation()}>
+              {leadName(l)}
+            </Link>
+            <div className="text-xs text-muted tabular-nums">{phone(l.contact.phones[0])}</div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'stage',
+      header: 'Etap',
+      sortKey: 'stage_changed_at',
+      cell: (l) => (
+        <div className="flex items-center gap-2">
+          <StageBadge name={l.stage.name} color={l.stage.color} />
+          <span className="text-xs text-muted tabular-nums" title="Etapda necha kun">{l.days_in_stage} kun</span>
+        </div>
+      ),
+    },
+    { key: 'state', header: 'Holat', showFrom: 'xl', cell: (l) => <span className="text-muted">{STATE_LABELS[l.state] ?? l.state}</span> },
+    { key: 'responsible', header: "Mas'ul", cell: (l) => <span className="block max-w-40 truncate text-muted">{l.responsible?.full_name ?? '—'}</span> },
+    { key: 'source', header: 'Manba', showFrom: 'xl', cell: (l) => <span className="block max-w-40 truncate text-muted">{l.source?.name ?? '—'}</span> },
+    { key: 'amount', header: 'Summa', sortKey: 'amount', align: 'right', cell: (l) => <span className="font-medium">{money(l.amount, l.currency)}</span> },
+    { key: 'task', header: 'Keyingi vazifa', cell: (l) => <NextTask lead={l} /> },
+    { key: 'activity', header: 'Oxirgi faollik', sortKey: 'last_activity_at', showFrom: '2xl', cell: (l) => <span className="text-muted tabular-nums">{dateTime(l.last_activity_at)}</span> },
+    { key: 'created', header: 'Yaratilgan', sortKey: 'created_at', showFrom: 'xl', cell: (l) => <span className="text-muted tabular-nums">{dateTime(l.created_at)}</span> },
+  ]
+
+  const filtered = Object.entries(filters).some(([k, v]) => k !== 'ordering' && (Array.isArray(v) ? v.length : v))
 
   return (
-    <Card className="overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-sm">
-          <thead className="bg-panel-2 text-left text-xs text-muted">
-            <tr>
-              {selection && (
-                <th className="w-10 pl-4">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4"
-                    checked={allOn}
-                    onChange={(e) => selection.toggle(pageIds, e.target.checked)}
-                    aria-label="Sahifadagi hamma lidni tanlash"
-                  />
-                </th>
-              )}
-              <th className="px-4 py-2 font-medium">Mijoz</th>
-              <th className="px-4 py-2 font-medium">Etap</th>
-              <th className="px-4 py-2 font-medium">Holat</th>
-              <th className="px-4 py-2 font-medium">Mas'ul</th>
-              <th className="px-4 py-2 font-medium">Manba</th>
-              <th className="px-4 py-2 text-right font-medium">Summa</th>
-              <th className="px-4 py-2 font-medium">Keyingi vazifa</th>
-              <th className="px-4 py-2 font-medium">Yaratilgan</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {results.map((l) => (
-              <tr key={l.id} className={`cursor-pointer hover:bg-panel-2 ${selection?.ids.has(l.id) ? 'bg-primary/5' : ''}`} onClick={() => nav(`/leads/${l.id}`)}>
-                {selection && (
-                  <td className="w-10 pl-4" onClick={(e) => e.stopPropagation()}>
-                    <input
-                      type="checkbox"
-                      className="h-4 w-4"
-                      checked={selection.ids.has(l.id)}
-                      onChange={(e) => selection.toggle([l.id], e.target.checked)}
-                      aria-label={`${l.name || 'Nomsiz mijoz'} — tanlash`}
-                    />
-                  </td>
-                )}
-                <td className="px-4 py-2">
-                  <div className="flex items-center gap-2">
-                    <Avatar name={l.name || '?'} seed={l.contact.id} size={30} />
-                    <div className="min-w-0">
-                      <div className="truncate font-medium">{l.name || 'Nomsiz mijoz'}</div>
-                      <div className="text-xs text-muted">{phone(l.contact.phones[0])}</div>
-                    </div>
-                  </div>
-                </td>
-                <td className="px-4 py-2">
-                  <StageBadge name={l.stage.name} color={l.stage.color} />
-                </td>
-                <td className="px-4 py-2 text-muted">{STATE_LABELS[l.state] ?? l.state}</td>
-                <td className="px-4 py-2 text-muted">{l.responsible?.full_name ?? '—'}</td>
-                <td className="px-4 py-2 text-muted">{l.source?.name ?? '—'}</td>
-                <td className="px-4 py-2 text-right font-medium">{money(l.amount, l.currency)}</td>
-                <td className="px-4 py-2">
-                  {l.has_open_task ? (
-                    <span className={isPast(l.next_task_due) ? 'text-danger-text' : 'text-muted'}>
-                      {dateTime(l.next_task_due)}
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-danger-text">
-                      <AlertCircle size={14} /> Vazifasiz
-                    </span>
-                  )}
-                </td>
-                <td className="px-4 py-2 text-muted">{dateTime(l.created_at)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {!results.length && <Empty hint="Qidiruv yoki filtrlarni o'zgartiring, yoki «Qo'shish» bilan yangi lid kiriting.">Lidlar topilmadi</Empty>}
-      </div>
-      <div className="flex items-center justify-between border-t border-line px-4 py-2 text-sm text-muted">
-        <span>Jami: {count}</span>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" className="px-2 py-1" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-            ←
-          </Button>
-          <span>
-            {page} / {pages}
-          </span>
-          <Button variant="outline" className="px-2 py-1" disabled={!q.data.next} onClick={() => setPage(page + 1)}>
-            →
-          </Button>
-        </div>
-      </div>
-    </Card>
+    <div className="space-y-3">
+      <Card className="overflow-clip">
+        <DataTable
+          rows={results}
+          columns={columns}
+          getId={(l) => l.id}
+          label="Lidlar"
+          onRowClick={(l) => nav(`/leads/${l.id}`)}
+          ordering={filters.ordering}
+          onOrdering={setOrdering}
+          selection={selection}
+          rowLabel={leadName}
+          busy={q.isPlaceholderData}
+          rowActions={(l) => (
+            <>
+              <CallButton lead={l} compact />
+              <StageMenu lead={l} stages={stages}>
+                <Button variant="ghost" size="icon-sm" aria-label={`Etapni o'zgartirish: ${leadName(l)}`} title="Etapni o'zgartirish">
+                  <ArrowRightLeft />
+                </Button>
+              </StageMenu>
+            </>
+          )}
+          mobileRow={(l) => (
+            <Link to={`/leads/${l.id}`} className="flex min-h-14 flex-col gap-1 px-4 py-3 hover:bg-panel-2/60 focus-visible:bg-panel-2 focus-visible:outline-none">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="min-w-0 truncate font-medium">{leadName(l)}</span>
+                {l.amount != null && l.amount !== '' && <span className="shrink-0 text-sm font-medium tabular-nums">{money(l.amount, l.currency)}</span>}
+              </div>
+              {l.contact.phones[0] && <span className="text-xs text-muted tabular-nums">{phone(l.contact.phones[0])}</span>}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                <StageBadge name={l.stage.name} color={l.stage.color} />
+                <NextTask lead={l} />
+              </div>
+            </Link>
+          )}
+          empty={
+            <Empty
+              icon={Users}
+              hint={filtered ? "Qidiruv yoki filtrni o'zgartiring." : "Yangi lid qo'shing yoki Excel'dan yuklang."}
+              action={filtered && onReset ? <Button variant="outline" onClick={onReset}>Filtrlarni tozalash</Button> : undefined}
+            >
+              Lidlar topilmadi
+            </Empty>
+          }
+        />
+      </Card>
+      <Pagination page={page} count={count} hasNext={!!q.data.next} onPage={setPage} />
+    </div>
   )
 }

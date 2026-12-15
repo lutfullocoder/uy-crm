@@ -5,6 +5,9 @@ import type { LeadFilters } from '../../api/queries'
 const nums = (v: string | null) => (v ? v.split(',').map(Number).filter(Boolean) : undefined)
 const strs = (v: string | null) => (v ? v.split(',').filter(Boolean) : undefined)
 
+/** Filtr kalitlari (qidiruv va saralashsiz) — "Tozalash" shularni o'chiradi. */
+export const FILTER_KEYS = ['stage', 'source', 'responsible', 'office_manager', 'state', 'tag', 'task_status', 'created_from', 'created_to', 'quality', 'loss_reason', 'is_closed', 'closed_from', 'closed_to', 'stage_kind'] as const
+
 /** Filtrlar URL'da saqlanadi — havolani ulashsa ham shu ko'rinish ochiladi. */
 export function useLeadFilters() {
   const [sp, setSp] = useSearchParams()

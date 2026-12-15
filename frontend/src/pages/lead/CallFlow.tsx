@@ -86,7 +86,7 @@ function AfterCallDialog({ lead, call, onClose }: { lead: Lead; call: Call; onCl
 
 /** Sarlavhadagi "Qo'ng'iroq" tugmasi: bir nechta raqamda qaysi biriga so'raydi, qo'ng'iroq davomida
  *  "davom etmoqda" holatida turadi va tugagach natija oynasini ochadi. */
-export function CallButton({ lead, block = false }: { lead: Lead; block?: boolean }) {
+export function CallButton({ lead, block = false, compact = false }: { lead: Lead; block?: boolean; compact?: boolean }) {
   const originate = useOriginate()
   const phones = lead.contact.phones
   const [since, setSince] = useState<number | null>(null)
@@ -125,7 +125,19 @@ export function CallButton({ lead, block = false }: { lead: Lead; block?: boolea
 
   if (!phones.length) return null
   const busy = originate.isPending || since !== null
-  const trigger = (
+  const trigger = compact ? (
+    // Ro'yxat qatoridagi ixcham tugma: faqat ikonka
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      aria-label={since !== null ? "Qo'ng'iroq davom etmoqda" : `Qo'ng'iroq: ${lead.name || fmtPhone(phones[0])}`}
+      title="Qo'ng'iroq qilish"
+      disabled={busy}
+      onClick={phones.length > 1 ? undefined : () => start(phones[0])}
+    >
+      <Phone className={since !== null ? 'text-success-text' : undefined} />
+    </Button>
+  ) : (
     <Button
       className={block ? "w-full" : undefined}
       title="onlinePBX orqali qo'ng'iroq: avval sizning telefoningiz jiringlaydi"
