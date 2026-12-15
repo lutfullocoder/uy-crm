@@ -26,15 +26,15 @@ export function StaffTable({ rows, onPick, title = 'Xodimlar reytingi' }: { rows
   const sorted = [...rows].sort((a, b) => (Number(b[sort]) || 0) - (Number(a[sort]) || 0) || b.meetings - a.meetings)
   return (
     <Card className="overflow-hidden">
-      <h3 className="px-4 pt-4 text-sm font-semibold">{title}</h3>
+      <h3 className="border-b border-line px-4 py-3 text-sm font-semibold">{title}</h3>
       <div className="overflow-x-auto">
-        <table className="mt-2 w-full min-w-[860px] text-sm tabular-nums">
-          <thead className="bg-panel-2 text-left text-xs text-muted">
+        <table className="w-full min-w-[860px] text-sm tabular-nums">
+          <thead className="border-b border-line text-left text-xs text-muted">
             <tr>
               {COLS.map((c) => (
-                <th key={c.label} className="px-4 py-2 font-medium" aria-sort={c.key === sort ? 'descending' : undefined}>
+                <th key={c.label} className="h-9 px-4 font-medium whitespace-nowrap" aria-sort={c.key === sort ? 'descending' : undefined}>
                   {c.key ? (
-                    <button className={`inline-flex items-center gap-1 ${c.key === sort ? 'text-text' : ''}`} onClick={() => setSort(c.key!)}>
+                    <button className={`inline-flex items-center gap-1 hover:text-text ${c.key === sort ? 'text-text' : ''}`} onClick={() => setSort(c.key!)}>
                       {c.label} {c.key === sort && <ArrowDown size={12} />}
                     </button>
                   ) : (
@@ -44,9 +44,9 @@ export function StaffTable({ rows, onPick, title = 'Xodimlar reytingi' }: { rows
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-line">
+          <tbody className="divide-y divide-line-soft">
             {sorted.map((r) => (
-              <tr key={r.user} className={onPick ? 'cursor-pointer hover:bg-panel-2' : ''} onClick={() => onPick?.(r.user)}>
+              <tr key={r.user} className={onPick ? 'h-12 cursor-pointer transition-colors hover:bg-panel-2/60' : 'h-12'} onClick={() => onPick?.(r.user)}>
                 <td className="px-4 py-2">
                   <div className="font-medium">{r.name}</div>
                   <div className="text-xs text-muted">{ROLE_LABELS[r.role] ?? r.role}</div>

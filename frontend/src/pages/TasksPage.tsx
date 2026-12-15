@@ -74,7 +74,7 @@ export function TasksPage() {
   }
 
   return (
-    <div className="flex h-full flex-col p-4 md:p-6">
+    <div className="page-container flex h-full flex-col">
       <PageHeader title="Vazifalar">
         {isRop && (
           <label className="flex items-center gap-2 text-sm text-muted">

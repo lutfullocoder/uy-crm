@@ -64,11 +64,14 @@ function Column({ stage, pipeline, summary, filters, board, boardPending, onNeed
 
   return (
     <div className="flex w-[280px] shrink-0 flex-col md:w-72">
-      <div className="mb-2 rounded-lg border-t-4 bg-panel px-4 py-2 shadow-xs" style={{ borderTopColor: stage.color || 'var(--color-stage)' }}>
+      <div className="mb-2 px-1 py-1">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-sm font-semibold">{stage.name}</span>
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="size-2 shrink-0 rounded-full" style={{ background: stage.color || 'var(--color-neutral)' }} aria-hidden />
+            <span className="truncate text-sm font-medium">{stage.name}</span>
+          </span>
           <div className="flex shrink-0 items-center gap-1">
-            <span className="rounded-full bg-stage px-2 py-1 text-xs font-semibold text-on-stage">
+            <span className="text-xs font-medium text-muted tabular-nums">
               {summary?.count ?? board.length}
             </span>
             <Button variant="ghost" size="icon-xs" className="max-md:size-8" onClick={() => setAdding((v) => !v)}

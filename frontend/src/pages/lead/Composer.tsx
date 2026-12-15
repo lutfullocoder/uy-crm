@@ -63,7 +63,7 @@ export function Composer({ leadId, initialTab = 'note', focus = false }: { leadI
   }
 
   return (
-    <form onSubmit={submit} className="shrink-0 border-t border-line bg-card-head px-4 py-3 md:px-6">
+    <form onSubmit={submit} className="shrink-0 border-t border-line bg-panel px-4 py-3 md:px-6">
       <div className="mb-2 flex gap-1 max-md:mb-1">
         <Button type="button" onClick={() => setTab('note')} variant={tab === 'note' ? 'secondary' : 'ghost'} className="px-2 py-2">
           <MessageSquare size={15} /> Izoh
@@ -81,7 +81,7 @@ export function Composer({ leadId, initialTab = 'note', focus = false }: { leadI
         onDragOver={(e) => { if (tab === 'note' && e.dataTransfer.types.includes('Files')) e.preventDefault() }}
         onDrop={(e) => { const f = e.dataTransfer.files[0]; if (f && tab === 'note') { e.preventDefault(); pick(f) } }}
         autoFocus={focus}
-        className="max-h-48 min-h-12 resize-y md:min-h-16 bg-card-feed dark:bg-card-feed"
+        className="max-h-48 min-h-12 resize-y md:min-h-16 bg-bg dark:bg-bg"
         placeholder={tab === 'note' ? 'Izoh yozing…' : 'Vazifa matni (ixtiyoriy)'}
         value={text}
         onChange={(e) => setText(e.target.value)}

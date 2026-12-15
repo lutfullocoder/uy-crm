@@ -1,4 +1,5 @@
 import { Phone, Search } from 'lucide-react'
+import { SegmentedControl } from '@/components/ui/segmented'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { listOf } from '../api/client'
@@ -34,13 +35,15 @@ export function ContractsPage() {
   const hasNext = !!(list.data && 'next' in list.data && list.data.next)
 
   return (
-    <div className="p-4 md:p-6">
+    <div className="page-container">
       <PageHeader title="Shartnomalar" />
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="flex rounded-lg border border-line bg-panel p-1 text-sm">
-          <button aria-pressed={!debt} className={`rounded-lg px-4 py-1 ${!debt ? 'bg-primary text-white' : ''}`} onClick={() => set('debt', '')}>Hammasi</button>
-          <button aria-pressed={debt} className={`rounded-lg px-4 py-1 ${debt ? 'bg-danger-solid text-white' : ''}`} onClick={() => set('debt', 'true')}>Qarzdorlar</button>
-        </div>
+        <SegmentedControl
+          label="Shartnomalar turi"
+          value={debt ? 'debt' : 'all'}
+          onChange={(v) => set('debt', v === 'debt' ? 'true' : '')}
+          items={[{ value: 'all', label: 'Hammasi' }, { value: 'debt', label: 'Qarzdorlar' }]}
+        />
         <NativeSelect className="w-auto" aria-label="Holat" value={status} onChange={(e) => set('status', e.target.value)}>
           <option value="">Har qanday holat</option>
           {Object.entries(CONTRACT_STATUS).map(([k, v]) => (

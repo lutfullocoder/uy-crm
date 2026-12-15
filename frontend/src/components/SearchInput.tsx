@@ -71,7 +71,7 @@ export function SearchInput({
       {text && (
         <button
           type="button"
-          className="absolute top-1/2 right-1 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted hover:bg-panel-2 hover:text-text focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+          className="absolute top-1/2 right-1 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted hover:bg-panel-2 hover:text-text focus-visible:ring-[3px] focus-visible:ring-ring/35 focus-visible:outline-none"
           onClick={() => {
             setText('')
             commit('')

@@ -98,17 +98,24 @@ function useBadges(isRop: boolean): Record<BadgeKey, number> {
 
 const BADGE_LABEL: Record<BadgeKey, string> = { leads: 'yangi', tasks: "muddati o'tgan", payments: 'tasdiq kutmoqda' }
 
+/** Belgi rangi ma'nosiga qarab: muddati o'tgan — xavf, tasdiq kutmoqda — ogohlantirish, yangi — neytral. */
+const BADGE_TONE: Record<BadgeKey, { pill: string; dot: string }> = {
+  leads: { pill: 'bg-panel-2 text-muted ring-1 ring-line ring-inset', dot: 'bg-primary-text' },
+  tasks: { pill: 'bg-danger/12 text-danger-text', dot: 'bg-danger' },
+  payments: { pill: 'bg-warning/14 text-warning-text', dot: 'bg-warning' },
+}
+
 /** Yig'ilgan menyuda: ikonka burchagidagi nuqta, son `aria-label` da (12px dan kichik matn yo'q). */
 function Dot({ n, k }: { n: number; k: BadgeKey }) {
   if (!n) return null
-  return <span className="absolute top-1.5 right-2 h-2 w-2 rounded-full bg-danger-solid" aria-label={`${n} ta ${BADGE_LABEL[k]}`} />
+  return <span className={cn('absolute top-1.5 right-2 size-1.5 rounded-full', BADGE_TONE[k].dot)} aria-label={`${n} ta ${BADGE_LABEL[k]}`} />
 }
 
 function Badge({ n, k, className = '' }: { n: number; k: BadgeKey; className?: string }) {
   if (!n) return null
   return (
     <span
-      className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger-solid px-1 text-xs font-semibold text-white tabular-nums ${className}`}
+      className={cn('inline-flex h-5 min-w-5 items-center justify-center rounded-md px-1.5 text-xs font-medium tabular-nums', BADGE_TONE[k].pill, className)}
       aria-label={`${n} ta ${BADGE_LABEL[k]}`}
     >
       {n > 99 ? '99+' : n}
@@ -145,6 +152,17 @@ function ProfileMenu() {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  )
+}
+
+/** Yuqori paneldagi mavzu almashtirgich (profil menyusida ham bor). */
+function ThemeButton() {
+  const { theme, toggle } = useTheme()
+  const label = theme === 'dark' ? "Och rejimga o'tish" : "To'q rejimga o'tish"
+  return (
+    <Button variant="ghost" size="icon-sm" onClick={toggle} aria-label={label} title={label}>
+      {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+    </Button>
   )
 }
 
@@ -198,16 +216,16 @@ export function Layout() {
   const moreGrouped = GROUPS.map((g) => ({ ...g, items: mobileMore.filter((i) => i.group === g.key) })).filter((g) => g.items.length)
 
   return (
-    <div className="flex h-full" style={{ '--sidebar-w': collapsed ? '4rem' : '14rem' } as React.CSSProperties}>
+    <div className="flex h-full bg-bg md:bg-chrome" style={{ '--sidebar-w': collapsed ? '4rem' : '15rem' } as React.CSSProperties}>
       {/* Kompyuter: chap menyu (yig'iladi) */}
       <aside
-        className={cn('hidden shrink-0 flex-col border-r border-line bg-panel transition-[width] duration-200 md:flex', collapsed ? 'w-16' : 'w-56')}
+        className={cn('hidden shrink-0 flex-col transition-[width] duration-200 ease-out md:flex', collapsed ? 'w-16' : 'w-60')}
       >
-        <div className={cn('flex h-12 shrink-0 items-center gap-2 border-b border-line', collapsed ? 'justify-center px-2' : 'px-3')}>
+        <div className={cn('flex h-14 shrink-0 items-center gap-2', collapsed ? 'justify-center px-2' : 'pr-2 pl-4')}>
           {!collapsed && (
             <>
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-sm font-bold text-white" aria-hidden>U</div>
-              <span className="truncate font-semibold">Uy CRM</span>
+              <div className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2)]" aria-hidden>U</div>
+              <span className="truncate text-sm font-semibold tracking-tight">Uy CRM</span>
             </>
           )}
           <Button
@@ -219,13 +237,13 @@ export function Layout() {
             aria-label={collapsed ? 'Menyuni ochish' : "Menyuni yig'ish"}
             title={collapsed ? 'Menyuni ochish' : "Menyuni yig'ish"}
           >
-            {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
           </Button>
         </div>
-        <nav className="flex-1 overflow-y-auto px-2 py-2" aria-label="Asosiy menyu">
+        <nav className="flex-1 overflow-y-auto px-3 pt-1 pb-3" aria-label="Asosiy menyu">
           {grouped.map((g, gi) => (
-            <div key={g.key} className={cn(gi > 0 && (collapsed ? 'mt-2 border-t border-line pt-2' : 'mt-4'))}>
-              {!collapsed && <div className="px-3 pb-1 text-xs font-medium text-muted">{g.label}</div>}
+            <div key={g.key} className={cn(gi > 0 && (collapsed ? 'mt-2 border-t border-line pt-2' : 'mt-5'))}>
+              {!collapsed && <div className="px-2 pb-1.5 text-xs font-medium text-faint">{g.label}</div>}
               <ul className="space-y-0.5">
                 {g.items.map(({ to, label, icon: Icon, badge }) => (
                   <li key={to}>
@@ -235,15 +253,15 @@ export function Layout() {
                       title={collapsed ? label : undefined}
                       className={({ isActive }) =>
                         cn(
-                          'relative flex h-9 items-center gap-2.5 rounded-md text-sm font-medium transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none',
-                          collapsed ? 'justify-center px-0' : 'px-3',
+                          'group/nav relative flex h-8 items-center gap-2.5 rounded-md text-sm transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/35 focus-visible:outline-none',
+                          collapsed ? 'justify-center px-0' : 'px-2',
                           isActive
-                            ? 'bg-primary/15 text-primary-text before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary-text'
-                            : 'text-muted hover:bg-panel-2 hover:text-text',
+                            ? 'bg-panel font-medium text-text shadow-xs ring-1 ring-line ring-inset dark:bg-panel-2 dark:ring-0'
+                            : 'text-muted hover:bg-panel-2/70 hover:text-text dark:hover:bg-panel-2/60',
                         )
                       }
                     >
-                      <Icon size={18} className="shrink-0" />
+                      <Icon size={18} strokeWidth={1.75} className="shrink-0 text-faint transition-colors group-hover/nav:text-muted group-aria-[current=page]/nav:text-primary-text" />
                       <span className={collapsed ? 'sr-only' : 'flex-1 truncate'}>{label}</span>
                       {badge && (collapsed ? <Dot n={badges[badge]} k={badge} /> : <Badge n={badges[badge]} k={badge} />)}
                     </NavLink>
@@ -255,31 +273,36 @@ export function Layout() {
         </nav>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Kompyuter: yuqori panel — qidiruv, + Lid, bildirishnomalar, profil */}
-        <header className="hidden h-12 shrink-0 items-center gap-2 border-b border-line bg-panel px-4 md:flex">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-bg md:my-2 md:mr-2 md:rounded-xl md:border md:border-line md:shadow-sm">
+        {/* Kompyuter: yuqori panel — qidiruv, mavzu, bildirishnomalar, + Lid, profil */}
+        <header className="hidden h-14 shrink-0 items-center gap-2 border-b border-line-soft px-4 md:flex lg:px-6">
           <button
             type="button"
             onClick={openSearch}
-            className="flex h-8 w-full max-w-sm items-center gap-2 rounded-md border border-line bg-bg px-3 text-sm text-faint transition-colors duration-150 hover:border-input focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+            className="flex h-8 w-full max-w-xs items-center gap-2 rounded-md border border-line bg-panel px-2.5 text-sm text-faint shadow-xs transition-colors duration-150 hover:border-input hover:text-muted focus-visible:ring-[3px] focus-visible:ring-ring/35 focus-visible:outline-none dark:bg-panel-2/50"
             aria-label="Qidiruv: lid yoki mijoz"
             aria-keyshortcuts="Control+K /"
           >
             <Search size={14} aria-hidden />
-            <span className="flex-1 truncate text-left">Lid, ism yoki telefon…</span>
-            <kbd className="rounded border border-line px-1.5 text-xs text-muted">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+            <span className="flex-1 truncate text-left">Qidirish…</span>
+            <kbd className="rounded border border-line bg-bg px-1.5 font-sans text-xs text-muted">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
           </button>
           <div className="ml-auto flex items-center gap-1">
+            <ThemeButton />
+            <NotificationBell />
+            <div className="mx-1.5 h-5 w-px bg-line" aria-hidden />
             <Button size="sm" onClick={() => setCreating(true)}>
               <Plus /> Lid
             </Button>
-            <NotificationBell />
             <ProfileMenu />
           </div>
         </header>
         {/* Telefon: yuqori panel */}
-        <header className={cn(fullScreen ? 'hidden' : 'flex', 'h-12 shrink-0 items-center justify-between border-b border-line bg-panel pr-2 pl-4 md:hidden')}>
-          <span className="font-semibold">Uy CRM</span>
+        <header className={cn(fullScreen ? 'hidden' : 'flex', 'h-14 shrink-0 items-center justify-between border-b border-line bg-panel pr-2 pl-4 md:hidden')}>
+          <span className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+            <span className="flex size-6 items-center justify-center rounded-md bg-primary text-xs text-white" aria-hidden>U</span>
+            Uy CRM
+          </span>
           <div className="flex items-center">
             <Button variant="ghost" size="icon" onClick={openSearch} aria-label="Qidiruv">
               <Search size={18} />
@@ -309,23 +332,23 @@ export function Layout() {
             to={to}
             end={to === '/'}
             className={({ isActive }) =>
-              cn('relative flex h-14 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium', isActive ? 'text-primary-text' : 'text-muted')
+              cn('relative flex h-14 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors', isActive ? 'text-primary-text' : 'text-faint')
             }
           >
-            <Icon size={20} />
+            <Icon size={20} strokeWidth={1.75} />
             {label}
             {badge && <Badge n={badges[badge]} k={badge} className="absolute top-1 left-1/2 ml-2" />}
           </NavLink>
         ))}
         <button
           type="button"
-          className={cn('relative flex h-14 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium', moreActive ? 'text-primary-text' : 'text-muted')}
+          className={cn('relative flex h-14 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors', moreActive ? 'text-primary-text' : 'text-faint')}
           onClick={() => setMore(true)}
           aria-haspopup="dialog"
         >
           <Menu size={20} />
           Yana
-          {moreBadge > 0 && <span className="absolute top-2 left-1/2 ml-2 h-2 w-2 rounded-full bg-danger" aria-label={`${moreBadge} ta yangi`} />}
+          {moreBadge > 0 && <span className="absolute top-2 left-1/2 ml-2 h-2 w-2 rounded-full bg-primary-text" aria-label={`${moreBadge} ta yangi`} />}
         </button>
       </nav>
 
@@ -346,7 +369,7 @@ export function Layout() {
                   to={to}
                   onClick={() => setMore(false)}
                   className={({ isActive }) =>
-                    cn('flex h-12 items-center gap-4 rounded-lg px-3 text-sm font-medium', isActive ? 'bg-primary/15 text-primary-text' : 'hover:bg-panel-2')
+                    cn('flex h-12 items-center gap-3 rounded-lg px-3 text-sm font-medium', isActive ? 'bg-accent-subtle text-primary-text' : 'hover:bg-panel-2')
                   }
                 >
                   <Icon size={20} />

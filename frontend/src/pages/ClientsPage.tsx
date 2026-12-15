@@ -33,7 +33,7 @@ export function ClientsPage() {
   const rows = list.data?.results ?? []
 
   return (
-    <div className="p-4 md:p-6">
+    <div className="page-container">
       <PageHeader title="Mijozlar">
         {list.data && <span className="text-sm text-muted tabular-nums">Jami {list.data.count}</span>}
       </PageHeader>

@@ -53,8 +53,8 @@ function SidePanel({ title, onClose, children }: { title: string; onClose: () =>
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
   return (
-    <aside className="fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l border-line bg-card-feed shadow-lg sm:w-[360px]" aria-label={title}>
-      <div className="flex h-14 shrink-0 items-center justify-between border-b border-line bg-card-head px-4">
+    <aside className="fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l border-line bg-bg shadow-lg sm:w-[360px]" aria-label={title}>
+      <div className="flex h-14 shrink-0 items-center justify-between border-b border-line bg-panel px-4">
         <h2 className="text-lg font-semibold">{title}</h2>
         <Button variant="ghost" className="w-10 px-0" onClick={onClose} aria-label="Panelni yopish">
           <X size={18} />
@@ -161,11 +161,11 @@ export function LeadPage() {
   const activeLeft = leftTabs.some((t) => t.key === leftTab) || leftTab === 'contact' || leftTab === 'stats' ? leftTab : 'main'
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-card-feed text-text md:flex-row">
+    <div className="flex h-full min-h-0 flex-col bg-bg text-text md:flex-row">
       {/* Chap panel: sarlavha, etap tanlash va maydonlar (amoCRM'dagi bitim paneli) */}
       <aside
         className={cn(
-          'flex min-h-0 flex-col border-line bg-card-head md:w-[400px] md:shrink-0 md:border-r xl:w-[440px]',
+          'flex min-h-0 flex-col border-line bg-panel md:w-[400px] md:shrink-0 md:border-r xl:w-[440px]',
           tab === 'info' ? 'max-md:flex-1' : 'max-md:shrink-0',
         )}
         aria-label="Lid ma'lumotlari"
@@ -221,7 +221,7 @@ export function LeadPage() {
                 <button
                   type="button"
                   disabled={move.isPending}
-                  className="-mx-2 block w-[calc(100%+1rem)] rounded-md px-2 py-1 text-left transition hover:bg-panel-2 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring disabled:opacity-60"
+                  className="-mx-2 block w-[calc(100%+1rem)] rounded-md px-2 py-1 text-left transition hover:bg-panel-2 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/35 disabled:opacity-60"
                   aria-label={`Etap: ${l.stage.name}. O'zgartirish`}
                 >
                   {pipeline && <span className="block truncate text-sm text-muted">{pipeline.name}</span>}
@@ -328,7 +328,7 @@ export function LeadPage() {
 
       {/* O'ng qism: tezkor bo'limlar, lenta va pastda yozish paneli */}
       <section className={cn('flex min-h-0 min-w-0 flex-1 flex-col', tab !== 'activity' && 'max-md:hidden')} aria-label="Faoliyat">
-        <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-line bg-card-head px-4 py-2 md:px-6">
+        <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-line bg-panel px-4 py-2 md:px-6">
           {RAIL.map(({ key, label, icon: Icon }) => (
             <Button key={key} variant={panel === key ? 'secondary' : 'ghost'} size="sm" className="shrink-0" aria-pressed={panel === key}
               onClick={() => setPanel(panel === key ? null : key)} title={label} aria-label={label}>
@@ -343,7 +343,7 @@ export function LeadPage() {
 
       {/* Telefonda «Qo'ng'iroq» pastda qotirilgan (Faoliyatda pastda yozish paneli turadi) */}
       {tab === 'info' && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card-head p-3 md:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-panel p-3 md:hidden">
           <CallButton lead={l} block />
         </div>
       )}

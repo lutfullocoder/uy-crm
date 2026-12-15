@@ -55,7 +55,7 @@ export function SettingsPage() {
   const [sp, setSp] = useSearchParams()
   const tab = TABS.find((t) => t.key === sp.get('tab')) ?? TABS[0]
   return (
-    <div className="p-4 md:p-6">
+    <div className="page-container">
       <PageHeader title="Sozlamalar" />
       <Tabs value={tab.key} onValueChange={(v) => setSp({ tab: v }, { replace: true })} className="mb-4">
         <TabsList variant="line" className="max-w-full justify-start overflow-x-auto" aria-label="Sozlamalar bo'limi">

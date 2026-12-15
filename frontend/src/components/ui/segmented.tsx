@@ -42,8 +42,8 @@ export function SegmentedControl<T extends string>({
           aria-label={it.ariaLabel}
           className={cn(
             'inline-flex h-full shrink-0 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted transition-colors duration-150',
-            'hover:text-text focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none',
-            'data-[state=on]:bg-panel data-[state=on]:text-text data-[state=on]:shadow-sm dark:data-[state=on]:bg-input/40',
+            'hover:text-text focus-visible:ring-[3px] focus-visible:ring-ring/35 focus-visible:outline-none',
+            'data-[state=on]:bg-panel data-[state=on]:text-text data-[state=on]:shadow-xs dark:data-[state=on]:bg-line',
             '[&_svg]:size-4 [&_svg]:shrink-0',
           )}
         >

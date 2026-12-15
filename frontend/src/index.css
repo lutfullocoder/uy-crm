@@ -4,62 +4,82 @@
 
 /* Rejim: <html data-theme="light"> — och, aks holda to'q (sukut). Qiymatlar: DESIGN.md §1, §4. */
 @custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
-/* shadcn `dark:` — to'q rejim sukut bo'yicha. Lid kartochkasi ham tanlangan rejimga bo'ysunadi. */
+/* shadcn `dark:` — to'q rejim sukut bo'yicha. */
 @custom-variant dark (&:where(:root:not([data-theme="light"]) *));
 
-/* shadcn/ui uslubi (10.12.2026, buyurtmachi qarori): neytral rux (zinc) fon, brend ko'k tugma saqlanadi. */
+/*
+ * Dizayn tokenlari (redizayn, 15.12.2026): neytral asos + indigo accent.
+ * Accent faqat asosiy amal, faol holat va fokusda. Status ranglari — faqat holat belgisi uchun.
+ * Komponentlarda hex yozilmaydi: hamma rang shu yerdagi tokenlardan.
+ */
 :root {
   color-scheme: dark;
-  --bg: #0a0a0b;
-  --panel: #151517;
-  --panel-2: #222225;
-  --line: #2a2a2e;
-  --text: #fafafa;
-  --muted: #a1a1aa;
-  --faint: #8e8e96;
-  --primary: #2671d9;
-  --primary-hover: #1d5fbf;
-  --primary-text: #5b9bf5;
-  --success: #27ae60;
-  --success-text: #4cc27f;
-  --warning: #f2b233;
-  --warning-text: #f2b233;
-  --danger: #e5484d;
-  --danger-solid: #d93a40;
-  --danger-hover: #b02e33;
-  --danger-text: #ff6b6f;
-  --neutral: #52525b;
-  --input-line: #71717a;
-  --overlay: rgb(0 0 0 / 0.6);
-  /* lid kartochkasi: chap panel va lenta foni */
-  --card-head: #0d0d0f;
-  --card-field: #18181b;
-  --card-feed: #0f0f11;
+  /* sirtlar: fon → panel (asosiy sirt) → panel-2 (ikkinchi darajali) → elevated (menyu, oyna) */
+  --chrome: #0c0d10;
+  --bg: #101114;
+  --panel: #17191e;
+  --panel-2: #1e2128;
+  --elevated: #22252d;
+  --line: #2b2f38;
+  --line-soft: #23262e;
+  --input-line: #3a3f4a;
+  /* matn */
+  --text: #f3f4f6;
+  --muted: #a1a6b2;
+  --faint: #7c8290;
+  /* accent: tugma foni (oq matn bilan AA), matn/halqa uchun yorqinrog'i */
+  --primary: #6b63e5;
+  --primary-hover: #7a73ee;
+  --primary-text: #a39dff;
+  --accent-subtle: #25233a;
+  /* status */
+  --success: #34b27b;
+  --success-text: #52c992;
+  --warning: #e2a33e;
+  --warning-text: #edb65a;
+  --danger: #e5605a;
+  --danger-solid: #cf433d;
+  --danger-hover: #b83731;
+  --danger-text: #f27a74;
+  --info: #5b9bf0;
+  --info-text: #7db0f5;
+  --neutral: #5a606c;
+  --overlay: rgb(5 6 8 / 0.6);
+  --shadow-c: rgb(0 0 0 / 0.45);
+  --highlight: rgb(255 255 255 / 0.04);
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #fafafa;
+  --chrome: #f1f2f5;
+  --bg: #f8f9fb;
   --panel: #ffffff;
-  --panel-2: #f4f4f5;
-  --line: #e4e4e7;
-  --text: #09090b;
-  --muted: #63636b;
-  --faint: #63636b;
-  --primary-text: #1d5fbf;
-  /* fon sifatida TZ yashili qoladi (ustida to'q matn), matn uchun — to'qroq */
-  --success-text: #1b7a43;
-  --warning-text: #8a6100;
-  --danger: #c9353a;
-  --danger-solid: #c9353a;
-  --danger-text: #b42d32;
-  --danger-hover: #b02e33;
-  --neutral: #a1a1aa;
-  --input-line: #8a8a93;
-  --overlay: rgb(9 9 11 / 0.45);
-  --card-head: #ffffff;
-  --card-field: #f4f4f5;
-  --card-feed: #fafafa;
+  --panel-2: #f1f3f6;
+  --elevated: #ffffff;
+  --line: #e7e9ee;
+  --line-soft: #eff1f4;
+  --input-line: #d5d9e0;
+  --text: #171923;
+  --muted: #646c7c;
+  --faint: #8a909c;
+  --primary: #635bdb;
+  --primary-hover: #5148c7;
+  --primary-text: #5148c7;
+  --accent-subtle: #f0efff;
+  --success: #1f9d5c;
+  --success-text: #137a47;
+  --warning: #d98a0b;
+  --warning-text: #95580a;
+  --danger: #d2453f;
+  --danger-solid: #c93b36;
+  --danger-hover: #b0302c;
+  --danger-text: #b8352f;
+  --info: #3b7dd8;
+  --info-text: #2d66b8;
+  --neutral: #b4b9c3;
+  --overlay: rgb(16 17 20 / 0.35);
+  --shadow-c: rgb(16 17 20 / 0.08);
+  --highlight: transparent;
 }
 
 /* shadcn komponentlari o'qiydigan nomlar — bizning tokenlarga bog'langan. */
@@ -68,30 +88,36 @@
   --foreground: var(--text);
   --card: var(--panel);
   --card-foreground: var(--text);
-  --popover: var(--panel);
+  --popover: var(--elevated);
   --popover-foreground: var(--text);
   --primary-foreground: #ffffff;
   --secondary: var(--panel-2);
   --secondary-foreground: var(--text);
   --muted-foreground: var(--muted);
+  --accent: var(--panel-2);
+  --accent-foreground: var(--text);
   --destructive: var(--danger-solid);
   --border: var(--line);
   --input: var(--input-line);
   --ring: var(--primary-text);
-  --radius: 0.625rem;
+  --radius: 0.5rem;
 }
 
 @theme inline {
+  --color-chrome: var(--chrome);
   --color-bg: var(--bg);
   --color-panel: var(--panel);
   --color-panel-2: var(--panel-2);
+  --color-elevated: var(--elevated);
   --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-text: var(--primary-text);
+  --color-accent-subtle: var(--accent-subtle);
   --color-success: var(--success);
   --color-success-text: var(--success-text);
   --color-warning: var(--warning);
@@ -100,6 +126,8 @@
   --color-danger-text: var(--danger-text);
   --color-danger-solid: var(--danger-solid);
   --color-danger-hover: var(--danger-hover);
+  --color-info: var(--info);
+  --color-info-text: var(--info-text);
   --color-neutral: var(--neutral);
   --color-overlay: var(--overlay);
   --color-background: var(--background);
@@ -112,35 +140,57 @@
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  /* Lid kartochkasi — tanlangan rejim bo'yicha (10.12.2026, buyurtmachi). */
-  --color-card-head: var(--card-head);
-  --color-card-field: var(--card-field);
-  --color-card-feed: var(--card-feed);
-  --color-stage: #ffc861;
-  --color-on-stage: #111c28;
-  --font-sans: "Inter Variable", "Inter", "PT Sans", ui-sans-serif, system-ui, sans-serif;
-  --text-kpi: 2rem;
-  --text-kpi--line-height: 2.25rem;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  /* Kanban ustun soni va shaxmatka katagidagi to'q matn */
+  --color-stage: var(--panel-2);
+  --color-on-stage: #12141a;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --text-kpi: 1.75rem;
+  --text-kpi--line-height: 2.125rem;
+  --text-kpi--letter-spacing: -0.02em;
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: calc(var(--radius) - 1px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 2px);
+  /* Soyalar yengil: to'q rejimda chegara + ichki yorug'lik, och rejimda nozik soya */
+  --shadow-xs: 0 1px 1px var(--shadow-c);
+  --shadow-sm: 0 1px 2px var(--shadow-c), inset 0 1px 0 var(--highlight);
+  --shadow-md: 0 6px 16px -4px var(--shadow-c), 0 2px 4px -2px var(--shadow-c), inset 0 1px 0 var(--highlight);
+  --shadow-lg: 0 20px 48px -12px var(--shadow-c), 0 6px 16px -6px var(--shadow-c), inset 0 1px 0 var(--highlight);
+  --shadow-xl: var(--shadow-lg);
+  --shadow-2xl: var(--shadow-lg);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 html, body, #root { height: 100%; }
 @layer base {
   * { @apply border-line outline-ring; }
+  html { font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
   body { @apply bg-bg text-sm text-text antialiased; }
+  h1, h2, h3 { letter-spacing: -0.011em; }
+  ::selection { background: color-mix(in oklab, var(--primary) 30%, transparent); }
   /* Hamma interaktiv elementda klaviatura fokusi ko'rinsin (DESIGN.md §8). Utility (ring) bo'lsa o'sha yutadi. */
   :where(a, button, [role="tab"], summary, input[type="checkbox"], input[type="radio"]):focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
     border-radius: 6px;
   }
+  /* Ingichka, sokin scroll chizig'i */
+  * { scrollbar-width: thin; scrollbar-color: var(--input-line) transparent; }
+}
+
+/* Sahifa konteyneri: bir xil kenglik va chekka hamma sahifada */
+@utility page-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 90rem;
+  padding: 1.25rem 1rem;
+  @media (width >= 48rem) { padding: 1.75rem 2rem; }
 }
 
 /* Tugma, maydon, ro'yxat, karta, yorliq — faqat shadcn komponentlari (@/components/ui/*), utility klass yo'q. */
@@ -148,7 +198,6 @@ html, body, #root { height: 100%; }
 /* Skeleton 300ms dan keyin ko'rinadi */
 @keyframes skeleton-in { from { opacity: 0; } to { opacity: 1; } }
 .skeleton-delay { animation: skeleton-in 150ms ease-out 300ms both; }
-
 
 @media (max-width: 767px) {
   /* Telefonda teginish maydoni ≥44px (DESIGN.md §8) */
@@ -161,4 +210,3 @@ html, body, #root { height: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
-

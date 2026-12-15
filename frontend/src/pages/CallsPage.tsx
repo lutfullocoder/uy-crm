@@ -1,4 +1,5 @@
 import { Phone, PhoneIncoming, PhoneMissed, PhoneOutgoing, Search } from 'lucide-react'
+import { SegmentedControl } from '@/components/ui/segmented'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useCallList, type CallFilters } from '../api/calls'
@@ -100,24 +101,18 @@ export function CallsPage() {
   const filtered = Boolean(kind[0] || filters.user || filters.date_from || filters.date_to || filters.phone)
 
   return (
-    <div className="p-4 md:p-6">
+    <div className="page-container">
       <PageHeader title="Qo'ng'iroqlar">
         {list.data && <span className="text-sm text-muted tabular-nums">Jami {list.data.count}</span>}
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="flex w-fit max-w-full overflow-x-auto rounded-lg border border-line bg-panel p-1" role="group" aria-label="Qo'ng'iroq turi">
-          {KINDS.map(([k, label]) => (
-            <Button
-              key={k || 'all'}
-              aria-pressed={kind[0] === k}
-              variant={kind[0] === k ? 'default' : 'ghost'} className="shrink-0 px-4 py-2"
-              onClick={() => go({ kind: k || undefined })}
-            >
-              {label}
-            </Button>
-          ))}
-        </div>
+        <SegmentedControl
+          label="Qo'ng'iroq turi"
+          value={kind[0] || 'all'}
+          onChange={(v) => go({ kind: v === 'all' ? undefined : v })}
+          items={KINDS.map(([k, label]) => ({ value: k || 'all', label }))}
+        />
         <Input type="date" className="w-auto" aria-label="Sanadan" value={filters.date_from ?? ''} onChange={(e) => go({ date_from: e.target.value })} />
         <Input type="date" className="w-auto" aria-label="Sanagacha" value={filters.date_to ?? ''} onChange={(e) => go({ date_to: e.target.value })} />
         {isRop && (

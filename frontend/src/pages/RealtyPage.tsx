@@ -51,7 +51,7 @@ export function RealtyPage() {
   const floors = board.data?.floors ?? []
 
   return (
-    <div className="p-4 md:p-6">
+    <div className="page-container">
       <PageHeader title="Shaxmatka">
         {hasRole('rop') && (
           <Button variant="outline" onClick={() => setImportOpen(true)}>

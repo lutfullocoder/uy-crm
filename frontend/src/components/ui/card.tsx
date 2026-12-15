@@ -9,7 +9,7 @@ function Card({ className, asChild = false, ...props }: React.ComponentProps<"di
   return (
     <Comp
       data-slot="card"
-      className={cn("rounded-xl border border-line bg-panel text-text shadow-sm", className)}
+      className={cn("rounded-xl border border-line bg-panel text-text", className)}
       {...props}
     />
   )

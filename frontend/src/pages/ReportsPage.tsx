@@ -1,4 +1,5 @@
 import { Download, FileText } from 'lucide-react'
+import { SegmentedControl } from '@/components/ui/segmented'
 import { useEffect, useRef, useState } from 'react'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useSearchParams } from 'react-router'
@@ -94,7 +95,7 @@ export function ReportsPage() {
   )
 
   return (
-    <div className="p-4 md:p-6">
+    <div className="page-container">
       <PageHeader title="Hisobotlar">
         {exportBtn('xlsx', 'Excel', Download)}
         {exportBtn('pdf', 'PDF', FileText)}
@@ -112,18 +113,12 @@ export function ReportsPage() {
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {usesPeriod && (
-          <div className="flex w-fit max-w-full overflow-x-auto rounded-lg border border-line bg-panel p-1" role="group" aria-label="Davr">
-            {PERIODS.map(([k, label]) => (
-              <Button
-                key={k}
-                aria-pressed={params.period === k}
-                variant={params.period === k ? 'default' : 'ghost'} className="shrink-0 px-4 py-2"
-                onClick={() => set({ period: k === 'month' ? undefined : k })}
-              >
-                {label}
-              </Button>
-            ))}
-          </div>
+          <SegmentedControl
+            label="Davr"
+            value={params.period ?? 'month'}
+            onChange={(k) => set({ period: k === 'month' ? undefined : k })}
+            items={PERIODS.map(([k, label]) => ({ value: k, label }))}
+          />
         )}
         {usesPeriod && params.period === 'custom' && (
           <>

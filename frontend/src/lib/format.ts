@@ -102,15 +102,6 @@ export const ROLE_LABELS: Record<string, string> = {
   rop: 'ROP',
 }
 
-/** Ismdan barqaror rang (avatar uchun). */
-export function avatarColor(seed: string | number): string {
-  const colors = ['#4C8BF7', '#22A06B', '#E2683C', '#8F5CF6', '#D9488F', '#0EA5B7', '#C58A12']
-  const s = String(seed)
-  let h = 0
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0
-  return colors[Math.abs(h) % colors.length]
-}
-
 /** Sana o'tib ketganmi (muddati o'tgan vazifa belgisi uchun). */
 export function isPast(iso: string | null | undefined): boolean {
   return !!iso && new Date(iso).getTime() < Date.now()

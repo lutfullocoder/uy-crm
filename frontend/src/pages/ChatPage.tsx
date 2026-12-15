@@ -8,7 +8,7 @@ import { Card } from '@/components/ui/card'
 /** Chat — backendda API hali yo'q (BACKEND_TODO.md). */
 export function ChatPage() {
   return (
-    <div className="p-4 md:p-6">
+    <div className="page-container">
       <PageHeader title="Chat" />
       <Card className="flex flex-col items-center gap-2 p-8 text-center">
         <MessageCircle size={24} className="text-muted" />

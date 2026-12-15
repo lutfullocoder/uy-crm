@@ -2,14 +2,15 @@ import { RotateCcw, type LucideIcon } from 'lucide-react'
 import { type ReactNode } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
-import { avatarColor, initials } from '../lib/format'
+import { initials } from '../lib/format'
 import { Button } from '@/components/ui/button'
 
 export function Avatar({ name, seed, size = 40 }: { name: string; seed?: string | number; size?: number }) {
   return (
     <div
-      className="flex shrink-0 items-center justify-center rounded-full font-semibold text-white"
-      style={{ width: size, height: size, fontSize: size * 0.38, background: avatarColor(seed ?? name) }}
+      className="flex shrink-0 items-center justify-center rounded-full bg-accent-subtle font-semibold text-primary-text ring-1 ring-line ring-inset"
+      style={{ width: size, height: size, fontSize: Math.max(11, size * 0.38) }}
+      data-seed={seed}
       aria-hidden
     >
       {initials(name)}
@@ -67,7 +68,7 @@ export function ListSkeleton({ rows = 6, className = '' }: { rows?: number; clas
 
 /** Sahifa birinchi ochilganda: sarlavha + kartalar shaklidagi skeleton. */
 export function PageLoader({ variant = 'cards' }: { variant?: 'cards' | 'columns' | 'list' }) {
-  const block = 'animate-pulse rounded-lg border border-line bg-panel motion-reduce:animate-none'
+  const block = 'animate-pulse rounded-xl border border-line bg-panel motion-reduce:animate-none'
   return (
     <div className="skeleton-delay p-4 md:p-6" role="status" aria-label="Yuklanmoqda">
       <div className="mb-4 h-6 w-48 animate-pulse rounded-lg bg-panel-2 motion-reduce:animate-none" />
@@ -102,7 +103,7 @@ export function PageLoader({ variant = 'cards' }: { variant?: 'cards' | 'columns
 export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const msg = error instanceof Error ? error.message : 'Xatolik yuz berdi'
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-danger/40 bg-danger/15 px-4 py-2 text-sm text-danger-text" role="alert">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-danger/25 bg-danger/8 px-4 py-2.5 text-sm text-danger-text" role="alert">
       <span className="min-w-0 flex-1">{msg}</span>
       {onRetry && (
         <Button variant="outline" className="h-8 shrink-0" onClick={onRetry}>
@@ -116,9 +117,13 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
 /** Bo'sh holat: nima bo'ldi + nima qilish kerak (`hint`) + tugma (`action`). */
 export function Empty({ children, hint, action, icon: Icon }: { children: ReactNode; hint?: ReactNode; action?: ReactNode; icon?: LucideIcon }) {
   return (
-    <div className="flex flex-col items-center gap-2 py-8 text-center text-sm">
-      {Icon && <Icon size={24} className="text-faint" aria-hidden />}
-      <div className="text-muted">{children}</div>
+    <div className="flex flex-col items-center gap-2 px-4 py-10 text-center text-sm">
+      {Icon && (
+        <span className="mb-1 flex size-10 items-center justify-center rounded-lg bg-panel-2 text-muted" aria-hidden>
+          <Icon size={18} />
+        </span>
+      )}
+      <div className="font-medium text-text">{children}</div>
       {hint && <div className="max-w-sm text-xs text-muted">{hint}</div>}
       {action && <div className="mt-1">{action}</div>}
     </div>
@@ -152,10 +157,13 @@ export function Modal({
   )
 }
 
-export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
+export function PageHeader({ title, description, children }: { title: string; description?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-      <h1 className="text-lg font-semibold">{title}</h1>
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0">
+        <h1 className="text-xl font-semibold tracking-tight md:text-2xl">{title}</h1>
+        {description && <p className="mt-1 text-sm text-muted">{description}</p>}
+      </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
   )

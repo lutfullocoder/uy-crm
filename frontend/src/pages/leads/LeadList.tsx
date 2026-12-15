@@ -65,7 +65,7 @@ export function LeadList({
         <div className="flex min-w-0 items-center gap-2.5">
           <Avatar name={leadName(l)} seed={l.contact.id} size={28} />
           <div className="min-w-0">
-            <Link to={`/leads/${l.id}`} className="block max-w-64 truncate font-medium hover:underline focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none" onClick={(e) => e.stopPropagation()}>
+            <Link to={`/leads/${l.id}`} className="block max-w-64 truncate font-medium hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/35 focus-visible:outline-none" onClick={(e) => e.stopPropagation()}>
               {leadName(l)}
             </Link>
             <div className="text-xs text-muted tabular-nums">{phone(l.contact.phones[0])}</div>

@@ -37,7 +37,7 @@ export function ActiveFilters({ filters, stages, update, onClear }: { filters: L
           <span className="truncate">{c.label}</span>
           <button
             type="button"
-            className="flex size-5 shrink-0 items-center justify-center rounded-full text-muted hover:bg-line hover:text-text focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none max-md:size-7"
+            className="flex size-5 shrink-0 items-center justify-center rounded-full text-muted hover:bg-line hover:text-text focus-visible:ring-[3px] focus-visible:ring-ring/35 focus-visible:outline-none max-md:size-7"
             onClick={() => update(c.clear)}
             aria-label={`Filtrni olib tashlash: ${c.label}`}
           >

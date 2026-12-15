@@ -31,7 +31,7 @@ export function PaymentsPage() {
   const tabs: [string, string][] = [['pending', 'Tasdiq kutmoqda'], ['approved', 'Tasdiqlangan'], ['rejected', 'Rad etilgan'], ['', 'Hammasi']]
 
   return (
-    <div className="p-4 md:p-6">
+    <div className="page-container">
       <PageHeader title="To'lovlar" />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap rounded-lg border border-line bg-panel p-1 text-sm">

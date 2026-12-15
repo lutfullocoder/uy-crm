@@ -67,7 +67,7 @@ export function DataTable<T>({
     <div className={cn('transition-opacity duration-150', busy && 'opacity-60')} aria-busy={busy || undefined}>
       {/* Keng ekran: jadval */}
       <table className="w-full text-sm max-lg:hidden" aria-label={label}>
-        <thead className="sticky top-0 z-10 bg-panel-2 text-left text-xs text-muted">
+        <thead className="sticky top-0 z-10 bg-panel text-left text-xs text-muted shadow-[inset_0_-1px_0_var(--line)]">
           <tr>
             {selection && (
               <th className="w-10 rounded-tl-xl pl-4">
@@ -86,7 +86,7 @@ export function DataTable<T>({
                   scope="col"
                   aria-sort={c.sortKey ? (dir ?? 'none') : undefined}
                   className={cn(
-                    'h-9 px-4 font-medium whitespace-nowrap',
+                    'h-10 px-4 font-medium whitespace-nowrap',
                     c.align === 'right' && 'text-right',
                     c.showFrom && SHOW_FROM[c.showFrom],
                     !selection && i === 0 && 'rounded-tl-xl',
@@ -96,7 +96,7 @@ export function DataTable<T>({
                     <button
                       type="button"
                       className={cn(
-                        '-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 hover:text-text focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none',
+                        '-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 hover:text-text focus-visible:ring-[3px] focus-visible:ring-ring/35 focus-visible:outline-none',
                         dir && 'text-text',
                       )}
                       onClick={() => onOrdering(nextOrdering(c.sortKey!))}
@@ -113,14 +113,14 @@ export function DataTable<T>({
             {rowActions && <th className="w-px rounded-tr-xl"><span className="sr-only">Amallar</span></th>}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line">
+        <tbody className="divide-y divide-line-soft">
           {rows.map((r) => {
             const id = getId(r)
             const on = selection?.ids.has(id)
             return (
               <tr
                 key={id}
-                className={cn('group h-12 hover:bg-panel-2/60', onRowClick && 'cursor-pointer', on && 'bg-primary/5')}
+                className={cn('group h-12 transition-colors duration-100 hover:bg-panel-2/60', onRowClick && 'cursor-pointer', on && 'bg-accent-subtle/70 hover:bg-accent-subtle')}
                 onClick={onRowClick ? () => onRowClick(r) : undefined}
               >
                 {selection && (
@@ -151,7 +151,7 @@ export function DataTable<T>({
       </table>
 
       {/* Telefon va planshet: karta-ro'yxat */}
-      <ul className="divide-y divide-line lg:hidden" aria-label={label}>
+      <ul className="divide-y divide-line-soft lg:hidden" aria-label={label}>
         {rows.map((r) => (
           <li key={getId(r)}>{mobileRow(r)}</li>
         ))}

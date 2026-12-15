@@ -95,7 +95,7 @@ export function CustomFieldsPanel({ fields, lead }: { fields: CustomField[]; lea
         ))}
       </div>
       {dirty && (
-        <div className="sticky bottom-0 space-y-2 border-t border-line bg-card-head px-4 py-3">
+        <div className="sticky bottom-0 space-y-2 border-t border-line bg-panel px-4 py-3">
           {conflicts && (
             <div className="rounded-lg bg-warning/15 px-4 py-2 text-sm text-warning-text" role="alert">
               Siz tahrirlayotgan paytda boshqa xodim yangiladi:{' '}

@@ -56,7 +56,7 @@ export function CalendarPage() {
     days === 1 ? `${s.getDate()} ${MONTHS_FULL[s.getMonth()]}` : `${s.getDate()} ${MONTHS_FULL[s.getMonth()]} — ${e.getDate()} ${MONTHS_FULL[e.getMonth()]}`
 
   return (
-    <div className="p-4 md:p-6">
+    <div className="page-container">
       <PageHeader title="Uchrashuvlar">
         {isRop && (
           <Button variant="outline" onClick={() => setScheduleOpen(true)}>
