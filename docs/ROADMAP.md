@@ -17,6 +17,12 @@ Belgilar: ✅ tayyor · 🔄 jarayonda · ⏳ navbatda · ❓ qaror kutilmoqda
 
 ## Yaqin navbat
 
+### TZ v2 (pishiriq kursi sotuvi)
+- [x] 1. Lid kirishi: formada qat'iy +998 telefon, forma teglari, Telegram username, takror arizada izoh va vazifa.
+- [ ] 8 + 4–5. Dashboard: tushum/predoplata/sotuv kartochka maydonlaridan, xodimlar reytingi, voronka, reja.
+- [ ] 2. Botda "Ishni boshladim/tugatdim", ish grafigi, `/online`.
+- [ ] 3, 6, 7. Avto-vazifa nazorati, ommaviy muddat, bot sotuvchi hisoboti, audit.
+
 ### A. Frontendni yakunlash — ✅
 - [x] TZ bilan solishtirishdan keyin: izohga fayl/rasm/ovozli xabar, kartada «Fayllar» (izoh fayllari, shartnoma, cheklar),
       ro'yxatda ommaviy amallar (mas'ul, ofis menejeri, teg, etap, vazifa), lidlarni Excel'dan import (faqat ROP).

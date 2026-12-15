@@ -1083,10 +1083,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Sayt formalari (ROP). O'chirish — faqat faolsizlantirish. */
+        /** @description Sayt formalari (ROP). Lid kelmagan forma butunlay o'chiriladi, lid kelgani — faqat faolsizlantiriladi. */
         get: operations["integrations_forms_list"];
         put?: never;
-        /** @description Sayt formalari (ROP). O'chirish — faqat faolsizlantirish. */
+        /** @description Sayt formalari (ROP). Lid kelmagan forma butunlay o'chiriladi, lid kelgani — faqat faolsizlantiriladi. */
         post: operations["integrations_forms_create"];
         delete?: never;
         options?: never;
@@ -1101,16 +1101,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Sayt formalari (ROP). O'chirish — faqat faolsizlantirish. */
+        /** @description Sayt formalari (ROP). Lid kelmagan forma butunlay o'chiriladi, lid kelgani — faqat faolsizlantiriladi. */
         get: operations["integrations_forms_retrieve"];
-        /** @description Sayt formalari (ROP). O'chirish — faqat faolsizlantirish. */
+        /** @description Sayt formalari (ROP). Lid kelmagan forma butunlay o'chiriladi, lid kelgani — faqat faolsizlantiriladi. */
         put: operations["integrations_forms_update"];
         post?: never;
-        /** @description Sayt formalari (ROP). O'chirish — faqat faolsizlantirish. */
+        /** @description Sayt formalari (ROP). Lid kelmagan forma butunlay o'chiriladi, lid kelgani — faqat faolsizlantiriladi. */
         delete: operations["integrations_forms_destroy"];
         options?: never;
         head?: never;
-        /** @description Sayt formalari (ROP). O'chirish — faqat faolsizlantirish. */
+        /** @description Sayt formalari (ROP). Lid kelmagan forma butunlay o'chiriladi, lid kelgani — faqat faolsizlantiriladi. */
         patch: operations["integrations_forms_partial_update"];
         trace?: never;
     };
@@ -1123,7 +1123,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Sayt formalari (ROP). O'chirish — faqat faolsizlantirish. */
+        /** @description Sayt formalari (ROP). Lid kelmagan forma butunlay o'chiriladi, lid kelgani — faqat faolsizlantiriladi. */
         post: operations["integrations_forms_regenerate_token_create"];
         delete?: never;
         options?: never;
@@ -3911,6 +3911,8 @@ export interface components {
             fields?: {
                 [key: string]: string;
             };
+            /** @description Telegram username yoki ID (@ va t.me/ bo'lsa ham bo'ladi) */
+            telegram?: string;
             website?: string;
         };
         FormSubmitResult: {
@@ -4100,6 +4102,11 @@ export interface components {
             name: string;
             /** Manba */
             source?: number | null;
+            /**
+             * Teglar
+             * @description Shu formadan kelgan lidga avtomatik qo'yiladi
+             */
+            tags?: number[];
             /** @description Bo'sh bo'lsa asosiy voronka */
             pipeline?: number | null;
             is_active?: boolean;
@@ -4116,6 +4123,11 @@ export interface components {
             name: string;
             /** Manba */
             source?: number | null;
+            /**
+             * Teglar
+             * @description Shu formadan kelgan lidga avtomatik qo'yiladi
+             */
+            tags?: number[];
             /** @description Bo'sh bo'lsa asosiy voronka */
             pipeline?: number | null;
             is_active?: boolean;
@@ -5133,6 +5145,11 @@ export interface components {
             name?: string;
             /** Manba */
             source?: number | null;
+            /**
+             * Teglar
+             * @description Shu formadan kelgan lidga avtomatik qo'yiladi
+             */
+            tags?: number[];
             /** @description Bo'sh bo'lsa asosiy voronka */
             pipeline?: number | null;
             is_active?: boolean;

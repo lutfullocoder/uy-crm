@@ -16,7 +16,7 @@ class LeadFormSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = LeadForm
-        fields = ["id", "name", "source", "pipeline", "is_active", "token", "submit_url", "submissions",
+        fields = ["id", "name", "source", "tags", "pipeline", "is_active", "token", "submit_url", "submissions",
                   "last_submission_at", "created_at"]
         read_only_fields = ["token", "submissions", "last_submission_at", "created_at"]
 
@@ -25,6 +25,11 @@ class LeadFormSerializer(serializers.ModelSerializer):
 
     def validate_source(self, value):
         return _check_source(value)
+
+    def validate_tags(self, value):
+        if any(not t.is_active for t in value):
+            raise serializers.ValidationError("O'chirilgan teg tanlangan.")
+        return value
 
 
 class FormSubmitSerializer(serializers.Serializer):
@@ -40,6 +45,8 @@ class FormSubmitSerializer(serializers.Serializer):
     utm_content = serializers.CharField(max_length=200, required=False, allow_blank=True)
     utm_term = serializers.CharField(max_length=200, required=False, allow_blank=True)
     fields = serializers.DictField(child=serializers.CharField(allow_blank=True, max_length=500), required=False)
+    telegram = serializers.CharField(max_length=100, required=False, allow_blank=True,
+                                     help_text="Telegram username yoki ID (@ va t.me/ bo'lsa ham bo'ladi)")
     website = serializers.CharField(required=False, allow_blank=True)
 
 

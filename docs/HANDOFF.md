@@ -46,6 +46,12 @@ Batafsil: [frontend/README.md](../frontend/README.md).
 
 ## 3. Hozir jarayonda bo'lgan ish
 
+- **TZ v2 (pishiriq kursi sotuvi, 15.12.2026, repoda yo'q) — bo'limlar tartibida qilinmoqda.** To'lov lid
+  kartochkasidagi maydonlarda qoladi (`paid_amount`, `pay_method`, `pay_date`, `remaining_amount`) — tushum va
+  sotuv shulardan hisoblanadi. **1-bo'lim (lid kirishi) tayyor:** formada faqat +998 telefon (qo'lda va importda
+  avvalgidek erkin), forma teglari lidga o'zi qo'yiladi, `telegram` → "Telegram username", takror arizada izoh +
+  qo'ng'iroq vazifasi. Navbatda: dashboard pul raqamlari va reyting, botda "Ishni boshladim/tugatdim" va `/online`.
+
 - **Mijoz kartochkasi TZ (2026-12-10, kurs loyihasi namunasi asosida) — Uy CRM'ga mos qismlari qilindi:**
   maydon turlari (uzun matn, summa, telefon, havola, xodim, formula), har maydon uchun rol ruxsati
   (tahrirlaydi / ko'radi / yashirin), yopilgan lidni faqat ROP ochadi, lidni o'chirish va dublikatni birlashtirish

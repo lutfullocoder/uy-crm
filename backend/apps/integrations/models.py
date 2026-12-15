@@ -17,6 +17,8 @@ class LeadForm(models.Model):
                                on_delete=models.PROTECT, related_name="+")
     pipeline = models.ForeignKey("configurator.Pipeline", null=True, blank=True, on_delete=models.PROTECT,
                                  related_name="+", help_text="Bo'sh bo'lsa asosiy voronka")
+    tags = models.ManyToManyField("configurator.Tag", verbose_name="teglar", blank=True, related_name="+",
+                                  help_text="Shu formadan kelgan lidga avtomatik qo'yiladi")
     is_active = models.BooleanField(default=True)
     submissions = models.PositiveIntegerField(default=0, editable=False)
     last_submission_at = models.DateTimeField(null=True, blank=True, editable=False)

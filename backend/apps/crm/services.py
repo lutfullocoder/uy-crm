@@ -65,6 +65,18 @@ def normalize_phone(raw: str) -> str:
 PHONE_MAX_LENGTH = 64
 
 
+def strict_uz_phone(raw) -> str:
+    """Formalar uchun (TZ v2): faqat +998 va 9 raqam. '90 123 45 67', '998901234567' ham keltiriladi;
+    chet el, chala raqam yoki matn rad etiladi."""
+    try:
+        phone = normalize_phone(str(raw or ""))
+    except ValidationError:
+        phone = ""
+    if not (phone.startswith("+998") and len(phone) == 13):
+        raise ValidationError({"phone": "Telefon raqami +998 va 9 raqam bo'lsin. Masalan: +998 90 123 45 67"})
+    return phone
+
+
 def clean_phone(raw) -> str:
     """Lid qabul qilishda format talab qilinmaydi: tanilgan raqam `+998...` ko'rinishiga keltiriladi,
     tanilmagani (chala raqam, matn) bo'sh joylari tekislanib, kiritilgandek saqlanadi. Bo'sh bo'lmasin."""

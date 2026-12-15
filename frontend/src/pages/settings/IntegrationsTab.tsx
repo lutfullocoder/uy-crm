@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../api/client'
 import { useConfigList, useConfigMutations } from '../../api/config'
 import { useSources } from '../../api/queries'
-import type { LeadForm, MetaLead, MetaPage, Paginated } from '../../api/types'
+import type { LeadForm, MetaLead, MetaPage, Paginated, Tag } from '../../api/types'
 import { Empty, ErrorBox, Modal } from '../../components/ui'
 import { dateTime } from '../../lib/format'
 import { useConfirm } from '../../components/confirmContext'
@@ -26,6 +26,35 @@ function SourceSelect({ value, onChange }: { value: number | null | undefined; o
   )
 }
 
+/** Forma teglari: shu formadan kelgan lidga avtomatik qo'yiladi. */
+function TagPicker({ value, onChange }: { value: number[]; onChange: (v: number[]) => void }) {
+  const tags = useConfigList<Tag>('/config/tags/')
+  const active = (tags.data ?? []).filter((t) => t.is_active !== false)
+  return (
+    <fieldset>
+      <legend className="mb-1.5 text-sm text-muted">Lidga qo'yiladigan teglar</legend>
+      <div className="flex flex-wrap gap-1">
+        {active.map((t) => {
+          const on = value.includes(t.id)
+          return (
+            <button
+              key={t.id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onChange(on ? value.filter((id) => id !== t.id) : [...value, t.id])}
+              className={`flex h-9 items-center gap-2 rounded-lg border px-2 text-sm ${on ? 'border-primary bg-primary/15 font-medium text-primary-text' : 'border-line hover:bg-panel-2'}`}
+            >
+              <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: t.color || 'var(--color-neutral)' }} aria-hidden />
+              {t.name}
+            </button>
+          )
+        })}
+        {tags.data && !active.length && <span className="text-xs text-muted">Teg yo'q</span>}
+      </div>
+    </fieldset>
+  )
+}
+
 function absUrl(u: string) {
   return u.startsWith('http') ? u : `${location.origin}${u}`
 }
@@ -40,7 +69,7 @@ function Forms() {
   function submit(e: FormEvent) {
     e.preventDefault()
     if (!edit) return
-    const body = { name: edit.name, source: edit.source ?? null, is_active: edit.is_active ?? true }
+    const body = { name: edit.name, source: edit.source ?? null, tags: edit.tags ?? [], is_active: edit.is_active ?? true }
     if (edit.id) m.update.mutate({ id: edit.id, body }, { onSuccess: () => setEdit(null) })
     else m.create.mutate(body, { onSuccess: () => setEdit(null) })
   }
@@ -86,6 +115,7 @@ function Forms() {
           <form onSubmit={submit} className="space-y-4">
             <Input  placeholder="Nomi (masalan: Bosh sahifa formasi)" value={edit.name ?? ''} onChange={(e) => setEdit({ ...edit, name: e.target.value })} required />
             <SourceSelect value={edit.source} onChange={(v) => setEdit({ ...edit, source: v })} />
+            <TagPicker value={edit.tags ?? []} onChange={(v) => setEdit({ ...edit, tags: v })} />
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={edit.is_active ?? true} onChange={(e) => setEdit({ ...edit, is_active: e.target.checked })} /> Faol
             </label>

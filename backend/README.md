@@ -64,7 +64,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 ## Lidlar (crm)
 
 - Telefon `+998XXXXXXXXX` ko'rinishiga keltiriladi va yagona. Format talab qilinmaydi (`clean_phone`): tanilmagan
-  raqam yoki matn (forma, import, qo'lda) bo'sh joylari tekislanib kiritilgandek saqlanadi (64 belgigacha), faqat bo'sh rad etiladi. Raqam qayta tushsa yangi lid ochilmaydi:
+  raqam yoki matn (import, qo'lda) bo'sh joylari tekislanib kiritilgandek saqlanadi (64 belgigacha), faqat bo'sh rad etiladi.
+  **Sayt formasi bundan mustasno** (`strict_uz_phone`): faqat +998 va 9 raqam, boshqasi 400 bilan rad etiladi. Raqam qayta tushsa yangi lid ochilmaydi:
   eski lidga "Qaytgan" belgisi qo'yiladi, yo'qotilgan bo'lsa voronka boshiga qaytadi.
 - Etap faqat `POST /leads/{id}/move/` orqali o'zgaradi. Majburiy maydonlar shu so'rovda yuboriladi;
   yetishmasa 400 va hech narsa saqlanmaydi. Xodim ko'rmaydigan (ofis) maydon yetishmasa, `detail` da kim o'tkazishi aytiladi.
@@ -148,7 +149,11 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 ## Integratsiyalar (integrations)
 
 - **Sayt formasi:** ROP forma yaratadi → `POST /api/integrations/forms/{token}/submit/` (autentifikatsiyasiz, CORS ochiq,
-  IP bo'yicha 20/daqiqa). Maydonlar: `phone`, `name`, `comment`, `page_url`, `utm_*`, `fields{}`.
+  IP bo'yicha 20/daqiqa). Maydonlar: `phone`, `name`, `comment`, `page_url`, `utm_*`, `fields{}`, `telegram`.
+  Telefon faqat +998 va 9 raqam (`90 123 45 67`, `998901234567` ham bo'ladi); "Test", "1234", chet el raqami — 400.
+  Formaning `tags` (teglar) lidga o'zi qo'yiladi; `telegram` (`@ali`, `t.me/ali` yoki ID) bo'sh bo'lsa
+  "Telegram username" (`tg_username`) maydoniga yoziladi. Raqam bazada bo'lsa: yangi lid ochilmaydi, mavjud lidga
+  "Qayta ariza qoldirdi: «forma», sana" izohi va mas'ulga "Qo'ng'iroq" vazifasi (birinchi qo'ng'iroq daqiqasi) qo'yiladi.
   `website` — bot tuzog'i (to'ldirilsa jim o'tkazib yuboriladi). Javobda lid ma'lumoti qaytmaydi. Token sizsa — `regenerate-token`.
   O'chirish: lid kelmagan forma bazadan butunlay o'chadi, lid kelgani faqat faolsizlantiriladi (`is_active=false`).
   ```js

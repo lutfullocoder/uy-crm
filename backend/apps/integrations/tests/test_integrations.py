@@ -72,15 +72,81 @@ def test_site_form_bad_token_and_inactive(client_for, form):
     assert submit(client_for(), form, phone="+998901234567").status_code == 404
 
 
-def test_site_form_bad_phone(client_for, form):
-    """Format talab qilinmaydi: tanilmagan raqam kiritilgandek saqlanadi, bo'sh raqam — rad etiladi."""
-    res = submit(client_for(), form, phone="  ")
-    assert res.status_code == 400 and not Lead.objects.exists()
-    res = submit(client_for(), form, phone="Telegramdan  yozing")
-    assert res.status_code == 201
-    assert Lead.objects.get().contact.phones.get().phone == "Telegramdan yozing"
-    submit(client_for(), form, phone="Telegramdan yozing")  # takror — yangi lid ochilmaydi
+@pytest.mark.parametrize("phone", ["  ", "Test", "1234", "Aziz", "90 123 45", "+7 912 345 67 89",
+                                   "+998 90 123 45 678"])
+def test_site_form_rejects_non_uz_phone(client_for, form, phone):
+    """TZ v2, 1.2: formada faqat +998 va 9 raqam; boshqasi rad etiladi, lid ochilmaydi."""
+    res = submit(client_for(), form, phone=phone)
+    assert res.status_code == 400 and "phone" in res.data
+    assert not Lead.objects.exists()
+    form.refresh_from_db()
+    assert form.submissions == 0
+
+
+@pytest.mark.parametrize("phone", ["90 123 45 67", "901234567", "998901234567", "+998 (90) 123-45-67"])
+def test_site_form_normalizes_uz_phone(client_for, form, phone):
+    assert submit(client_for(), form, phone=phone).status_code == 201
+    assert Lead.objects.get().contact.phones.get().phone == "+998901234567"
+
+
+def test_manual_intake_still_accepts_any_phone(form):
+    """Qo'lda kiritish va import avvalgidek: tanilmagan raqam kiritilgandek saqlanadi."""
+    from apps.crm.services import intake_lead
+    lead, _ = intake_lead(phone="Telegramdan  yozing")
+    assert lead.contact.phones.get().phone == "Telegramdan yozing"
+
+
+def test_site_form_tags_and_telegram(client_for, form):
+    from apps.configurator.models import CustomField, FieldType, Tag
+    CustomField.objects.create(code="tg_username", name="Telegram username", field_type=FieldType.TEXT)
+    t1, t2 = Tag.objects.create(name="Sotuv reel"), Tag.objects.create(name="Eski", is_active=False)
+    form.tags.set([t1, t2])
+    submit(client_for(), form, phone="+998901234567", telegram="https://t.me/aziz_uz")
+    lead = Lead.objects.get()
+    assert list(lead.tags.all()) == [t1]  # o'chirilgan teg qo'yilmaydi
+    assert lead.custom_data["tg_username"] == "aziz_uz"
+    assert LeadEvent.objects.filter(lead=lead, kind=EventKind.TAG_ADDED).count() == 1
+    # qayta arizada teg takrorlanmaydi, Telegram username ustidan yozilmaydi
+    submit(client_for(), form, phone="+998901234567", telegram="@boshqa")
+    lead.refresh_from_db()
+    assert lead.tags.count() == 1 and lead.custom_data["tg_username"] == "aziz_uz"
+    assert LeadEvent.objects.filter(lead=lead, kind=EventKind.TAG_ADDED).count() == 1
+
+
+@pytest.mark.parametrize("raw,expected", [("@ali_99", "ali_99"), ("t.me/ali_99", "ali_99"),
+                                          ("123456789", "123456789"), ("ali vali", ""), ("@a", "")])
+def test_clean_telegram(raw, expected):
+    assert services.clean_telegram(raw) == expected
+
+
+def test_site_form_repeat_adds_note_and_task(client_for, form, make_user):
+    from apps.activity.models import Note, Task
+    op = make_user(role=Role.OPERATOR)
+    submit(client_for(), form, phone="+998901234567")
+    lead = Lead.objects.get()
+    lead.responsible = op
+    lead.save()
+    submit(client_for(), form, phone="+998 90 123 45 67")
     assert Lead.objects.count() == 1
+    note = Note.objects.get(lead=lead)
+    assert note.text.startswith("Qayta ariza qoldirdi: «Bosh sahifa»") and note.author is None
+    task = Task.objects.get(lead=lead)
+    assert task.responsible == op and "Qayta ariza" in task.text and task.completed_at is None
+
+
+def test_site_form_repeat_without_owner_only_note(client_for, form):
+    from apps.activity.models import Note, Task
+    submit(client_for(), form, phone="+998901234567")
+    submit(client_for(), form, phone="+998901234567")
+    assert Note.objects.count() == 1 and not Task.objects.exists()
+
+
+def test_form_tags_must_be_active(client_for, rop, site_source):
+    from apps.configurator.models import Tag
+    off = Tag.objects.create(name="Eski", is_active=False)
+    res = client_for(rop).post("/api/integrations/forms/", {"name": "F", "source": site_source.id,
+                                                          "tags": [off.id]}, format="json")
+    assert res.status_code == 400 and "tags" in res.data
 
 
 def test_site_form_honeypot(client_for, form):

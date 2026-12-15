@@ -2,9 +2,11 @@ import hashlib
 import hmac
 import json
 import logging
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import timedelta
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
@@ -14,7 +16,7 @@ from rest_framework.exceptions import ValidationError
 
 from apps.accounts.models import Role, User
 from apps.crm.models import EventKind, Lead
-from apps.crm.services import intake_lead, log_event
+from apps.crm.services import intake_lead, log_event, strict_uz_phone
 
 from .models import LeadForm, MetaLead, MetaLeadStatus, MetaPage
 
@@ -37,19 +39,76 @@ def _intake(**kwargs) -> tuple[Lead, bool]:
 
 # ---------- sayt formasi ----------
 
+TELEGRAM_FIELD = "tg_username"  # lid kartochkasidagi "Telegram username" maydoni kodi
+
+
+def clean_telegram(raw) -> str:
+    """'@ali', 'https://t.me/ali', 't.me/ali', '123456789' -> 'ali' / '123456789'."""
+    text = _clip(raw, 100)
+    for prefix in ("https://", "http://"):
+        text = text.removeprefix(prefix)
+    text = text.removeprefix("t.me/").removeprefix("telegram.me/").lstrip("@").strip("/ ")
+    return text if re.fullmatch(r"[A-Za-z0-9_]{3,64}", text) else ""
+
+
+def _apply_form_extras(lead: Lead, form: LeadForm, telegram: str) -> None:
+    """Formaning teglari va Telegram username lidga qo'yiladi (bor bo'lsa — tegilmaydi)."""
+    from apps.configurator.models import CustomField
+
+    have = set(lead.tags.values_list("id", flat=True))
+    for tag in form.tags.filter(is_active=True):
+        if tag.id not in have:
+            lead.tags.add(tag)
+            log_event(lead, EventKind.TAG_ADDED, None, tag={"id": tag.id, "name": tag.name}, auto=True)
+    if telegram and not (lead.custom_data or {}).get(TELEGRAM_FIELD) \
+            and CustomField.objects.filter(code=TELEGRAM_FIELD, is_active=True).exists():
+        lead.custom_data = {**(lead.custom_data or {}), TELEGRAM_FIELD: telegram}
+        lead.save(update_fields=["custom_data", "updated_at"])
+        log_event(lead, EventKind.FIELD_CHANGED, None, field=f"cf:{TELEGRAM_FIELD}", old=None, new=telegram)
+
+
+def _repeat_application(lead: Lead, form: LeadForm) -> None:
+    """Raqam bazada bor (TZ v2, 1.3): yangi lid ochilmaydi — mavjud lidga izoh va qo'ng'iroq vazifasi."""
+    from apps.activity.models import Note, Task
+    from apps.configurator.models import CompanySettings, TaskType
+
+    now = timezone.now()
+    note = Note.objects.create(lead=lead, author=None,
+                               text=f"Qayta ariza qoldirdi: «{form.name}», {timezone.localtime(now):%d.%m.%Y %H:%M}")
+    log_event(lead, EventKind.NOTE_ADDED, None, note_id=note.id, auto=True)
+    owner = lead.responsible
+    if lead.closed_at or owner is None or not owner.is_active:
+        return
+    # lid hozirgina taqsimlangan bo'lsa, taqsimlash o'zi qo'ng'iroq vazifasini qo'ygan
+    if Task.objects.filter(lead=lead, completed_at__isnull=True, created_at__gte=now - timedelta(minutes=1)).exists():
+        return
+    task = Task.objects.create(
+        lead=lead, responsible=owner, text=f"Qayta ariza («{form.name}») — qo'ng'iroq qiling",
+        task_type=TaskType.objects.filter(is_active=True, name__iexact="Qo'ng'iroq").first(),
+        due_at=now + timedelta(minutes=CompanySettings.get().first_call_minutes))
+    log_event(lead, EventKind.TASK_CREATED, None, task_id=task.id, text=task.text, due_at=task.due_at.isoformat(),
+              responsible={"id": owner.id, "name": str(owner)}, auto=True)
+
+
 def submit_form(form: LeadForm, data: dict) -> Lead:
+    phone = strict_uz_phone(data.get("phone"))  # formada faqat +998 va 9 raqam (TZ v2, 1.2)
     utm = {k: _clip(data[k], 200) for k in UTM_KEYS if data.get(k)}
     extra = {}
     for key, value in (data.get("fields") or {}).items() if isinstance(data.get("fields"), dict) else []:
         if len(extra) >= MAX_EXTRA_FIELDS:
             break
         extra[_clip(key, 60)] = _clip(value, 500)
+    telegram = clean_telegram(data.get("telegram"))
     with transaction.atomic():
-        lead, _ = _intake(phone=_clip(data.get("phone"), 200), name=_clip(data.get("name"), 150),
-                          source=form.source, pipeline=form.pipeline, campaign=utm.get("utm_campaign", ""), utm=utm)
+        lead, created = _intake(phone=phone, name=_clip(data.get("name"), 150),
+                                source=form.source, pipeline=form.pipeline, campaign=utm.get("utm_campaign", ""),
+                                utm=utm)
         log_event(lead, EventKind.FORM_SUBMITTED, None, channel="site", form={"id": form.id, "name": form.name},
                   page_url=_clip(data.get("page_url"), 500), comment=_clip(data.get("comment"), 2000),
-                  utm=utm, fields=extra)
+                  utm=utm, fields=extra, telegram=telegram)
+        _apply_form_extras(lead, form, telegram)
+        if not created:
+            _repeat_application(lead, form)
         LeadForm.objects.filter(pk=form.pk).update(submissions=F("submissions") + 1,
                                                    last_submission_at=timezone.now())
     return lead
