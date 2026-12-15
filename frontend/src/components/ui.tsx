@@ -47,6 +47,24 @@ export function Skeleton({ lines = 3, className = '' }: { lines?: number; classN
   )
 }
 
+/** Ro'yxat/jadval qatorlari shaklidagi skeleton (300ms dan keyin ko'rinadi). */
+export function ListSkeleton({ rows = 6, className = '' }: { rows?: number; className?: string }) {
+  return (
+    <div className={`skeleton-delay divide-y divide-line ${className}`} role="status" aria-label="Yuklanmoqda">
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="flex items-center gap-4 px-4 py-3">
+          <div className="size-8 shrink-0 animate-pulse rounded-full bg-panel-2 motion-reduce:animate-none" />
+          <div className="flex-1 space-y-2">
+            <div className="h-3.5 animate-pulse rounded bg-panel-2 motion-reduce:animate-none" style={{ width: `${60 - ((i * 17) % 30)}%` }} />
+            <div className="h-3 w-1/4 animate-pulse rounded bg-panel-2 motion-reduce:animate-none" />
+          </div>
+          <div className="hidden h-3.5 w-20 animate-pulse rounded bg-panel-2 sm:block motion-reduce:animate-none" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 /** Sahifa birinchi ochilganda: sarlavha + kartalar shaklidagi skeleton. */
 export function PageLoader({ variant = 'cards' }: { variant?: 'cards' | 'columns' | 'list' }) {
   const block = 'animate-pulse rounded-lg border border-line bg-panel motion-reduce:animate-none'
