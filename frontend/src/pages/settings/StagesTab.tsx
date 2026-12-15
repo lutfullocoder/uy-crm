@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Archive, Check, Pencil, Plus } from 'lucide-react'
+import { ArrowDown, ArrowUp, Archive, Pencil, Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { moved, useConfigList, useConfigMutations, useRealtyEnabled } from '../../api/config'
 import { usePipelines } from '../../api/queries'
@@ -7,8 +7,7 @@ import { ErrorBox, Modal, PageLoader } from '../../components/ui'
 import { Badge } from '@/components/ui/badge'
 import { SegmentedControl } from '@/components/ui/segmented'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { cn } from '@/lib/utils'
-import { Chip, FormSection } from './common'
+import { Chip, ColorSwatches, FormSection } from './common'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { SelectField } from '@/components/ui/select-field'
@@ -32,8 +31,6 @@ const KIND_HINT = {
   lost: "Lid yo'qotilgan deb yopiladi",
 } as const
 
-/** Etap uchun tayyor ranglar (ma'lumot sifatida saqlanadi; o'zboshimcha rang ham tanlash mumkin). */
-const SWATCHES = ['#635BDB', '#3B82F6', '#0EA5E9', '#14B8A6', '#22C55E', '#84CC16', '#EAB308', '#F97316', '#EF4444', '#EC4899', '#8B5CF6', '#64748B']
 
 function StageForm({ stage, pipeline, onClose }: { stage?: Stage; pipeline: number; onClose: () => void }) {
   const realty = useRealtyEnabled()
@@ -48,7 +45,6 @@ function StageForm({ stage, pipeline, onClose }: { stage?: Stage; pipeline: numb
     required_fields: stage?.required_fields ?? [],
   })
   const save = stage ? m.update : m.create
-  const custom = !SWATCHES.some((c) => c.toLowerCase() === f.color.toLowerCase())
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -72,33 +68,7 @@ function StageForm({ stage, pipeline, onClose }: { stage?: Stage; pipeline: numb
           <div className="min-h-0 flex-1 overflow-y-auto">
             <FormSection title="Nomi va rangi">
               <Input aria-label="Etap nomi" placeholder="Masalan: Uchrashuv belgilandi" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required autoFocus />
-              <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Rang">
-                {SWATCHES.map((c) => {
-                  const on = c.toLowerCase() === f.color.toLowerCase()
-                  return (
-                    <button
-                      key={c}
-                      type="button"
-                      role="radio"
-                      aria-checked={on}
-                      aria-label={c}
-                      onClick={() => setF({ ...f, color: c })}
-                      className={cn('flex size-7 items-center justify-center rounded-full ring-offset-2 ring-offset-elevated transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', on && 'ring-2 ring-text')}
-                      style={{ background: c }}
-                    >
-                      {on && <Check size={14} className="text-white" strokeWidth={3} aria-hidden />}
-                    </button>
-                  )
-                })}
-                <label
-                  className={cn('relative flex size-7 cursor-pointer items-center justify-center rounded-full border border-dashed border-input text-muted ring-offset-2 ring-offset-elevated hover:text-text', custom && 'border-solid ring-2 ring-text')}
-                  style={custom ? { background: f.color } : undefined}
-                  title="Boshqa rang"
-                >
-                  {!custom && <Plus size={14} aria-hidden />}
-                  <input type="color" className="absolute inset-0 cursor-pointer opacity-0" value={f.color} onChange={(e) => setF({ ...f, color: e.target.value })} aria-label="Boshqa rang" />
-                </label>
-              </div>
+              <ColorSwatches value={f.color} onChange={(c) => setF({ ...f, color: c })} />
             </FormSection>
 
             <FormSection title="Turi" hint={KIND_HINT[f.kind as keyof typeof KINDS]}>

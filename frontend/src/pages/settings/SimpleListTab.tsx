@@ -1,12 +1,15 @@
-import { Checkbox } from '@/components/ui/checkbox'
-import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2 } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { ArrowDown, ArrowUp, List, Plus, RotateCcw, Trash2 } from 'lucide-react'
+import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import { moved, useConfigList, useConfigMutations } from '../../api/config'
 import { Empty, ErrorBox, Skeleton } from '../../components/ui'
 import { useConfirm } from '../../components/confirmContext'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Switch } from '@/components/ui/switch'
+import { cn } from '@/lib/utils'
+import { ColorDot } from './common'
 
 interface Item {
   id: number
@@ -16,6 +19,36 @@ interface Item {
   is_active?: boolean
 }
 
+const DEFAULT_COLOR = '#635BDB'
+
+/** Nom joyida tahrirlanadi: Enter yoki fokus ketganda saqlanadi, Esc — bekor. */
+function NameInput({ item, disabled, onSave }: { item: Item; disabled: boolean; onSave: (name: string) => void }) {
+  function commit(el: HTMLInputElement) {
+    const v = el.value.trim()
+    if (!v) el.value = item.name
+    else if (v !== item.name) onSave(v)
+  }
+  function onKey(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Enter') e.currentTarget.blur()
+    if (e.key === 'Escape') {
+      e.currentTarget.value = item.name
+      e.currentTarget.blur()
+    }
+  }
+  return (
+    <Input
+      key={item.name}
+      className="h-8 border-transparent bg-transparent px-2 shadow-none hover:border-line focus-visible:bg-panel disabled:opacity-100"
+      defaultValue={item.name}
+      disabled={disabled}
+      onBlur={(e) => commit(e.currentTarget)}
+      onKeyDown={onKey}
+      aria-label="Nomi"
+      title={disabled ? undefined : 'Bosib tahrirlang'}
+    />
+  )
+}
+
 /** Oddiy ro'yxat tahrirlovchisi: nom, rang, tartib, o'chirish/tiklash. Teglar, vazifa turlari, ma'lumotnomalar uchun. */
 export function SimpleListTab({ path, extra = {}, withColor = true }: { path: string; extra?: Record<string, string>; withColor?: boolean }) {
   const confirm = useConfirm()
@@ -23,7 +56,7 @@ export function SimpleListTab({ path, extra = {}, withColor = true }: { path: st
   const list = useConfigList<Item>(path, { ...extra, include_inactive: showInactive ? 1 : undefined })
   const m = useConfigMutations<Item>(path)
   const [name, setName] = useState('')
-  const [color, setColor] = useState('#4C8BF7')
+  const [color, setColor] = useState(DEFAULT_COLOR)
   const err = m.create.error ?? m.update.error ?? m.remove.error ?? m.reorder.error
 
   function add(e: FormEvent) {
@@ -34,56 +67,83 @@ export function SimpleListTab({ path, extra = {}, withColor = true }: { path: st
 
   const items = [...(list.data ?? [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
   const activeIds = items.filter((i) => i.is_active !== false).map((i) => i.id)
+  const reorder = (id: number, dir: -1 | 1) => {
+    const ids = moved(activeIds, id, dir)
+    if (ids) m.reorder.mutate({ ids })
+  }
+  const remove = async (it: Item) =>
+    (await confirm({ title: `«${it.name}» o'chirilsinmi?`, message: "Ro'yxatdan yashiriladi, keyin «Tiklash» bilan qaytarish mumkin.", confirmLabel: "O'chirish", danger: true })) &&
+    m.remove.mutate(it.id)
 
   return (
     <div className="space-y-4">
-      <form onSubmit={add} className="flex gap-2">
-        {withColor && <input type="color" className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-line bg-panel p-1" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Rang" />}
-        <Input  placeholder="Yangi nom" value={name} onChange={(e) => setName(e.target.value)} />
-        <Button className="shrink-0" disabled={m.create.isPending}><Plus size={16} /> Qo'shish</Button>
-      </form>
+      <div className="flex items-center justify-between gap-3">
+        <div className="text-xs text-muted tabular-nums">{list.data ? `${activeIds.length} ta` : ' '}</div>
+        <label className="flex items-center gap-2 text-sm text-muted">
+          <Switch size="sm" checked={showInactive} onCheckedChange={setShowInactive} />
+          O'chirilganlar
+        </label>
+      </div>
       {err && <ErrorBox error={err} />}
-      {list.isPending ? (
-        <Skeleton lines={5} />
-      ) : (
-        <Card className="divide-y divide-line">
-          {items.map((it) => {
-            const off = it.is_active === false
-            return (
-              <div key={it.id} className={`flex items-center gap-2 px-4 py-2 ${off ? 'opacity-50' : ''}`}>
-                {withColor && (
-                  <input
-                    type="color"
-                    className="h-7 w-8 shrink-0 cursor-pointer rounded border border-line p-1"
-                    value={it.color || '#cccccc'}
-                    onChange={(e) => m.update.mutate({ id: it.id, body: { color: e.target.value } })}
-                    aria-label="Rang"
-                  />
-                )}
-                <Input
-                  className="border-transparent bg-transparent py-1 hover:border-line"
-                  defaultValue={it.name}
-                  onBlur={(e) => e.target.value.trim() && e.target.value !== it.name && m.update.mutate({ id: it.id, body: { name: e.target.value.trim() } })}
-                  aria-label="Nomi"
-                />
-                {off ? (
-                  <Button variant="ghost" className="p-2" title="Tiklash" onClick={() => m.update.mutate({ id: it.id, body: { is_active: true } })}><RotateCcw size={14} /></Button>
-                ) : (
-                  <>
-                    <Button variant="ghost" className="p-2" aria-label="Yuqoriga" onClick={() => { const ids = moved(activeIds, it.id, -1); if (ids) m.reorder.mutate({ ids }) }}><ArrowUp size={14} /></Button>
-                    <Button variant="ghost" className="p-2" aria-label="Pastga" onClick={() => { const ids = moved(activeIds, it.id, 1); if (ids) m.reorder.mutate({ ids }) }}><ArrowDown size={14} /></Button>
-                    <Button variant="ghost" className="p-2 text-danger-text" aria-label="O'chirish" onClick={async () => (await confirm({ title: `«${it.name}» o'chirilsinmi?`, message: "Ro'yxatdan yashiriladi, keyin «Tiklash» bilan qaytarish mumkin.", confirmLabel: "O'chirish", danger: true })) && m.remove.mutate(it.id)}><Trash2 size={14} /></Button>
-                  </>
-                )}
-              </div>
-            )
-          })}
-          {!items.length && <Empty>Bo'sh</Empty>}
-        </Card>
-      )}
-      <label className="flex items-center gap-2 text-xs text-muted">
-        <Checkbox checked={showInactive} onCheckedChange={(v) => setShowInactive(v === true)} /> O'chirilganlarni ham ko'rsatish
-      </label>
+
+      <Card className="overflow-hidden">
+        {/* Qo'shish qatori — ro'yxatning o'zida, Enter bilan */}
+        <form onSubmit={add} className="flex items-center gap-2 border-b border-line bg-panel-2/40 px-3 py-2">
+          {withColor ? (
+            <ColorDot value={color} onChange={setColor} label="Yangi band rangi" />
+          ) : (
+            <Plus size={16} className="mx-1.5 shrink-0 text-muted" aria-hidden />
+          )}
+          <Input
+            className="h-8 border-transparent bg-transparent px-2 shadow-none focus-visible:bg-panel"
+            placeholder="Yangi qo'shish…"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            aria-label="Yangi nom"
+          />
+          <Button size="sm" className="shrink-0" disabled={m.create.isPending || !name.trim()}>
+            <Plus /> Qo'shish
+          </Button>
+        </form>
+
+        {list.isPending ? (
+          <div className="p-4"><Skeleton lines={4} /></div>
+        ) : items.length ? (
+          <ul className="divide-y divide-line-soft">
+            {items.map((it) => {
+              const off = it.is_active === false
+              const pos = activeIds.indexOf(it.id)
+              return (
+                <li key={it.id} className={cn('group flex items-center gap-2 px-3 py-1.5 transition-colors hover:bg-panel-2/40', off && 'opacity-60')}>
+                  {withColor && (
+                    <ColorDot value={it.color || DEFAULT_COLOR} disabled={off} onChange={(c) => m.update.mutate({ id: it.id, body: { color: c } })} />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <NameInput item={it} disabled={off} onSave={(v) => m.update.mutate({ id: it.id, body: { name: v } })} />
+                  </div>
+                  {off && <Badge variant="neutral">O'chirilgan</Badge>}
+                  <div className="flex shrink-0 items-center gap-0.5 transition-opacity duration-150 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
+                    {off ? (
+                      <Button variant="ghost" size="sm" onClick={() => m.update.mutate({ id: it.id, body: { is_active: true } })}>
+                        <RotateCcw size={14} /> Tiklash
+                      </Button>
+                    ) : (
+                      <>
+                        <Button variant="ghost" size="icon-sm" aria-label="Yuqoriga" title="Yuqoriga" disabled={pos === 0 || m.reorder.isPending} onClick={() => reorder(it.id, -1)}><ArrowUp size={14} /></Button>
+                        <Button variant="ghost" size="icon-sm" aria-label="Pastga" title="Pastga" disabled={pos === activeIds.length - 1 || m.reorder.isPending} onClick={() => reorder(it.id, 1)}><ArrowDown size={14} /></Button>
+                        <Button variant="ghost" size="icon-sm" className="hover:bg-danger/10 hover:text-danger-text" aria-label="O'chirish" title="O'chirish" onClick={() => remove(it)}><Trash2 size={14} /></Button>
+                      </>
+                    )}
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <Empty icon={List} hint="Yuqoridagi qatorga nom yozib Enter bosing.">Hali hech narsa yo'q</Empty>
+        )}
+      </Card>
+      <p className="text-xs text-muted">Nomni bosib o'zgartiring — Enter bilan saqlanadi, Esc bekor qiladi.{withColor && ' Rangni nuqtani bosib tanlang.'}</p>
     </div>
   )
 }

@@ -44,7 +44,7 @@ function ReferencesTab() {
           </button>
         ))}
       </div>
-      <SimpleListTab key={kind} path="/config/references/" extra={{ kind }} />
+      <SimpleListTab key={kind} path="/config/references/" extra={{ kind }} withColor={false} />
     </div>
   )
 }
@@ -62,7 +62,7 @@ const TABS: { key: string; label: string; hint: string; icon: LucideIcon; group:
   { key: 'references', label: "Ro'yxatlar", hint: "Manbalar, sabablar va e'tirozlar", icon: ListChecks, group: 'process', el: <ReferencesTab /> },
   { key: 'tags', label: 'Teglar', hint: 'Lidlarni belgilash uchun teglar', icon: Tag, group: 'process', el: <SimpleListTab path="/config/tags/" /> },
   { key: 'scripts', label: 'Skriptlar', hint: "Operatorlar uchun suhbat skriptlari", icon: ScrollText, group: 'process', el: <ScriptsTab /> },
-  { key: 'task-types', label: 'Vazifa turlari', hint: "Qo'ng'iroq, uchrashuv va boshqa vazifa turlari", icon: ListTodo, group: 'process', el: <SimpleListTab path="/config/task-types/" /> },
+  { key: 'task-types', label: 'Vazifa turlari', hint: "Qo'ng'iroq, uchrashuv va boshqa vazifa turlari", icon: ListTodo, group: 'process', el: <SimpleListTab path="/config/task-types/" withColor={false} /> },
   { key: 'users', label: 'Xodimlar', hint: "Xodimlar, rollar va lid taqsimoti", icon: Users, group: 'team', el: <UsersTab /> },
   { key: 'general', label: 'Umumiy', hint: 'Kompaniya va modul sozlamalari', icon: SlidersHorizontal, group: 'system', el: <GeneralTab /> },
   { key: 'integrations', label: 'Integratsiyalar', hint: 'Sayt formalari, Facebook va boshqa ulanishlar', icon: Plug, group: 'system', el: <IntegrationsTab /> },
