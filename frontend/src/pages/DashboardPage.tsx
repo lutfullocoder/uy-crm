@@ -6,7 +6,7 @@ import { useDashboard, useDashboardStaff, useProjects, useUsers, type DashboardP
 import type { DashboardPeriod, User } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { Empty, ErrorBox, PageHeader, PageLoader } from '../components/ui'
-import { money } from '../lib/format'
+import { money, period } from '../lib/format'
 import { pct, revenueText } from './dashboard/format'
 import { StaffTable } from './dashboard/StaffTable'
 import { PlansDialog } from './dashboard/PlansDialog'
@@ -124,8 +124,8 @@ export function DashboardPage() {
           ? { office_manager: params.user }
           : { responsible: params.user }
         : {}
-    const period = withPeriod && d.data ? { created_from: d.data.period.from, created_to: d.data.period.to } : {}
-    return `/leads${buildQuery({ view: 'list', ...period, ...who, ...extra })}`
+    const range = withPeriod && d.data ? { created_from: d.data.period.from, created_to: d.data.period.to } : {}
+    return `/leads${buildQuery({ view: 'list', ...range, ...who, ...extra })}`
   }
 
   const data = d.data
@@ -175,7 +175,7 @@ export function DashboardPage() {
             ))}
           </NativeSelect>
         )}
-        {data && <span className="text-xs text-muted">{data.period.from === data.period.to ? data.period.from : `${data.period.from} — ${data.period.to}`}</span>}
+        {data && <span className="text-xs text-muted tabular-nums">{period(data.period.from, data.period.to)}</span>}
       </div>
 
       {params.period === 'custom' && (!params.date_from || !params.date_to) ? (

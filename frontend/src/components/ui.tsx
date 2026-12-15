@@ -19,8 +19,8 @@ export function Avatar({ name, seed, size = 40 }: { name: string; seed?: string 
 
 export function StageBadge({ name, color }: { name: string; color?: string }) {
   return (
-    <span className="inline-flex max-w-full items-center gap-2 rounded-lg bg-stage px-2 py-1 text-xs font-medium text-on-stage">
-      {color && <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />}
+    <span className="inline-flex h-6 max-w-full items-center gap-1.5 rounded-md bg-panel-2 px-2 text-xs font-medium text-text">
+      <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: color || 'var(--color-neutral)' }} aria-hidden />
       <span className="truncate">{name}</span>
     </span>
   )

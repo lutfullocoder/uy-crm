@@ -6,7 +6,7 @@ import { useProjects, useUsers } from '../api/queries'
 import { exportReport, periodRange, reportReady, type ReportKind, type ReportParams } from '../api/reports'
 import type { DashboardPeriod } from '../api/types'
 import { Empty, ErrorBox, PageHeader, Spinner } from '../components/ui'
-import { dateOnly } from '../lib/format'
+import { period } from '../lib/format'
 import { FinanceTab } from './reports/FinanceTab'
 import { ForecastTab } from './reports/ForecastTab'
 import { KpiTab } from './reports/KpiTab'
@@ -135,7 +135,7 @@ export function ReportsPage() {
         </NativeSelect>
         {usesPeriod && range && (
           <span className="text-sm text-muted tabular-nums">
-            {range.from === range.to ? dateOnly(range.from) : `${dateOnly(range.from)} — ${dateOnly(range.to)}`}
+            {period(range.from, range.to)}
           </span>
         )}
         {!usesPeriod && <span className="text-sm text-muted">Hozirgi holat — davr tanlanmaydi</span>}

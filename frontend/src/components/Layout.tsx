@@ -165,7 +165,7 @@ export function Layout() {
                   collapsed ? 'justify-center px-0' : 'px-4'
                 } ${
                   isActive
-                    ? 'bg-primary/15 text-primary-text before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-accent'
+                    ? 'bg-primary/15 text-primary-text before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary-text'
                     : 'text-muted hover:bg-panel-2 hover:text-text'
                 }`
               }

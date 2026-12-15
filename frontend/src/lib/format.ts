@@ -50,10 +50,29 @@ export function dateTime(iso: string | null | undefined): string {
   return `${d.getDate()} ${MONTHS[d.getMonth()]}${year}, ${time}`
 }
 
-export function dateOnly(iso: string | null | undefined): string {
+/** "YYYY-MM-DD" ni mahalliy sana sifatida o'qiydi (UTC siljishisiz). */
+function parseDay(iso: string): Date {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(iso)
+}
+
+/** Sana: "15 dek 2026"; `short` bo'lsa joriy yilda yilsiz — "15 dek". */
+export function dateOnly(iso: string | null | undefined, short = false): string {
   if (!iso) return '—'
-  const d = new Date(iso)
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`
+  const d = parseDay(iso)
+  const year = short && d.getFullYear() === new Date().getFullYear() ? '' : ` ${d.getFullYear()}`
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}${year}`
+}
+
+/** Davr: "15 dek 2026", "1–31 dek 2026", "25 noy – 5 dek 2026", "28 dek 2026 – 3 yan 2027". */
+export function period(from: string | null | undefined, to: string | null | undefined): string {
+  if (!from || !to) return dateOnly(from || to)
+  if (from === to) return dateOnly(from)
+  const a = parseDay(from)
+  const b = parseDay(to)
+  if (a.getFullYear() !== b.getFullYear()) return `${dateOnly(from)} – ${dateOnly(to)}`
+  if (a.getMonth() !== b.getMonth()) return `${a.getDate()} ${MONTHS[a.getMonth()]} – ${dateOnly(to)}`
+  return `${a.getDate()}–${dateOnly(to)}`
 }
 
 export function initials(name: string | null | undefined): string {
