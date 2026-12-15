@@ -2,7 +2,7 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from .models import (
-    CompanySettings, CustomField, Pipeline, ReferenceItem, Script, Stage, StageRequirement, Tag, TaskType,
+    CompanySettings, CustomField, Pipeline, Product, ReferenceItem, Script, Stage, StageRequirement, Tag, TaskType,
 )
 
 HEX_RE = r"^#[0-9A-Fa-f]{6}$"
@@ -102,6 +102,12 @@ class TaskTypeSerializer(ColorMixin, serializers.ModelSerializer):
     class Meta:
         model = TaskType
         fields = ["id", "name", "color", "order", "is_active"]
+
+
+class ProductSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Product
+        fields = ["id", "name", "price", "currency", "description", "order", "is_active"]
 
 
 class ReorderSerializer(serializers.Serializer):

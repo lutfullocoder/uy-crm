@@ -41,7 +41,7 @@ const RAIL: { key: PanelKey; label: string; icon: LucideIcon }[] = [
   { key: 'script', label: 'Skript', icon: ScrollText },
   { key: 'calls', label: "Qo'ng'iroq", icon: PhoneCall },
   { key: 'meetings', label: 'Uchrashuv', icon: CalendarDays },
-  { key: 'realty', label: 'Kvartira', icon: Building2 },
+  { key: 'realty', label: 'Sotuv', icon: Building2 },
   { key: 'payments', label: "To'lov", icon: Wallet },
 ]
 
@@ -351,7 +351,7 @@ export function LeadPage() {
       {panel === 'script' && <SidePanel title="Skript" onClose={() => setPanel(null)}><ScriptPanel stageId={l.stage.id} /></SidePanel>}
       {panel === 'calls' && <SidePanel title="Qo'ng'iroqlar" onClose={() => setPanel(null)}><CallsCard leadId={l.id} /></SidePanel>}
       {panel === 'meetings' && <SidePanel title="Uchrashuvlar" onClose={() => setPanel(null)}><MeetingsCard leadId={l.id} /></SidePanel>}
-      {panel === 'realty' && <SidePanel title="Kvartira" onClose={() => setPanel(null)}><DealsCard leadId={l.id} /></SidePanel>}
+      {panel === 'realty' && <SidePanel title="Sotuv" onClose={() => setPanel(null)}><DealsCard leadId={l.id} /></SidePanel>}
       {panel === 'payments' && (
         <SidePanel title="Shartnoma va to'lov" onClose={() => setPanel(null)}>
           <PurchaseCard leadId={l.id} empty />

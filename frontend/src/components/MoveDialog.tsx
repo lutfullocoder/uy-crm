@@ -4,6 +4,10 @@ import { useCustomFields } from '../api/config'
 import { useLossReasons, useMoveLead, useTaskTypes } from '../api/queries'
 import type { ChessUnit, DuePreset, Lead, LeadMoveRequest, Stage } from '../api/types'
 import { ApartmentPicker } from './ApartmentPicker'
+import { useProducts } from '../api/deals'
+import { SegmentedControl } from './ui/segmented'
+import { MoneyInput } from './MaskedInputs'
+import { money } from '../lib/format'
 import { SlotPicker, type SlotValue } from './SlotPicker'
 import { DUE_PRESETS, neededFields } from '../lib/stageRules'
 import { missingFields, toApiValue, type FieldValue, canEditField } from '../lib/customFields'
@@ -63,6 +67,12 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
   const [meetingSummary, setMeetingSummary] = useState('')
   const [unit, setUnit] = useState<ChessUnit | null>(null)
   const [amount, setAmount] = useState('')
+  // Sotuv: mahsulot (kurs, xizmat) yoki kvartira. Mahsulotlar bo'lsa — sukut mahsulot.
+  const products = useProducts()
+  const hasProducts = !!products.data?.length
+  const [saleKind, setSaleKind] = useState<'product' | 'apartment' | null>(null)
+  const kind = saleKind ?? (hasProducts ? 'product' : 'apartment')
+  const [productId, setProductId] = useState('')
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -82,7 +92,8 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
     }
     if (need.meeting && slot) body.meeting = { office_manager: slot.office_manager, starts_at: slot.starts_at, summary: meetingSummary }
     if (need.booking && unit) body.booking = { apartment: unit.id, amount }
-    if (need.sale && unit) body.sale = { apartment: unit.id, price: amount }
+    if (need.sale && kind === 'product' && productId) body.sale = { product: Number(productId), ...(amount ? { price: amount } : {}) }
+    if (need.sale && kind === 'apartment' && unit) body.sale = { apartment: unit.id, price: amount }
     move.mutate({ id: lead.id, body }, { onSuccess: () => (onDone ?? onClose)() })
   }
 
@@ -188,9 +199,38 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
           </div>
         )}
 
-        {(need.booking || need.sale) && (
+        {need.sale && kind === 'product' && !need.booking && (
           <div className="space-y-2">
-            <Label asChild><span className="mb-1.5">{need.sale ? 'Sotuv' : 'Bron'} *</span></Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label asChild><span>Sotuv *</span></Label>
+              <SaleKindSwitch value={kind} onChange={setSaleKind} />
+            </div>
+            <NativeSelect
+              className="w-full"
+              value={productId}
+              onChange={(e) => {
+                setProductId(e.target.value)
+                const p = products.data?.find((x) => String(x.id) === e.target.value)
+                setAmount(p && Number(p.price) > 0 ? String(Number(p.price)) : '')
+              }}
+              aria-label="Mahsulot yoki xizmat"
+              required
+            >
+              <option value="">Mahsulot yoki xizmatni tanlang…</option>
+              {products.data?.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}{Number(p.price) > 0 ? ` — ${money(p.price, p.currency)}` : ''}</option>
+              ))}
+            </NativeSelect>
+            <MoneyInput placeholder="Sotuv narxi" value={amount} onChange={setAmount} aria-label="Sotuv narxi" required />
+          </div>
+        )}
+
+        {(need.booking || (need.sale && kind === 'apartment')) && (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <Label asChild><span>{need.sale ? 'Sotuv' : 'Bron'} *</span></Label>
+              {need.sale && !need.booking && hasProducts && <SaleKindSwitch value={kind} onChange={setSaleKind} />}
+            </div>
             <ApartmentPicker
               value={unit}
               onChange={(u) => {
@@ -217,5 +257,16 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
         </div>
       </form>
     </Modal>
+  )
+}
+
+function SaleKindSwitch({ value, onChange }: { value: 'product' | 'apartment'; onChange: (v: 'product' | 'apartment') => void }) {
+  return (
+    <SegmentedControl
+      label="Nima sotildi"
+      value={value}
+      onChange={onChange}
+      items={[{ value: 'product', label: 'Mahsulot' }, { value: 'apartment', label: 'Kvartira' }]}
+    />
   )
 }

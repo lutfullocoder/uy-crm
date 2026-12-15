@@ -99,10 +99,7 @@ DEFAULT_LINES = [
     ("", "Tug'ilgan sana: {{client_birth_date}}"),
     ("", "Manzil: {{client_address}}. Telefon: {{client_phone}}"),
     ("", ""),
-    ("b", "Obyekt"),
-    ("", "{{project}}, {{building}}, {{entrance}}-podyezd, {{floor}}-qavat, {{apartment_number}}-xonadon"),
-    ("", "Xonalar: {{rooms}}. Maydon: {{area}} m². 1 m² narxi: {{price_per_m2}} {{currency}}"),
-    ("", ""),
+    ("obj", ""),
     ("b", "Narx va to'lov tartibi"),
     ("", "Shartnoma summasi: {{price}} {{currency}} (chegirma {{discount_percent}}%)"),
     ("", "Boshlang'ich to'lov: {{down_payment}} {{currency}}"),
@@ -115,9 +112,26 @@ DEFAULT_LINES = [
 ]
 
 
-def default_template() -> bytes:
-    body = []
+APARTMENT_LINES = [
+    ("b", "Obyekt"),
+    ("", "{{project}}, {{building}}, {{entrance}}-podyezd, {{floor}}-qavat, {{apartment_number}}-xonadon"),
+    ("", "Xonalar: {{rooms}}. Maydon: {{area}} m². 1 m² narxi: {{price_per_m2}} {{currency}}"),
+    ("", ""),
+]
+PRODUCT_LINES = [
+    ("b", "Mahsulot / xizmat"),
+    ("", "{{product}}. Prays narxi: {{list_price}} {{currency}}"),
+    ("", ""),
+]
+
+
+def default_template(with_apartment: bool = True) -> bytes:
+    """Shablon yuklanmagan bo'lsa ishlatiladi: kvartira sotuvida «Obyekt», mahsulot sotuvida «Mahsulot» bloki."""
+    lines = []
     for style, text in DEFAULT_LINES:
+        lines += (APARTMENT_LINES if with_apartment else PRODUCT_LINES) if style == "obj" else [(style, text)]
+    body = []
+    for style, text in lines:
         rpr = "<w:rPr><w:b/></w:rPr>" if style == "b" else ""
         body.append(f'<w:p><w:r>{rpr}<w:t xml:space="preserve">{escape(text)}</w:t></w:r></w:p>')
     document = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'

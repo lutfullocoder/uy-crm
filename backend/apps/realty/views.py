@@ -276,7 +276,8 @@ class BookingViewSet(DealViewSetMixin, mixins.ListModelMixin, mixins.RetrieveMod
         if getattr(self, "swagger_fake_view", False):
             return Booking.objects.none()
         return services.visible_bookings(self.request.user).select_related(
-            "apartment__building__project", "lead__contact", "created_by", "cancel_requested_by", "cancelled_by")
+            "apartment__building__project", "lead__contact", "created_by", "cancel_requested_by",
+            "cancelled_by")
 
     def list(self, request, *args, **kwargs):
         services.expire_due_bookings()
@@ -308,7 +309,8 @@ class SaleViewSet(DealViewSetMixin, mixins.ListModelMixin, mixins.RetrieveModelM
         if getattr(self, "swagger_fake_view", False):
             return Sale.objects.none()
         return services.visible_sales(self.request.user).select_related(
-            "apartment__building__project", "lead__contact", "created_by", "cancel_requested_by", "cancelled_by")
+            "apartment__building__project", "product", "lead__contact", "created_by", "cancel_requested_by",
+            "cancelled_by")
 
     @extend_schema(request=SaleCreateSerializer, responses={201: SaleSerializer})
     def create(self, request):
@@ -316,7 +318,10 @@ class SaleViewSet(DealViewSetMixin, mixins.ListModelMixin, mixins.RetrieveModelM
         ser.is_valid(raise_exception=True)
         d = ser.validated_data
         lead = lead_for(request.user, d["lead"])
-        sale = services.create_sale(d["apartment"], lead, request.user, price=d["price"])
+        if d.get("product") is not None:
+            sale = services.create_product_sale(d["product"], lead, request.user, price=d.get("price"))
+        else:
+            sale = services.create_sale(d["apartment"], lead, request.user, price=d["price"])
         return Response(SaleSerializer(self.get_queryset().get(pk=sale.pk)).data, status=status.HTTP_201_CREATED)
 
 

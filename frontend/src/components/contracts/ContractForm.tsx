@@ -79,7 +79,7 @@ export function ContractForm({
     <Modal title={contract ? `Shartnoma ${contract.number}` : 'Yangi shartnoma'} onClose={onClose} wide>
       <form onSubmit={submit} className="space-y-4 text-sm">
         <div className="rounded-lg bg-panel-2 p-4">
-          <div className="text-muted">{contract?.apartment ?? (sale && `${sale.apartment.building_name}, №${sale.apartment.number}`)}</div>
+          <div className="text-muted">{contract?.apartment ?? (sale && (sale.apartment ? `${sale.apartment.building_name}, №${sale.apartment.number}` : sale.subject))}</div>
           <div className="font-semibold">Summa: {money(price, currency)}</div>
         </div>
         {signed ? (

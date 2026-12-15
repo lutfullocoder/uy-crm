@@ -18,3 +18,13 @@ class OrderedActiveModel(TimeStampedModel):
     class Meta:
         abstract = True
         ordering = ["order", "id"]
+
+
+MONEY = dict(max_digits=18, decimal_places=2)
+
+
+class Currency(models.TextChoices):
+    """Umumiy valyuta ro'yxati (realty va crm dagi bilan bir xil qiymatlar)."""
+
+    USD = "USD", "Dollar"
+    UZS = "UZS", "So'm"

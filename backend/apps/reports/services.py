@@ -214,6 +214,7 @@ def portrait(scope: Scope, basis: str = "leads") -> dict:
     result = {"period": {"from": scope.date_from, "to": scope.date_to}, "basis": basis, "count": total,
               "by_source": _counts(by_source), "fields": out_fields, "apartments": None}
     if sales is not None:
+        sales = sales.filter(apartment__isnull=False)  # portret kvartira kesimi — mahsulot sotuvlari kirmaydi
         rooms = Counter({f"{r['apartment__rooms']} xona": r["n"] for r in
                          sales.values("apartment__rooms").annotate(n=Count("id")).order_by()})
         agg = sales.aggregate(area=Sum("apartment__area"), n=Count("id"))

@@ -228,7 +228,7 @@ def test_daily_report_per_staff(rop, operator, make_user, make_lead, funnel):
     assert "Etapga o'tkazdi: 3 (Aloqa 2, Uchrashuv 1)" in mine
     assert "Izohlar: 1" in mine
     assert f"👤 {idle}\n• Bugun faoliyat yo'q" in text
-    assert str(rop) not in text  # faqat operator va ofis menejerlari
+    assert f"👤 {rop}\n" not in text  # faqat operator va ofis menejerlari (ism boshqa ism ichida uchrashi mumkin)
 
 
 def test_daily_report_waits_for_report_time(rop):

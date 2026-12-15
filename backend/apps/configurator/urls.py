@@ -3,7 +3,8 @@ from rest_framework.routers import DefaultRouter
 
 from .views import (
     CompanySettingsView,
-    CustomFieldViewSet, PipelineViewSet, ReferenceItemViewSet, ScriptViewSet, StageViewSet, TagViewSet, TaskTypeViewSet,
+    CustomFieldViewSet, PipelineViewSet, ProductViewSet, ReferenceItemViewSet, ScriptViewSet, StageViewSet, TagViewSet,
+    TaskTypeViewSet,
 )
 
 router = DefaultRouter()
@@ -13,6 +14,7 @@ router.register("fields", CustomFieldViewSet, basename="field")
 router.register("references", ReferenceItemViewSet, basename="reference")
 router.register("tags", TagViewSet, basename="tag")
 router.register("task-types", TaskTypeViewSet, basename="task-type")
+router.register("products", ProductViewSet, basename="product")
 router.register("scripts", ScriptViewSet, basename="script")
 
 urlpatterns = [

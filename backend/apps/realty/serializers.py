@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
+from apps.configurator.models import Product
 from apps.crm.serializers import UserRefSerializer
 
 from .models import Apartment, Booking, Building, Entrance, Project, Sale, UnitStatus
@@ -151,12 +152,26 @@ class BookingSerializer(DealBaseSerializer):
                   "cancel_requested_at", "cancel_requested_by", "cancelled_at", "cancelled_by"]
 
 
+class ProductRefSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+
+
 class SaleSerializer(DealBaseSerializer):
+    apartment = ApartmentRefSerializer(read_only=True, allow_null=True)
+    product = ProductRefSerializer(read_only=True, allow_null=True)
+    subject = serializers.SerializerMethodField(help_text="Kvartira yoki mahsulot nomi")
+
     class Meta:
         model = Sale
-        fields = ["id", "apartment", "lead", "lead_name", "list_price", "price", "currency", "discount_percent",
-                  "booking", "status", "created_by", "created_at", "cancel_reason", "refund_amount",
-                  "cancel_requested_at", "cancel_requested_by", "cancelled_at", "cancelled_by"]
+        fields = ["id", "apartment", "product", "subject", "lead", "lead_name", "list_price", "price", "currency",
+                  "discount_percent", "booking", "status", "created_by", "created_at", "cancel_reason",
+                  "refund_amount", "cancel_requested_at", "cancel_requested_by", "cancelled_at", "cancelled_by"]
+
+    def get_subject(self, obj) -> str:
+        from .services import deal_subject
+
+        return deal_subject(obj)
 
 
 class BookingCreateSerializer(serializers.Serializer):
@@ -167,10 +182,24 @@ class BookingCreateSerializer(serializers.Serializer):
                                     help_text="Sukut: sozlamalardagi bron muddati")
 
 
-class SaleCreateSerializer(serializers.Serializer):
+class SaleSubjectMixin(serializers.Serializer):
+    """Kvartira yoki mahsulot — aniq bittasi. Mahsulotda narx ixtiyoriy (sukut: mahsulot narxi)."""
+
+    apartment = serializers.PrimaryKeyRelatedField(queryset=Apartment.objects.all(), required=False, allow_null=True)
+    product = serializers.PrimaryKeyRelatedField(queryset=Product.objects.all(), required=False, allow_null=True)
+    price = serializers.DecimalField(**MONEY, min_value=Decimal("0.01"), required=False)
+
+    def validate(self, attrs):
+        apt, product = attrs.get("apartment"), attrs.get("product")
+        if (apt is None) == (product is None):
+            raise serializers.ValidationError({"product": "Kvartira yoki mahsulotdan bittasini tanlang."})
+        if apt is not None and attrs.get("price") is None:
+            raise serializers.ValidationError({"price": "Narxni kiriting."})
+        return attrs
+
+
+class SaleCreateSerializer(SaleSubjectMixin):
     lead = serializers.IntegerField()
-    apartment = serializers.PrimaryKeyRelatedField(queryset=Apartment.objects.all())
-    price = serializers.DecimalField(**MONEY, min_value=Decimal("0.01"))
 
 
 class MoveBookingSerializer(serializers.Serializer):
@@ -179,9 +208,8 @@ class MoveBookingSerializer(serializers.Serializer):
     days = serializers.IntegerField(required=False, min_value=1, max_value=90)
 
 
-class MoveSaleSerializer(serializers.Serializer):
-    apartment = serializers.PrimaryKeyRelatedField(queryset=Apartment.objects.all())
-    price = serializers.DecimalField(**MONEY, min_value=Decimal("0.01"))
+class MoveSaleSerializer(SaleSubjectMixin):
+    pass
 
 
 class ExtendSerializer(serializers.Serializer):

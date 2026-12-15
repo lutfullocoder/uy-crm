@@ -55,7 +55,7 @@ export function PurchaseCard({ leadId, empty = false }: { leadId: number; empty?
         })}
         {pending.map((s) => (
           <div key={s.id} className="rounded-lg border border-dashed border-line p-2 text-sm">
-            <div className="font-medium">Sotuv · №{s.apartment.number} · {money(s.price, s.currency)}</div>
+            <div className="font-medium">Sotuv · {s.apartment ? `№${s.apartment.number}` : s.subject} · {money(s.price, s.currency)}</div>
             <div className="text-xs text-muted">Shartnoma hali tuzilmagan</div>
             {seller && (
               <Button className="mt-2 px-2 py-1 text-xs" onClick={() => setCreate(s)}>

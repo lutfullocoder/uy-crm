@@ -226,6 +226,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/config/products/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Mahsulot va xizmatlar katalogi (kurs, tarif, tovar): kvartirasiz sotuv shu ro'yxatdan. */
+        get: operations["config_products_list"];
+        put?: never;
+        /** @description Mahsulot va xizmatlar katalogi (kurs, tarif, tovar): kvartirasiz sotuv shu ro'yxatdan. */
+        post: operations["config_products_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/config/products/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Mahsulot va xizmatlar katalogi (kurs, tarif, tovar): kvartirasiz sotuv shu ro'yxatdan. */
+        get: operations["config_products_retrieve"];
+        /** @description Mahsulot va xizmatlar katalogi (kurs, tarif, tovar): kvartirasiz sotuv shu ro'yxatdan. */
+        put: operations["config_products_update"];
+        post?: never;
+        /** @description Mahsulot va xizmatlar katalogi (kurs, tarif, tovar): kvartirasiz sotuv shu ro'yxatdan. */
+        delete: operations["config_products_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Mahsulot va xizmatlar katalogi (kurs, tarif, tovar): kvartirasiz sotuv shu ro'yxatdan. */
+        patch: operations["config_products_partial_update"];
+        trace?: never;
+    };
+    "/api/config/products/reorder/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Mahsulot va xizmatlar katalogi (kurs, tarif, tovar): kvartirasiz sotuv shu ro'yxatdan. */
+        post: operations["config_products_reorder_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/config/references/": {
         parameters: {
             query?: never;
@@ -3407,6 +3462,7 @@ export interface components {
             template?: number | null;
             /** Izoh */
             note?: string;
+            /** @description Nomi tarixiy: kvartira yoki mahsulot (kurs) nomi. */
             readonly apartment: string;
             /** @description Mijozning asosiy telefoni */
             readonly client_phone: string;
@@ -4485,10 +4541,12 @@ export interface components {
             starts_at: string;
             summary?: string;
         };
+        /** @description Kvartira yoki mahsulot — aniq bittasi. Mahsulotda narx ixtiyoriy (sukut: mahsulot narxi). */
         MoveSaleRequest: {
-            apartment: number;
+            apartment?: number | null;
+            product?: number | null;
             /** Format: decimal */
-            price: string;
+            price?: string;
         };
         /** @description Etapga o'tish oynasidagi vazifa. */
         MoveTaskRequest: {
@@ -5197,6 +5255,23 @@ export interface components {
             /** Tartib */
             order?: number;
         };
+        PatchedProductRequest: {
+            /** Nomi */
+            name?: string;
+            /**
+             * Narxi
+             * Format: decimal
+             */
+            price?: string;
+            /** Valyuta */
+            currency?: components["schemas"]["CurrencyEnum"];
+            /** Tavsif */
+            description?: string;
+            /** Tartib */
+            order?: number;
+            /** Faol */
+            is_active?: boolean;
+        };
         PatchedProjectRequest: {
             /** Nomi */
             name?: string;
@@ -5508,6 +5583,45 @@ export interface components {
             /** @description Faqat basis=buyers */
             apartments: components["schemas"]["PortraitApartments"] | null;
         };
+        Product: {
+            readonly id: number;
+            /** Nomi */
+            name: string;
+            /**
+             * Narxi
+             * Format: decimal
+             */
+            price?: string;
+            /** Valyuta */
+            currency?: components["schemas"]["CurrencyEnum"];
+            /** Tavsif */
+            description?: string;
+            /** Tartib */
+            order?: number;
+            /** Faol */
+            is_active?: boolean;
+        };
+        ProductRef: {
+            id: number;
+            name: string;
+        };
+        ProductRequest: {
+            /** Nomi */
+            name: string;
+            /**
+             * Narxi
+             * Format: decimal
+             */
+            price?: string;
+            /** Valyuta */
+            currency?: components["schemas"]["CurrencyEnum"];
+            /** Tavsif */
+            description?: string;
+            /** Tartib */
+            order?: number;
+            /** Faol */
+            is_active?: boolean;
+        };
         Project: {
             readonly id: number;
             /** Nomi */
@@ -5638,7 +5752,10 @@ export interface components {
         RoleEnum: "operator" | "office_manager" | "rop";
         Sale: {
             readonly id: number;
-            readonly apartment: components["schemas"]["ApartmentRef"];
+            readonly apartment: components["schemas"]["ApartmentRef"] | null;
+            readonly product: components["schemas"]["ProductRef"] | null;
+            /** @description Kvartira yoki mahsulot nomi */
+            readonly subject: string;
             /** Lid */
             lead: number;
             readonly lead_name: string;
@@ -5685,11 +5802,13 @@ export interface components {
             cancelled_at?: string | null;
             readonly cancelled_by: components["schemas"]["UserRef"];
         };
+        /** @description Kvartira yoki mahsulot — aniq bittasi. Mahsulotda narx ixtiyoriy (sukut: mahsulot narxi). */
         SaleCreateRequest: {
-            lead: number;
-            apartment: number;
+            apartment?: number | null;
+            product?: number | null;
             /** Format: decimal */
-            price: string;
+            price?: string;
+            lead: number;
         };
         SalesBlock: {
             meetings_booked: number;
@@ -6711,6 +6830,180 @@ export interface operations {
         };
     };
     config_pipelines_reorder_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReorderRequest"];
+                "multipart/form-data": components["schemas"]["ReorderRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    config_products_list: {
+        parameters: {
+            query?: {
+                /** @description ROP: o'chirilganlarni ham ko'rsatish */
+                include_inactive?: "1" | "true";
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"][];
+                };
+            };
+        };
+    };
+    config_products_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProductRequest"];
+                "multipart/form-data": components["schemas"]["ProductRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+        };
+    };
+    config_products_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this mahsulot. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+        };
+    };
+    config_products_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this mahsulot. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProductRequest"];
+                "multipart/form-data": components["schemas"]["ProductRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+        };
+    };
+    config_products_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this mahsulot. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    config_products_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this mahsulot. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedProductRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedProductRequest"];
+                "multipart/form-data": components["schemas"]["PatchedProductRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+        };
+    };
+    config_products_reorder_create: {
         parameters: {
             query?: never;
             header?: never;

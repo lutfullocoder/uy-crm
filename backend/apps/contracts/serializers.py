@@ -87,8 +87,10 @@ class ContractSerializer(serializers.ModelSerializer):
                             "completed_at", "cancelled_at", "cancel_reason", "created_at"]
 
     def get_apartment(self, obj) -> str:
-        apt = obj.sale.apartment
-        return f"{apt.building.project.name}, {apt.building.name}, {apt.number}-xonadon"
+        """Nomi tarixiy: kvartira yoki mahsulot (kurs) nomi."""
+        from apps.realty.services import deal_subject
+
+        return deal_subject(obj.sale)
 
     def get_has_document(self, obj) -> bool:
         return bool(obj.document)

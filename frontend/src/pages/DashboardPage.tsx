@@ -25,10 +25,17 @@ const PERIODS: { key: DashboardPeriod; label: string }[] = [
 
 
 function Tile({ label, value, hint, to, tone }: { label: string; value: ReactNode; hint?: string; to?: string; tone?: 'red' }) {
+  // So'mdagi katta summa (3 000 000 so'm) plitkaga sig'ishi uchun shrift kichrayadi; to'liq qiymat — title'da.
+  const long = typeof value === 'string' && value.length > 9
   const body = (
     <>
       <div className="text-sm text-muted">{label}</div>
-      <div className={`mt-2 truncate text-kpi font-semibold leading-none ${tone === 'red' && Number(value) ? 'text-danger-text' : ''}`}>{value}</div>
+      <div
+        title={typeof value === 'string' ? value : undefined}
+        className={`mt-2 truncate font-semibold leading-none tabular-nums ${long ? 'text-lg leading-8' : 'text-kpi'} ${tone === 'red' && Number(value) ? 'text-danger-text' : ''}`}
+      >
+        {value}
+      </div>
       {hint && <div className="mt-2 truncate text-xs text-muted">{hint}</div>}
     </>
   )

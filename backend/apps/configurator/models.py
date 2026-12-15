@@ -5,7 +5,7 @@ from datetime import time
 from django.core.exceptions import ValidationError
 from django.db import models
 
-from apps.common.models import OrderedActiveModel
+from apps.common.models import MONEY, Currency, OrderedActiveModel
 
 HEX_COLOR_HELP = "#RRGGBB ko'rinishida"
 
@@ -211,6 +211,24 @@ class TaskType(OrderedActiveModel):
     class Meta(OrderedActiveModel.Meta):
         verbose_name = "vazifa turi"
         verbose_name_plural = "vazifa turlari"
+
+    def __str__(self):
+        return self.name
+
+
+class Product(OrderedActiveModel):
+    """Sotiladigan mahsulot yoki xizmat (kurs, tarif, tovar). Sotuv kvartirasiz ham shu orqali yoziladi.
+    Narx — prays (sotuvda chegirma shundan hisoblanadi); 0 bo'lsa narx har sotuvda kiritiladi."""
+
+    name = models.CharField("nomi", max_length=160, unique=True)
+    price = models.DecimalField("narxi", default=0, **MONEY)
+    currency = models.CharField("valyuta", max_length=3, choices=Currency.choices, default=Currency.UZS)
+    description = models.TextField("tavsif", blank=True)
+
+    class Meta(OrderedActiveModel.Meta):
+        verbose_name = "mahsulot"
+        verbose_name_plural = "mahsulotlar"
+        constraints = [models.CheckConstraint(condition=models.Q(price__gte=0), name="product_price_non_negative")]
 
     def __str__(self):
         return self.name

@@ -166,9 +166,13 @@ class Booking(CancelRequestMixin, TimeStampedModel):
 
 
 class Sale(CancelRequestMixin, TimeStampedModel):
-    """Sotuv fakti. To'liq shartnoma va to'lov grafigi keyingi (sales) modulda shu yozuvga ulanadi."""
+    """Sotuv fakti: kvartira (Ko'chmas mulk) yoki mahsulot (kurs, xizmat, tovar) — kamida bittasi.
+    Shartnoma, to'lov grafigi, Ish stoli va hisobotlar shu yozuvdan hisoblanadi."""
 
-    apartment = models.ForeignKey(Apartment, verbose_name="kvartira", related_name="sales", on_delete=models.PROTECT)
+    apartment = models.ForeignKey(Apartment, verbose_name="kvartira", related_name="sales", on_delete=models.PROTECT,
+                                  null=True, blank=True)
+    product = models.ForeignKey("configurator.Product", verbose_name="mahsulot", related_name="sales",
+                                on_delete=models.PROTECT, null=True, blank=True)
     lead = models.ForeignKey("crm.Lead", verbose_name="lid", related_name="sales", on_delete=models.PROTECT)
     list_price = models.DecimalField("prays narxi", **MONEY)
     price = models.DecimalField("sotilgan narx", **MONEY)
@@ -185,5 +189,7 @@ class Sale(CancelRequestMixin, TimeStampedModel):
         constraints = [
             models.UniqueConstraint(fields=["apartment"], condition=Q(status="active"), name="one_active_sale"),
             models.CheckConstraint(condition=Q(price__gt=0), name="sale_price_positive"),
+            models.CheckConstraint(condition=Q(apartment__isnull=False) | Q(product__isnull=False),
+                                   name="sale_has_subject"),
         ]
         indexes = [models.Index(fields=["lead", "status"])]

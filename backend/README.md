@@ -124,6 +124,12 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
   Muddati o'tgan bron avtomatik yopiladi va kvartira bo'shaydi (`manage.py expire_bookings` — zaxira cron).
 - Sotuv: shu mijozning broni bo'lsa bron sotuvga aylanadi. Chegirma `max_discount_percent` dan oshsa faqat ROP.
   Summa va valyuta kvartiraniki bo'yicha (so'mda bo'lsa so'mda, dollarda bo'lsa dollarda).
+- **Kvartirasiz sotuv (mahsulot / xizmat, kurs):** `POST /realty/sales/ {lead, product, price?}` — narx berilmasa
+  mahsulot narxi; chegirma va limit kvartira bilan bir xil. Sotuvda `apartment` yoki `product` — aniq bittasi
+  (bazada `sale_has_subject`). Etap o'tishida ham: `sale: {product, price?}`. Shartnoma va bo'lib to'lash, Ish stoli
+  "Sotuv"/"Tushum", reyting va KPI mahsulot sotuvini ham hisoblaydi; portret (xona/maydon) faqat kvartiralar.
+  Katalog: `config/products` (o'qish — hamma, o'zgartirish — ROP, o'chirish = nofaol). Shartnoma shablonida
+  `{{product}}`; shablon bo'lmasa standart hujjatda "Mahsulot / xizmat" bloki chiqadi.
 - Bekor qilish: ofis menejeri sabab va qaytariladigan summa bilan so'raydi → ROP tasdiqlaydi yoki rad etadi
   (`?cancel_requested=1` — kutilayotganlar). ROP o'zi bekor qilsa darhol.
 - Voronka: "Bron qildi" faol bron, "Sotib oldi" sotuv talab qiladi; o'tish oynasida birga yaratiladi:

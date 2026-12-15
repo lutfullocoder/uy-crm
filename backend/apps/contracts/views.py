@@ -121,7 +121,7 @@ class ContractViewSet(viewsets.ModelViewSet):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def _fresh(self, contract):
-        return (Contract.objects.select_related("lead__contact", "sale__apartment__building__project")
+        return (Contract.objects.select_related("lead__contact", "sale__apartment__building__project", "sale__product")
                 .prefetch_related("schedule", "lead__contact__phones").get(pk=contract.pk))
 
     @extend_schema(request=ContractCancelSerializer, responses=ContractSerializer)
