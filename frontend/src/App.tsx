@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
+import { createBrowserRouter, Navigate, Route, RouterProvider, Routes, useLocation } from 'react-router'
 import type { Role } from './api/types'
 import { useAuth } from './auth/AuthContext'
 import { Layout } from './components/Layout'
@@ -31,9 +31,8 @@ function RequireAuth({ children, roles }: { children: ReactNode; roles?: Role[] 
   return children
 }
 
-export function App() {
+function AppRoutes() {
   return (
-    <BrowserRouter>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route
@@ -94,6 +93,12 @@ export function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
-    </BrowserRouter>
   )
+}
+
+// Data router — `useBlocker` (saqlanmagan o'zgarish ogohlantirishi) faqat shu bilan ishlaydi. Route'lar o'zgarmadi.
+const router = createBrowserRouter([{ path: '*', element: <AppRoutes /> }])
+
+export function App() {
+  return <RouterProvider router={router} />
 }

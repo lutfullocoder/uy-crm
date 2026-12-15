@@ -23,6 +23,7 @@ import { needsDialog } from '../../lib/stageRules'
 import { Spinner } from '../../components/ui'
 import { money, shortMoney } from '../../lib/format'
 import { LeadMiniCard } from './LeadMiniCard'
+import { toast } from '../../components/toast'
 import { QuickAdd } from './QuickAdd'
 import { Button } from '@/components/ui/button'
 
@@ -126,7 +127,6 @@ export function Kanban({ stages, pipeline, filters }: { stages: Stage[]; pipelin
   const customFields = useCustomFields()
   const [active, setActive] = useState<Lead | null>(null)
   const [dialog, setDialog] = useState<{ lead: Lead; stage: Stage; error?: unknown } | null>(null)
-  const [toast, setToast] = useState<string | null>(null)
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -172,10 +172,7 @@ export function Kanban({ stages, pipeline, filters }: { stages: Stage[]; pipelin
         onError: (err) => {
           // Talab bajarilmagan bo'lsa (400) — to'ldirish oynasini ochamiz, aks holda xabar
           if (err instanceof ApiError && err.status === 400) setDialog({ lead, stage, error: err })
-          else {
-            setToast(err.message)
-            setTimeout(() => setToast(null), 5000)
-          }
+          else toast(err.message, 'error')
         },
       },
     )
@@ -226,11 +223,6 @@ export function Kanban({ stages, pipeline, filters }: { stages: Stage[]; pipelin
         <DragOverlay>{active && <LeadMiniCard lead={active} dragging />}</DragOverlay>
       </DndContext>
       {dialog && <MoveDialog lead={dialog.lead} stage={dialog.stage} initialError={dialog.error} onClose={() => setDialog(null)} />}
-      {toast && (
-        <div className="fixed bottom-20 left-1/2 z-50 max-w-sm -translate-x-1/2 rounded-lg bg-text px-4 py-2 text-sm text-bg shadow-lg md:bottom-6" role="status">
-          {toast}
-        </div>
-      )}
     </>
   )
 }

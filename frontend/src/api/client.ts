@@ -50,6 +50,18 @@ export function errorMessage(data: unknown): string {
   return String(data)
 }
 
+/** DRF 400 javobidan maydon xatolari: `{ phone: "Noto'g'ri raqam" }`. Umumiy xato `non_field_errors`/`detail` da qoladi. */
+export function fieldErrors(err: unknown): Record<string, string> {
+  if (!(err instanceof ApiError) || err.status !== 400 || !err.data || typeof err.data !== 'object' || Array.isArray(err.data)) return {}
+  const out: Record<string, string> = {}
+  for (const [k, v] of Object.entries(err.data as Record<string, unknown>)) {
+    if (k === 'non_field_errors' || k === 'detail' || k === 'code') continue
+    const msg = errorMessage(v)
+    if (msg) out[k] = msg
+  }
+  return out
+}
+
 let refreshing: Promise<boolean> | null = null
 
 async function refreshAccess(): Promise<boolean> {
