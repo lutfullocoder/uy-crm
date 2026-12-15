@@ -1,3 +1,4 @@
+import { Checkbox } from '@/components/ui/checkbox'
 import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { moved, useConfigList, useConfigMutations } from '../../api/config'
@@ -81,7 +82,7 @@ export function SimpleListTab({ path, extra = {}, withColor = true }: { path: st
         </Card>
       )}
       <label className="flex items-center gap-2 text-xs text-muted">
-        <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} /> O'chirilganlarni ham ko'rsatish
+        <Checkbox checked={showInactive} onCheckedChange={(v) => setShowInactive(v === true)} /> O'chirilganlarni ham ko'rsatish
       </label>
     </div>
   )

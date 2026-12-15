@@ -1,3 +1,4 @@
+import { Checkbox } from '@/components/ui/checkbox'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { api } from '../../api/client'
@@ -39,11 +40,10 @@ function Form({ s }: { s: CompanySettings }) {
     <Card asChild><form onSubmit={submit} className="max-w-2xl space-y-4 p-4">
       <div className="rounded-lg border border-border p-3">
         <label className="flex items-start gap-3 text-sm">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-4 accent-[var(--primary)]"
+          <Checkbox
+            className="mt-0.5"
             checked={f.realty_enabled ?? true}
-            onChange={(e) => setF({ ...f, realty_enabled: e.target.checked })}
+            onCheckedChange={(v) => setF({ ...f, realty_enabled: v === true })}
           />
           <span>
             <span className="font-medium">Ko'chmas mulk moduli</span>

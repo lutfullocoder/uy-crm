@@ -7,7 +7,7 @@ import { ErrorBox, Modal } from '../../components/ui'
 import { dateOnly } from '../../lib/format'
 import { WEEKDAYS } from '../../lib/dates'
 import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Input } from '@/components/ui/input'
 
 function DayRow({ om, weekday, row }: { om: number; weekday: number; row?: WorkSchedule }) {
@@ -31,11 +31,11 @@ function DayRow({ om, weekday, row }: { om: number; weekday: number; row?: WorkS
         <Input type="time" className="w-24 py-1" value={start} onChange={(e) => setStart(e.target.value)} aria-label="Boshlanishi" />
         <span>–</span>
         <Input type="time" className="w-24 py-1" value={end} onChange={(e) => setEnd(e.target.value)} aria-label="Tugashi" />
-        <NativeSelect className="w-20 py-1" value={slot} onChange={(e) => setSlot(e.target.value)} aria-label="Uchrashuv davomiyligi">
+        <SelectField className="w-20 py-1" value={slot} onChange={(e) => setSlot(e.target.value)} aria-label="Uchrashuv davomiyligi">
           {[30, 45, 60, 90, 120].map((m) => (
             <option key={m} value={m}>{m} daq</option>
           ))}
-        </NativeSelect>
+        </SelectField>
         {row ? (
           <>
             {dirty && <Button className="px-2 py-1 text-xs" onClick={save}>Saqlash</Button>}
@@ -71,11 +71,11 @@ export function ScheduleDialog({ onClose, initialOm }: { onClose: () => void; in
 
   return (
     <Modal title="Ish jadvali" onClose={onClose} wide>
-      <NativeSelect className="mb-4 w-auto" value={omId ?? ''} onChange={(e) => setOm(Number(e.target.value))} aria-label="Ofis menejeri">
+      <SelectField className="mb-4 w-auto" value={omId ?? ''} onChange={(e) => setOm(Number(e.target.value))} aria-label="Ofis menejeri">
         {managers.data?.map((u) => (
           <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
         ))}
-      </NativeSelect>
+      </SelectField>
       {omId && schedules.data && (
         <div key={omId} className="divide-y divide-line">
           {WEEKDAYS.map((_, wd) => (

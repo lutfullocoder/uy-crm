@@ -8,7 +8,7 @@ import { ContractDetail, ContractStatusBadge, PaidBar } from '../components/cont
 import { Empty, ErrorBox, PageHeader, Spinner } from '../components/ui'
 import { dateOnly, moneyExact as money, phone } from '../lib/format'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
 
@@ -44,12 +44,12 @@ export function ContractsPage() {
           onChange={(v) => set('debt', v === 'debt' ? 'true' : '')}
           items={[{ value: 'all', label: 'Hammasi' }, { value: 'debt', label: 'Qarzdorlar' }]}
         />
-        <NativeSelect className="w-auto" aria-label="Holat" value={status} onChange={(e) => set('status', e.target.value)}>
+        <SelectField className="w-auto" aria-label="Holat" value={status} onChange={(e) => set('status', e.target.value)}>
           <option value="">Har qanday holat</option>
           {Object.entries(CONTRACT_STATUS).map(([k, v]) => (
             <option key={k} value={k}>{v.label}</option>
           ))}
-        </NativeSelect>
+        </SelectField>
         <form className="relative" onSubmit={(e) => { e.preventDefault(); set('q', text.trim()) }}>
           <Search size={15} className="absolute top-2.5 left-2.5 text-muted" />
           <Input className="pl-8" placeholder="Raqam yoki mijoz" aria-label="Shartnoma qidirish" value={text} onChange={(e) => setText(e.target.value)} onBlur={() => set('q', text.trim())} />

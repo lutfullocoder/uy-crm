@@ -7,7 +7,7 @@ import { useConfirm } from '../../components/confirmContext'
 import { Empty, ErrorBox, Modal, Skeleton } from '../../components/ui'
 import { money } from '../../lib/format'
 import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Input } from '@/components/ui/input'
 
 function thisMonth() {
@@ -59,12 +59,12 @@ export function AdSpendDialog({ onClose }: { onClose: () => void }) {
         <form onSubmit={submit} className="mb-4 space-y-2 rounded-lg bg-panel-2 p-4">
           <label className="block text-xs text-muted">
             Manba <span className="text-danger-text" aria-hidden="true">*</span>
-            <NativeSelect className="mt-1" required value={editing.source ?? ''} onChange={(e) => setEditing({ ...editing, source: Number(e.target.value) })}>
+            <SelectField className="mt-1" required value={editing.source ?? ''} onChange={(e) => setEditing({ ...editing, source: Number(e.target.value) })}>
               <option value="" disabled>Tanlang</option>
               {activeSources.map((s) => (
                 <option key={s.id} value={s.id}>{s.name}</option>
               ))}
-            </NativeSelect>
+            </SelectField>
           </label>
           <label className="block text-xs text-muted">
             Kampaniya (ixtiyoriy)
@@ -77,10 +77,10 @@ export function AdSpendDialog({ onClose }: { onClose: () => void }) {
             </label>
             <label className="text-xs text-muted">
               Valyuta
-              <NativeSelect className="mt-1" value={editing.currency ?? 'UZS'} onChange={(e) => setEditing({ ...editing, currency: e.target.value as 'USD' | 'UZS' })}>
+              <SelectField className="mt-1" value={editing.currency ?? 'UZS'} onChange={(e) => setEditing({ ...editing, currency: e.target.value as 'USD' | 'UZS' })}>
                 <option value="UZS">UZS</option>
                 <option value="USD">USD</option>
-              </NativeSelect>
+              </SelectField>
             </label>
           </div>
           <label className="block text-xs text-muted">

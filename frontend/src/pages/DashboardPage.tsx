@@ -12,7 +12,7 @@ import { pct, revenueText } from './dashboard/format'
 import { StaffTable } from './dashboard/StaffTable'
 import { PlansDialog } from './dashboard/PlansDialog'
 import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
 import { SegmentedControl } from '@/components/ui/segmented'
@@ -224,20 +224,20 @@ export function DashboardPage() {
         )}
         <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
           {isRop && (
-            <NativeSelect className="w-auto" value={params.user ?? ''} onChange={(e) => set({ user: e.target.value })} aria-label="Xodim">
+            <SelectField className="w-auto" value={params.user ?? ''} onChange={(e) => set({ user: e.target.value })} aria-label="Xodim">
               <option value="">Barcha xodimlar</option>
               {users.data?.results.filter((u) => u.role !== 'rop').map((u) => (
                 <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
               ))}
-            </NativeSelect>
+            </SelectField>
           )}
           {(projects.data?.length ?? 0) > 1 && (
-            <NativeSelect className="w-auto" value={params.project ?? ''} onChange={(e) => set({ project: e.target.value })} aria-label="Loyiha">
+            <SelectField className="w-auto" value={params.project ?? ''} onChange={(e) => set({ project: e.target.value })} aria-label="Loyiha">
               <option value="">Barcha loyihalar</option>
               {projects.data?.map((p) => (
                 <option key={p.id} value={p.id}>{p.name}</option>
               ))}
-            </NativeSelect>
+            </SelectField>
           )}
         </div>
       </div>

@@ -6,7 +6,7 @@ import { todayYmd } from '../../lib/dates'
 import { ErrorBox, Modal } from '../ui'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 
@@ -132,12 +132,12 @@ export function ContractForm({
             </div>
             <label className="block">
               <Label asChild><span className="mb-1.5">Word shablon</span></Label>
-              <NativeSelect  value={f.template} onChange={set('template')}>
+              <SelectField  value={f.template} onChange={set('template')}>
                 <option value="">— avtomatik (loyiha yoki namuna) —</option>
                 {active.map((t) => (
                   <option key={t.id} value={t.id}>{t.name}</option>
                 ))}
-              </NativeSelect>
+              </SelectField>
             </label>
           </>
         )}

@@ -6,7 +6,7 @@ import type { CustomField, Stage } from '../../api/types'
 import { ErrorBox, Modal, PageLoader, StageBadge } from '../../components/ui'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
@@ -123,12 +123,12 @@ function ArchiveForm({ stage, stages, onClose }: { stage: Stage; stages: Stage[]
   return (
     <Modal title={`«${stage.name}» etapini arxivlash`} onClose={onClose}>
       <p className="mb-4 text-sm text-muted">Bu etapdagi lidlar qaysi etapga o'tkazilsin?</p>
-      <NativeSelect  value={to} onChange={(e) => setTo(e.target.value)} aria-label="Qaysi etapga">
+      <SelectField  value={to} onChange={(e) => setTo(e.target.value)} aria-label="Qaysi etapga">
         <option value="">Tanlang…</option>
         {stages.filter((s) => s.id !== stage.id).map((s) => (
           <option key={s.id} value={s.id}>{s.name}</option>
         ))}
-      </NativeSelect>
+      </SelectField>
       {m.action.isError && <div className="mt-2"><ErrorBox error={m.action.error} /></div>}
       <div className="mt-4 flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose}>Bekor</Button>

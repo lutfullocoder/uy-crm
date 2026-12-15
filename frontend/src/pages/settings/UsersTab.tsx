@@ -1,3 +1,4 @@
+import { Checkbox } from '@/components/ui/checkbox'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, UserX } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
@@ -6,7 +7,7 @@ import type { DistributionStatus, Paginated, Role, User } from '../../api/types'
 import { Avatar, ErrorBox, Modal, PageLoader } from '../../components/ui'
 import { dateTime, ROLE_LABELS } from '../../lib/format'
 import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
 
@@ -68,7 +69,7 @@ function UserForm({ user, onClose }: { user?: User; onClose: () => void }) {
           <Input  placeholder="Ichki raqam (onlinePBX)" value={f.pbx_extension} onChange={(e) => setF({ ...f, pbx_extension: e.target.value })} />
         </div>
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={f.accepts_leads} onChange={(e) => setF({ ...f, accepts_leads: e.target.checked })} /> Yangi lid oladi (taqsimlashda qatnashadi)
+          <Checkbox checked={f.accepts_leads} onCheckedChange={(v) => setF({ ...f, accepts_leads: v === true })} /> Yangi lid oladi (taqsimlashda qatnashadi)
         </label>
         {save.isError && <ErrorBox error={save.error} />}
         <div className="flex justify-end gap-2">
@@ -97,12 +98,12 @@ function DeactivateForm({ user, users, onClose }: { user: User; users: User[]; o
       <p className="mb-4 text-sm text-muted">
         Xodim tizimga kira olmaydi, tarix saqlanadi. {user.role === 'office_manager' ? 'Kelajakdagi uchrashuvlari' : 'Lidlari'} kimga o'tkazilsin?
       </p>
-      <NativeSelect  value={to} onChange={(e) => setTo(e.target.value)} aria-label="Kimga">
+      <SelectField  value={to} onChange={(e) => setTo(e.target.value)} aria-label="Kimga">
         <option value="">{user.role === 'office_manager' ? 'Tanlang…' : "Hech kimga (taqsimlanmagan bo'lib qoladi)"}</option>
         {same.map((u) => (
           <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
         ))}
-      </NativeSelect>
+      </SelectField>
       {act.isError && <div className="mt-2"><ErrorBox error={act.error} /></div>}
       <div className="mt-4 flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose}>Bekor</Button>

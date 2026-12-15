@@ -10,7 +10,7 @@ import { ApartmentCard } from './realty/ApartmentCard'
 import { ImportDialog } from './realty/ImportDialog'
 import { FileSpreadsheet } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
@@ -60,11 +60,11 @@ export function RealtyPage() {
         )}
       </PageHeader>
       <div className="mb-4 flex flex-wrap gap-2">
-        <NativeSelect className="w-auto" value={projectId ?? ''} onChange={(e) => select('project', e.target.value)} aria-label="Loyiha">
+        <SelectField className="w-auto" value={projectId ?? ''} onChange={(e) => select('project', e.target.value)} aria-label="Loyiha">
           {projects.data.map((p) => (
             <option key={p.id} value={p.id}>{p.name}</option>
           ))}
-        </NativeSelect>
+        </SelectField>
         <div className="flex flex-wrap gap-1">
           {buildings.data?.map((b) => (
             <Button
@@ -81,21 +81,21 @@ export function RealtyPage() {
       <div className="mb-4 flex flex-wrap items-end gap-2">
         <div>
           <Label className="mb-1.5" htmlFor="ch-rooms">Xonalar</Label>
-          <NativeSelect id="ch-rooms" className="w-28" value={filters.rooms ?? ''} onChange={(e) => setFilters({ ...filters, rooms: e.target.value })}>
+          <SelectField id="ch-rooms" className="w-28" value={filters.rooms ?? ''} onChange={(e) => setFilters({ ...filters, rooms: e.target.value })}>
             <option value="">Hammasi</option>
             {[1, 2, 3, 4, 5].map((r) => (
               <option key={r} value={r}>{r} xona</option>
             ))}
-          </NativeSelect>
+          </SelectField>
         </div>
         <div>
           <Label className="mb-1.5" htmlFor="ch-status">Holat</Label>
-          <NativeSelect id="ch-status" className="w-36" value={filters.status ?? ''} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
+          <SelectField id="ch-status" className="w-36" value={filters.status ?? ''} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
             <option value="">Hammasi</option>
             {Object.entries(UNIT_STATUS).map(([k, v]) => (
               <option key={k} value={k}>{v.label}</option>
             ))}
-          </NativeSelect>
+          </SelectField>
         </div>
         <div>
           <Label className="mb-1.5" htmlFor="ch-pmax">Narx (gacha)</Label>

@@ -1,3 +1,4 @@
+import { Checkbox } from '@/components/ui/checkbox'
 import { ArrowDown, ArrowUp, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { moved, useConfigList, useConfigMutations } from '../../api/config'
@@ -7,7 +8,7 @@ import { Empty, ErrorBox, Modal, Skeleton } from '../../components/ui'
 import { useConfirm } from '../../components/confirmContext'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
@@ -81,7 +82,7 @@ export function ScriptsTab() {
         </Card>
       )}
       <label className="flex items-center gap-2 text-xs text-muted">
-        <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} /> O'chirilganlarni ham ko'rsatish
+        <Checkbox checked={showInactive} onCheckedChange={(v) => setShowInactive(v === true)} /> O'chirilganlarni ham ko'rsatish
       </label>
       {editing && <ScriptForm script={editing === 'new' ? null : editing} stages={stages} onClose={() => setEditing(null)} />}
     </div>
@@ -111,12 +112,12 @@ function ScriptForm({ script, stages, onClose }: { script: Script | null; stages
         </div>
         <div>
           <Label className="mb-1.5" htmlFor="sc-stage">Etap</Label>
-          <NativeSelect id="sc-stage"  value={stage} onChange={(e) => setStage(e.target.value)}>
+          <SelectField id="sc-stage"  value={stage} onChange={(e) => setStage(e.target.value)}>
             <option value="">Umumiy (hamma etapda)</option>
             {stages.map((s) => (
               <option key={s.id} value={s.id}>{s.name}</option>
             ))}
-          </NativeSelect>
+          </SelectField>
         </div>
         <div>
           <Label className="mb-1.5" htmlFor="sc-body">Matn *</Label>

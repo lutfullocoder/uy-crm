@@ -7,7 +7,7 @@ import { MoneyInput } from './MaskedInputs'
 import { ErrorBox, Modal } from './ui'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 
 /** Kvartirasiz sotuv: nima sotilgani (kurs, xizmat, tovar) va summa qo'lda yoziladi. Katalog yo'q (B11). */
 export function FreeSaleDialog({ leadId, onClose }: { leadId: number; onClose: () => void }) {
@@ -40,10 +40,10 @@ export function FreeSaleDialog({ leadId, onClose }: { leadId: number; onClose: (
             <MoneyInput {...fieldA11y('sale-price', errors.price, true)} value={price} onChange={setPrice} required />
           </Field>
           <Field id="sale-currency" label="Valyuta">
-            <NativeSelect id="sale-currency" value={currency} onChange={(e) => setCurrency(e.target.value as 'UZS' | 'USD')}>
+            <SelectField id="sale-currency" value={currency} onChange={(e) => setCurrency(e.target.value as 'UZS' | 'USD')}>
               <option value="UZS">so'm</option>
               <option value="USD">$</option>
-            </NativeSelect>
+            </SelectField>
           </Field>
         </div>
         <p className="text-xs text-muted">Bo'lib to'lasa, sotuvdan keyin «To'lov» bo'limida shartnoma tuzing.</p>

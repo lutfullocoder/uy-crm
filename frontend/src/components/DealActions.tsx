@@ -17,6 +17,8 @@ export function DealActions({ kind, deal }: { kind: DealKind; deal: Booking | Sa
   const [cancelOpen, setCancelOpen] = useState(false)
   const [reason, setReason] = useState('')
   const [refund, setRefund] = useState('')
+  const [extendOpen, setExtendOpen] = useState(false)
+  const [days, setDays] = useState('3')
   const pendingCancel = !!deal.cancel_requested_at && deal.status === 'active'
 
   function cancel(e: FormEvent) {
@@ -27,16 +29,23 @@ export function DealActions({ kind, deal }: { kind: DealKind; deal: Booking | Sa
     )
   }
 
+  function extend(e: FormEvent) {
+    e.preventDefault()
+    const n = Number(days)
+    if (!(n > 0)) return
+    act.mutate({ kind, id: deal.id, action: 'extend', body: { days: n } }, { onSuccess: () => setExtendOpen(false) })
+  }
+
   if (deal.status !== 'active' || !canSell) return null
   return (
     <div className="mt-2 flex flex-wrap gap-2">
       {pendingCancel ? (
         isRop ? (
           <>
-            <Button className="px-2 py-1 text-xs" disabled={act.isPending} onClick={() => act.mutate({ kind, id: deal.id, action: 'approve-cancel' })}>
+            <Button size="sm" disabled={act.isPending} onClick={() => act.mutate({ kind, id: deal.id, action: 'approve-cancel' })}>
               Bekor qilishni tasdiqlash
             </Button>
-            <Button variant="outline" className="px-2 py-1 text-xs" disabled={act.isPending} onClick={() => act.mutate({ kind, id: deal.id, action: 'reject-cancel' })}>
+            <Button variant="outline" size="sm" disabled={act.isPending} onClick={() => act.mutate({ kind, id: deal.id, action: 'reject-cancel' })}>
               Rad etish
             </Button>
           </>
@@ -46,23 +55,31 @@ export function DealActions({ kind, deal }: { kind: DealKind; deal: Booking | Sa
       ) : (
         <>
           {kind === 'bookings' && (
-            <Button
- variant="outline" className="px-2 py-1 text-xs"
-              disabled={act.isPending}
-              onClick={() => {
-                const days = prompt('Necha kunga uzaytirilsin?', '3')
-                if (days && Number(days) > 0) act.mutate({ kind, id: deal.id, action: 'extend', body: { days: Number(days) } })
-              }}
-            >
+            <Button variant="outline" size="sm" disabled={act.isPending} onClick={() => setExtendOpen(true)}>
               Uzaytirish
             </Button>
           )}
-          <Button variant="outline" className="px-2 py-1 text-xs text-danger-text" onClick={() => setCancelOpen(true)}>
+          <Button variant="outline" size="sm" className="text-danger-text" onClick={() => setCancelOpen(true)}>
             Bekor qilish
           </Button>
         </>
       )}
-      {act.isError && !cancelOpen && <div className="w-full"><ErrorBox error={act.error} /></div>}
+      {extendOpen && (
+        <Modal title="Bronni uzaytirish" onClose={() => setExtendOpen(false)}>
+          <form onSubmit={extend} className="space-y-4">
+            <div>
+              <Label className="mb-1.5" htmlFor="ext-days">Necha kunga *</Label>
+              <Input id="ext-days" type="number" min={1} step={1} inputMode="numeric" required autoFocus value={days} onChange={(e) => setDays(e.target.value)} />
+            </div>
+            {act.isError && <ErrorBox error={act.error} />}
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="ghost" onClick={() => setExtendOpen(false)}>Yopish</Button>
+              <Button type="submit" disabled={act.isPending || !(Number(days) > 0)}>Uzaytirish</Button>
+            </div>
+          </form>
+        </Modal>
+      )}
+      {act.isError && !cancelOpen && !extendOpen && <div className="w-full"><ErrorBox error={act.error} /></div>}
       {cancelOpen && (
         <Modal title={kind === 'bookings' ? 'Bronni bekor qilish' : 'Sotuvni bekor qilish'} onClose={() => setCancelOpen(false)}>
           <form onSubmit={cancel} className="space-y-4">

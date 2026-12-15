@@ -8,7 +8,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { ErrorBox } from '../../components/ui'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 
 interface PhoneCheck {
   exists: boolean
@@ -80,12 +80,12 @@ export function QuickAdd({ stage, pipeline, onClose, onNeedsDialog }: {
       <Input className="h-8" type="tel" placeholder="+998 90 123 45 67" required value={phone}
         onChange={(e) => { setPhone(e.target.value); setDup(null) }} aria-label="Telefon" />
       {isOffice && (
-        <NativeSelect className="h-8" value={source} onChange={(e) => setSource(e.target.value)} required aria-label="Manba">
+        <SelectField className="h-8" value={source} onChange={(e) => setSource(e.target.value)} required aria-label="Manba">
           <option value="">Manba…</option>
           {sources.data?.map((s) => (
             <option key={s.id} value={s.id}>{s.name}</option>
           ))}
-        </NativeSelect>
+        </SelectField>
       )}
       {dup && (
         <p className="rounded-md bg-warning/12 px-2 py-1 text-xs text-warning-text">

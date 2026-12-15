@@ -1,3 +1,4 @@
+import { Checkbox } from '@/components/ui/checkbox'
 import { CheckSquare, MessageSquare, Mic, Paperclip, Pin, Square, X } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { useAddNote, useAddTask, useTaskTypes } from '../../api/queries'
@@ -7,7 +8,7 @@ import { ErrorBox } from '../../components/ui'
 import { useVoiceRecorder } from '../../lib/useVoiceRecorder'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Input } from '@/components/ui/input'
 
 const MAX_MB = 20
@@ -114,12 +115,12 @@ export function Composer({ leadId, initialTab = 'note', focus = false }: { leadI
             {preset === 'custom' && (
               <Input type="datetime-local" className="w-auto" value={dueAt} onChange={(e) => setDueAt(e.target.value)} required aria-label="Muddat" />
             )}
-            <NativeSelect className="w-auto" value={taskType} onChange={(e) => setTaskType(e.target.value)} aria-label="Vazifa turi">
+            <SelectField className="w-auto" value={taskType} onChange={(e) => setTaskType(e.target.value)} aria-label="Vazifa turi">
               <option value="">Turi…</option>
               {taskTypes.data?.map((t) => (
                 <option key={t.id} value={t.id}>{t.name}</option>
               ))}
-            </NativeSelect>
+            </SelectField>
           </div>
         </div>
       )}
@@ -152,7 +153,7 @@ export function Composer({ leadId, initialTab = 'note', focus = false }: { leadI
             </span>
           )}
             <label className="flex h-10 items-center gap-2 px-2 text-xs text-muted" title="Tepaga mahkamlash">
-              <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} />
+              <Checkbox checked={pinned} onCheckedChange={(v) => setPinned(v === true)} />
               <Pin size={12} /> <span className="max-sm:hidden">Mahkamlash</span>
             </label>
           </>

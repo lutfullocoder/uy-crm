@@ -2,27 +2,28 @@ import { useUsers } from '../api/queries'
 import type { CustomField } from '../api/types'
 import { fieldOptions, type FieldValue } from '../lib/customFields'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { SelectField } from '@/components/ui/select-field'
+import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 
-/** shadcn Input bilan bir xil ko'rinish. */
-const BOXED = 'h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-sm text-text shadow-xs outline-none placeholder:text-faint focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/70 aria-invalid:border-danger dark:bg-line/30 max-md:text-base'
-/** Kartadagi qator ichida: ixcham, lekin bo'sh bo'lsa ham maydon ekani ko'rinadi (chegara va och fon). */
-const INLINE = 'h-8 w-full min-w-0 rounded-md border border-line bg-panel-2/50 px-2 text-sm text-text outline-none placeholder:text-faint hover:border-input focus-visible:border-ring focus-visible:bg-panel-2 focus-visible:ring-[3px] focus-visible:ring-ring/70 aria-invalid:border-danger max-md:text-base'
+/** Kartadagi qator ichida: ixcham, lekin bo'sh bo'lsa ham maydon ekani ko'rinadi (shadcn Input ustiga). */
+const INLINE = 'h-8 border-line bg-panel-2/50 px-2 shadow-none hover:border-input focus-visible:bg-panel-2'
 
 function UserSelect({ value, onChange, aria, cls }: {
   value: FieldValue
   onChange: (v: FieldValue) => void
-  aria: Record<string, unknown>
+  aria: { id: string; 'aria-invalid'?: boolean }
   cls: string
 }) {
   const users = useUsers(true)
   return (
-    <select {...aria} className={cls} value={value == null ? '' : String(value)} onChange={(e) => onChange(e.target.value)}>
-      <option value="">Tanlang…</option>
+    <SelectField {...aria} className={cls} value={value == null ? '' : String(value)} onChange={(e) => onChange(e.target.value)} placeholder="Tanlang…">
+      <option value="">Tanlanmagan</option>
       {users.data?.results.map((u) => (
         <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
       ))}
-    </select>
+    </SelectField>
   )
 }
 
@@ -36,29 +37,29 @@ export function CustomFieldInput({ field, value, onChange, id, invalid, inline =
   inline?: boolean
 }) {
   const aria = { id, 'aria-invalid': invalid || undefined }
-  const cls = cn(inline ? INLINE : BOXED, invalid && 'border-danger')
+  const cls = cn(inline && INLINE, invalid && 'border-danger')
   switch (field.field_type) {
     case 'long_text':
-      return <textarea {...aria} className={cn(cls, inline ? 'h-auto min-h-16 py-1' : 'h-auto min-h-24')} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
+      return <Textarea {...aria} className={cn(cls, inline ? 'h-auto min-h-16 py-1' : 'min-h-24')} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
     case 'phone':
-      return <input {...aria} type="tel" className={cls} placeholder="+998 90 123 45 67" value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
+      return <Input {...aria} type="tel" className={cls} placeholder="+998 90 123 45 67" value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
     case 'url':
-      return <input {...aria} type="url" className={cls} placeholder="https://" value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
+      return <Input {...aria} type="url" className={cls} placeholder="https://" value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
     case 'user':
       return <UserSelect value={value} onChange={onChange} aria={aria} cls={cls} />
     case 'number':
     case 'money':
-      return <input {...aria} className={cls} inputMode="decimal" value={value == null ? '' : String(value)} onChange={(e) => onChange(e.target.value)} />
+      return <Input {...aria} className={cls} inputMode="decimal" value={value == null ? '' : String(value)} onChange={(e) => onChange(e.target.value)} />
     case 'date':
-      return <input {...aria} type="date" className={cls} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
+      return <Input {...aria} type="date" className={cls} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
     case 'select':
       return (
-        <select {...aria} className={cls} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)}>
-          <option value="">Tanlang…</option>
+        <SelectField {...aria} className={cls} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} placeholder="Tanlang…">
+          <option value="">Tanlanmagan</option>
           {fieldOptions(field).map((o) => (
             <option key={o} value={o}>{o}</option>
           ))}
-        </select>
+        </SelectField>
       )
     case 'multiselect': {
       const selected = Array.isArray(value) ? value : []
@@ -72,7 +73,7 @@ export function CustomFieldInput({ field, value, onChange, id, invalid, inline =
                 type="button"
                 aria-pressed={on}
                 onClick={() => onChange(on ? selected.filter((x) => x !== o) : [...selected, o])}
-                className={`${inline ? 'min-h-8 px-2 text-xs' : 'min-h-10 px-4 text-sm'} rounded-full border ${on ? 'border-primary bg-accent-subtle font-medium text-primary-text' : 'border-line text-muted hover:text-text'}`}
+                className={cn('rounded-md transition-colors', inline ? 'h-8 px-2.5 text-xs' : 'h-9 px-3 text-sm', on ? 'bg-accent-subtle font-medium text-primary-text ring-1 ring-primary/40 ring-inset' : 'bg-panel-2 text-muted hover:text-text')}
               >
                 {o}
               </button>
@@ -98,6 +99,6 @@ export function CustomFieldInput({ field, value, onChange, id, invalid, inline =
         </div>
       )
     default:
-      return <input {...aria} className={cls} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
+      return <Input {...aria} className={cls} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
   }
 }

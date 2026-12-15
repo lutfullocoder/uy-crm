@@ -1,3 +1,4 @@
+import { Checkbox } from '@/components/ui/checkbox'
 import { Copy, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
@@ -10,19 +11,19 @@ import { Empty, ErrorBox, Modal } from '../../components/ui'
 import { dateTime } from '../../lib/format'
 import { useConfirm } from '../../components/confirmContext'
 import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
 
 function SourceSelect({ value, onChange }: { value: number | null | undefined; onChange: (v: number | null) => void }) {
   const sources = useSources()
   return (
-    <NativeSelect  value={value ?? ''} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)} aria-label="Manba">
+    <SelectField  value={value ?? ''} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)} aria-label="Manba">
       <option value="">Manba tanlanmagan</option>
       {sources.data?.map((s) => (
         <option key={s.id} value={s.id}>{s.name}</option>
       ))}
-    </NativeSelect>
+    </SelectField>
   )
 }
 
@@ -117,7 +118,7 @@ function Forms() {
             <SourceSelect value={edit.source} onChange={(v) => setEdit({ ...edit, source: v })} />
             <TagPicker value={edit.tags ?? []} onChange={(v) => setEdit({ ...edit, tags: v })} />
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={edit.is_active ?? true} onChange={(e) => setEdit({ ...edit, is_active: e.target.checked })} /> Faol
+              <Checkbox checked={edit.is_active ?? true} onCheckedChange={(v) => setEdit({ ...edit, is_active: v === true })} /> Faol
             </label>
             {(m.create.error ?? m.update.error) && <ErrorBox error={m.create.error ?? m.update.error} />}
             <div className="flex justify-end gap-2">
@@ -184,7 +185,7 @@ function MetaPages() {
             />
             <SourceSelect value={edit.source} onChange={(v) => setEdit({ ...edit, source: v })} />
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={edit.is_active ?? true} onChange={(e) => setEdit({ ...edit, is_active: e.target.checked })} /> Faol
+              <Checkbox checked={edit.is_active ?? true} onCheckedChange={(v) => setEdit({ ...edit, is_active: v === true })} /> Faol
             </label>
             {(m.create.error ?? m.update.error) && <ErrorBox error={m.create.error ?? m.update.error} />}
             <div className="flex justify-end gap-2">
@@ -215,12 +216,12 @@ function MetaLeads() {
     <section className="space-y-2">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold">Meta'dan kelgan lidlar jurnali</h3>
-        <NativeSelect className="w-auto py-2" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Holat">
+        <SelectField className="w-auto py-2" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Holat">
           <option value="">Hammasi</option>
           {Object.entries(META_STATUS).map(([k, v]) => (
             <option key={k} value={k}>{v}</option>
           ))}
-        </NativeSelect>
+        </SelectField>
       </div>
       <Card className="divide-y divide-line">
         {q.data?.results.map((l) => (

@@ -6,7 +6,7 @@ import { useSources } from '../../api/queries'
 import type { Lead } from '../../api/types'
 import { ErrorBox, Modal } from '../../components/ui'
 import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 
@@ -88,12 +88,12 @@ export function NewLeadDialog({ pipeline, onClose }: { pipeline?: number; onClos
         </div>
         <div>
           <Label className="mb-1.5" htmlFor="nl-source">Manba</Label>
-          <NativeSelect id="nl-source"  value={source} onChange={(e) => setSource(e.target.value)}>
+          <SelectField id="nl-source"  value={source} onChange={(e) => setSource(e.target.value)}>
             <option value="">Tanlanmagan</option>
             {sources.data?.map((s) => (
               <option key={s.id} value={s.id}>{s.name}</option>
             ))}
-          </NativeSelect>
+          </SelectField>
         </div>
         {create.isError && <ErrorBox error={create.error} />}
         <div className="flex justify-end gap-2 pt-1">

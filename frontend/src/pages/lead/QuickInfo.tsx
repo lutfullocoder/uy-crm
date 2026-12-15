@@ -6,7 +6,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { ErrorBox } from '../../components/ui'
 import { money, phone } from '../../lib/format'
 import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Input } from '@/components/ui/input'
 
 /** amoCRM uslubidagi qator: chapda nom, o'ngda qiymat (yoki tahrir elementi). */
@@ -44,10 +44,10 @@ function AmountEditor({ lead }: { lead: Lead }) {
     <form onSubmit={save} className="flex flex-col gap-1">
       <div className="flex gap-1">
         <Input className="h-8 min-w-0 flex-1 py-1" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus aria-label="Summa" />
-        <NativeSelect className="h-8 w-20 py-1" value={currency} onChange={(e) => setCurrency(e.target.value as 'USD' | 'UZS')} aria-label="Valyuta">
+        <SelectField className="h-8 w-20 py-1" value={currency} onChange={(e) => setCurrency(e.target.value as 'USD' | 'UZS')} aria-label="Valyuta">
           <option value="USD">USD</option>
           <option value="UZS">UZS</option>
-        </NativeSelect>
+        </SelectField>
       </div>
       <div className="flex gap-1">
         <Button className="p-2" disabled={update.isPending} aria-label="Saqlash"><Check size={14} /></Button>
@@ -81,7 +81,7 @@ export function QuickInfo({ lead, onEditContact }: { lead: Lead; onEditContact: 
       </Row>
       <Row label="Mas'ul">
         {isRop ? (
-          <NativeSelect
+          <SelectField
             className={INLINE_SELECT}
             value={lead.responsible?.id ?? ''}
             onChange={(e) => update.mutate({ responsible: e.target.value ? Number(e.target.value) : null })}
@@ -91,13 +91,13 @@ export function QuickInfo({ lead, onEditContact }: { lead: Lead; onEditContact: 
             {operators.map((u) => (
               <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
             ))}
-          </NativeSelect>
+          </SelectField>
         ) : (
           (lead.responsible?.full_name ?? '—')
         )}
       </Row>
       <Row label="Manba">
-        <NativeSelect
+        <SelectField
           className={INLINE_SELECT}
           value={lead.source?.id ?? ''}
           onChange={(e) => update.mutate({ source: e.target.value ? Number(e.target.value) : null })}
@@ -107,7 +107,7 @@ export function QuickInfo({ lead, onEditContact }: { lead: Lead; onEditContact: 
           {sources.data?.map((s) => (
             <option key={s.id} value={s.id}>{s.name}</option>
           ))}
-        </NativeSelect>
+        </SelectField>
       </Row>
       <Row label="Summa">
         <AmountEditor lead={lead} />

@@ -1,3 +1,4 @@
+import { Checkbox } from '@/components/ui/checkbox'
 import { Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useConfigList, useConfigMutations } from '../../api/config'
@@ -6,7 +7,7 @@ import { Empty, ErrorBox, Modal, Skeleton } from '../../components/ui'
 import { useConfirm } from '../../components/confirmContext'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
@@ -77,16 +78,16 @@ function FieldForm({ field, onClose }: { field?: CustomField; onClose: () => voi
         <Input  placeholder="Nomi (masalan: Budjet)" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required />
         <Input className="font-mono" placeholder="Kod (lotincha, masalan: budget)" value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} required disabled={!!field} />
         <div className="grid grid-cols-2 gap-2">
-          <NativeSelect  value={f.field_type} onChange={(e) => setF({ ...f, field_type: e.target.value as typeof f.field_type })} disabled={!!field} aria-label="Turi">
+          <SelectField  value={f.field_type} onChange={(e) => setF({ ...f, field_type: e.target.value as typeof f.field_type })} disabled={!!field} aria-label="Turi">
             {Object.entries(TYPES).map(([k, v]) => (
               <option key={k} value={k}>{v}</option>
             ))}
-          </NativeSelect>
-          <NativeSelect  value={f.section} onChange={(e) => setF({ ...f, section: e.target.value as typeof f.section, access: {} })} aria-label="Bo'lim">
+          </SelectField>
+          <SelectField  value={f.section} onChange={(e) => setF({ ...f, section: e.target.value as typeof f.section, access: {} })} aria-label="Bo'lim">
             {Object.entries(SECTIONS).map(([k, v]) => (
               <option key={k} value={k}>{v} bo'limi</option>
             ))}
-          </NativeSelect>
+          </SelectField>
         </div>
         <Input  placeholder="Guruh (ixtiyoriy)" value={f.group} onChange={(e) => setF({ ...f, group: e.target.value })} />
         {isList && (
@@ -103,17 +104,17 @@ function FieldForm({ field, onClose }: { field?: CustomField; onClose: () => voi
           {ROLES.map(([role, label]) => (
             <div key={role} className="flex items-center justify-between gap-2 text-sm">
               <span>{label}</span>
-              <NativeSelect className="w-44" value={accessOf(role)} aria-label={`${label} uchun ruxsat`}
+              <SelectField className="w-44" value={accessOf(role)} aria-label={`${label} uchun ruxsat`}
                 onChange={(e) => setF({ ...f, access: { ...f.access, [role]: e.target.value as Access } })}>
                 {(Object.keys(ACCESS) as Access[]).filter((a) => !(isFormula && a === 'edit')).map((a) => (
                   <option key={a} value={a}>{ACCESS[a]}</option>
                 ))}
-              </NativeSelect>
+              </SelectField>
             </div>
           ))}
         </fieldset>
         <label className={`flex items-center gap-2 text-sm ${operatorCanEdit ? '' : 'text-muted'}`}>
-          <input type="checkbox" checked={operatorCanEdit && f.is_required} disabled={!operatorCanEdit} onChange={(e) => setF({ ...f, is_required: e.target.checked })} />{' '}
+          <Checkbox checked={operatorCanEdit && f.is_required} disabled={!operatorCanEdit} onCheckedChange={(v) => setF({ ...f, is_required: v === true })} />{' '}
           Har doim majburiy (har qanday etapga o'tishda)
         </label>
         {!operatorCanEdit && (
@@ -171,7 +172,7 @@ export function FieldsTab() {
         </Card>
       )}
       <label className="flex items-center gap-2 text-xs text-muted">
-        <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} /> O'chirilganlarni ham ko'rsatish
+        <Checkbox checked={showInactive} onCheckedChange={(v) => setShowInactive(v === true)} /> O'chirilganlarni ham ko'rsatish
       </label>
       {edit && <FieldForm field={edit === 'new' ? undefined : edit} onClose={() => setEdit(null)} />}
     </div>

@@ -16,7 +16,7 @@ import { MarketingTab } from './reports/MarketingTab'
 import { PortraitTab } from './reports/PortraitTab'
 import { useRealtyEnabled } from '../api/config'
 import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Input } from '@/components/ui/input'
 
 const PERIODS: [DashboardPeriod, string][] = [['today', 'Bugun'], ['yesterday', 'Kecha'], ['week', 'Hafta'], ['month', 'Oy'], ['custom', 'Davr']]
@@ -126,12 +126,12 @@ export function ReportsPage() {
             <Input type="date" className="w-auto" aria-label="Sanagacha" value={params.date_to ?? ''} onChange={(e) => set({ date_to: e.target.value })} />
           </>
         )}
-        <NativeSelect className="w-auto" value={params.user ?? ''} onChange={(e) => set({ user: e.target.value })} aria-label="Xodim">
+        <SelectField className="w-auto" value={params.user ?? ''} onChange={(e) => set({ user: e.target.value })} aria-label="Xodim">
           <option value="">Barcha xodimlar</option>
           {users.data?.results.filter((u) => u.role !== 'rop').map((u) => (
             <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
           ))}
-        </NativeSelect>
+        </SelectField>
         {usesPeriod && range && (
           <span className="text-sm text-muted tabular-nums">
             {period(range.from, range.to)}
@@ -139,12 +139,12 @@ export function ReportsPage() {
         )}
         {!usesPeriod && <span className="text-sm text-muted">Hozirgi holat — davr tanlanmaydi</span>}
         {usesProject && (projects.data?.length ?? 0) > 1 && (
-          <NativeSelect className="w-auto" value={params.project ?? ''} onChange={(e) => set({ project: e.target.value })} aria-label="Loyiha">
+          <SelectField className="w-auto" value={params.project ?? ''} onChange={(e) => set({ project: e.target.value })} aria-label="Loyiha">
             <option value="">Barcha loyihalar</option>
             {projects.data?.map((p) => (
               <option key={p.id} value={p.id}>{p.name}</option>
             ))}
-          </NativeSelect>
+          </SelectField>
         )}
       </div>
 

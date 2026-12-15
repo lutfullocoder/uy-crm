@@ -11,7 +11,7 @@ import { addDays, hhmm, MONTHS_FULL, parseYmd, todayYmd, WEEKDAYS_SHORT, weekSta
 import { MeetingChip, MeetingDetail } from './calendar/MeetingCard'
 import { ScheduleDialog } from './calendar/ScheduleDialog'
 import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 
@@ -98,12 +98,12 @@ export function CalendarPage() {
         </div>
         <h2 className="text-base font-semibold tracking-tight" aria-live="polite">{title}</h2>
         <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
-          <NativeSelect className="min-w-0 flex-1 sm:w-auto sm:flex-none" value={om} onChange={(ev) => set({ om: ev.target.value || (user?.role === 'office_manager' ? 'all' : undefined) })} aria-label="Ofis menejeri">
+          <SelectField className="min-w-0 flex-1 sm:w-auto sm:flex-none" value={om} onChange={(ev) => set({ om: ev.target.value || (user?.role === 'office_manager' ? 'all' : undefined) })} aria-label="Ofis menejeri">
             <option value={user?.role === 'office_manager' ? 'all' : ''}>Barcha ofis menejerlari</option>
             {managers.data?.map((u) => (
               <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
             ))}
-          </NativeSelect>
+          </SelectField>
           <SegmentedControl
             label="Ko'rinish"
             value={view}

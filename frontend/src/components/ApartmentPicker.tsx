@@ -6,7 +6,7 @@ import { UNIT_STATUS } from '../lib/realty'
 import { ChessGrid } from './ChessGrid'
 import { Skeleton } from './ui'
 import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 
 /** Kvartirani shaxmatkadan tanlash (bron / sotuv / shartnoma oynalari ichida). */
 export function ApartmentPicker({
@@ -30,11 +30,11 @@ export function ApartmentPicker({
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
         {(projects.data?.length ?? 0) > 1 && (
-          <NativeSelect className="w-auto py-2" value={projectId ?? ''} onChange={(e) => setProject(Number(e.target.value))} aria-label="Loyiha">
+          <SelectField className="w-auto py-2" value={projectId ?? ''} onChange={(e) => setProject(Number(e.target.value))} aria-label="Loyiha">
             {projects.data?.map((p) => (
               <option key={p.id} value={p.id}>{p.name}</option>
             ))}
-          </NativeSelect>
+          </SelectField>
         )}
         {buildings.data?.map((b) => (
           <Button

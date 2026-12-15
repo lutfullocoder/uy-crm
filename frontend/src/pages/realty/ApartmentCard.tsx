@@ -14,7 +14,7 @@ import { dateOnly, dateTime, money } from '../../lib/format'
 import { KIND_LABELS, RENOVATION_LABELS, UNIT_STATUS } from '../../lib/realty'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Input } from '@/components/ui/input'
 
 /** Planirovka rasmi avtorizatsiya bilan yuklanadi (img src ga token qo'yib bo'lmaydi). */
@@ -80,10 +80,10 @@ function RopEdit({ apt }: { apt: Apartment }) {
           </label>
           <label className="text-xs text-muted">
             Holat
-            <NativeSelect className="mt-1" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
+            <SelectField className="mt-1" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
               <option value="available">Bo'sh</option>
               <option value="not_for_sale">Sotuvda emas</option>
-            </NativeSelect>
+            </SelectField>
           </label>
         </div>
         {save.isError && <ErrorBox error={save.error} />}

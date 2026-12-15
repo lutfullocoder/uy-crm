@@ -8,7 +8,7 @@ import { dateOnly, moneyExact as money } from '../../lib/format'
 import { todayYmd } from '../../lib/dates'
 import { ErrorBox, Modal } from '../ui'
 import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 
@@ -57,11 +57,11 @@ export function PaymentDialog({ contract, onClose }: { contract: Contract; onClo
           </label>
           <label className="block">
             <Label asChild><span className="mb-1.5">Usul</span></Label>
-            <NativeSelect  value={method} onChange={(e) => setMethod(e.target.value)}>
+            <SelectField  value={method} onChange={(e) => setMethod(e.target.value)}>
               {Object.entries(PAYMENT_METHODS).map(([k, v]) => (
                 <option key={k} value={k}>{v}</option>
               ))}
-            </NativeSelect>
+            </SelectField>
           </label>
           <label className="block">
             <Label asChild><span className="mb-1.5">Kurs (ixtiyoriy)</span></Label>
@@ -70,7 +70,7 @@ export function PaymentDialog({ contract, onClose }: { contract: Contract; onClo
         </div>
         <label className="block">
           <Label asChild><span className="mb-1.5">Chek (PDF, JPG, PNG){needReceipt ? ' *' : ''}</span></Label>
-          <input type="file" accept=".pdf,.jpg,.jpeg,.png" required={needReceipt} className="block w-full text-sm" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          <Input type="file" accept=".pdf,.jpg,.jpeg,.png" required={needReceipt} className="cursor-pointer pt-1.5" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </label>
         <label className="block">
           <Label asChild><span className="mb-1.5">Izoh</span></Label>

@@ -6,7 +6,7 @@ import { useProjects } from '../../api/queries'
 import { ErrorBox, Skeleton } from '../../components/ui'
 import { dateTime } from '../../lib/format'
 import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
 
@@ -55,14 +55,14 @@ export function TemplatesTab() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Input  required placeholder="Nomi" value={name} onChange={(e) => setName(e.target.value)} />
-            <NativeSelect  value={project} onChange={(e) => setProject(e.target.value)}>
+            <SelectField  value={project} onChange={(e) => setProject(e.target.value)}>
               <option value="">Hamma loyihalar</option>
               {projects.data?.map((p) => (
                 <option key={p.id} value={p.id}>{p.name}</option>
               ))}
-            </NativeSelect>
+            </SelectField>
           </div>
-          <input ref={fileRef} type="file" accept=".docx" required className="block w-full text-sm" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          <Input ref={fileRef} type="file" accept=".docx" required className="cursor-pointer pt-1.5" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           {upload.isError && <ErrorBox error={upload.error} />}
           <Button  disabled={upload.isPending || !file}>
             <Upload size={15} /> Yuklash

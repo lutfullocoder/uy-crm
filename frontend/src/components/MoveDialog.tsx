@@ -14,7 +14,7 @@ import { CustomFieldInput } from './CustomFieldInput'
 import { ErrorBox, Modal, StageBadge } from './ui'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 
@@ -153,12 +153,12 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
         {need.loss_reason && (
           <div className="space-y-2">
             <Label className="mb-1.5" htmlFor="mv-loss">Yo'qotish sababi *</Label>
-            <NativeSelect id="mv-loss"  value={lossReason} onChange={(e) => setLossReason(e.target.value)}>
+            <SelectField id="mv-loss"  value={lossReason} onChange={(e) => setLossReason(e.target.value)}>
               <option value="">Tanlang…</option>
               {lossReasons.data?.map((r) => (
                 <option key={r.id} value={r.id}>{r.name}</option>
               ))}
-            </NativeSelect>
+            </SelectField>
             <Input  placeholder="Izoh (ixtiyoriy)" value={lossComment} onChange={(e) => setLossComment(e.target.value)} />
           </div>
         )}
@@ -180,12 +180,12 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
                 </button>
               ))}
             </div>
-            <NativeSelect  value={taskType} onChange={(e) => setTaskType(e.target.value)} aria-label="Vazifa turi">
+            <SelectField  value={taskType} onChange={(e) => setTaskType(e.target.value)} aria-label="Vazifa turi">
               <option value="">Vazifa turi…</option>
               {taskTypes.data?.map((t) => (
                 <option key={t.id} value={t.id}>{t.name}</option>
               ))}
-            </NativeSelect>
+            </SelectField>
             <Input  placeholder="Vazifa matni" value={taskText} onChange={(e) => setTaskText(e.target.value)} />
           </div>
         )}
@@ -214,10 +214,10 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
             />
             <div className="grid grid-cols-[1fr_auto] gap-2">
               <MoneyInput placeholder="Summa" value={amount} onChange={setAmount} aria-label="Summa" required />
-              <NativeSelect value={currency} onChange={(e) => setCurrency(e.target.value as 'UZS' | 'USD')} aria-label="Valyuta">
+              <SelectField value={currency} onChange={(e) => setCurrency(e.target.value as 'UZS' | 'USD')} aria-label="Valyuta">
                 <option value="UZS">so'm</option>
                 <option value="USD">$</option>
-              </NativeSelect>
+              </SelectField>
             </div>
           </div>
         )}

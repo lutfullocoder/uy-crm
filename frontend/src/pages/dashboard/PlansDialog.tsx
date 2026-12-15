@@ -6,7 +6,7 @@ import { Empty, ErrorBox, Modal } from '../../components/ui'
 import { money } from '../../lib/format'
 import { useConfirm } from '../../components/confirmContext'
 import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Input } from '@/components/ui/input'
 
 function thisMonth() {
@@ -55,7 +55,7 @@ export function PlansDialog({ onClose }: { onClose: () => void }) {
 
       {editing && (
         <form onSubmit={submit} className="mb-4 space-y-2 rounded-lg bg-panel-2 p-4">
-          <NativeSelect
+          <SelectField
             
             value={editing.user ?? ''}
             onChange={(e) => setEditing({ ...editing, user: e.target.value ? Number(e.target.value) : null })}
@@ -65,7 +65,7 @@ export function PlansDialog({ onClose }: { onClose: () => void }) {
             {users.data?.results.filter((u) => u.role !== 'rop').map((u) => (
               <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
             ))}
-          </NativeSelect>
+          </SelectField>
           <div className="grid grid-cols-2 gap-2">
             <label className="text-xs text-muted">
               Uchrashuvlar
@@ -81,10 +81,10 @@ export function PlansDialog({ onClose }: { onClose: () => void }) {
             </label>
             <label className="text-xs text-muted">
               Valyuta
-              <NativeSelect className="mt-1" value={editing.currency ?? 'USD'} onChange={(e) => setEditing({ ...editing, currency: e.target.value as 'USD' | 'UZS' })}>
+              <SelectField className="mt-1" value={editing.currency ?? 'USD'} onChange={(e) => setEditing({ ...editing, currency: e.target.value as 'USD' | 'UZS' })}>
                 <option value="USD">USD</option>
                 <option value="UZS">UZS</option>
-              </NativeSelect>
+              </SelectField>
             </label>
           </div>
           {save.isError && <ErrorBox error={save.error} />}

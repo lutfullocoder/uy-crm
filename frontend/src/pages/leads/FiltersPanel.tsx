@@ -6,7 +6,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { todayYmd } from '../../lib/dates'
 import { STATE_LABELS } from '../../lib/format'
 import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/native-select'
+import { SelectField } from '@/components/ui/select-field'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -140,18 +140,18 @@ export function FiltersPanel({ filters, stages, showStage, pipeline, update, ope
               {isRop && (
                 <div className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-3">
                   <Label htmlFor="f-resp" className="text-muted">Mas'ul</Label>
-                  <NativeSelect id="f-resp" value={filters.responsible ?? ''} onChange={(e) => update({ responsible: e.target.value || undefined })}>
+                  <SelectField id="f-resp" value={filters.responsible ?? ''} onChange={(e) => update({ responsible: e.target.value || undefined })}>
                     <option value="">Hammasi</option>
                     <option value="none">Biriktirilmagan</option>
                     {operators.map((u) => (
                       <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
                     ))}
-                  </NativeSelect>
+                  </SelectField>
                 </div>
               )}
               <div className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-3">
                 <Label htmlFor="f-source" className="text-muted">Manba</Label>
-                <NativeSelect
+                <SelectField
                   id="f-source"
                   value={filters.source?.[0] ?? ''}
                   onChange={(e) => update({ source: e.target.value ? [Number(e.target.value)] : undefined })}
@@ -160,17 +160,17 @@ export function FiltersPanel({ filters, stages, showStage, pipeline, update, ope
                   {sources.data?.map((s) => (
                     <option key={s.id} value={s.id}>{s.name}</option>
                   ))}
-                </NativeSelect>
+                </SelectField>
               </div>
               <div className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-3">
                 <Label htmlFor="f-task" className="text-muted">Vazifa</Label>
-                <NativeSelect id="f-task" value={filters.task_status ?? ''} onChange={(e) => update({ task_status: e.target.value || undefined })}>
+                <SelectField id="f-task" value={filters.task_status ?? ''} onChange={(e) => update({ task_status: e.target.value || undefined })}>
                   <option value="">Hammasi</option>
                   <option value="has">Vazifasi bor</option>
                   <option value="none">Vazifasiz</option>
                   <option value="overdue">Muddati o'tgan</option>
                   <option value="today">Bugungi</option>
-                </NativeSelect>
+                </SelectField>
               </div>
             </div>
           </Section>

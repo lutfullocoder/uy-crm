@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Download } from 'lucide-react'
 import { useState } from 'react'
@@ -36,7 +37,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         <Button variant="outline" onClick={() => downloadFile('/realty/import-template/')}>
           <Download size={16} /> Namuna faylni yuklab olish
         </Button>
-        <input type="file" accept=".xlsx" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setResult(null) }} className="block w-full text-sm" />
+        <Input type="file" accept=".xlsx" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setResult(null) }} className="cursor-pointer pt-1.5" />
         {result && (
           <div className={`rounded-lg p-4 ${result.errors.length ? 'bg-danger/10' : 'bg-success/12'}`}>
             <div className="font-medium">
