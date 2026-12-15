@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { SegmentedControl } from '@/components/ui/segmented'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
+import { Chip, FormSection } from './common'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { SelectField } from '@/components/ui/select-field'
@@ -33,36 +34,6 @@ const KIND_HINT = {
 
 /** Etap uchun tayyor ranglar (ma'lumot sifatida saqlanadi; o'zboshimcha rang ham tanlash mumkin). */
 const SWATCHES = ['#635BDB', '#3B82F6', '#0EA5E9', '#14B8A6', '#22C55E', '#84CC16', '#EAB308', '#F97316', '#EF4444', '#EC4899', '#8B5CF6', '#64748B']
-
-/** Tanlov chipi — filtr panelidagi bilan bir xil uslub. */
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className={cn(
-        'inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none',
-        on ? 'bg-accent-subtle font-medium text-primary-text ring-1 ring-primary/40 ring-inset' : 'bg-panel-2 text-muted hover:text-text',
-      )}
-    >
-      {on && <Check size={14} aria-hidden />}
-      {children}
-    </button>
-  )
-}
-
-function FormSection({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <section className="space-y-2.5 border-b border-line-soft px-5 py-4 last:border-b-0">
-      <div>
-        <h3 className="text-sm font-medium">{title}</h3>
-        {hint && <p className="text-xs text-muted">{hint}</p>}
-      </div>
-      {children}
-    </section>
-  )
-}
 
 function StageForm({ stage, pipeline, onClose }: { stage?: Stage; pipeline: number; onClose: () => void }) {
   const realty = useRealtyEnabled()
