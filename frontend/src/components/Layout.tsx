@@ -5,7 +5,6 @@ import {
   CheckSquare,
   Contact,
   FileSignature,
-  Grid3x3,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -62,6 +61,7 @@ const GROUPS: { key: GroupKey; label: string }[] = [
 
 // TZ tartibi saqlanadi, 4 guruhga bo'lingan (15.12.2026, DESIGN.md §6).
 // Chat menyuda ko'rsatilmaydi — API yo'q; /chat route qoladi (buyurtmachi, 15.12.2026).
+// Shaxmatka vaqtincha menyudan yashirilgan; /realty route va lid kartasidagi bron/sotuv ishlaydi (buyurtmachi, 15.12.2026).
 const NAV: (NavItem & { group: GroupKey })[] = [
   { to: '/', label: 'Ish stoli', icon: LayoutDashboard, mobile: true, group: 'work' },
   { to: '/leads', label: 'Lidlar', icon: Users, badge: 'leads', mobile: true, group: 'work' },
@@ -69,7 +69,6 @@ const NAV: (NavItem & { group: GroupKey })[] = [
   { to: '/tasks', label: 'Vazifalar', icon: CheckSquare, badge: 'tasks', mobile: true, group: 'work' },
   { to: '/calls', label: "Qo'ng'iroqlar", icon: PhoneCall, group: 'work' },
   { to: '/clients', label: 'Mijozlar', icon: Contact, group: 'sales' },
-  { to: '/realty', label: 'Shaxmatka', icon: Grid3x3, group: 'sales' },
   { to: '/contracts', label: 'Shartnomalar', icon: FileSignature, roles: ['office_manager', 'rop'], group: 'sales' },
   { to: '/payments', label: "To'lovlar", icon: Wallet, badge: 'payments', roles: ['office_manager', 'rop'], group: 'sales' },
   { to: '/reports', label: 'Hisobotlar', icon: BarChart3, roles: ['rop'], group: 'analytics' },
