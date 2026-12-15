@@ -4,13 +4,15 @@ import { Link } from 'react-router'
 import { useCompleteTask } from '../api/queries'
 import type { Task } from '../api/types'
 import { dateTime } from '../lib/format'
-import { ErrorBox } from './ui'
+import { Avatar, ErrorBox } from './ui'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
 /** Ochiq vazifa: muddat, matn va "Bajarildi" (natija bilan).
  *  openSignal: har o'zgarganda (0 dan katta) vazifa ko'rinishga suriladi va natija maydoni ochiladi. */
-export function TaskItem({ task, showLead = false, openSignal = 0 }: { task: Task; showLead?: boolean; openSignal?: number }) {
+/** showOwner — mas'ul xodimni ko'rsatish (ROP barcha xodimlarni ko'rganda). */
+export function TaskItem({ task, showLead = false, showOwner = false, openSignal = 0 }: { task: Task; showLead?: boolean; showOwner?: boolean; openSignal?: number }) {
   const complete = useCompleteTask()
   const [result, setResult] = useState<string | null>(null)
   const [lastSignal, setLastSignal] = useState(openSignal)
@@ -35,6 +37,7 @@ export function TaskItem({ task, showLead = false, openSignal = 0 }: { task: Tas
       <div className="flex items-start gap-2">
         {/* Doira: bosilsa natija maydoni ochiladi (natija majburiy — TZ). Teginish maydoni 44px. */}
         <button
+          type="button"
           className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full disabled:cursor-default"
           onClick={() => !done && setResult(result === null ? '' : null)}
           disabled={done}
@@ -50,26 +53,44 @@ export function TaskItem({ task, showLead = false, openSignal = 0 }: { task: Tas
           </span>
         </button>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className={`font-medium ${done ? 'text-muted line-through' : ''}`}>{task.task_type?.name ?? 'Vazifa'}</span>
-            <span className={`inline-flex items-center gap-1 text-xs ${task.is_overdue && !done ? 'text-danger-text' : 'text-muted'}`}>
-              <Clock size={12} /> {dateTime(task.due_at)}
+          {/* Sarlavha: ro'yxatda — mijoz (asosiy), lid kartasida — vazifa turi. O'ngda muddat. */}
+          <div className="flex items-start justify-between gap-3">
+            {showLead ? (
+              <Link
+                to={`/leads/${task.lead.id}`}
+                className={cn('min-w-0 truncate font-medium text-text hover:text-primary-text hover:underline', done && 'text-muted line-through')}
+              >
+                {task.lead.contact_name || `Lid #${task.lead.id}`}
+              </Link>
+            ) : (
+              <span className={cn('min-w-0 truncate font-medium', done && 'text-muted line-through')}>{task.task_type?.name ?? 'Vazifa'}</span>
+            )}
+            <span
+              className={cn(
+                'inline-flex shrink-0 items-center gap-1 pt-px text-xs tabular-nums',
+                task.is_overdue && !done ? 'font-medium text-danger-text' : 'text-muted',
+              )}
+            >
+              <Clock size={12} aria-hidden /> {dateTime(task.due_at)}
             </span>
           </div>
-          {showLead && (
-            <Link to={`/leads/${task.lead.id}`} className="text-xs font-medium text-primary-text hover:underline">
-              {task.lead.contact_name || `Lid #${task.lead.id}`}
-            </Link>
+          {showLead && <div className="mt-0.5 text-xs text-muted">{task.task_type?.name ?? 'Vazifa'}</div>}
+          {task.text && <p className={cn('mt-1.5 line-clamp-3 text-muted', showLead && 'text-text/90')}>{task.text}</p>}
+          {done && task.result && (
+            <p className="mt-1.5 rounded-md bg-success/10 px-2 py-1 text-xs text-success-text">Natija: {task.result}</p>
           )}
-          {task.text && <div className="mt-1 text-muted">{task.text}</div>}
-          {done && task.result && <div className="mt-1 text-xs text-success-text">Natija: {task.result}</div>}
-          {showLead && <div className="text-xs text-muted">{task.responsible?.full_name}</div>}
+          {showOwner && task.responsible && (
+            <div className="mt-2 flex items-center gap-1.5 text-xs text-muted">
+              <Avatar name={task.responsible.full_name} seed={task.responsible.id} size={18} />
+              <span className="truncate">{task.responsible.full_name}</span>
+            </div>
+          )}
         </div>
       </div>
       {result !== null && (
-        <form onSubmit={submit} className="mt-2 flex gap-2">
-          <Input  placeholder="Natija *" required aria-required value={result} onChange={(e) => setResult(e.target.value)} autoFocus aria-label="Natija" />
-          <Button  disabled={complete.isPending}>Bajarildi</Button>
+        <form onSubmit={submit} className="mt-3 flex gap-2 border-t border-line-soft pt-3">
+          <Input placeholder="Natija — nima bo'ldi? *" required aria-required value={result} onChange={(e) => setResult(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setResult(null)} autoFocus aria-label="Natija" />
+          <Button disabled={complete.isPending || !result.trim()}>Bajarildi</Button>
           <Button type="button" variant="ghost" className="w-10 px-0" onClick={() => setResult(null)} aria-label="Bekor">
             <X size={16} />
           </Button>

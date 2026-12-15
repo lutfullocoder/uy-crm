@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
-import { CheckCheck } from 'lucide-react'
+import { CalendarCheck, CheckCheck } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { api } from '../api/client'
@@ -7,19 +7,18 @@ import { useTaskCounts, type TaskBucket } from '../api/queries'
 import type { Paginated, Task } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { TaskItem } from '../components/TaskItem'
-import { ErrorBox, PageHeader, Spinner } from '../components/ui'
+import { Empty, ErrorBox, PageHeader, Spinner } from '../components/ui'
+import { SegmentedControl } from '@/components/ui/segmented'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-import { Checkbox } from '@/components/ui/checkbox'
 import { cn } from '@/lib/utils'
 
 type ColKey = 'overdue' | 'today' | 'next'
 
 // TZ: muddati o'tgan — qizil, bugun — yashil, keyingi — kulrang.
-const COLS: { key: ColKey; label: string; dot: string; buckets: { b: TaskBucket; title?: string }[] }[] = [
-  { key: 'overdue', label: "Muddati o'tgan", dot: 'bg-danger', buckets: [{ b: 'overdue' }] },
-  { key: 'today', label: 'Bugun', dot: 'bg-success', buckets: [{ b: 'today' }] },
-  { key: 'next', label: 'Keyingi', dot: 'bg-neutral', buckets: [{ b: 'tomorrow', title: 'Ertaga' }, { b: 'later', title: 'Keyinroq' }] },
+const COLS: { key: ColKey; label: string; short?: string; dot: string; empty: string; buckets: { b: TaskBucket; title?: string }[] }[] = [
+  { key: 'overdue', label: "Muddati o'tgan", short: 'Kechikkan', dot: 'bg-danger', empty: "Hammasi o'z vaqtida", buckets: [{ b: 'overdue' }] },
+  { key: 'today', label: 'Bugun', dot: 'bg-success', empty: 'Bugunga vazifa yo\'q', buckets: [{ b: 'today' }] },
+  { key: 'next', label: 'Keyingi', dot: 'bg-neutral', empty: 'Rejalashtirilgan vazifa yo\'q', buckets: [{ b: 'tomorrow', title: 'Ertaga' }, { b: 'later', title: 'Keyinroq' }] },
 ]
 
 function useBucket(bucket: TaskBucket, all: boolean) {
@@ -32,17 +31,23 @@ function useBucket(bucket: TaskBucket, all: boolean) {
   })
 }
 
-function BucketList({ bucket, title, all }: { bucket: TaskBucket; title?: string; all: boolean }) {
+function BucketList({ bucket, title, all, emptyText }: { bucket: TaskBucket; title?: string; all: boolean; emptyText?: string }) {
   const q = useBucket(bucket, all)
   const items = q.data?.pages.flatMap((p) => p.results) ?? []
   return (
     <div className="space-y-2">
-      {title && items.length > 0 && <div className="pt-2 text-xs font-medium text-muted">{title}</div>}
+      {title && items.length > 0 && (
+        <div className="flex items-center gap-2 px-1 pt-2 text-xs font-medium text-muted">
+          {title}
+          <span className="h-px flex-1 bg-line-soft" aria-hidden />
+        </div>
+      )}
       {q.isPending && <div className="flex justify-center p-4"><Spinner /></div>}
       {q.isError && <ErrorBox error={q.error} onRetry={() => q.refetch()} />}
       {items.map((t) => (
-        <TaskItem key={t.id} task={t} showLead />
+        <TaskItem key={t.id} task={t} showLead showOwner={all} />
       ))}
+      {emptyText && q.isSuccess && !items.length && <Empty icon={CheckCheck}>{emptyText}</Empty>}
       {q.hasNextPage && (
         <Button variant="ghost" className="w-full" disabled={q.isFetchingNextPage} onClick={() => q.fetchNextPage()}>
           {q.isFetchingNextPage ? 'Yuklanmoqda…' : "Ko'proq ko'rsatish"}
@@ -75,18 +80,35 @@ export function TasksPage() {
     return c === 'next' ? counts.data.tomorrow + counts.data.later : counts.data[c]
   }
 
+  const open = counts.data ? counts.data.overdue + counts.data.today + counts.data.tomorrow + counts.data.later : null
+
   return (
     <div className="page-container flex h-full flex-col">
-      <PageHeader title="Vazifalar">
+      <PageHeader
+        title="Vazifalar"
+        description={
+          open == null ? undefined : open === 0 ? "Ochiq vazifa yo'q" : (
+            <>
+              {open} ta ochiq vazifa
+              {counts.data!.overdue > 0 && <span className="text-danger-text"> · {counts.data!.overdue} tasi muddati o'tgan</span>}
+            </>
+          )
+        }
+      >
         {isRop && (
-          <label className="flex h-8 cursor-pointer items-center gap-2 text-sm text-muted hover:text-text max-md:h-11">
-            <Checkbox checked={all} onCheckedChange={(v) => set({ all: v === true ? '1' : undefined })} />
-            Barcha xodimlar
-          </label>
+          <SegmentedControl
+            label="Kimning vazifalari"
+            value={all ? 'all' : 'me'}
+            onChange={(v) => set({ all: v === 'all' ? '1' : undefined })}
+            items={[{ value: 'me', label: 'Meniki' }, { value: 'all', label: 'Jamoa' }]}
+          />
         )}
-        <Button size="sm" variant={showDone ? 'secondary' : 'outline'} onClick={() => set({ done: showDone ? undefined : '1' })} aria-pressed={showDone}>
-          <CheckCheck /> Bajarilganlar
-        </Button>
+        <SegmentedControl
+          label="Holat"
+          value={showDone ? 'done' : 'open'}
+          onChange={(v) => set({ done: v === 'done' ? '1' : undefined })}
+          items={[{ value: 'open', label: 'Ochiq' }, { value: 'done', label: 'Bajarilgan' }]}
+        />
       </PageHeader>
 
       {counts.data && counts.data.leads_without_task > 0 && (
@@ -98,10 +120,9 @@ export function TasksPage() {
       )}
 
       {showDone ? (
-        <Card className="p-4">
-          <h2 className="mb-2 text-sm font-semibold">Bajarilgan vazifalar</h2>
-          <BucketList bucket="done" all={all} />
-        </Card>
+        <div className="mx-auto w-full max-w-3xl">
+          <BucketList bucket="done" all={all} emptyText="Bajarilgan vazifa hali yo'q" />
+        </div>
       ) : (
         <>
           {/* Telefon: 3 tab (rangli nuqta + son) */}
@@ -110,7 +131,7 @@ export function TasksPage() {
               {COLS.map((c) => (
                 <TabsTrigger key={c.key} value={c.key} className="min-w-0 px-1.5">
                   <span className={`size-2 shrink-0 rounded-full ${c.dot}`} aria-hidden />
-                  <span className="truncate">{c.label}</span>
+                  <span className="truncate">{c.short ?? c.label}</span>
                   {countOf(c.key) != null && <span className="text-xs tabular-nums text-muted">{countOf(c.key)}</span>}
                 </TabsTrigger>
               ))}
@@ -122,7 +143,7 @@ export function TasksPage() {
               <section
                 key={c.key}
                 aria-label={c.label}
-                className={cn(mobileCol === c.key ? 'flex' : 'hidden', 'min-h-0 flex-col rounded-xl bg-panel-2/50 lg:flex dark:bg-panel/50')}
+                className={cn(mobileCol === c.key ? 'flex' : 'hidden', 'min-h-0 flex-col rounded-xl border border-line-soft bg-panel-2/50 lg:flex dark:bg-panel/50')}
               >
                 <div className="flex items-center justify-between px-4 pt-3 pb-2 max-lg:hidden">
                   <h2 className="flex items-center gap-2 text-sm font-medium">
@@ -139,7 +160,7 @@ export function TasksPage() {
                   {c.buckets.map(({ b, title }) => (
                     <BucketList key={b} bucket={b} title={title} all={all} />
                   ))}
-                  {countOf(c.key) === 0 && <div className="p-4 text-center text-sm text-muted">Vazifa yo'q</div>}
+                  {countOf(c.key) === 0 && <Empty icon={c.key === 'overdue' ? CheckCheck : CalendarCheck}>{c.empty}</Empty>}
                 </div>
               </section>
             ))}
