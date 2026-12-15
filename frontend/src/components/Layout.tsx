@@ -9,7 +9,8 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  MessageCircle,
+  Plus,
+  Search,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
@@ -20,16 +21,20 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useMatch } from 'react-router'
 import { api } from '../api/client'
-import { useTaskCounts } from '../api/queries'
+import { usePipelines, useTaskCounts } from '../api/queries'
 import type { Paginated, Role } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { ROLE_LABELS } from '../lib/format'
 import { useTheme } from '../lib/theme'
 import { IncomingCallWatcher, NotificationBell } from './NotificationBell'
-import { Avatar, Modal } from './ui'
+import { Avatar } from './ui'
+import { GlobalSearch } from './GlobalSearch'
+import { NewLeadDialog } from '../pages/leads/NewLeadDialog'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -47,21 +52,28 @@ interface NavItem {
   mobile?: boolean
 }
 
-// TZ tartibi: Ish stoli · Lidlar · Uchrashuvlar · Vazifalar · Mijozlar · Shaxmatka · Hisobotlar · Chat · Sozlamalar.
-// Shartnomalar va To'lovlar Shaxmatka bilan Hisobotlar orasida (DESIGN.md §6).
-const NAV: NavItem[] = [
-  { to: '/', label: 'Ish stoli', icon: LayoutDashboard, mobile: true },
-  { to: '/leads', label: 'Lidlar', icon: Users, badge: 'leads', mobile: true },
-  { to: '/calendar', label: 'Uchrashuvlar', icon: CalendarDays, mobile: true, roles: ['office_manager', 'rop'] },
-  { to: '/tasks', label: 'Vazifalar', icon: CheckSquare, badge: 'tasks', mobile: true },
-  { to: '/calls', label: "Qo'ng'iroqlar", icon: PhoneCall },
-  { to: '/clients', label: 'Mijozlar', icon: Contact },
-  { to: '/realty', label: 'Shaxmatka', icon: Grid3x3 },
-  { to: '/contracts', label: 'Shartnomalar', icon: FileSignature, roles: ['office_manager', 'rop'] },
-  { to: '/payments', label: "To'lovlar", icon: Wallet, badge: 'payments', roles: ['office_manager', 'rop'] },
-  { to: '/reports', label: 'Hisobotlar', icon: BarChart3, roles: ['rop'] },
-  { to: '/chat', label: 'Chat', icon: MessageCircle },
-  { to: '/settings', label: 'Sozlamalar', icon: Settings, roles: ['rop'] },
+type GroupKey = 'work' | 'sales' | 'analytics' | 'system'
+const GROUPS: { key: GroupKey; label: string }[] = [
+  { key: 'work', label: 'Ish' },
+  { key: 'sales', label: 'Sotuv' },
+  { key: 'analytics', label: 'Tahlil' },
+  { key: 'system', label: 'Tizim' },
+]
+
+// TZ tartibi saqlanadi, 4 guruhga bo'lingan (15.12.2026, DESIGN.md §6).
+// Chat menyuda ko'rsatilmaydi — API yo'q; /chat route qoladi (buyurtmachi, 15.12.2026).
+const NAV: (NavItem & { group: GroupKey })[] = [
+  { to: '/', label: 'Ish stoli', icon: LayoutDashboard, mobile: true, group: 'work' },
+  { to: '/leads', label: 'Lidlar', icon: Users, badge: 'leads', mobile: true, group: 'work' },
+  { to: '/calendar', label: 'Uchrashuvlar', icon: CalendarDays, mobile: true, roles: ['office_manager', 'rop'], group: 'work' },
+  { to: '/tasks', label: 'Vazifalar', icon: CheckSquare, badge: 'tasks', mobile: true, group: 'work' },
+  { to: '/calls', label: "Qo'ng'iroqlar", icon: PhoneCall, group: 'work' },
+  { to: '/clients', label: 'Mijozlar', icon: Contact, group: 'sales' },
+  { to: '/realty', label: 'Shaxmatka', icon: Grid3x3, group: 'sales' },
+  { to: '/contracts', label: 'Shartnomalar', icon: FileSignature, roles: ['office_manager', 'rop'], group: 'sales' },
+  { to: '/payments', label: "To'lovlar", icon: Wallet, badge: 'payments', roles: ['office_manager', 'rop'], group: 'sales' },
+  { to: '/reports', label: 'Hisobotlar', icon: BarChart3, roles: ['rop'], group: 'analytics' },
+  { to: '/settings', label: 'Sozlamalar', icon: Settings, roles: ['rop'], group: 'system' },
 ]
 
 const countOf = (d: unknown) => (d && typeof d === 'object' && 'count' in d ? Number(d.count) : 0)
@@ -87,6 +99,12 @@ function useBadges(isRop: boolean): Record<BadgeKey, number> {
 
 const BADGE_LABEL: Record<BadgeKey, string> = { leads: 'yangi', tasks: "muddati o'tgan", payments: 'tasdiq kutmoqda' }
 
+/** Yig'ilgan menyuda: ikonka burchagidagi nuqta, son `aria-label` da (12px dan kichik matn yo'q). */
+function Dot({ n, k }: { n: number; k: BadgeKey }) {
+  if (!n) return null
+  return <span className="absolute top-1.5 right-2 h-2 w-2 rounded-full bg-danger-solid" aria-label={`${n} ta ${BADGE_LABEL[k]}`} />
+}
+
 function Badge({ n, k, className = '' }: { n: number; k: BadgeKey; className?: string }) {
   if (!n) return null
   return (
@@ -99,21 +117,70 @@ function Badge({ n, k, className = '' }: { n: number; k: BadgeKey; className?: s
   )
 }
 
-function ThemeButton() {
+/** Profil menyusi: ism, rol, mavzu almashtirish, chiqish (sidebar pastidagi blok o'rniga). */
+function ProfileMenu() {
+  const { user, logout } = useAuth()
   const { theme, toggle } = useTheme()
-  const label = theme === 'dark' ? "Och rejimga o'tish" : "To'q rejimga o'tish"
+  if (!user) return null
+  const name = user.full_name || user.username
   return (
-    <Button variant="ghost" className="w-10 px-0" onClick={toggle} aria-label={label} title={label}>
-      {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-    </Button>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="h-9 gap-2 px-1.5" aria-label={`Profil: ${name}`}>
+          <Avatar name={name} seed={user.id} size={28} />
+          <span className="hidden max-w-32 truncate text-sm font-medium text-text lg:inline">{name}</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuLabel className="font-normal">
+          <div className="truncate text-sm font-medium text-text">{name}</div>
+          <div className="text-xs text-muted">{user.role ? ROLE_LABELS[user.role] : ''}</div>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={(e) => { e.preventDefault(); toggle() }}>
+          {theme === 'dark' ? <Sun /> : <Moon />} {theme === 'dark' ? "Och rejim" : "To'q rejim"}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive" onSelect={logout}>
+          <LogOut /> Chiqish
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 
+/** Global qidiruv: "/" yoki Ctrl/⌘+K (matn maydonida "/" ishlamaydi). */
+function useSearchHotkey(open: () => void) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement
+      const typing = t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)
+      if ((e.key === 'k' || e.key === 'K') && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault()
+        open()
+      } else if (e.key === '/' && !typing && !document.querySelector('[role="dialog"]')) {
+        e.preventDefault()
+        open()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+}
+
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+
 export function Layout() {
-  const { user, logout, hasRole } = useAuth()
+  const { hasRole } = useAuth()
   const items = NAV.filter((i) => !i.roles || hasRole(...i.roles))
   const badges = useBadges(hasRole('rop'))
+  const pipelines = usePipelines()
+  const pipeline = pipelines.data?.find((p) => p.is_active) ?? pipelines.data?.[0]
   const [more, setMore] = useState(false)
+  const [searching, setSearching] = useState(false)
+  const [creating, setCreating] = useState(false)
+  const openSearch = useCallback(() => setSearching(true), [])
+  useSearchHotkey(openSearch)
   // Chap menyu yig'iladi (faqat ikonkalar); holati brauzerda saqlanadi.
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(SIDEBAR_KEY) === 'collapsed')
   const toggleSidebar = () =>
@@ -128,6 +195,8 @@ export function Layout() {
   const mobileMore = items.filter((i) => !i.mobile)
   const moreActive = mobileMore.some((i) => pathname.startsWith(i.to))
   const moreBadge = mobileMore.reduce((a, i) => a + (i.badge ? badges[i.badge] : 0), 0)
+  const grouped = GROUPS.map((g) => ({ ...g, items: items.filter((i) => i.group === g.key) })).filter((g) => g.items.length)
+  const moreGrouped = GROUPS.map((g) => ({ ...g, items: mobileMore.filter((i) => i.group === g.key) })).filter((g) => g.items.length)
 
   return (
     <div className="flex h-full" style={{ '--sidebar-w': collapsed ? '4rem' : '14rem' } as React.CSSProperties}>
@@ -135,88 +204,103 @@ export function Layout() {
       <aside
         className={cn('hidden shrink-0 flex-col border-r border-line bg-panel transition-[width] duration-200 md:flex', collapsed ? 'w-16' : 'w-56')}
       >
-        <div className={cn('flex h-14 shrink-0 items-center gap-2 border-b border-line', collapsed ? 'justify-center px-2' : 'px-4')}>
+        <div className={cn('flex h-12 shrink-0 items-center gap-2 border-b border-line', collapsed ? 'justify-center px-2' : 'px-3')}>
           {!collapsed && (
             <>
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-white">U</div>
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-sm font-bold text-white" aria-hidden>U</div>
               <span className="truncate font-semibold">Uy CRM</span>
             </>
           )}
           <Button
             variant="ghost"
-            className={cn('w-10 shrink-0 px-0', !collapsed && 'ml-auto')}
+            size="icon-sm"
+            className={cn('shrink-0', !collapsed && 'ml-auto')}
             onClick={toggleSidebar}
             aria-expanded={!collapsed}
-            aria-label={collapsed ? 'Menyuni ochish' : 'Menyuni yig\'ish'}
-            title={collapsed ? 'Menyuni ochish' : 'Menyuni yig\'ish'}
+            aria-label={collapsed ? 'Menyuni ochish' : "Menyuni yig'ish"}
+            title={collapsed ? 'Menyuni ochish' : "Menyuni yig'ish"}
           >
             {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
           </Button>
         </div>
-        <nav className="flex-1 space-y-1 overflow-y-auto px-2 py-2" aria-label="Asosiy menyu">
-          {items.map(({ to, label, icon: Icon, badge }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === '/'}
-              title={collapsed ? label : undefined}
-              className={({ isActive }) =>
-                `relative flex h-10 items-center gap-2 rounded-lg text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-primary-text focus-visible:outline-none ${
-                  collapsed ? 'justify-center px-0' : 'px-4'
-                } ${
-                  isActive
-                    ? 'bg-primary/15 text-primary-text before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary-text'
-                    : 'text-muted hover:bg-panel-2 hover:text-text'
-                }`
-              }
-            >
-              <Icon size={20} className="shrink-0" />
-              <span className={collapsed ? 'sr-only' : 'flex-1 truncate'}>{label}</span>
-              {badge && <Badge n={badges[badge]} k={badge} className={collapsed ? 'absolute -top-0.5 right-0.5 h-4 min-w-4 text-[10px]' : ''} />}
-            </NavLink>
+        <nav className="flex-1 overflow-y-auto px-2 py-2" aria-label="Asosiy menyu">
+          {grouped.map((g, gi) => (
+            <div key={g.key} className={cn(gi > 0 && (collapsed ? 'mt-2 border-t border-line pt-2' : 'mt-4'))}>
+              {!collapsed && <div className="px-3 pb-1 text-xs font-medium text-muted">{g.label}</div>}
+              <ul className="space-y-0.5">
+                {g.items.map(({ to, label, icon: Icon, badge }) => (
+                  <li key={to}>
+                    <NavLink
+                      to={to}
+                      end={to === '/'}
+                      title={collapsed ? label : undefined}
+                      className={({ isActive }) =>
+                        cn(
+                          'relative flex h-9 items-center gap-2.5 rounded-md text-sm font-medium transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none',
+                          collapsed ? 'justify-center px-0' : 'px-3',
+                          isActive
+                            ? 'bg-primary/15 text-primary-text before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary-text'
+                            : 'text-muted hover:bg-panel-2 hover:text-text',
+                        )
+                      }
+                    >
+                      <Icon size={18} className="shrink-0" />
+                      <span className={collapsed ? 'sr-only' : 'flex-1 truncate'}>{label}</span>
+                      {badge && (collapsed ? <Dot n={badges[badge]} k={badge} /> : <Badge n={badges[badge]} k={badge} />)}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </nav>
-        {user && (
-          <div className={cn('flex items-center gap-2 border-t border-line', collapsed ? 'flex-col p-2' : 'p-4')}>
-            <span title={collapsed ? `${user.full_name || user.username} · ${user.role ? ROLE_LABELS[user.role] : ''}` : undefined}>
-              <Avatar name={user.full_name || user.username} seed={user.id} size={32} />
-            </span>
-            {!collapsed && (
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-medium">{user.full_name || user.username}</div>
-                <div className="text-xs text-muted">{user.role ? ROLE_LABELS[user.role] : ''}</div>
-              </div>
-            )}
-            <Button variant="ghost" className="w-10 px-0" onClick={logout} title="Chiqish" aria-label="Chiqish">
-              <LogOut size={18} />
-            </Button>
-          </div>
-        )}
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Kompyuter: yuqori panel — hozircha bildirishnomalar va rejim */}
-        <header className="hidden h-14 shrink-0 items-center justify-end gap-1 border-b border-line bg-panel px-4 md:flex">
-          <NotificationBell />
-          <ThemeButton />
-        </header>
-        {/* Telefon: yuqori panel */}
-        <header className={`${fullScreen ? 'hidden' : 'flex'} h-12 shrink-0 items-center justify-between border-b border-line bg-panel px-4 md:hidden`}>
-          <span className="font-semibold">Uy CRM</span>
-          <div className="flex items-center gap-1">
+        {/* Kompyuter: yuqori panel — qidiruv, + Lid, bildirishnomalar, profil */}
+        <header className="hidden h-12 shrink-0 items-center gap-2 border-b border-line bg-panel px-4 md:flex">
+          <button
+            type="button"
+            onClick={openSearch}
+            className="flex h-8 w-full max-w-sm items-center gap-2 rounded-md border border-line bg-bg px-3 text-sm text-faint transition-colors duration-150 hover:border-input focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+            aria-label="Qidiruv: lid yoki mijoz"
+            aria-keyshortcuts="Control+K /"
+          >
+            <Search size={14} aria-hidden />
+            <span className="flex-1 truncate text-left">Lid, ism yoki telefon…</span>
+            <kbd className="rounded border border-line px-1.5 text-xs text-muted">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+          </button>
+          <div className="ml-auto flex items-center gap-1">
+            <Button size="sm" onClick={() => setCreating(true)}>
+              <Plus /> Lid
+            </Button>
             <NotificationBell />
-            <ThemeButton />
+            <ProfileMenu />
           </div>
         </header>
-        <main className={`min-h-0 flex-1 overflow-auto ${fullScreen ? '' : 'pb-16'} md:pb-0`}>
+        {/* Telefon: yuqori panel */}
+        <header className={cn(fullScreen ? 'hidden' : 'flex', 'h-12 shrink-0 items-center justify-between border-b border-line bg-panel pr-2 pl-4 md:hidden')}>
+          <span className="font-semibold">Uy CRM</span>
+          <div className="flex items-center">
+            <Button variant="ghost" size="icon" onClick={openSearch} aria-label="Qidiruv">
+              <Search size={18} />
+            </Button>
+            <NotificationBell />
+            <ProfileMenu />
+          </div>
+        </header>
+        <main className={cn('min-h-0 flex-1 overflow-auto md:pb-0', !fullScreen && 'pb-16')}>
           <Outlet />
         </main>
       </div>
 
       <IncomingCallWatcher />
+      <GlobalSearch open={searching} onOpenChange={setSearching} />
+      {creating && <NewLeadDialog pipeline={pipeline?.id} onClose={() => setCreating(false)} />}
+
       {/* Telefon: pastki menyu — 4 asosiy band + "Yana" */}
       <nav
-        className={`${fullScreen ? 'hidden' : 'flex'} fixed inset-x-0 bottom-0 z-40 border-t border-line bg-panel md:hidden`}
+        className={cn(fullScreen ? 'hidden' : 'flex', 'fixed inset-x-0 bottom-0 z-40 border-t border-line bg-panel md:hidden')}
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         aria-label="Asosiy menyu"
       >
@@ -226,7 +310,7 @@ export function Layout() {
             to={to}
             end={to === '/'}
             className={({ isActive }) =>
-              `relative flex h-14 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium ${isActive ? 'text-primary-text' : 'text-muted'}`
+              cn('relative flex h-14 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium', isActive ? 'text-primary-text' : 'text-muted')
             }
           >
             <Icon size={20} />
@@ -235,39 +319,46 @@ export function Layout() {
           </NavLink>
         ))}
         <button
-          className={`relative flex h-14 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium ${moreActive ? 'text-primary-text' : 'text-muted'}`}
+          type="button"
+          className={cn('relative flex h-14 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium', moreActive ? 'text-primary-text' : 'text-muted')}
           onClick={() => setMore(true)}
+          aria-haspopup="dialog"
         >
           <Menu size={20} />
           Yana
-          {moreBadge > 0 && <span className="absolute top-2 left-1/2 ml-2 h-2 w-2 rounded-full bg-danger" aria-hidden />}
+          {moreBadge > 0 && <span className="absolute top-2 left-1/2 ml-2 h-2 w-2 rounded-full bg-danger" aria-label={`${moreBadge} ta yangi`} />}
         </button>
       </nav>
-      {more && (
-        <Modal title="Bo'limlar" onClose={() => setMore(false)}>
-          <div className="space-y-1">
-            {mobileMore.map(({ to, label, icon: Icon, badge }) => (
-              <NavLink
-                key={to}
-                to={to}
-                onClick={() => setMore(false)}
-                className={({ isActive }) =>
-                  `flex h-12 items-center gap-4 rounded-lg px-4 text-sm font-medium ${isActive ? 'bg-primary/15 text-primary-text' : 'hover:bg-panel-2'}`
-                }
-              >
-                <Icon size={20} />
-                <span className="flex-1">{label}</span>
-                {badge && <Badge n={badges[badge]} k={badge} />}
-              </NavLink>
-            ))}
-            {user && (
-              <button className="flex h-12 w-full items-center gap-4 rounded-lg px-4 text-sm font-medium text-danger-text hover:bg-panel-2" onClick={logout}>
-                <LogOut size={20} /> Chiqish
-              </button>
-            )}
-          </div>
-        </Modal>
-      )}
+
+      {/* Telefon: "Yana" — pastdan chiqadigan varaq */}
+      <Dialog open={more} onOpenChange={setMore}>
+        <DialogContent
+          className="top-auto bottom-0 left-0 max-w-none translate-x-0 translate-y-0 gap-2 rounded-t-xl rounded-b-none border-x-0 border-b-0 p-4 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100 sm:max-w-none"
+          style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
+          aria-describedby={undefined}
+        >
+          <DialogTitle className="text-base">Bo'limlar</DialogTitle>
+          {moreGrouped.map((g) => (
+            <div key={g.key}>
+              <div className="px-3 pt-2 pb-1 text-xs font-medium text-muted">{g.label}</div>
+              {g.items.map(({ to, label, icon: Icon, badge }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  onClick={() => setMore(false)}
+                  className={({ isActive }) =>
+                    cn('flex h-12 items-center gap-4 rounded-lg px-3 text-sm font-medium', isActive ? 'bg-primary/15 text-primary-text' : 'hover:bg-panel-2')
+                  }
+                >
+                  <Icon size={20} />
+                  <span className="flex-1">{label}</span>
+                  {badge && <Badge n={badges[badge]} k={badge} />}
+                </NavLink>
+              ))}
+            </div>
+          ))}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
