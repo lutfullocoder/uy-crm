@@ -195,8 +195,19 @@ const dayKey = (iso: string) => new Date(iso).toDateString()
  * amoCRM uslubidagi lenta: eskilari tepada, yangilari pastda (yozish paneli yonida).
  * Tepaga aylantirganda oldingi 50 ta o'zi yuklanadi; ochiq vazifalar lenta oxirida turadi.
  */
-export function Feed({ leadId, onAddTask }: { leadId: number; onAddTask?: () => void }) {
+export function Feed({ leadId, onAddTask, focusTask }: {
+  leadId: number
+  onAddTask?: () => void
+  /** Sarlavhadagi «Keyingi» bosilganda: shu vazifa ochiladi (n — har bosishda oshadi). */
+  focusTask?: { id: number; n: number }
+}) {
   const [only, setOnly] = useState<FeedFilter>('')
+  // «Keyingi» bosilganda vazifalar ko'rinmaydigan filtr tanlangan bo'lsa — «Hammasi» ga qaytadi.
+  const [seenFocus, setSeenFocus] = useState(focusTask?.n ?? 0)
+  if ((focusTask?.n ?? 0) !== seenFocus) {
+    setSeenFocus(focusTask?.n ?? 0)
+    if (only !== '' && only !== 'tasks') setOnly('')
+  }
   const q = useLeadFeed(leadId, only)
   const tasks = useLeadTasks(leadId)
   const scroller = useRef<HTMLDivElement>(null)
@@ -310,7 +321,7 @@ export function Feed({ leadId, onAddTask }: { leadId: number; onAddTask?: () => 
                   <span className="h-px flex-1 bg-line" />
                 </div>
                 {openTasks.map((t) => (
-                  <TaskItem key={t.id} task={t} />
+                  <TaskItem key={t.id} task={t} openSignal={focusTask?.id === t.id ? focusTask.n : 0} />
                 ))}
                 {tasks.data && !openTasks.length && (
                   <div className="flex items-center justify-between gap-2 rounded-lg bg-warning/15 px-4 py-2 text-xs text-warning-text">

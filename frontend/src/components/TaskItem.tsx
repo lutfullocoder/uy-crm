@@ -1,5 +1,5 @@
 import { Check, Clock, X } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useCompleteTask } from '../api/queries'
 import type { Task } from '../api/types'
@@ -8,10 +8,20 @@ import { ErrorBox } from './ui'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
-/** Ochiq vazifa: muddat, matn va "Bajarildi" (natija bilan). */
-export function TaskItem({ task, showLead = false }: { task: Task; showLead?: boolean }) {
+/** Ochiq vazifa: muddat, matn va "Bajarildi" (natija bilan).
+ *  openSignal: har o'zgarganda (0 dan katta) vazifa ko'rinishga suriladi va natija maydoni ochiladi. */
+export function TaskItem({ task, showLead = false, openSignal = 0 }: { task: Task; showLead?: boolean; openSignal?: number }) {
   const complete = useCompleteTask()
   const [result, setResult] = useState<string | null>(null)
+  const [lastSignal, setLastSignal] = useState(openSignal)
+  const root = useRef<HTMLDivElement>(null)
+  if (openSignal !== lastSignal) {
+    setLastSignal(openSignal)
+    if (openSignal > 0 && !task.completed_at) setResult((r) => r ?? '')
+  }
+  useEffect(() => {
+    if (openSignal > 0) root.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [openSignal])
   const done = !!task.completed_at
 
   function submit(e: FormEvent) {
@@ -21,7 +31,7 @@ export function TaskItem({ task, showLead = false }: { task: Task; showLead?: bo
   }
 
   return (
-    <div className="rounded-lg border border-line bg-panel p-4 text-sm">
+    <div ref={root} className="rounded-lg border border-line bg-panel p-4 text-sm">
       <div className="flex items-start gap-2">
         {/* Doira: bosilsa natija maydoni ochiladi (natija majburiy — TZ). Teginish maydoni 44px. */}
         <button

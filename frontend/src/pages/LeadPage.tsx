@@ -29,6 +29,7 @@ import { isEmptyValue } from '../lib/customFields'
 import { FilesCard } from './lead/FilesCard'
 import { DuplicateWarning } from './lead/DuplicateWarning'
 import { LeadStats } from './lead/LeadStats'
+import { NextTaskChip } from './lead/NextTaskChip'
 import { ScriptPanel } from './lead/ScriptPanel'
 import { CallButton } from './lead/CallFlow'
 import { Button } from '@/components/ui/button'
@@ -80,6 +81,7 @@ export function LeadPage() {
   const [tab, setTab] = useState<'info' | 'activity'>('info')
   const [leftTab, setLeftTab] = useState<LeftTab>('main')
   const [merging, setMerging] = useState(false)
+  const [focusTask, setFocusTask] = useState<{ id: number; n: number }>()
   const remove = useDeleteLead()
   const navigate = useNavigate()
   const confirm = useConfirm()
@@ -159,7 +161,7 @@ export function LeadPage() {
   const activeLeft = leftTabs.some((t) => t.key === leftTab) || leftTab === 'contact' || leftTab === 'stats' ? leftTab : 'main'
 
   return (
-    <div className="lead-scope flex h-full min-h-0 flex-col bg-card-feed text-text md:flex-row">
+    <div className="flex h-full min-h-0 flex-col bg-card-feed text-text md:flex-row">
       {/* Chap panel: sarlavha, etap tanlash va maydonlar (amoCRM'dagi bitim paneli) */}
       <aside
         className={cn(
@@ -185,7 +187,7 @@ export function LeadPage() {
                   <MoreHorizontal />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="lead-scope w-56">
+              <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuItem onSelect={() => openComposer('task')}>
                   <CheckSquare /> Vazifa qo'yish
                 </DropdownMenuItem>
@@ -230,7 +232,7 @@ export function LeadPage() {
                   </span>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="lead-scope max-h-80 w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto">
+              <DropdownMenuContent align="start" className="max-h-80 w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto">
                 {stages.map((s) => {
                   const current = s.id === l.stage.id
                   return (
@@ -258,6 +260,13 @@ export function LeadPage() {
                   style={closed || (openIdx >= 0 && i <= openIdx) ? { background: stageColor } : undefined}
                 />
               ))}
+            </div>
+            <div className="mt-3">
+              <NextTaskChip
+                leadId={l.id}
+                onAdd={() => openComposer('task')}
+                onOpen={(t) => { setTab('activity'); setFocusTask((f) => ({ id: t.id, n: (f?.n ?? 0) + 1 })) }}
+              />
             </div>
             {remove.isError && <div className="mt-2"><ErrorBox error={remove.error} /></div>}
             {move.isError && !dialogStage && <div className="mt-2"><ErrorBox error={move.error} /></div>}
@@ -290,7 +299,7 @@ export function LeadPage() {
                   <MoreHorizontal />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="lead-scope w-56">
+              <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuItem onSelect={() => setLeftTab('contact')}>
                   <UserRound /> Kontakt: ism va raqamlar
                 </DropdownMenuItem>
@@ -304,7 +313,7 @@ export function LeadPage() {
             {activeLeft === 'main' && (
               <>
                 <div className="px-4 pt-3 empty:hidden"><DuplicateWarning lead={l} /></div>
-                <QuickInfo lead={l} />
+                <QuickInfo lead={l} onEditContact={() => setLeftTab('contact')} />
                 <div className="mx-4 border-t border-line" />
                 <CustomFieldsSection section="operator" lead={l} />
               </>
@@ -328,7 +337,7 @@ export function LeadPage() {
           ))}
           <div className="ml-auto hidden shrink-0 md:block"><CallButton lead={l} /></div>
         </div>
-        <Feed leadId={l.id} onAddTask={() => openComposer('task')} />
+        <Feed leadId={l.id} onAddTask={() => openComposer('task')} focusTask={focusTask} />
         <Composer key={composerKey} leadId={l.id} initialTab={composerTab} focus={composerKey > 0} />
       </section>
 

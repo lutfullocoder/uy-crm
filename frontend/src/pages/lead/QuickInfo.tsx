@@ -4,7 +4,7 @@ import { useSources, useUpdateLead, useUsers } from '../../api/queries'
 import type { Lead } from '../../api/types'
 import { useAuth } from '../../auth/AuthContext'
 import { ErrorBox } from '../../components/ui'
-import { money } from '../../lib/format'
+import { money, phone } from '../../lib/format'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Input } from '@/components/ui/input'
@@ -58,8 +58,8 @@ function AmountEditor({ lead }: { lead: Lead }) {
   )
 }
 
-/** «Asosiy» tab tepasi: mas'ul, manba va summa (qolgan tizim maydonlari kartada ko'rsatilmaydi). */
-export function QuickInfo({ lead }: { lead: Lead }) {
+/** «Asosiy» tab tepasi: telefonlar, mas'ul, manba va summa (qolgan tizim maydonlari kartada ko'rsatilmaydi). */
+export function QuickInfo({ lead, onEditContact }: { lead: Lead; onEditContact: () => void }) {
   const { hasRole } = useAuth()
   const isRop = hasRole('rop')
   const update = useUpdateLead(lead.id)
@@ -69,6 +69,16 @@ export function QuickInfo({ lead }: { lead: Lead }) {
 
   return (
     <div className="px-4 py-2">
+      <Row label="Telefon">
+        <div className="flex items-start justify-between gap-2">
+          <ul className="min-w-0 space-y-0.5 tabular-nums">
+            {lead.contact.phones.length ? lead.contact.phones.map((p) => <li key={p} className="truncate">{phone(p)}</li>) : <li className="text-muted">—</li>}
+          </ul>
+          <button type="button" onClick={onEditContact} className="shrink-0 text-xs font-medium text-primary-text hover:underline">
+            Tahrirlash
+          </button>
+        </div>
+      </Row>
       <Row label="Mas'ul">
         {isRop ? (
           <NativeSelect

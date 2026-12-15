@@ -62,9 +62,8 @@
   --card-feed: #fafafa;
 }
 
-/* shadcn komponentlari o'qiydigan nomlar — bizning tokenlarga bog'langan.
-   .lead-scope ham qayta e'lon qiladi, aks holda u yerda :root qiymati qolardi. */
-:root, .lead-scope {
+/* shadcn komponentlari o'qiydigan nomlar — bizning tokenlarga bog'langan. */
+:root {
   --background: var(--bg);
   --foreground: var(--text);
   --card: var(--panel);
@@ -163,23 +162,3 @@ html, body, #root { height: 100%; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
-/* Lid kartochkasi (to'q rejim): biroz boshqacha kulranglar. Och rejimda umumiy och tokenlar ishlaydi. */
-:root:not([data-theme="light"]) .lead-scope {
-  color-scheme: dark;
-  --bg: #0f0f11;
-  --panel: #18181b;
-  --panel-2: #232327;
-  --line: #2e2e33;
-  --text: #fafafa;
-  --muted: #a1a1aa;
-  --faint: #a1a1aa;
-  --primary-text: #5b9bf5;
-  --success: #27ae60;
-  --success-text: #4cc27f;
-  --warning-text: #f2b233;
-  --danger: #e5484d;
-  --danger-solid: #d93a40;
-  --danger-text: #ff6b6f;
-  --neutral: #52525b;
-  --input-line: #71717a;
-}

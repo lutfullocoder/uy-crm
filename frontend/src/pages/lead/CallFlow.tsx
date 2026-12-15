@@ -156,7 +156,7 @@ export function CallButton({ lead, block = false, compact = false }: { lead: Lea
       {phones.length > 1 ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="lead-scope w-56">
+          <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuLabel className="text-xs font-normal text-muted">Qaysi raqamga?</DropdownMenuLabel>
             {phones.map((p, i) => (
               <DropdownMenuItem key={p} className="justify-between" onSelect={() => start(p)}>
