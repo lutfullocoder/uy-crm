@@ -72,7 +72,7 @@ export function CustomFieldInput({ field, value, onChange, id, invalid, inline =
                 type="button"
                 aria-pressed={on}
                 onClick={() => onChange(on ? selected.filter((x) => x !== o) : [...selected, o])}
-                className={`${inline ? 'min-h-8 px-2 text-xs' : 'min-h-10 px-4 text-sm'} rounded-full border ${on ? 'border-primary bg-primary/15 font-medium text-primary-text' : 'border-line text-muted hover:text-text'}`}
+                className={`${inline ? 'min-h-8 px-2 text-xs' : 'min-h-10 px-4 text-sm'} rounded-full border ${on ? 'border-primary bg-accent-subtle font-medium text-primary-text' : 'border-line text-muted hover:text-text'}`}
               >
                 {o}
               </button>
@@ -90,7 +90,7 @@ export function CustomFieldInput({ field, value, onChange, id, invalid, inline =
               type="button"
               aria-pressed={value === v}
               onClick={() => onChange(value === v ? null : v)}
-              variant={value === v ? 'default' : 'outline'} size={inline ? 'sm' : 'default'} className="flex-1"
+              variant={value === v ? 'selected' : 'outline'} size={inline ? 'sm' : 'default'} className="flex-1"
             >
               {l}
             </Button>

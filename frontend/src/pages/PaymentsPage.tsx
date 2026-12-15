@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router'
+import { SegmentedControl } from '@/components/ui/segmented'
 import { listOf } from '../api/client'
 import { PAYMENT_STATUS, usePayments } from '../api/contracts'
 import { useAuth } from '../auth/AuthContext'
@@ -34,13 +35,12 @@ export function PaymentsPage() {
     <div className="page-container">
       <PageHeader title="To'lovlar" />
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="flex flex-wrap rounded-lg border border-line bg-panel p-1 text-sm">
-          {tabs.map(([k, label]) => (
-            <button key={k} aria-pressed={status === k} className={`rounded-lg px-4 py-1 ${status === k ? 'bg-primary text-white' : ''}`} onClick={() => set('status', k)}>
-              {label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          label="To'lov holati"
+          value={status || 'all'}
+          onChange={(k) => set('status', k === 'all' ? '' : k)}
+          items={tabs.map(([k, label]) => ({ value: k || 'all', label }))}
+        />
         <Input type="date" className="w-auto" value={from} onChange={(e) => set('date_from', e.target.value)} aria-label="Sanadan" />
         <span className="text-muted">—</span>
         <Input type="date" className="w-auto" value={to} onChange={(e) => set('date_to', e.target.value)} aria-label="Sanagacha" />

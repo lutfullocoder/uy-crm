@@ -15,6 +15,8 @@ const buttonVariants = cva(
         secondary:
           "bg-panel-2 text-text hover:bg-line",
         ghost: "text-muted hover:bg-panel-2 hover:text-text",
+        /** Tanlangan variant (forma ichidagi tanlov tugmalari): accent ramka, och fon. */
+        selected: "border border-primary/50 bg-accent-subtle text-primary-text shadow-xs",
         link: "text-primary-text underline-offset-4 hover:underline",
       },
       size: {

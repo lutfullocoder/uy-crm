@@ -38,7 +38,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
         </Button>
         <input type="file" accept=".xlsx" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setResult(null) }} className="block w-full text-sm" />
         {result && (
-          <div className={`rounded-lg p-4 ${result.errors.length ? 'bg-danger/15' : 'bg-success/15'}`}>
+          <div className={`rounded-lg p-4 ${result.errors.length ? 'bg-danger/10' : 'bg-success/12'}`}>
             <div className="font-medium">
               {result.dry_run ? 'Tekshiruv' : 'Yuklandi'}: {result.total_rows} qator · yangi {result.created} · yangilangan {result.updated}
             </div>

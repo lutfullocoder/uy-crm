@@ -59,7 +59,7 @@ function StageForm({ stage, pipeline, onClose }: { stage?: Stage; pipeline: numb
           <Label asChild><span className="mb-1.5">Turi</span></Label>
           <div className="flex gap-1">
             {(Object.keys(KINDS) as (keyof typeof KINDS)[]).map((k) => (
-              <Button type="button" key={k} onClick={() => setF({ ...f, kind: k })} variant={f.kind === k ? 'default' : 'outline'} className="flex-1">
+              <Button type="button" key={k} onClick={() => setF({ ...f, kind: k })} variant={f.kind === k ? 'selected' : 'outline'} className="flex-1">
                 {KINDS[k]}
               </Button>
             ))}
@@ -73,7 +73,7 @@ function StageForm({ stage, pipeline, onClose }: { stage?: Stage; pipeline: numb
                 type="button"
                 key={r.key}
                 onClick={() => setF({ ...f, requirements: toggle(f.requirements as string[], r.key) as typeof f.requirements })}
-                className={`rounded-full border px-4 py-1 text-xs ${(f.requirements as string[]).includes(r.key) ? 'border-primary bg-primary/10 text-primary-text' : 'border-line text-muted'}`}
+                className={`rounded-full border px-4 py-1 text-xs ${(f.requirements as string[]).includes(r.key) ? 'border-primary bg-accent-subtle text-primary-text' : 'border-line text-muted'}`}
               >
                 {r.label}
               </button>
@@ -89,7 +89,7 @@ function StageForm({ stage, pipeline, onClose }: { stage?: Stage; pipeline: numb
                   type="button"
                   key={fl.id}
                   onClick={() => setF({ ...f, required_fields: toggle(f.required_fields, fl.id) })}
-                  className={`rounded-full border px-4 py-1 text-xs ${f.required_fields.includes(fl.id) ? 'border-primary bg-primary/10 text-primary-text' : 'border-line text-muted'}`}
+                  className={`rounded-full border px-4 py-1 text-xs ${f.required_fields.includes(fl.id) ? 'border-primary bg-accent-subtle text-primary-text' : 'border-line text-muted'}`}
                 >
                   {fl.name}
                   {fl.section === 'office' && <span className="ml-1 text-muted">· ofis</span>}
@@ -97,7 +97,7 @@ function StageForm({ stage, pipeline, onClose }: { stage?: Stage; pipeline: numb
               ))}
             </div>
             {fields.data.some((fl) => fl.section === 'office' && f.required_fields.includes(fl.id)) && (
-              <p className="mt-2 rounded-lg bg-warning/15 px-4 py-2 text-xs text-warning-text">
+              <p className="mt-2 rounded-lg bg-warning/12 px-4 py-2 text-xs text-warning-text">
                 Ofis maydoni tanlangan: operator uni ko'rmaydi, shuning uchun bu etapga lidni faqat ofis menejeri yoki ROP o'tkaza oladi.
               </p>
             )}
@@ -155,26 +155,28 @@ export function StagesTab() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="text-sm text-muted">Voronka: <b className="text-text">{pipeline.name}</b></div>
-        <Button  onClick={() => setEdit('new')}><Plus size={16} /> Etap</Button>
+        <Button size="sm" onClick={() => setEdit('new')}><Plus /> Etap</Button>
       </div>
       {(m.reorder.error ?? m.update.error) && <ErrorBox error={m.reorder.error ?? m.update.error} />}
-      <Card className="divide-y divide-line">
+      <Card className="divide-y divide-line-soft overflow-hidden">
         {stages.map((s) => (
-          <div key={s.id} className="flex items-center gap-2 px-4 py-2">
-            <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: s.color || '#ccc' }} />
+          <div key={s.id} className="group flex min-h-12 items-center gap-2 px-4 py-2 transition-colors hover:bg-panel-2/40">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <StageBadge name={s.name} />
+                <StageBadge name={s.name} color={s.color || undefined} />
                 <span className="text-xs text-muted">{KINDS[s.kind ?? 'open']}</span>
               </div>
               {!!s.requirements?.length && (
                 <div className="mt-1 text-xs text-muted">Talab: {s.requirements.map((r) => REQS.find((x) => x.key === r)?.label ?? r).join(', ')}</div>
               )}
             </div>
-            <Button variant="ghost" className="p-2" aria-label="Yuqoriga" onClick={() => { const n = moved(ids, s.id, -1); if (n) m.reorder.mutate({ ids: n, pipeline: pipeline.id }) }}><ArrowUp size={14} /></Button>
-            <Button variant="ghost" className="p-2" aria-label="Pastga" onClick={() => { const n = moved(ids, s.id, 1); if (n) m.reorder.mutate({ ids: n, pipeline: pipeline.id }) }}><ArrowDown size={14} /></Button>
-            <Button variant="ghost" className="p-2" aria-label="Tahrirlash" onClick={() => setEdit(s)}><Pencil size={14} /></Button>
-            <Button variant="ghost" className="p-2 text-danger-text" aria-label="Arxivlash" onClick={() => setArchive(s)}><Archive size={14} /></Button>
+            {/* Amallar: keng ekranda qator ustiga kelganda yoki fokusda ko'rinadi */}
+            <div className="flex items-center gap-0.5 transition-opacity duration-150 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
+              <Button variant="ghost" size="icon-sm" aria-label="Yuqoriga" title="Yuqoriga" onClick={() => { const n = moved(ids, s.id, -1); if (n) m.reorder.mutate({ ids: n, pipeline: pipeline.id }) }}><ArrowUp size={14} /></Button>
+              <Button variant="ghost" size="icon-sm" aria-label="Pastga" title="Pastga" onClick={() => { const n = moved(ids, s.id, 1); if (n) m.reorder.mutate({ ids: n, pipeline: pipeline.id }) }}><ArrowDown size={14} /></Button>
+              <Button variant="ghost" size="icon-sm" aria-label="Tahrirlash" title="Tahrirlash" onClick={() => setEdit(s)}><Pencil size={14} /></Button>
+              <Button variant="ghost" size="icon-sm" className="hover:bg-danger/10 hover:text-danger-text" aria-label="Arxivlash" title="Arxivlash" onClick={() => setArchive(s)}><Archive size={14} /></Button>
+            </div>
           </div>
         ))}
       </Card>

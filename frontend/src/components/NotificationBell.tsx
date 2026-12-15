@@ -57,7 +57,7 @@ export function NotificationBell({ placement = 'down' }: { placement?: 'down' | 
       <Button variant="ghost" className="relative p-2" onClick={() => setOpen((v) => !v)} aria-label={`Bildirishnomalar: ${count}`}>
         <Bell size={18} />
         {count > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-danger-solid px-1 text-center text-xs font-semibold leading-4 text-white">
+          <span className="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-danger-solid px-1 text-center text-xs leading-4 font-medium text-white ring-2 ring-bg">
             {count > 99 ? '99+' : count}
           </span>
         )}
@@ -74,7 +74,7 @@ export function NotificationBell({ placement = 'down' }: { placement?: 'down' | 
           </div>
           <div className="max-h-96 divide-y divide-line overflow-y-auto">
             {list.data?.results.map((n) => (
-              <button key={n.id} onClick={() => openItem(n)} className={`block w-full px-4 py-2 text-left text-sm hover:bg-panel-2 ${n.read_at ? '' : 'bg-primary/5'}`}>
+              <button key={n.id} onClick={() => openItem(n)} className={`block w-full px-4 py-2 text-left text-sm hover:bg-panel-2 ${n.read_at ? '' : 'bg-accent-subtle/60'}`}>
                 <div className="flex gap-2">
                   {!n.read_at && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary" />}
                   <div className="min-w-0">
@@ -110,12 +110,12 @@ export function IncomingCallWatcher() {
 
   return (
     <div
-      className="fixed inset-x-4 top-4 z-[60] rounded-lg border border-success/40 bg-panel p-4 shadow-2xl sm:left-auto sm:w-80"
+      className="fixed inset-x-4 top-4 z-[60] rounded-lg border border-success/25 bg-panel p-4 shadow-2xl sm:left-auto sm:w-80"
       role="alert"
       aria-live="assertive"
     >
       <div className="flex items-start gap-4">
-        <div className={`flex size-10 shrink-0 items-center justify-center rounded-full bg-success/15 text-success-text ${ringing ? 'animate-pulse motion-reduce:animate-none' : ''}`}>
+        <div className={`flex size-10 shrink-0 items-center justify-center rounded-full bg-success/12 text-success-text ${ringing ? 'animate-pulse motion-reduce:animate-none' : ''}`}>
           <PhoneIncoming size={18} />
         </div>
         <div className="min-w-0 flex-1">

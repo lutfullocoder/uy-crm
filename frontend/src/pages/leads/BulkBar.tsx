@@ -33,7 +33,7 @@ export function BulkBar({ ids, stages, onClear }: { ids: number[]; stages: Stage
 
   return (
     <>
-      <div className="sticky top-0 z-10 mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-4 py-2 text-sm" role="region" aria-label="Ommaviy amallar">
+      <div className="sticky top-0 z-10 mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-primary/40 bg-accent-subtle px-4 py-2 text-sm" role="region" aria-label="Ommaviy amallar">
         <span className="font-medium">{ids.length} ta tanlandi</span>
         <div className="flex flex-wrap gap-1">
           {actions.map((a) => (
@@ -110,7 +110,7 @@ function BulkDialog({ action, ids, stages, onClose, onDone }: { action: Action; 
                   type="button"
                   key={p.value}
                   onClick={() => setPreset(p.value)}
-                  className={`rounded-full px-4 py-1 text-xs font-medium ${preset === p.value ? 'bg-primary text-white' : 'bg-panel-2 text-muted'}`}
+                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${preset === p.value ? 'bg-accent-subtle text-primary-text ring-1 ring-primary/40 ring-inset' : 'bg-panel-2 text-muted hover:text-text'}`}
                 >
                   {p.label}
                 </button>
@@ -136,7 +136,7 @@ function BulkDialog({ action, ids, stages, onClose, onDone }: { action: Action; 
         )}
         {run.isError && <ErrorBox error={run.error} />}
         {result && (
-          <div className={`rounded-lg p-4 ${result.failed?.length ? 'bg-warning/15' : 'bg-success/15'}`}>
+          <div className={`rounded-lg p-4 ${result.failed?.length ? 'bg-warning/12' : 'bg-success/12'}`}>
             <div className="font-medium">{result.updated} ta lid yangilandi{result.failed?.length ? `, ${result.failed.length} tasi o'tmadi:` : ''}</div>
             {!!result.failed?.length && (
               <ul className="mt-2 max-h-48 list-disc space-y-1 overflow-y-auto pl-6 text-xs">

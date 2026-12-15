@@ -106,7 +106,7 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
           <StageBadge name={stage.name} color={stage.color} />
         </div>
         {stage.instruction && (
-          <div className="rounded-lg bg-warning/15 px-4 py-2 text-xs text-warning-text">{stage.instruction}</div>
+          <div className="rounded-lg bg-warning/12 px-4 py-2 text-xs text-warning-text">{stage.instruction}</div>
         )}
 
         {needCustom.length > 0 && (
@@ -141,7 +141,7 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
                   type="button"
                   key={v}
                   onClick={() => setQuality(v)}
-                  variant={quality === v ? 'default' : 'outline'} className="flex-1"
+                  variant={quality === v ? 'selected' : 'outline'} className="flex-1"
                 >
                   {l}
                 </Button>
@@ -172,8 +172,8 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
                   type="button"
                   key={p.value}
                   onClick={() => setDuePreset(p.value)}
-                  className={`rounded-full px-4 py-1 text-xs font-medium ${
-                    duePreset === p.value ? 'bg-primary text-white' : 'bg-panel-2 text-muted'
+                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                    duePreset === p.value ? 'bg-accent-subtle text-primary-text ring-1 ring-primary/40 ring-inset' : 'bg-panel-2 text-muted hover:text-text'
                   }`}
                 >
                   {p.label}

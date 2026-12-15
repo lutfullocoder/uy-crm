@@ -42,7 +42,7 @@ function TagPicker({ value, onChange }: { value: number[]; onChange: (v: number[
               type="button"
               aria-pressed={on}
               onClick={() => onChange(on ? value.filter((id) => id !== t.id) : [...value, t.id])}
-              className={`flex h-9 items-center gap-2 rounded-lg border px-2 text-sm ${on ? 'border-primary bg-primary/15 font-medium text-primary-text' : 'border-line hover:bg-panel-2'}`}
+              className={`flex h-9 items-center gap-2 rounded-lg border px-2 text-sm ${on ? 'border-primary bg-accent-subtle font-medium text-primary-text' : 'border-line hover:bg-panel-2'}`}
             >
               <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: t.color || 'var(--color-neutral)' }} aria-hidden />
               {t.name}

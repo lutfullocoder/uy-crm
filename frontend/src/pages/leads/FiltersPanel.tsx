@@ -32,7 +32,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       type="button"
       onClick={onClick}
       className={`h-8 rounded-full border px-4 text-xs font-medium transition ${
-        active ? 'border-primary bg-primary/15 text-primary-text' : 'border-line bg-panel text-muted hover:bg-panel-2'
+        active ? 'border-primary bg-accent-subtle text-primary-text' : 'border-line bg-panel text-muted hover:bg-panel-2'
       }`}
     >
       {children}
@@ -71,7 +71,7 @@ export function FiltersPanel({ filters, stages, showStage, pipeline, update }: P
               key={p.label}
               type="button"
               onClick={() => update({ ...CLEAR, ...p.patch })}
-              className={`h-9 rounded-lg px-2 text-left text-sm ${p.active ? 'bg-primary/15 font-medium text-primary-text' : 'text-text hover:bg-panel-2'}`}
+              className={`h-9 rounded-lg px-2 text-left text-sm ${p.active ? 'bg-accent-subtle font-medium text-primary-text' : 'text-text hover:bg-panel-2'}`}
             >
               {p.label}
             </button>
@@ -164,7 +164,7 @@ export function FiltersPanel({ filters, stages, showStage, pipeline, update }: P
                 type="button"
                 aria-pressed={on}
                 onClick={() => update({ tag: toggle(filters.tag, t.id) })}
-                className={`flex h-9 items-center gap-2 rounded-lg px-2 text-left text-sm ${on ? 'bg-primary/15 font-medium text-primary-text' : 'hover:bg-panel-2'}`}
+                className={`flex h-9 items-center gap-2 rounded-lg px-2 text-left text-sm ${on ? 'bg-accent-subtle font-medium text-primary-text' : 'hover:bg-panel-2'}`}
               >
                 <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: t.color || 'var(--color-neutral)' }} aria-hidden />
                 <span className="truncate">{t.name}</span>

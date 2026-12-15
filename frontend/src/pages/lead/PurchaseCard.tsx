@@ -27,7 +27,7 @@ export function PurchaseCard({ leadId, empty = false }: { leadId: number; empty?
     return empty && contracts.data && sales.data ? <div className="text-sm text-muted">Shartnoma yo'q. Avval kvartira sotuvini rasmiylashtiring (Kvartira bo'limi).</div> : null
 
   return (
-    <Card className="border-success/40 p-4">
+    <Card className="border-success/25 p-4">
       <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-success-text">
         <ShoppingBag size={15} /> Sotib oldi
       </h3>

@@ -86,7 +86,7 @@ function EventRow({ e }: { e: LeadEvent }) {
 export function NoteRow({ n }: { n: Note }) {
   return (
     <div className="flex gap-4">
-      <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary-text">
+      <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-subtle text-primary-text">
         <MessageSquare size={14} />
       </div>
       <div className="min-w-0 flex-1 rounded-lg bg-panel-2 px-4 py-2 text-sm">
@@ -108,7 +108,7 @@ function TaskRow({ t }: { t: Task }) {
     <div className="flex gap-4">
       <div
         className={`mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
-          done ? 'bg-success/15 text-success-text' : t.is_overdue ? 'bg-danger/15 text-danger-text' : 'bg-warning/15 text-warning-text'
+          done ? 'bg-success/12 text-success-text' : t.is_overdue ? 'bg-danger/10 text-danger-text' : 'bg-warning/12 text-warning-text'
         }`}
       >
         <CheckSquare size={14} />
@@ -271,7 +271,7 @@ export function Feed({ leadId, onAddTask, focusTask }: {
       </div>
 
       {pinned.length > 0 && (
-        <details className="shrink-0 border-b border-warning/40 bg-warning/10 px-4 py-2">
+        <details className="shrink-0 border-b border-warning/25 bg-warning/10 px-4 py-2">
           <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-warning-text">
             <Pin size={12} /> Mahkamlangan ({pinned.length})
           </summary>
@@ -324,7 +324,7 @@ export function Feed({ leadId, onAddTask, focusTask }: {
                   <TaskItem key={t.id} task={t} openSignal={focusTask?.id === t.id ? focusTask.n : 0} />
                 ))}
                 {tasks.data && !openTasks.length && (
-                  <div className="flex items-center justify-between gap-2 rounded-lg bg-warning/15 px-4 py-2 text-xs text-warning-text">
+                  <div className="flex items-center justify-between gap-2 rounded-lg bg-warning/12 px-4 py-2 text-xs text-warning-text">
                     Ochiq vazifa yo'q — keyingi qadamni rejalashtiring
                     {onAddTask && (
                       <button type="button" className="font-medium underline underline-offset-2 hover:no-underline" onClick={onAddTask}>

@@ -3,7 +3,7 @@ import { leadsUrl, useReport, type ReportParams } from '../../api/reports'
 import type { PortraitField } from '../../api/types'
 import { ErrorBox } from '../../components/ui'
 import { money } from '../../lib/format'
-import { Busy, CountBars, Money, Section, Stat, TabSkeleton, Toggle } from './common'
+import { Busy, CountBars, Money, Section, Stat, StatGrid, TabSkeleton, Toggle } from './common'
 import type { Who } from './types'
 
 function FieldCard({ f }: { f: PortraitField }) {
@@ -46,7 +46,7 @@ export function PortraitTab({ params, set, who }: { params: ReportParams; set: (
       {r.isPending && <TabSkeleton />}
       {d && (
         <Busy busy={r.isPlaceholderData}>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <StatGrid className="grid-cols-2 md:grid-cols-4">
             <Stat label={buyers ? 'Sotib olganlar' : 'Lidlar'} value={d.count} to={buyers ? undefined : leadsUrl(params, {}, who)} />
             {d.apartments && (
               <>
@@ -55,7 +55,7 @@ export function PortraitTab({ params, set, who }: { params: ReportParams; set: (
                 <Stat label="O'rtacha narx" value={<Money value={d.apartments.avg_price} />} />
               </>
             )}
-          </div>
+          </StatGrid>
           <div className="grid gap-4 lg:grid-cols-2">
             <Section title="Manba">
               <CountBars rows={d.by_source} />

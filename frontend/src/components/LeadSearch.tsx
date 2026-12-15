@@ -17,7 +17,7 @@ export function LeadSearch({ value, onChange }: { value: Lead | null; onChange: 
 
   if (value)
     return (
-      <div className="flex items-center justify-between rounded-lg bg-primary/5 px-4 py-2 text-sm">
+      <div className="flex items-center justify-between rounded-lg bg-accent-subtle/60 px-4 py-2 text-sm">
         <span>
           <b>{value.contact.full_name || 'Nomsiz'}</b> · {phone(value.contact.phones[0])} · {value.stage.name}
         </span>

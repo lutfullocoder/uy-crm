@@ -85,7 +85,7 @@ function Column({ stage, pipeline, summary, filters, board, boardPending, onNeed
       <div
         ref={setNodeRef}
         className={`flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto rounded-lg p-1 transition ${
-          isOver ? 'bg-primary/10 ring-2 ring-primary/30' : ''
+          isOver ? 'bg-accent-subtle ring-2 ring-primary/30' : ''
         }`}
       >
         {adding && <QuickAdd stage={stage} pipeline={pipeline} onClose={() => setAdding(false)} onNeedsDialog={onNeedsDialog} />}
@@ -198,7 +198,7 @@ export function Kanban({ stages, pipeline, filters }: { stages: Stage[]; pipelin
           ))}
           {closedStages.length > 0 && (
             <div className="flex w-56 shrink-0 flex-col gap-2">
-              <div className="px-1 text-xs font-medium uppercase tracking-wide text-faint">Yopilganlar</div>
+              <div className="px-1 text-xs font-medium text-muted">Yopilganlar</div>
               {closedStages.map((s) => (
                 <Link
                   key={s.id}

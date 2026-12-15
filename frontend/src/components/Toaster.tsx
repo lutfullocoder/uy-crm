@@ -15,7 +15,7 @@ export function Toaster() {
           className={cn(
             'pointer-events-auto flex max-w-md items-center gap-2 rounded-lg border bg-panel py-2 pr-1 pl-4 text-sm shadow-md',
             'animate-in fade-in slide-in-from-bottom-2 duration-150',
-            t.kind === 'error' ? 'border-danger/40' : 'border-line',
+            t.kind === 'error' ? 'border-danger/25' : 'border-line',
           )}
         >
           {t.kind === 'success' && <CheckCircle2 size={16} className="shrink-0 text-success-text" aria-hidden />}

@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight, Settings2 } from 'lucide-react'
+import { SegmentedControl } from '@/components/ui/segmented'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useDaysOff, useMeetings, useSlots } from '../api/deals'
@@ -59,23 +60,22 @@ export function CalendarPage() {
     <div className="page-container">
       <PageHeader title="Uchrashuvlar">
         {isRop && (
-          <Button variant="outline" onClick={() => setScheduleOpen(true)}>
-            <Settings2 size={16} /> Ish jadvali
+          <Button variant="outline" size="sm" onClick={() => setScheduleOpen(true)}>
+            <Settings2 /> Ish jadvali
           </Button>
         )}
       </PageHeader>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="flex rounded-lg border border-line bg-panel p-1">
-          {(['day', 'week'] as const).map((v) => (
-            <Button key={v} onClick={() => set({ view: v === 'week' ? undefined : v })} variant={view === v ? 'default' : 'ghost'} className="px-4 py-2">
-              {v === 'day' ? 'Kun' : 'Hafta'}
-            </Button>
-          ))}
-        </div>
+        <SegmentedControl
+          label="Ko'rinish"
+          value={view}
+          onChange={(v) => set({ view: v === 'week' ? undefined : v })}
+          items={[{ value: 'day', label: 'Kun' }, { value: 'week', label: 'Hafta' }]}
+        />
         <div className="flex items-center gap-1">
-          <Button variant="outline" className="p-2" onClick={() => shift(-1)} aria-label="Oldingi"><ChevronLeft size={16} /></Button>
+          <Button variant="outline" size="icon" onClick={() => shift(-1)} aria-label="Oldingi"><ChevronLeft /></Button>
           <Button variant="outline" onClick={() => set({ date: undefined })}>Bugun</Button>
-          <Button variant="outline" className="p-2" onClick={() => shift(1)} aria-label="Keyingi"><ChevronRight size={16} /></Button>
+          <Button variant="outline" size="icon" onClick={() => shift(1)} aria-label="Keyingi"><ChevronRight /></Button>
         </div>
         <span className="font-medium">{title}</span>
         <NativeSelect className="ml-auto w-auto" value={om} onChange={(ev) => set({ om: ev.target.value || (user?.role === 'office_manager' ? 'all' : undefined) })} aria-label="Ofis menejeri">

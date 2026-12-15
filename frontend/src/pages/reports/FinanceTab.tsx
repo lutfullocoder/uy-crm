@@ -3,7 +3,7 @@ import { PAYMENT_METHODS } from '../../api/contracts'
 import { useReport, type ReportParams } from '../../api/reports'
 import { ErrorBox } from '../../components/ui'
 import { dateOnly, money } from '../../lib/format'
-import { Busy, Money, Section, Stat, Table, TabSkeleton } from './common'
+import { Busy, Money, Section, Stat, StatGrid, Table, TabSkeleton } from './common'
 
 const MONTHS = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr']
 const monthName = (iso: string) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`
@@ -17,13 +17,13 @@ export function FinanceTab({ params }: { params: ReportParams }) {
   const aging = Object.entries(d.aging).map(([bucket, amount]) => ({ bucket, amount }))
   return (
     <Busy busy={r.isPlaceholderData}>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+      <StatGrid className="grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
         <Stat label="Tushum" value={<Money value={s.received} />} hint="Tasdiqlangan to'lovlar" />
         <Stat label="Kutilgan" value={<Money value={s.expected} />} hint="Davrda muddati keladigan" />
         <Stat label="Muddati o'tgan qarz" value={<Money value={s.overdue} />} tone={Object.keys(s.overdue).length ? 'red' : undefined} hint={`${s.debtors} shartnoma`} />
         <Stat label="Imzolangan shartnomalar" value={s.contracts_signed} />
         <Stat label="Tasdiq kutmoqda" value={s.pending_approval} hint="To'lovlar" />
-      </div>
+      </StatGrid>
       <div className="grid gap-4 lg:grid-cols-2">
         <Section title="Qarz yoshi (kechikkan kun)">
           <Table

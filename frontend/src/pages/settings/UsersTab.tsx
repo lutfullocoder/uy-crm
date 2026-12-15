@@ -58,7 +58,7 @@ function UserForm({ user, onClose }: { user?: User; onClose: () => void }) {
         />
         <div className="flex gap-1">
           {(['operator', 'office_manager', 'rop'] as Role[]).map((r) => (
-            <Button type="button" key={r} onClick={() => setF({ ...f, role: r })} variant={f.role === r ? 'default' : 'outline'} className="flex-1">
+            <Button type="button" key={r} onClick={() => setF({ ...f, role: r })} variant={f.role === r ? 'selected' : 'outline'} className="flex-1">
               {ROLE_LABELS[r]}
             </Button>
           ))}

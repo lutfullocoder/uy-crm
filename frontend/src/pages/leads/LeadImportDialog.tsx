@@ -49,7 +49,7 @@ export function LeadImportDialog({ onClose }: { onClose: () => void }) {
         </Button>
         <input type="file" accept=".xlsx" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setResult(null) }} className="block w-full text-sm" aria-label="Excel fayl" />
         {result && (
-          <div className={`rounded-lg p-4 ${result.errors.length ? 'bg-danger/15' : 'bg-success/15'}`} aria-live="polite">
+          <div className={`rounded-lg p-4 ${result.errors.length ? 'bg-danger/10' : 'bg-success/12'}`} aria-live="polite">
             <div className="font-medium">
               {result.dry_run ? 'Tekshiruv' : 'Yuklandi'}: {result.total_rows} qator · {result.dry_run ? 'yuklanadi' : 'yangi'} {result.created} · o'tkazib yuboriladi {result.skipped.length}
             </div>

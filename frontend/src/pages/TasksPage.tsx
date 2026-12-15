@@ -10,14 +10,16 @@ import { TaskItem } from '../components/TaskItem'
 import { ErrorBox, PageHeader, Spinner } from '../components/ui'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
+import { cn } from '@/lib/utils'
 
 type ColKey = 'overdue' | 'today' | 'next'
 
 // TZ: muddati o'tgan — qizil, bugun — yashil, keyingi — kulrang.
-const COLS: { key: ColKey; label: string; bar: string; dot: string; buckets: { b: TaskBucket; title?: string }[] }[] = [
-  { key: 'overdue', label: "Muddati o'tgan", bar: 'border-t-danger', dot: 'bg-danger', buckets: [{ b: 'overdue' }] },
-  { key: 'today', label: 'Bugun', bar: 'border-t-success', dot: 'bg-success', buckets: [{ b: 'today' }] },
-  { key: 'next', label: 'Keyingi', bar: 'border-t-neutral', dot: 'bg-neutral', buckets: [{ b: 'tomorrow', title: 'Ertaga' }, { b: 'later', title: 'Keyinroq' }] },
+const COLS: { key: ColKey; label: string; dot: string; buckets: { b: TaskBucket; title?: string }[] }[] = [
+  { key: 'overdue', label: "Muddati o'tgan", dot: 'bg-danger', buckets: [{ b: 'overdue' }] },
+  { key: 'today', label: 'Bugun', dot: 'bg-success', buckets: [{ b: 'today' }] },
+  { key: 'next', label: 'Keyingi', dot: 'bg-neutral', buckets: [{ b: 'tomorrow', title: 'Ertaga' }, { b: 'later', title: 'Keyinroq' }] },
 ]
 
 function useBucket(bucket: TaskBucket, all: boolean) {
@@ -77,19 +79,21 @@ export function TasksPage() {
     <div className="page-container flex h-full flex-col">
       <PageHeader title="Vazifalar">
         {isRop && (
-          <label className="flex items-center gap-2 text-sm text-muted">
-            <input type="checkbox" checked={all} onChange={(e) => set({ all: e.target.checked ? '1' : undefined })} />
+          <label className="flex h-8 cursor-pointer items-center gap-2 text-sm text-muted hover:text-text max-md:h-11">
+            <Checkbox checked={all} onCheckedChange={(v) => set({ all: v === true ? '1' : undefined })} />
             Barcha xodimlar
           </label>
         )}
-        <Button variant={showDone ? 'default' : 'outline'} onClick={() => set({ done: showDone ? undefined : '1' })} aria-pressed={showDone}>
-          <CheckCheck size={16} /> Bajarilganlar
+        <Button size="sm" variant={showDone ? 'secondary' : 'outline'} onClick={() => set({ done: showDone ? undefined : '1' })} aria-pressed={showDone}>
+          <CheckCheck /> Bajarilganlar
         </Button>
       </PageHeader>
 
       {counts.data && counts.data.leads_without_task > 0 && (
-        <Link to="/leads?view=list&task_status=none" className="mb-4 block rounded-lg border border-warning/40 bg-warning/15 px-4 py-2 text-sm text-warning-text">
-          {counts.data.leads_without_task} ta lidda vazifa yo'q — ko'rish
+        <Link to="/leads?view=list&task_status=none" className="mb-4 flex items-center gap-2 rounded-lg border border-warning/25 bg-warning/8 px-4 py-2.5 text-sm text-warning-text transition-colors hover:bg-warning/12">
+          <span className="size-1.5 rounded-full bg-warning" aria-hidden />
+          <span className="flex-1">{counts.data.leads_without_task} ta lidda vazifa yo'q</span>
+          <span className="text-xs font-medium">Ko'rish →</span>
         </Link>
       )}
 
@@ -104,9 +108,9 @@ export function TasksPage() {
           <Tabs value={mobileCol} onValueChange={(v) => set({ col: v })} className="mb-4 lg:hidden">
             <TabsList className="h-11 w-full">
               {COLS.map((c) => (
-                <TabsTrigger key={c.key} value={c.key}>
-                  <span className={`h-2 w-2 rounded-full ${c.dot}`} aria-hidden />
-                  {c.label}
+                <TabsTrigger key={c.key} value={c.key} className="min-w-0 px-1.5">
+                  <span className={`size-2 shrink-0 rounded-full ${c.dot}`} aria-hidden />
+                  <span className="truncate">{c.label}</span>
                   {countOf(c.key) != null && <span className="text-xs tabular-nums text-muted">{countOf(c.key)}</span>}
                 </TabsTrigger>
               ))}
@@ -118,17 +122,20 @@ export function TasksPage() {
               <section
                 key={c.key}
                 aria-label={c.label}
-                className={`${mobileCol === c.key ? 'flex' : 'hidden'} min-h-0 flex-col rounded-lg border border-line border-t-4 bg-panel lg:flex ${c.bar}`}
+                className={cn(mobileCol === c.key ? 'flex' : 'hidden', 'min-h-0 flex-col rounded-xl bg-panel-2/50 lg:flex dark:bg-panel/50')}
               >
-                <div className="flex items-center justify-between px-4 py-2">
-                  <h2 className="text-sm font-semibold">{c.label}</h2>
+                <div className="flex items-center justify-between px-4 pt-3 pb-2 max-lg:hidden">
+                  <h2 className="flex items-center gap-2 text-sm font-medium">
+                    <span className={cn('size-2 rounded-full', c.dot)} aria-hidden />
+                    {c.label}
+                  </h2>
                   {countOf(c.key) != null && (
-                    <span className={`rounded-full px-2 text-xs font-semibold tabular-nums ${c.key === 'overdue' && countOf(c.key) ? 'bg-danger-solid text-white' : 'bg-panel-2 text-muted'}`}>
+                    <span className={cn('rounded-md px-1.5 text-xs font-medium tabular-nums', c.key === 'overdue' && countOf(c.key) ? 'bg-danger/12 text-danger-text' : 'text-muted')}>
                       {countOf(c.key)}
                     </span>
                   )}
                 </div>
-                <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pb-2">
+                <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pb-2 max-lg:pt-2">
                   {c.buckets.map(({ b, title }) => (
                     <BucketList key={b} bucket={b} title={title} all={all} />
                   ))}

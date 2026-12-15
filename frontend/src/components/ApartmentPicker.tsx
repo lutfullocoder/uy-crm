@@ -41,7 +41,7 @@ export function ApartmentPicker({
             type="button"
             key={b.id}
             onClick={() => setBuilding(b.id)}
-            variant={b.id === buildingId ? 'default' : 'outline'} className="px-2 py-1"
+            variant={b.id === buildingId ? 'selected' : 'outline'} className="px-2 py-1"
           >
             {b.name} <span className="text-xs opacity-75">{b.counts.available} bo'sh</span>
           </Button>
@@ -55,7 +55,7 @@ export function ApartmentPicker({
         )}
       </div>
       {value && (
-        <div className="rounded-lg bg-primary/5 px-4 py-2 text-sm">
+        <div className="rounded-lg bg-accent-subtle/60 px-4 py-2 text-sm">
           <b>№{value.number}</b> · {value.rooms} xona · {value.area} m² · {money(value.total_price, value.currency)}{' '}
           <span className="text-xs text-muted">({UNIT_STATUS[value.status]?.label})</span>
         </div>

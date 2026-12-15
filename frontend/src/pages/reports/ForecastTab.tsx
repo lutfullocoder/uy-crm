@@ -2,7 +2,7 @@ import { useReport, type ReportParams } from '../../api/reports'
 import type { ForecastReport } from '../../api/types'
 import { ErrorBox, StageBadge } from '../../components/ui'
 import { pct } from '../dashboard/format'
-import { Busy, Money, Section, Stat, Table, TabSkeleton } from './common'
+import { Busy, Money, Section, Stat, StatGrid, Table, TabSkeleton } from './common'
 
 type Row = ForecastReport['stages'][number]
 
@@ -31,11 +31,11 @@ export function ForecastTab({ params }: { params: ReportParams }) {
   const total = { name: 'Jami', amount: d.total_amount, expected: d.total_expected, leads, leads_with_amount: withAmount } as Row
   return (
     <Busy busy={r.isPlaceholderData}>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+      <StatGrid className="grid-cols-2 md:grid-cols-3">
         <Stat label="Voronkadagi summa" value={<Money value={d.total_amount} />} hint={`${leads} ochiq lid, ${withAmount} tasida summa bor`} />
         <Stat label="Kutilgan sotuv" value={<Money value={d.total_expected} />} hint="Summa × ehtimol" />
         <Stat label="Tarix" value={d.closed_sample} hint={`So'nggi ${d.history_days} kunda yopilgan lidlar`} />
-      </div>
+      </StatGrid>
       <Section title="Etaplar bo'yicha">
         <Table<Row>
           label="Prognoz jadvali"

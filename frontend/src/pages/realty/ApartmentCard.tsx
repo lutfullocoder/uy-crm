@@ -104,7 +104,7 @@ function RopEdit({ apt }: { apt: Apartment }) {
 function DealInfo({ deal }: { deal: ChessDeal }) {
   const booked = deal.type === 'booking'
   return (
-    <div className={`rounded-lg border p-2 text-sm ${booked ? 'border-warning/40 bg-warning/15' : 'border-danger/40 bg-danger/15'}`}>
+    <div className={`rounded-lg border p-2 text-sm ${booked ? 'border-warning/25 bg-warning/12' : 'border-danger/25 bg-danger/10'}`}>
       {booked ? 'Bron' : 'Sotilgan'}:{' '}
       {deal.can_open && deal.lead_id ? (
         <Link to={`/leads/${deal.lead_id}`} className="font-medium text-primary-text hover:underline">
@@ -175,7 +175,7 @@ export function ApartmentCard({ unit, onClose }: { unit: ChessUnit; onClose: () 
 
             {unit.deal && (!unit.deal.can_open || (!bookings.data?.length && !sales.data?.length)) && <DealInfo deal={unit.deal} />}
             {!hidden && bookings.data?.map((b) => (
-              <div key={b.id} className="rounded-lg border border-warning/40 bg-warning/15 p-2 text-sm">
+              <div key={b.id} className="rounded-lg border border-warning/25 bg-warning/12 p-2 text-sm">
                 <div>
                   Bron: <Link to={`/leads/${b.lead}`} className="font-medium text-primary-text hover:underline">{b.lead_name || `Lid #${b.lead}`}</Link>
                 </div>
@@ -184,7 +184,7 @@ export function ApartmentCard({ unit, onClose }: { unit: ChessUnit; onClose: () 
               </div>
             ))}
             {!hidden && sales.data?.map((s) => (
-              <div key={s.id} className="rounded-lg border border-danger/40 bg-danger/15 p-2 text-sm">
+              <div key={s.id} className="rounded-lg border border-danger/25 bg-danger/10 p-2 text-sm">
                 <div>
                   Sotilgan: <Link to={`/leads/${s.lead}`} className="font-medium text-primary-text hover:underline">{s.lead_name || `Lid #${s.lead}`}</Link>
                 </div>

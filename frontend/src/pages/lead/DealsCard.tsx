@@ -45,7 +45,7 @@ export function DealsCard({ leadId }: { leadId: number }) {
       </div>
       <div className="space-y-2">
         {sales.data?.map((s) => (
-          <div key={`s${s.id}`} className={`rounded-lg border p-2 text-sm ${s.status === 'active' ? 'border-danger/40 bg-danger/15' : 'border-line'}`}>
+          <div key={`s${s.id}`} className={`rounded-lg border p-2 text-sm ${s.status === 'active' ? 'border-danger/25 bg-danger/10' : 'border-line'}`}>
             <div className="flex justify-between gap-2">
               <span className="min-w-0 truncate font-medium">
                 Sotuv · {s.apartment ? `№${s.apartment.number}` : s.title}
@@ -65,7 +65,7 @@ export function DealsCard({ leadId }: { leadId: number }) {
           </div>
         ))}
         {bookings.data?.map((b) => (
-          <div key={`b${b.id}`} className={`rounded-lg border p-2 text-sm ${b.status === 'active' ? 'border-warning/40 bg-warning/15' : 'border-line'}`}>
+          <div key={`b${b.id}`} className={`rounded-lg border p-2 text-sm ${b.status === 'active' ? 'border-warning/25 bg-warning/12' : 'border-line'}`}>
             <div className="flex justify-between gap-2">
               <span className="font-medium">Bron · №{b.apartment.number}</span>
               <span className="text-xs text-muted">{DEAL_STATUS[b.status ?? ''] ?? b.status}</span>

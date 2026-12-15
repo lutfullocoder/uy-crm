@@ -63,7 +63,7 @@ function Form({ s }: { s: CompanySettings }) {
               type="button"
               key={d}
               onClick={() => setF({ ...f, work_days: days.includes(i) ? days.filter((x) => x !== i) : [...days, i].sort() })}
-              className={`h-9 w-11 rounded-lg text-sm font-medium ${days.includes(i) ? 'bg-primary text-white' : 'bg-panel-2 text-muted'}`}
+              className={`h-9 w-11 rounded-lg text-sm font-medium ${days.includes(i) ? 'bg-accent-subtle text-primary-text ring-1 ring-primary/40 ring-inset' : 'bg-panel-2 text-muted hover:text-text'}`}
             >
               {d}
             </button>

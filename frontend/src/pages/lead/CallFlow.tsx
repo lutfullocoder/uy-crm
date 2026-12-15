@@ -68,7 +68,7 @@ function AfterCallDialog({ lead, call, onClose }: { lead: Lead; call: Call; onCl
           <div className="flex flex-wrap gap-2">
             {NEXT.map(([key, label]) => (
               <Button key={key || 'none'} type="button" aria-pressed={next === key} onClick={() => setNext(key)}
-                variant={next === key ? 'default' : 'outline'}>
+                variant={next === key ? 'selected' : 'outline'}>
                 {label}
               </Button>
             ))}

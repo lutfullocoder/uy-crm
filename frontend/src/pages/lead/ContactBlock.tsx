@@ -31,7 +31,7 @@ export function ContactBlock({ lead }: { lead: Lead }) {
 
   return (
     <section className="px-4 py-3" aria-label="Kontakt">
-      <h4 className="pb-2 text-xs font-medium uppercase tracking-wide text-faint">Kontakt</h4>
+      <h4 className="pb-2 text-xs font-medium text-muted">Kontakt</h4>
       <div className="flex items-center gap-3">
         <Avatar name={c.full_name || '?'} seed={c.id} size={40} />
         <div className="min-w-0 flex-1">

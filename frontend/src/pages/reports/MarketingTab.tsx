@@ -5,7 +5,7 @@ import type { MarketingRow } from '../../api/types'
 import { ErrorBox } from '../../components/ui'
 import { moneyMap, pct } from '../dashboard/format'
 import { AdSpendDialog } from './AdSpendDialog'
-import { Busy, LeadsLink, Money, Section, Stat, Table, TabSkeleton, Toggle, type Col } from './common'
+import { Busy, LeadsLink, Money, Section, Stat, StatGrid, Table, TabSkeleton, Toggle, type Col } from './common'
 import type { Who } from './types'
 import { Button } from '@/components/ui/button'
 
@@ -52,14 +52,14 @@ export function MarketingTab({ params, set, who }: { params: ReportParams; set: 
       {r.isPending && <TabSkeleton />}
       {d && (
         <Busy busy={r.isPlaceholderData}>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+          <StatGrid className="grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
             <Stat label="Lidlar" value={d.total.leads} hint={`Sifatsiz: ${d.total.unqualified}`} to={leadsUrl(params, {}, who)} />
             <Stat label="Sifatli" value={d.total.qualified} hint={pct(d.total.leads ? (d.total.qualified * 100) / d.total.leads : null)} to={leadsUrl(params, { quality: 'qualified' }, who)} />
             <Stat label="Uchrashuvga keldi" value={d.total.meetings} />
             <Stat label="Sotuv" value={d.total.sales} hint={`Konversiya ${pct(d.total.conversion)}`} />
             <Stat label="Xarajat" value={<Money value={d.total.spend} />} />
             <Stat label="Lid narxi" value={<Money value={d.total.cost_per_lead} />} hint={`Sotuv narxi: ${moneyMap(d.total.cost_per_sale)}`} />
-          </div>
+          </StatGrid>
           <Section title={byCampaign ? "Manba va kampaniya bo'yicha" : "Manba bo'yicha"}>
             <Table
               label="Marketing jadvali"

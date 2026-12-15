@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
@@ -15,6 +16,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
 
   if (user) return <Navigate to="/" replace />
 
@@ -35,21 +37,20 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-full items-center justify-center p-4">
-      <Card asChild><form onSubmit={submit} className="w-full max-w-sm space-y-4 p-6 shadow-sm">
-        <div className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-lg font-bold text-white">U</div>
-          <div>
-            <h1 className="text-lg font-semibold leading-tight">Uy CRM</h1>
-            <p className="text-xs text-muted">Tizimga kirish</p>
-          </div>
+    <div className="flex min-h-full flex-col items-center justify-center bg-chrome p-4">
+      <div className="mb-6 flex flex-col items-center gap-3 text-center">
+        <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-base font-semibold text-white shadow-sm shadow-[inset_0_1px_0_rgb(255_255_255/0.2)]" aria-hidden>U</div>
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight">Uy CRM ga kirish</h1>
+          <p className="mt-1 text-sm text-muted">Login va parolingizni kiriting</p>
         </div>
+      </div>
+      <Card asChild><form onSubmit={submit} className="w-full max-w-sm space-y-4 p-6 shadow-sm">
         {error !== null && <ErrorBox error={error} />}
         <div>
           <Label className="mb-1.5" htmlFor="username">Login</Label>
           <Input
             id="username"
-            
             autoComplete="username"
             autoFocus
             value={username}
@@ -59,17 +60,30 @@ export function LoginPage() {
         </div>
         <div>
           <Label className="mb-1.5" htmlFor="password">Parol</Label>
-          <Input
-            id="password"
-            type="password"
-            
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+          <div className="relative">
+            <Input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              className="pr-10 max-md:h-11"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className="absolute top-1/2 right-0.5 -translate-y-1/2 max-md:top-0 max-md:translate-y-0"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? 'Parolni yashirish' : "Parolni ko'rsatish"}
+              aria-pressed={showPassword}
+            >
+              {showPassword ? <EyeOff /> : <Eye />}
+            </Button>
+          </div>
         </div>
-        <Button type="submit" className="w-full py-2" disabled={busy}>
+        <Button type="submit" className="w-full" disabled={busy}>
           {busy ? 'Kirilmoqda…' : 'Kirish'}
         </Button>
       </form></Card>

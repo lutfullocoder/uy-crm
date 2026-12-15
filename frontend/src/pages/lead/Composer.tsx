@@ -97,7 +97,7 @@ export function Composer({ leadId, initialTab = 'note', focus = false }: { leadI
                 type="button"
                 key={p.value}
                 onClick={() => setPreset(p.value)}
-                className={`rounded-full px-4 py-1 text-xs font-medium ${preset === p.value ? 'bg-primary text-white' : 'bg-panel-2 text-muted'}`}
+                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${preset === p.value ? 'bg-accent-subtle text-primary-text ring-1 ring-primary/40 ring-inset' : 'bg-panel-2 text-muted hover:text-text'}`}
               >
                 {p.label}
               </button>
@@ -105,7 +105,7 @@ export function Composer({ leadId, initialTab = 'note', focus = false }: { leadI
             <button
               type="button"
               onClick={() => setPreset('custom')}
-              className={`rounded-full px-4 py-1 text-xs font-medium ${preset === 'custom' ? 'bg-primary text-white' : 'bg-panel-2 text-muted'}`}
+              className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${preset === 'custom' ? 'bg-accent-subtle text-primary-text ring-1 ring-primary/40 ring-inset' : 'bg-panel-2 text-muted hover:text-text'}`}
             >
               Sana tanlash
             </button>

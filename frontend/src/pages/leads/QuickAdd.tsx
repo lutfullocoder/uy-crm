@@ -88,7 +88,7 @@ export function QuickAdd({ stage, pipeline, onClose, onNeedsDialog }: {
         </NativeSelect>
       )}
       {dup && (
-        <p className="rounded-md bg-warning/15 px-2 py-1 text-xs text-warning-text">
+        <p className="rounded-md bg-warning/12 px-2 py-1 text-xs text-warning-text">
           Bu raqam bazada bor: {dup.contact_name || 'Nomsiz'}, «{dup.stage}».{' '}
           {dup.can_open && dup.lead_id && <Link to={`/leads/${dup.lead_id}`} className="font-medium underline">Ochish</Link>}
         </p>

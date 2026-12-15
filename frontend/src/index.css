@@ -203,8 +203,8 @@ html, body, #root { height: 100%; }
   /* Telefonda teginish maydoni ≥44px (DESIGN.md §8) */
   [data-slot="button"] { min-height: 44px; min-width: 44px; }
   /* chip, tab va boshqa Button bo'lmagan tugmalar ham */
-  button, [role="tab"], select, input[type="date"] { min-height: 44px; }
-  button:not([data-slot="button"]) { min-width: 44px; }
+  button:not([role="checkbox"], [role="switch"]), [role="tab"], select, input[type="date"] { min-height: 44px; }
+  button:not([data-slot="button"], [role="checkbox"], [role="switch"]) { min-width: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

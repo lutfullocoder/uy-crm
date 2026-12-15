@@ -65,7 +65,7 @@ export function CustomFieldsPanel({ fields, lead }: { fields: CustomField[]; lea
       <div className="flex-1 divide-y divide-line px-4">
         {groups.map(([group, list]) => (
           <section key={group} aria-label={group} className="py-3">
-            <h4 className="pb-1 text-xs font-semibold uppercase tracking-wide text-primary-text">{group}</h4>
+            <h4 className="pb-1 text-xs font-medium text-muted">{group}</h4>
             <dl>
               {list.map((f) => {
                 const id = `cf-${f.code}`
@@ -97,7 +97,7 @@ export function CustomFieldsPanel({ fields, lead }: { fields: CustomField[]; lea
       {dirty && (
         <div className="sticky bottom-0 space-y-2 border-t border-line bg-panel px-4 py-3">
           {conflicts && (
-            <div className="rounded-lg bg-warning/15 px-4 py-2 text-sm text-warning-text" role="alert">
+            <div className="rounded-lg bg-warning/12 px-4 py-2 text-sm text-warning-text" role="alert">
               Siz tahrirlayotgan paytda boshqa xodim yangiladi:{' '}
               {Object.entries(conflicts).map(([code, v]) => {
                 const f = fields.find((x) => x.code === code)

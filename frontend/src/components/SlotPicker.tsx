@@ -72,7 +72,7 @@ export function SlotPicker({ value, onChange }: { value: SlotValue | null; onCha
                         type="button"
                         key={s.starts_at}
                         onClick={() => onChange({ office_manager: day.office_manager.id, starts_at: s.starts_at })}
-                        className={`rounded-lg px-2 py-1 text-xs font-medium ${active ? 'bg-primary text-white' : 'bg-panel-2 text-text hover:bg-primary/10'}`}
+                        className={`rounded-lg px-2 py-1 text-xs font-medium ${active ? 'bg-primary text-white shadow-xs' : 'bg-panel-2 text-text hover:bg-accent-subtle hover:text-primary-text'}`}
                       >
                         {hhmm(s.starts_at)}
                       </button>

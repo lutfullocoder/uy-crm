@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
+import { SegmentedControl } from '@/components/ui/segmented'
 import { Link } from 'react-router'
 import { Empty } from '../../components/ui'
 import { money } from '../../lib/format'
-import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 
 /** {valyuta: summa} — har valyuta alohida qatorda (so'm va dollar qo'shilmaydi). Bo'sh bo'lsa "—". */
@@ -46,15 +46,20 @@ export function Stat({ label, value, hint, tone, to }: { label: string; value: R
   const body = (
     <>
       <div className="text-sm text-muted">{label}</div>
-      <div className={`mt-2 font-semibold tabular-nums ${size} ${tone === 'red' ? 'text-danger-text' : ''}`}>{value}</div>
+      <div className={`mt-2 font-semibold tracking-tight tabular-nums ${size} ${tone === 'red' ? 'text-danger-text' : ''}`}>{value}</div>
       {hint && <div className="mt-2 truncate text-xs text-muted" title={hint}>{hint}</div>}
     </>
   )
   return to ? (
-    <Card asChild><Link to={to} className="p-4 transition hover:border-primary/40 hover:shadow-sm">{body}</Link></Card>
+    <Link to={to} className="block min-w-0 bg-panel px-5 py-4 transition-colors duration-150 hover:bg-panel-2/50 focus-visible:ring-[3px] focus-visible:ring-ring/35 focus-visible:outline-none">{body}</Link>
   ) : (
-    <Card className="p-4">{body}</Card>
+    <div className="min-w-0 bg-panel px-5 py-4">{body}</div>
   )
+}
+
+/** Ko'rsatkichlar qatori: bitta karta, kataklar ingichka chiziq bilan ajratilgan (Ish stoli bilan bir xil). */
+export function StatGrid({ className = '', children }: { className?: string; children: ReactNode }) {
+  return <Card className={`grid gap-px overflow-hidden bg-line ${className}`}>{children}</Card>
 }
 
 export interface Col<T> {
@@ -86,14 +91,14 @@ export function Table<T>({ cols, rows, rowKey, foot, label, empty = "Ma'lumot yo
       aria-label={label}
     >
       <table className="w-full text-sm tabular-nums" style={{ minWidth }}>
-        <thead className="bg-panel-2 text-left text-xs text-muted">
+        <thead className="border-b border-line text-left text-xs text-muted">
           <tr>
             {cols.map((c, i) => (
-              <th key={c.label} scope="col" className={`${cell(c, i, 'bg-panel-2')} whitespace-nowrap font-medium`}>{c.label}</th>
+              <th key={c.label} scope="col" className={`${cell(c, i, 'bg-panel')} h-9 whitespace-nowrap font-medium`}>{c.label}</th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line">
+        <tbody className="divide-y divide-line-soft">
           {rows.map((r, ri) => (
             <tr key={rowKey(r, ri)}>
               {cols.map((c, i) => (
@@ -132,8 +137,8 @@ export function CountBars({ rows, empty = "Ma'lumot yo'q" }: { rows: { label: st
                 {r.count} <span className="text-xs font-normal text-muted">{total ? Math.round((r.count * 100) / total) : 0}%</span>
               </span>
             </div>
-            <div className="h-2 rounded-full bg-panel-2">
-              <div className="h-2 rounded-full bg-primary" style={{ width: `${(r.count / max) * 100}%` }} />
+            <div className="h-1.5 rounded-full bg-panel-2">
+              <div className="h-1.5 rounded-full bg-primary/80" style={{ width: `${(r.count / max) * 100}%` }} />
             </div>
           </>
         )
@@ -147,7 +152,7 @@ export function CountBars({ rows, empty = "Ma'lumot yo'q" }: { rows: { label: st
   )
 }
 
-/** Segment almashtirgich (Ish stoli davr tugmalari bilan bir xil shadcn Button). */
+/** Segment almashtirgich — umumiy SegmentedControl ustida. */
 export function Toggle<V extends string>({ value, options, onChange, label }: {
   value: V
   options: [V, string][]
@@ -155,18 +160,7 @@ export function Toggle<V extends string>({ value, options, onChange, label }: {
   label: string
 }) {
   return (
-    <div className="flex w-fit overflow-x-auto rounded-lg border border-line bg-panel p-1" role="group" aria-label={label}>
-      {options.map(([k, text]) => (
-        <Button
-          key={k}
-          aria-pressed={value === k}
-          variant={value === k ? 'default' : 'ghost'} className="shrink-0 px-4 py-2"
-          onClick={() => onChange(k)}
-        >
-          {text}
-        </Button>
-      ))}
-    </div>
+    <SegmentedControl label={label} value={value} onChange={onChange} items={options.map(([k, text]) => ({ value: k, label: text }))} />
   )
 }
 

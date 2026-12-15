@@ -32,7 +32,7 @@ export function DuplicateWarning({ lead }: { lead: Lead }) {
     if (ok) merge.mutate(other.id)
   }
   return (
-    <div className="rounded-lg border border-danger/40 bg-danger/15 p-4 text-sm text-danger-text" role="alert">
+    <div className="rounded-lg border border-danger/25 bg-danger/10 p-4 text-sm text-danger-text" role="alert">
       <div className="mb-1 flex items-center gap-2 font-semibold">
         <AlertTriangle size={16} /> Takror raqam: yana {others.length} ta lid
       </div>

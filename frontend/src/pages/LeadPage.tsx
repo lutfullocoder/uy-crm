@@ -176,10 +176,8 @@ export function LeadPage() {
               <ArrowLeft />
             </Button>
             <div className="min-w-0 flex-1 pt-0.5">
-              <h1 className="text-xl font-bold leading-tight">
-                <span className="block truncate">{l.name || l.contact.full_name || 'Nomsiz mijoz'}</span>
-                {mainPhone && <span className="block truncate tabular-nums">{phone(mainPhone)}</span>}
-              </h1>
+              <h1 className="truncate text-xl leading-tight font-semibold tracking-tight">{l.name || l.contact.full_name || 'Nomsiz mijoz'}</h1>
+              {mainPhone && <div className="mt-0.5 truncate text-sm text-muted tabular-nums">{phone(mainPhone)}</div>}
             </div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

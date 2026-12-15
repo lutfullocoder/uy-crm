@@ -1,6 +1,6 @@
 import { lostLeadsUrl, useReport, type ReportParams } from '../../api/reports'
 import { Empty, ErrorBox } from '../../components/ui'
-import { Busy, CountBars, Section, Stat, Table, TabSkeleton } from './common'
+import { Busy, CountBars, Section, Stat, StatGrid, Table, TabSkeleton } from './common'
 import type { Who } from './types'
 
 export function LossesTab({ params, who }: { params: ReportParams; who?: Who }) {
@@ -20,10 +20,10 @@ export function LossesTab({ params, who }: { params: ReportParams; who?: Who }) 
   const top = d.by_reason[0]
   return (
     <Busy busy={r.isPlaceholderData}>
-      <div className="grid gap-4 md:grid-cols-2">
+      <StatGrid className="md:grid-cols-2">
         <Stat label="Yo'qotilgan lidlar" value={d.total} to={lostLeadsUrl(params, {}, who)} />
         <Stat label="Asosiy sabab" value={top?.reason ?? '—'} hint={top ? `${top.count} ta, ${Math.round((top.count * 100) / d.total)}%` : undefined} />
-      </div>
+      </StatGrid>
       <div className="grid gap-4 lg:grid-cols-2">
         <Section title="Sabablar">
           <CountBars rows={d.by_reason.map((x) => ({ label: x.reason, count: x.count, to: x.reason_id ? lostLeadsUrl(params, { loss_reason: x.reason_id }, who) : undefined }))} />

@@ -31,7 +31,7 @@ export function TaskItem({ task, showLead = false, openSignal = 0 }: { task: Tas
   }
 
   return (
-    <div ref={root} className="rounded-lg border border-line bg-panel p-4 text-sm">
+    <div ref={root} className="rounded-lg border border-line bg-panel p-3 text-sm shadow-xs transition-colors hover:border-input">
       <div className="flex items-start gap-2">
         {/* Doira: bosilsa natija maydoni ochiladi (natija majburiy — TZ). Teginish maydoni 44px. */}
         <button
@@ -42,11 +42,11 @@ export function TaskItem({ task, showLead = false, openSignal = 0 }: { task: Tas
           aria-pressed={done || result !== null}
         >
           <span
-            className={`flex h-6 w-6 items-center justify-center rounded-full border-2 ${
-              done ? 'border-success bg-success text-white' : result !== null ? 'border-primary text-primary-text' : task.is_overdue ? 'border-danger' : 'border-muted hover:border-primary'
+            className={`flex size-5 items-center justify-center rounded-full border-[1.5px] transition-colors ${
+              done ? 'border-success bg-success text-white' : result !== null ? 'border-primary bg-accent-subtle text-primary-text' : task.is_overdue ? 'border-danger hover:bg-danger/10' : 'border-faint hover:border-primary-text hover:bg-accent-subtle'
             }`}
           >
-            {(done || result !== null) && <Check size={14} />}
+            {(done || result !== null) && <Check size={12} strokeWidth={2.5} />}
           </span>
         </button>
         <div className="min-w-0 flex-1">

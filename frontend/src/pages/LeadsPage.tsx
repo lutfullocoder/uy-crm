@@ -102,7 +102,7 @@ export function LeadsPage() {
           >
             <SlidersHorizontal size={16} />
             <span className="max-sm:sr-only">Filtr</span>
-            {activeCount > 0 && <span className="rounded-full bg-primary px-1.5 text-xs font-semibold text-white tabular-nums">{activeCount}</span>}
+            {activeCount > 0 && <span className="rounded-md bg-accent-subtle px-1.5 text-xs font-medium text-primary-text tabular-nums">{activeCount}</span>}
           </Button>
           <span className="ml-auto text-sm text-muted tabular-nums max-sm:text-xs" aria-live="polite">
             {total} ta · {amountText}

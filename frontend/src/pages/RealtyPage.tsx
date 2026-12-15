@@ -70,7 +70,7 @@ export function RealtyPage() {
             <Button
               key={b.id}
               onClick={() => select('building', String(b.id))}
-              variant={b.id === buildingId ? 'default' : 'outline'}
+              variant={b.id === buildingId ? 'selected' : 'outline'}
             >
               {b.name}
             </Button>

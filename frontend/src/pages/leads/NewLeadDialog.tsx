@@ -71,7 +71,7 @@ export function NewLeadDialog({ pipeline, onClose }: { pipeline?: number; onClos
             autoFocus
           />
           {dup?.exists && (
-            <div className="mt-2 rounded-lg bg-warning/15 px-4 py-2 text-xs text-warning-text">
+            <div className="mt-2 rounded-lg bg-warning/12 px-4 py-2 text-xs text-warning-text">
               Bu raqam bazada bor: <b>{dup.contact_name || 'Nomsiz'}</b>, etap «{dup.stage}»
               {dup.responsible && `, mas'ul: ${dup.responsible}`}.{' '}
               {dup.can_open && dup.lead_id && (

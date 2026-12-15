@@ -93,7 +93,7 @@ export function ContractDetail({ id, onClose }: { id: number; onClose: () => voi
           <div className="flex flex-col items-end gap-1">
             <ContractStatusBadge status={c.status} />
             {c.cancel_requested && c.status !== 'cancelled' && (
-              <span className="rounded-full bg-warning/15 px-2 py-1 text-xs font-medium text-warning-text">ROP tasdig'i kutilmoqda</span>
+              <span className="rounded-full bg-warning/12 px-2 py-1 text-xs font-medium text-warning-text">ROP tasdig'i kutilmoqda</span>
             )}
           </div>
         </div>
@@ -158,7 +158,7 @@ export function ContractDetail({ id, onClose }: { id: number; onClose: () => voi
           </div>
         )}
         {c.cancel_requested && c.status !== 'cancelled' && isRop && (
-          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-warning/40 bg-warning/15 p-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-warning/25 bg-warning/12 p-2 text-xs">
             <span className="flex-1 text-warning-text">Ofis menejeri sotuvni bekor qilishni so'radi{c.cancel_reason ? `: ${c.cancel_reason}` : ''}</span>
             <Button variant="destructive" disabled={deal.isPending} onClick={async () => (await confirm({ title: 'Bekor qilish tasdiqlansinmi?', message: "Sotuv va shartnoma bekor bo'ladi, kvartira bo'shaydi. Qaytarib bo'lmaydi.", confirmLabel: 'Tasdiqlash', danger: true })) && deal.mutate({ kind: 'sales', id: c.sale, action: 'approve-cancel' })}>
               Tasdiqlash

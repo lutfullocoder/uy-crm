@@ -14,9 +14,9 @@ function useInvalidate() {
 
 export const CONTRACT_STATUS: Record<string, { label: string; cls: string }> = {
   draft: { label: 'Loyiha', cls: 'bg-panel-2 text-muted' },
-  signed: { label: 'Imzolangan', cls: 'bg-primary/15 text-primary-text' },
-  completed: { label: "To'liq to'langan", cls: 'bg-success/15 text-success-text' },
-  cancelled: { label: 'Bekor qilingan', cls: 'bg-danger/15 text-danger-text' },
+  signed: { label: 'Imzolangan', cls: 'bg-accent-subtle text-primary-text' },
+  completed: { label: "To'liq to'langan", cls: 'bg-success/12 text-success-text' },
+  cancelled: { label: 'Bekor qilingan', cls: 'bg-danger/10 text-danger-text' },
 }
 
 export const SCHEDULE_STATE: Record<string, { label: string; cls: string }> = {
@@ -27,9 +27,9 @@ export const SCHEDULE_STATE: Record<string, { label: string; cls: string }> = {
 }
 
 export const PAYMENT_STATUS: Record<string, { label: string; cls: string }> = {
-  pending: { label: 'Tasdiq kutmoqda', cls: 'bg-warning/15 text-warning-text' },
-  approved: { label: 'Tasdiqlangan', cls: 'bg-success/15 text-success-text' },
-  rejected: { label: 'Rad etilgan', cls: 'bg-danger/15 text-danger-text' },
+  pending: { label: 'Tasdiq kutmoqda', cls: 'bg-warning/12 text-warning-text' },
+  approved: { label: 'Tasdiqlangan', cls: 'bg-success/12 text-success-text' },
+  rejected: { label: 'Rad etilgan', cls: 'bg-danger/10 text-danger-text' },
 }
 
 export const PAYMENT_METHODS: Record<string, string> = {
