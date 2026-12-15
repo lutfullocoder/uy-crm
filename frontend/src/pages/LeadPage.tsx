@@ -219,12 +219,12 @@ export function LeadPage() {
                 <button
                   type="button"
                   disabled={move.isPending}
-                  className="-mx-2 block w-[calc(100%+1rem)] rounded-md px-2 py-1 text-left transition hover:bg-panel-2 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/35 disabled:opacity-60"
+                  className="-mx-2 block w-[calc(100%+1rem)] rounded-md px-2 py-1 text-left transition hover:bg-panel-2 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/70 disabled:opacity-60"
                   aria-label={`Etap: ${l.stage.name}. O'zgartirish`}
                 >
                   {pipeline && <span className="block truncate text-sm text-muted">{pipeline.name}</span>}
                   <span className="flex items-center gap-2">
-                    <span className="min-w-0 truncate text-lg font-bold">{l.stage.name}</span>
+                    <span className="min-w-0 truncate text-lg font-semibold">{l.stage.name}</span>
                     <span className="shrink-0 text-muted tabular-nums">({l.days_in_stage} kun)</span>
                     <ChevronDown size={16} className="ml-auto shrink-0 text-muted" />
                   </span>

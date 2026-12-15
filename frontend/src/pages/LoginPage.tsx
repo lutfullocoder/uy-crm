@@ -45,7 +45,7 @@ export function LoginPage() {
           <p className="mt-1 text-sm text-muted">Login va parolingizni kiriting</p>
         </div>
       </div>
-      <Card asChild><form onSubmit={submit} className="w-full max-w-sm space-y-4 p-6 shadow-sm">
+      <Card asChild><form onSubmit={submit} className="w-full max-w-sm space-y-4 p-6">
         {error !== null && <ErrorBox error={error} />}
         <div>
           <Label className="mb-1.5" htmlFor="username">Login</Label>

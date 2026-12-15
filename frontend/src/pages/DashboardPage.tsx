@@ -48,7 +48,7 @@ function Kpi({ label, value, hint, to }: { label: string; value: ReactNode; hint
   )
   const cls = 'group block min-w-0 bg-panel px-5 py-4'
   return to ? (
-    <Link to={to} className={cn(cls, 'transition-colors duration-150 hover:bg-panel-2/50 focus-visible:ring-[3px] focus-visible:ring-ring/35 focus-visible:outline-none')}>{body}</Link>
+    <Link to={to} className={cn(cls, 'transition-colors duration-150 hover:bg-panel-2/50 focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none')}>{body}</Link>
   ) : (
     <div className={cls}>{body}</div>
   )
@@ -75,7 +75,7 @@ function Signal({ label, value, hint, to, tone = 'danger' }: { label: string; va
   )
   const cls = 'flex min-h-12 items-center gap-3 px-4 py-2 text-sm'
   return to ? (
-    <Link to={to} className={cn(cls, 'transition-colors duration-150 hover:bg-panel-2/50 focus-visible:ring-[3px] focus-visible:ring-ring/35 focus-visible:outline-none')}>{body}</Link>
+    <Link to={to} className={cn(cls, 'transition-colors duration-150 hover:bg-panel-2/50 focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none')}>{body}</Link>
   ) : (
     <div className={cls}>{body}</div>
   )

@@ -96,7 +96,7 @@ export function DataTable<T>({
                     <button
                       type="button"
                       className={cn(
-                        '-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 hover:text-text focus-visible:ring-[3px] focus-visible:ring-ring/35 focus-visible:outline-none',
+                        '-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 hover:text-text focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none',
                         dir && 'text-text',
                       )}
                       onClick={() => onOrdering(nextOrdering(c.sortKey!))}

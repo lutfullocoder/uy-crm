@@ -91,7 +91,7 @@ export function SettingsPage() {
                         onClick={() => go(t.key)}
                         aria-current={t.key === tab.key ? 'page' : undefined}
                         className={cn(
-                          'flex h-8 w-full items-center rounded-md px-2 text-left text-sm transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/35 focus-visible:outline-none',
+                          'flex h-8 w-full items-center rounded-md px-2 text-left text-sm transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none',
                           t.key === tab.key ? 'bg-panel-2 font-medium text-text' : 'text-muted hover:bg-panel-2/60 hover:text-text',
                         )}
                       >

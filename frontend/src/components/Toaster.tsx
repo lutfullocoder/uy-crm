@@ -23,7 +23,7 @@ export function Toaster() {
           <span className="min-w-0 flex-1">{t.text}</span>
           <button
             type="button"
-            className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-panel-2 hover:text-text focus-visible:ring-[3px] focus-visible:ring-ring/35 focus-visible:outline-none"
+            className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-panel-2 hover:text-text focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none"
             onClick={() => dismiss(t.id)}
             aria-label="Xabarni yopish"
           >

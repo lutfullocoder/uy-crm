@@ -17,7 +17,7 @@ export function NextTaskChip({ leadId, onOpen, onAdd }: {
     .filter((t) => !t.completed_at)
     .sort((a, b) => a.due_at.localeCompare(b.due_at))[0]
 
-  const base = 'flex min-h-9 w-full items-center gap-2 rounded-md border px-3 py-1.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/35'
+  const base = 'flex min-h-9 w-full items-center gap-2 rounded-md border px-3 py-1.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/70'
   if (!next)
     return (
       <button type="button" onClick={onAdd} className={cn(base, 'border-warning/25 bg-warning/10 text-warning-text hover:bg-warning/12')}>

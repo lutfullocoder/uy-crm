@@ -51,7 +51,7 @@ export function Stat({ label, value, hint, tone, to }: { label: string; value: R
     </>
   )
   return to ? (
-    <Link to={to} className="block min-w-0 bg-panel px-5 py-4 transition-colors duration-150 hover:bg-panel-2/50 focus-visible:ring-[3px] focus-visible:ring-ring/35 focus-visible:outline-none">{body}</Link>
+    <Link to={to} className="block min-w-0 bg-panel px-5 py-4 transition-colors duration-150 hover:bg-panel-2/50 focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none">{body}</Link>
   ) : (
     <div className="min-w-0 bg-panel px-5 py-4">{body}</div>
   )

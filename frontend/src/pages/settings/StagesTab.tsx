@@ -29,7 +29,7 @@ function StageForm({ stage, pipeline, onClose }: { stage?: Stage; pipeline: numb
   const fields = useConfigList<CustomField>('/config/fields/')
   const [f, setF] = useState({
     name: stage?.name ?? '',
-    color: stage?.color || '#4C8BF7',
+    color: stage?.color || '#635BDB',
     kind: stage?.kind ?? 'open',
     instruction: stage?.instruction ?? '',
     requirements: stage?.requirements ?? [],

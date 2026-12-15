@@ -70,7 +70,7 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            className="absolute top-3.5 right-3.5 inline-flex size-7 items-center justify-center rounded-md text-muted transition-colors hover:bg-panel-2 hover:text-text focus-visible:ring-[3px] focus-visible:ring-ring/35 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-panel-2 data-[state=open]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+            className="absolute top-3.5 right-3.5 inline-flex size-7 items-center justify-center rounded-md text-muted transition-colors hover:bg-panel-2 hover:text-text focus-visible:ring-[3px] focus-visible:ring-ring/70 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-panel-2 data-[state=open]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
           >
             <XIcon />
             <span className="sr-only">Yopish</span>

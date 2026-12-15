@@ -1,6 +1,6 @@
 # Uy CRM — handoff (topshirish hujjati)
 
-Holat sanasi: **2026-12-10**. Oxirgi backend commit: `d36991c`.
+Holat sanasi: **2026-12-15**. Oxirgi backend commit: `d36991c`.
 Bu hujjat loyihani yangi dasturchi yoki yangi Claude sessiyasi davom ettira olishi uchun yozilgan.
 
 ## 1. Loyiha nima
@@ -59,11 +59,14 @@ Batafsil: [frontend/README.md](../frontend/README.md).
     - hisobotlar "nima sotildi" kesimida.
 - **UI/UX redizayn ([redesign/PLAN.md](redesign/PLAN.md)).**
   - **Tayyor:**
-    - 0–5 bo'laklar;
-    - lid kartasidagi "Keyingi" vazifa.
+    - 0–6 bo'laklar (komponentlar, guruhli menyu, lidlar ro'yxati, lid kartasidagi "Keyingi" vazifa);
+    - **yangi vizual tizim (15.12.2026, buyurtmachi):** indigo accent, neutral palitra, och/to'q rejim tokenlari
+      `index.css` da, ramkali ilova qobig'i, `page-container`, umumiy `SegmentedControl` hamma sahifada;
+    - Ish stoli qayta tuzildi: 4 asosiy ko'rsatkich, "Diqqat talab qiladi", voronka, oylik reja, "Batafsil" tablari;
+    - vazifalar, kanban kartasi, lid kartasi sarlavhasi, login, hisobotlar (StatGrid), sozlamalar (chap menyu).
   - **Qolgan:**
-    - saqlanmagan o'zgarish ogohlantirishi;
-    - Ish stoli, vazifalar va boshqa sahifalar.
+    - Shaxmatka filtr qatori, Uchrashuvlar hafta grid'ini sayqallash;
+    - shartnoma/to'lov ro'yxatlarini `DataTable` ga o'tkazish (PLAN 9-bo'lak).
 - **Telegram:** botga faqat kunlik hisobot (B10).
 
 - **TZ v2 (pishiriq kursi sotuvi, 15.12.2026, repoda yo'q) — bo'limlar tartibida qilinmoqda.** To'lov endi

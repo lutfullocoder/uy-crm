@@ -1,6 +1,10 @@
 # Redizayn rejasi — Uy CRM
 
-Sana: 2026-12-15. Asos: [AUDIT.md](AUDIT.md). Holat: **taklif, tasdiq kutilmoqda.**
+Sana: 2026-12-15. Asos: [AUDIT.md](AUDIT.md). Holat: **0–8, 11–12 bo'laklar bajarildi.**
+
+> **15.12.2026 yangilanish (buyurtmachi):** vizual yo'nalish o'zgardi — ko'k `#2671D9` o'rniga indigo accent
+> (`#635BDB` och / `#6B63E5` to'q), neytral palitra, ramkali qobiq. Quyidagi §2 dagi rang qiymatlari eskirgan:
+> amaldagi tokenlar — `frontend/src/index.css`, qarorlar — `frontend/DESIGN.md`.
 
 Yondashuv: mavjud tizim (zinc palitra, shadcn/Radix, Inter, `DESIGN.md`) saqlanadi va tozalanadi, qayta yozilmaydi.
 Backend, API, route'lar, rollar o'zgarmaydi. Yangi kutubxona kerak emas: `radix-ui` paketida `ToggleGroup` va

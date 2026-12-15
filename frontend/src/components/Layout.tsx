@@ -253,7 +253,7 @@ export function Layout() {
                       title={collapsed ? label : undefined}
                       className={({ isActive }) =>
                         cn(
-                          'group/nav relative flex h-8 items-center gap-2.5 rounded-md text-sm transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/35 focus-visible:outline-none',
+                          'group/nav relative flex h-8 items-center gap-2.5 rounded-md text-sm transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none',
                           collapsed ? 'justify-center px-0' : 'px-2',
                           isActive
                             ? 'bg-panel font-medium text-text shadow-xs ring-1 ring-line ring-inset dark:bg-panel-2 dark:ring-0'
@@ -279,7 +279,7 @@ export function Layout() {
           <button
             type="button"
             onClick={openSearch}
-            className="flex h-8 w-full max-w-xs items-center gap-2 rounded-md border border-line bg-panel px-2.5 text-sm text-faint shadow-xs transition-colors duration-150 hover:border-input hover:text-muted focus-visible:ring-[3px] focus-visible:ring-ring/35 focus-visible:outline-none dark:bg-panel-2/50"
+            className="flex h-8 w-full max-w-xs items-center gap-2 rounded-md border border-line bg-panel px-2.5 text-sm text-faint shadow-xs transition-colors duration-150 hover:border-input hover:text-muted focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none dark:bg-panel-2/50"
             aria-label="Qidiruv: lid yoki mijoz"
             aria-keyshortcuts="Control+K /"
           >

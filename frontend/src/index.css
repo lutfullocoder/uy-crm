@@ -22,14 +22,14 @@
   --elevated: #22252d;
   --line: #2b2f38;
   --line-soft: #23262e;
-  --input-line: #3a3f4a;
+  --input-line: #606675;
   /* matn */
   --text: #f3f4f6;
   --muted: #a1a6b2;
   --faint: #7c8290;
   /* accent: tugma foni (oq matn bilan AA), matn/halqa uchun yorqinrog'i */
   --primary: #6b63e5;
-  --primary-hover: #7a73ee;
+  --primary-hover: #5f57d9;
   --primary-text: #a39dff;
   --accent-subtle: #25233a;
   /* status */
@@ -58,10 +58,10 @@
   --elevated: #ffffff;
   --line: #e7e9ee;
   --line-soft: #eff1f4;
-  --input-line: #d5d9e0;
+  --input-line: #8f95a0;
   --text: #171923;
   --muted: #646c7c;
-  --faint: #8a909c;
+  --faint: #6f7684;
   --primary: #635bdb;
   --primary-hover: #5148c7;
   --primary-text: #5148c7;
