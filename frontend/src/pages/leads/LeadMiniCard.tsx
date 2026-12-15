@@ -1,4 +1,4 @@
-import { Clock } from 'lucide-react'
+import { Clock, Megaphone } from 'lucide-react'
 import type { Lead } from '../../api/types'
 import { Avatar } from '../../components/ui'
 import { todayYmd } from '../../lib/dates'
@@ -37,8 +37,15 @@ export function LeadMiniCard({ lead, dragging = false }: { lead: Lead; dragging?
         <span className="truncate">{lead.responsible?.full_name ?? 'Biriktirilmagan'}</span>
         {lead.amount && <span className="shrink-0 font-medium text-text tabular-nums">{money(lead.amount, lead.currency)}</span>}
       </div>
-      {lead.tags.length > 0 && (
+      {(lead.source || lead.tags.length > 0) && (
         <div className="mt-2 flex flex-wrap gap-1">
+          {lead.source && (
+            <span className="inline-flex max-w-full items-center gap-1 rounded-full border border-border px-2 py-1 text-xs text-muted" title="Manba">
+              <Megaphone size={11} aria-hidden />
+              <span className="sr-only">Manba: </span>
+              <span className="truncate">{lead.source.name}</span>
+            </span>
+          )}
           {lead.tags.slice(0, 3).map((t) => (
             <span key={t.id} className="inline-flex items-center gap-1 rounded-full bg-panel-2 px-2 py-1 text-xs">
               <span className="h-2 w-2 rounded-full" style={{ background: t.color || 'var(--color-neutral)' }} aria-hidden />
