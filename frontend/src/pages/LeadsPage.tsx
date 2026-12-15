@@ -51,7 +51,8 @@ export function LeadsPage() {
   const total = sumRows.reduce((a, r) => a + r.count, 0)
   const usd = sumRows.reduce((a, r) => a + Number(r.amount_usd), 0)
   const uzs = sumRows.reduce((a, r) => a + Number(r.amount_uzs), 0)
-  const amountText = [usd ? money(usd, 'USD') : '', uzs ? money(uzs, 'UZS') : ''].filter(Boolean).join(' + ') || money(0, 'USD')
+  // Valyutalar qo'shilmaydi: har biri alohida ko'rsatiladi, summa yo'q bo'lsa —.
+  const amounts = [usd ? money(usd, 'USD') : '', uzs ? money(uzs, 'UZS') : ''].filter(Boolean)
 
   async function exportLeads() {
     setExporting(true)
@@ -104,9 +105,31 @@ export function LeadsPage() {
             <span className="max-sm:sr-only">Filtr</span>
             {activeCount > 0 && <span className="rounded-md bg-accent-subtle px-1.5 text-xs font-medium text-primary-text tabular-nums">{activeCount}</span>}
           </Button>
-          <span className="ml-auto text-sm text-muted tabular-nums max-sm:text-xs" aria-live="polite">
-            {total} ta · {amountText}
-          </span>
+          {/* Jami: lidlar soni va summa — ajratilgan ixcham blokda */}
+          <div
+            className="ml-auto flex h-9 items-center rounded-lg border border-line bg-panel text-sm shadow-xs max-sm:h-8 max-sm:text-xs"
+            aria-live="polite"
+            aria-label={`${total} ta lid, summa ${amounts.join(' va ') || "yo'q"}`}
+          >
+            <div className="flex items-baseline gap-1.5 px-3">
+              <span className="text-muted max-sm:hidden">Lidlar</span>
+              <span className="font-semibold text-text tabular-nums">{total}</span>
+            </div>
+            <div className="h-4 w-px bg-line" aria-hidden />
+            <div className="flex items-baseline gap-1.5 px-3">
+              <span className="text-muted max-sm:hidden">Summa</span>
+              {amounts.length ? (
+                amounts.map((a, i) => (
+                  <span key={a} className="font-semibold whitespace-nowrap text-text tabular-nums">
+                    {i > 0 && <span className="mr-1.5 font-normal text-faint">+</span>}
+                    {a}
+                  </span>
+                ))
+              ) : (
+                <span className="text-muted">—</span>
+              )}
+            </div>
+          </div>
           {isRop && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -129,14 +152,19 @@ export function LeadsPage() {
             <Plus />
           </Button>
         </div>
-        {!showFilters && <ActiveFilters filters={filters} stages={stages} update={update} onClear={clearAll} />}
+        <ActiveFilters filters={filters} stages={stages} update={update} onClear={clearAll} />
       </div>
       {exportError != null && <div className="px-4 pb-4 md:px-6"><ErrorBox error={exportError} /></div>}
-      {showFilters && (
-        <div className="shrink-0 px-4 pb-3 md:px-6">
-          <FiltersPanel filters={filters} stages={stages} showStage={view === 'list'} pipeline={pipeline?.id} update={update} />
-        </div>
-      )}
+      <FiltersPanel
+        open={showFilters}
+        onOpenChange={setShowFilters}
+        total={total}
+        filters={filters}
+        stages={stages}
+        showStage={view === 'list'}
+        pipeline={pipeline?.id}
+        update={update}
+      />
       <div className="min-h-0 flex-1">
         {view === 'kanban' ? (
           pipeline ? (
