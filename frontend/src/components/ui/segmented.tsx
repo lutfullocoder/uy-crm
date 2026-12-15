@@ -33,7 +33,7 @@ export function SegmentedControl<T extends string>({
       value={value}
       onValueChange={(v) => v && onChange(v as T)}
       aria-label={label}
-      className={cn('inline-flex h-9 max-w-full shrink-0 items-center gap-0.5 overflow-x-auto rounded-lg bg-panel-2 p-[3px]', className)}
+      className={cn('inline-flex h-9 max-w-full shrink-0 items-center gap-0.5 overflow-x-auto overflow-y-hidden rounded-lg bg-panel-2 p-[3px] max-md:h-auto', className)}
     >
       {items.map((it) => (
         <ToggleGroup.Item
