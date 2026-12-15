@@ -21,7 +21,7 @@ import type { Lead, Paginated, Stage, StageSummary } from '../../api/types'
 import { MoveDialog } from '../../components/MoveDialog'
 import { needsDialog } from '../../lib/stageRules'
 import { Spinner } from '../../components/ui'
-import { money, shortMoney } from '../../lib/format'
+import { shortMoney } from '../../lib/format'
 import { LeadMiniCard } from './LeadMiniCard'
 import { toast } from '../../components/toast'
 import { QuickAdd } from './QuickAdd'
@@ -63,8 +63,15 @@ function Column({ stage, pipeline, summary, filters, board, boardPending, onNeed
     .join(' · ')
 
   return (
-    <div className="flex w-[280px] shrink-0 flex-col md:w-72">
-      <div className="mb-2 px-1 py-1">
+    // Ustun yumshoq fonda; sarlavhada etap rangidan och tus va yuqorida ingichka chiziq — ustunlar bir-biridan ajraladi.
+    <div className="flex w-[280px] shrink-0 flex-col overflow-hidden rounded-xl border border-line-soft bg-panel-2/50 md:w-72 dark:bg-panel/60">
+      <div
+        className="border-t-2 px-3 pt-2.5 pb-2"
+        style={{
+          borderTopColor: stage.color || 'var(--color-neutral)',
+          background: `color-mix(in oklab, ${stage.color || 'var(--color-neutral)'} 9%, transparent)`,
+        }}
+      >
         <div className="flex items-center justify-between gap-2">
           <span className="flex min-w-0 items-center gap-2">
             <span className="size-2 shrink-0 rounded-full" style={{ background: stage.color || 'var(--color-neutral)' }} aria-hidden />
@@ -80,11 +87,11 @@ function Column({ stage, pipeline, summary, filters, board, boardPending, onNeed
             </Button>
           </div>
         </div>
-        <div className="mt-1 h-4 truncate text-xs text-muted tabular-nums">{total || money(0, 'USD')}</div>
+        <div className="mt-1 h-4 truncate text-xs text-muted tabular-nums">{total || '—'}</div>
       </div>
       <div
         ref={setNodeRef}
-        className={`flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto rounded-lg p-1 transition ${
+        className={`flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto rounded-lg p-2 transition ${
           isOver ? 'bg-accent-subtle ring-2 ring-primary/30' : ''
         }`}
       >
