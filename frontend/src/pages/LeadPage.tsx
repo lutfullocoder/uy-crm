@@ -314,7 +314,7 @@ export function LeadPage() {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto max-md:pb-20">
+          <div className="relative min-h-0 flex-1 overflow-y-auto max-md:pb-20">
             {activeLeft === 'main' && (
               <>
                 <div className="px-4 pt-3 empty:hidden"><DuplicateWarning lead={l} /></div>

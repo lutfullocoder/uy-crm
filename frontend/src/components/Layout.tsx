@@ -311,7 +311,7 @@ export function Layout() {
             <ProfileMenu />
           </div>
         </header>
-        <main className={cn('min-h-0 flex-1 overflow-auto md:pb-0', !fullScreen && 'pb-16')}>
+        <main className={cn('relative min-h-0 flex-1 overflow-auto md:pb-0', !fullScreen && 'pb-16')}>
           <Outlet />
         </main>
       </div>
