@@ -7,18 +7,19 @@ import { SelectField } from '@/components/ui/select-field'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 
-/** Kartadagi qator ichida: ixcham, lekin bo'sh bo'lsa ham maydon ekani ko'rinadi (shadcn Input ustiga). */
-const INLINE = 'h-8 border-line bg-panel-2/50 px-2 shadow-none hover:border-input focus-visible:bg-panel-2'
+/** Kartadagi qator ichida: tinch holatda oddiy matn kabi, ustiga kelganda yoki fokusda maydon ko'rinadi. */
+const INLINE = 'h-8 border-transparent bg-transparent px-2 shadow-none hover:border-line hover:bg-panel-2/50 focus-visible:border-ring focus-visible:bg-panel-2 data-[state=open]:border-ring data-[state=open]:bg-panel-2 dark:bg-transparent'
 
-function UserSelect({ value, onChange, aria, cls }: {
+function UserSelect({ value, onChange, aria, cls, placeholder }: {
   value: FieldValue
   onChange: (v: FieldValue) => void
   aria: { id: string; 'aria-invalid'?: boolean }
   cls: string
+  placeholder: string
 }) {
   const users = useUsers(true)
   return (
-    <SelectField {...aria} className={cls} value={value == null ? '' : String(value)} onChange={(e) => onChange(e.target.value)} placeholder="Tanlang…">
+    <SelectField {...aria} className={cls} value={value == null ? '' : String(value)} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}>
       <option value="">Tanlanmagan</option>
       {users.data?.results.map((u) => (
         <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
@@ -38,23 +39,25 @@ export function CustomFieldInput({ field, value, onChange, id, invalid, inline =
 }) {
   const aria = { id, 'aria-invalid': invalid || undefined }
   const cls = cn(inline && INLINE, invalid && 'border-danger')
+  const empty = inline ? '—' : undefined
+  const choose = inline ? '—' : 'Tanlang…'
   switch (field.field_type) {
     case 'long_text':
-      return <Textarea {...aria} className={cn(cls, inline ? 'h-auto min-h-16 py-1' : 'min-h-24')} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
+      return <Textarea {...aria} className={cn(cls, inline ? 'h-auto min-h-8 py-1.5' : 'min-h-24')} placeholder={empty} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
     case 'phone':
-      return <Input {...aria} type="tel" className={cls} placeholder="+998 90 123 45 67" value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
+      return <Input {...aria} type="tel" className={cls} placeholder={inline ? '—' : '+998 90 123 45 67'} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
     case 'url':
-      return <Input {...aria} type="url" className={cls} placeholder="https://" value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
+      return <Input {...aria} type="url" className={cls} placeholder={inline ? '—' : 'https://'} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
     case 'user':
-      return <UserSelect value={value} onChange={onChange} aria={aria} cls={cls} />
+      return <UserSelect value={value} onChange={onChange} aria={aria} cls={cls} placeholder={choose} />
     case 'number':
     case 'money':
-      return <Input {...aria} className={cls} inputMode="decimal" value={value == null ? '' : String(value)} onChange={(e) => onChange(e.target.value)} />
+      return <Input {...aria} className={cls} inputMode="decimal" placeholder={empty} value={value == null ? '' : String(value)} onChange={(e) => onChange(e.target.value)} />
     case 'date':
       return <Input {...aria} type="date" className={cls} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
     case 'select':
       return (
-        <SelectField {...aria} className={cls} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} placeholder="Tanlang…">
+        <SelectField {...aria} className={cls} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} placeholder={choose}>
           <option value="">Tanlanmagan</option>
           {fieldOptions(field).map((o) => (
             <option key={o} value={o}>{o}</option>
@@ -99,6 +102,6 @@ export function CustomFieldInput({ field, value, onChange, id, invalid, inline =
         </div>
       )
     default:
-      return <Input {...aria} className={cls} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
+      return <Input {...aria} className={cls} placeholder={empty} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} />
   }
 }

@@ -1,5 +1,5 @@
-import { CheckSquare, ChevronDown, History, MessageSquare, Pin } from 'lucide-react'
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { CheckSquare, ChevronDown, History, MessageSquare, PhoneCall, Pin } from 'lucide-react'
+import { Fragment, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useCustomFields } from '../../api/config'
 import { useLeadFeed, useLeadTasks, type FeedFilter } from '../../api/queries'
@@ -60,7 +60,7 @@ function EventRow({ e }: { e: LeadEvent }) {
   return (
     <div className="flex gap-4">
       <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-panel-2 text-muted">
-        <History size={14} />
+        {e.kind === 'call' ? <PhoneCall size={14} /> : <History size={14} />}
       </div>
       <div className="min-w-0 flex-1 text-sm">
         <span className="font-medium text-text">{e.kind_display}</span>
@@ -195,8 +195,10 @@ const dayKey = (iso: string) => new Date(iso).toDateString()
  * amoCRM uslubidagi lenta: eskilari tepada, yangilari pastda (yozish paneli yonida).
  * Tepaga aylantirganda oldingi 50 ta o'zi yuklanadi; ochiq vazifalar lenta oxirida turadi.
  */
-export function Feed({ leadId, onAddTask, focusTask }: {
+export function Feed({ leadId, onAddTask, focusTask, actions }: {
   leadId: number
+  /** Filtr qatorining o'ng tomoni: tezkor bo'limlar va qo'ng'iroq tugmasi. */
+  actions?: ReactNode
   onAddTask?: () => void
   /** Sarlavhadagi «Keyingi» bosilganda: shu vazifa ochiladi (n — har bosishda oshadi). */
   focusTask?: { id: number; n: number }
@@ -258,8 +260,8 @@ export function Feed({ leadId, onAddTask, focusTask }: {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 items-center gap-2 border-b border-line px-4 py-2">
-        <Tabs value={only} onValueChange={(v) => { lastKey.current = null; setOnly(v as FeedFilter) }} className="min-w-0">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-panel px-4 py-2 md:flex-nowrap md:px-6">
+        <Tabs value={only} onValueChange={(v) => { lastKey.current = null; setOnly(v as FeedFilter) }} className="min-w-0 max-md:w-full">
           <TabsList className="max-w-full justify-start overflow-x-auto" aria-label="Lenta filtri">
             {FILTERS.map(([key, label]) => (
               <TabsTrigger key={key || 'all'} value={key} className="flex-none px-3 text-xs">
@@ -268,6 +270,7 @@ export function Feed({ leadId, onAddTask, focusTask }: {
             ))}
           </TabsList>
         </Tabs>
+        {actions}
       </div>
 
       {pinned.length > 0 && (

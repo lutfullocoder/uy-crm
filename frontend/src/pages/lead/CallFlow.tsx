@@ -140,6 +140,7 @@ export function CallButton({ lead, block = false, compact = false }: { lead: Lea
   ) : (
     <Button
       className={block ? "w-full" : undefined}
+      size={block ? "default" : "sm"}
       title="onlinePBX orqali qo'ng'iroq: avval sizning telefoningiz jiringlaydi"
       aria-label={since !== null ? "Qo'ng'iroq davom etmoqda" : "Qo'ng'iroq qilish"}
       disabled={busy}

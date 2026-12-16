@@ -33,14 +33,15 @@ import { NextTaskChip } from './lead/NextTaskChip'
 import { ScriptPanel } from './lead/ScriptPanel'
 import { CallButton } from './lead/CallFlow'
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 
 type PanelKey = 'script' | 'calls' | 'meetings' | 'realty' | 'payments'
 
 const RAIL: { key: PanelKey; label: string; icon: LucideIcon }[] = [
   { key: 'script', label: 'Skript', icon: ScrollText },
-  { key: 'calls', label: "Qo'ng'iroq", icon: PhoneCall },
-  { key: 'meetings', label: 'Uchrashuv', icon: CalendarDays },
+  { key: 'calls', label: "Qo'ng'iroqlar", icon: PhoneCall },
+  { key: 'meetings', label: 'Uchrashuvlar', icon: CalendarDays },
   { key: 'realty', label: 'Sotuv', icon: Building2 },
   { key: 'payments', label: "To'lov", icon: Wallet },
 ]
@@ -177,7 +178,10 @@ export function LeadPage() {
             </Button>
             <div className="min-w-0 flex-1 pt-0.5">
               <h1 className="truncate text-xl leading-tight font-semibold tracking-tight">{l.name || l.contact.full_name || 'Nomsiz mijoz'}</h1>
-              {mainPhone && <div className="mt-0.5 truncate text-sm text-muted tabular-nums">{phone(mainPhone)}</div>}
+              <div className="mt-0.5 truncate text-sm text-muted tabular-nums">
+                {mainPhone && <>{phone(mainPhone)}<span className="text-faint"> · </span></>}
+                <span className="text-faint">#{l.id}</span>
+              </div>
             </div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -207,8 +211,7 @@ export function LeadPage() {
             </DropdownMenu>
           </div>
 
-          <div className={cn('flex flex-wrap items-center gap-2', tab === 'activity' && 'max-md:hidden')}>
-            <span className="text-sm text-muted tabular-nums">#{l.id}</span>
+          <div className={cn('pl-9', tab === 'activity' && 'max-md:hidden')}>
             <TagEditor lead={l} compact />
           </div>
 
@@ -222,10 +225,11 @@ export function LeadPage() {
                   className="-mx-2 block w-[calc(100%+1rem)] rounded-md px-2 py-1 text-left transition hover:bg-panel-2 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/70 disabled:opacity-60"
                   aria-label={`Etap: ${l.stage.name}. O'zgartirish`}
                 >
-                  {pipeline && <span className="block truncate text-sm text-muted">{pipeline.name}</span>}
+                  {pipeline && <span className="block truncate text-xs text-muted">{pipeline.name}</span>}
                   <span className="flex items-center gap-2">
-                    <span className="min-w-0 truncate text-lg font-semibold">{l.stage.name}</span>
-                    <span className="shrink-0 text-muted tabular-nums">({l.days_in_stage} kun)</span>
+                    <span className="size-2.5 shrink-0 rounded-full" style={{ background: stageColor }} aria-hidden />
+                    <span className="min-w-0 truncate text-base font-semibold">{l.stage.name}</span>
+                    <span className="shrink-0 rounded-md bg-panel-2 px-1.5 py-0.5 text-xs text-muted tabular-nums" title="Shu etapda">{l.days_in_stage} kun</span>
                     <ChevronDown size={16} className="ml-auto shrink-0 text-muted" />
                   </span>
                 </button>
@@ -326,16 +330,29 @@ export function LeadPage() {
 
       {/* O'ng qism: tezkor bo'limlar, lenta va pastda yozish paneli */}
       <section className={cn('flex min-h-0 min-w-0 flex-1 flex-col', tab !== 'activity' && 'max-md:hidden')} aria-label="Faoliyat">
-        <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-line bg-panel px-4 py-2 md:px-6">
-          {RAIL.map(({ key, label, icon: Icon }) => (
-            <Button key={key} variant={panel === key ? 'secondary' : 'ghost'} size="sm" className="shrink-0" aria-pressed={panel === key}
-              onClick={() => setPanel(panel === key ? null : key)} title={label} aria-label={label}>
-              <Icon /> <span className="max-xl:hidden">{label}</span>
-            </Button>
-          ))}
-          <div className="ml-auto hidden shrink-0 md:block"><CallButton lead={l} /></div>
-        </div>
-        <Feed leadId={l.id} onAddTask={() => openComposer('task')} focusTask={focusTask} />
+        <Feed
+          leadId={l.id}
+          onAddTask={() => openComposer('task')}
+          focusTask={focusTask}
+          actions={
+            <TooltipProvider delayDuration={300}>
+              <div className="flex shrink-0 items-center gap-0.5 md:ml-auto" role="toolbar" aria-label="Tezkor bo'limlar">
+                {RAIL.map(({ key, label, icon: Icon }) => (
+                  <Tooltip key={key}>
+                    <TooltipTrigger asChild>
+                      <Button variant={panel === key ? 'secondary' : 'ghost'} size="sm" className="shrink-0 px-2 2xl:px-2.5" aria-pressed={panel === key}
+                        onClick={() => setPanel(panel === key ? null : key)} aria-label={label}>
+                        <Icon /> <span className="max-2xl:hidden">{label}</span>
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent className="2xl:hidden">{label}</TooltipContent>
+                  </Tooltip>
+                ))}
+                <div className="ml-2 hidden shrink-0 border-l border-line pl-2 md:block"><CallButton lead={l} /></div>
+              </div>
+            </TooltipProvider>
+          }
+        />
         <Composer key={composerKey} leadId={l.id} initialTab={composerTab} focus={composerKey > 0} />
       </section>
 
