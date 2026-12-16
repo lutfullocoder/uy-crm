@@ -207,16 +207,17 @@ Qoidalar:
 ## 7. Ekranlar bo'yicha qoidalar
 
 - **Etap ko'rsatilgan har joyda** — `StageBadge` (§5).
-- **Inline maydon** (lid kartochkasi, `CustomFieldInput inline`): bo'sh bo'lsa ham ko'rinadi, ustiga borganda `border-line`, fokusda `border-ring` + ring. Ko'rinmas input taqiq.
+- **Inline maydon** (lid kartochkasi, `CustomFieldInput inline`, QuickInfo): tinch holatda ramkasiz va fonsiz (`border-transparent bg-transparent`), bo'sh qiymat «—» (`placeholder:text-faint`); ustiga borganda `hover:border-line hover:bg-panel-2/50`, fokus/ochiqda `border-ring bg-panel-2` + ring. Faqat kartadagi inline maydonlarga; oyna va yon panel formalarida oddiy shadcn `Input`.
 
 **Kanban.** Ustun `w-[280px] md:w-72`, fonsiz. **Sarlavha: etap rangidagi nuqta (`size-2 rounded-full`) + nom (`text-sm font-medium`) + son (`text-xs font-medium text-muted tabular-nums`)**, o'ngda «+» (tez qo'shish, `aria-label`); ostida summa (`text-xs text-muted`, 0 bo'lsa §9 bo'yicha "0 so'm"). Tepadagi rangli chiziq va sariq son belgisi yo'q (TZ "rangli chiziq" → nuqta, 15.12.2026). Karta (`bg-panel border-line rounded-lg`, hover `border-input`): ism, summa, manba, teglar (≤3 + "+N"), **vazifa holati — muddat yonidagi `size-1.5` nuqta**: qizil (`bg-danger`) muddati o'tgan, yashil (`bg-success`) bugun, kulrang (`bg-neutral`) keyingi, sariq (`bg-warning`) vazifa yo'q; muddati o'tganda matn ham `danger-text`, holat `aria-label`/matnda. Karta chetidagi to'liq balandlikdagi chiziq yo'q. Sudrashda `rotate-1 shadow-lg ring-2 ring-primary/60`, nishon ustun `bg-accent-subtle ring-2 ring-primary/30`. Majburiy maydonli etap — kichik oyna, to'ldirilmaguncha o'tmaydi. Yopiq etaplar — sudrashda pastda zona (`border-dashed`, `won` — `success`, qolgani — `danger`). Telefonda ustunlar yonga suriladi (`snap-x`), "Etap" menyusi bor.
 
 **Lid kartochkasi.** Chap menyu joyida; kartochka butun ish maydonini egallaydi, `page-container` siz. Chap panel `bg-panel md:w-[400px] xl:w-[440px] md:border-r border-line`; o'ng qism (lenta) `bg-bg`. Ranglar umumiy tokenlardan (alohida kartochka tokenlari yo'q).
-- Sarlavha: orqaga; ism (`h1`), ostida telefon kichikroq `text-sm text-muted`; «⋯» menyusi; «#ID» va teglar.
-- Etap: ramkasiz tugma — voronka nomi `text-sm text-muted`, etap nomi `text-lg font-semibold` + «(N kun)» + ▾ → `DropdownMenu`; ostida jarayon chizig'i (`h-1` bo'laklar).
+- Sarlavha: orqaga; ism (`h1`), ostida bitta qatorda telefon · #ID (`text-sm text-muted tabular-nums`, ajratgich « · » va #ID `text-faint`); «⋯» menyusi. Teglar ism bilan bir chiziqdan (`pl-9`) boshlanadi; alohida «#ID + teglar» qatori yo'q.
+- Etap: ramkasiz tugma — voronka nomi `text-xs text-muted`; etap nomi oldida etap rangidagi nuqta (`size-2.5 rounded-full`), nom `text-base font-semibold`, yonida «N kun» belgisi (`rounded-md bg-panel-2 px-1.5 text-xs text-muted`, qavssiz) + ▾ → `DropdownMenu`; ostida jarayon chizig'i (`h-1` bo'laklar).
 - Tablar `TabsList variant="line"`: Asosiy | Fayllar | Ofis.
-- Maydon guruhi sarlavhasi **sokin**: `text-xs font-medium text-muted` (uppercase va `primary-text` emas).
-- O'ng qism: tezkor bo'limlar (`Button ghost sm`, faol — `secondary` + `aria-pressed`) → yon panel 360px; lenta (eskisi tepada), oxirida rejadagi vazifalar; vazifa yo'q bo'lsa `warning` eslatma + "Vazifa qo'yish"; takror raqam — `danger` ogohlantirish; pastda yozish paneli (`bg-panel border-t`).
+- Maydon guruhi sarlavhasi **sokin**: `text-xs font-medium text-muted` (uppercase va `primary-text` emas). Maydonlar — §7 «Inline maydon».
+- O'ng qism, yuqori qator (`bg-panel border-b`) — lenta filtri va tezkor bo'limlar **bitta qatorda**: chapda filtr `Tabs`; o'ngda (`ml-auto`, `role="toolbar"`) tezkor bo'limlar Skript · Qo'ng'iroqlar · Uchrashuvlar · Sotuv · To'lov — `Button ghost sm`, faqat ikonka + `aria-label` + shadcn `Tooltip` (nom faqat `2xl` dan yoziladi), faol — `secondary` + `aria-pressed` → yon panel 360px; eng o'ngda chap chiziq (`border-l border-line`) bilan ajratilgan «Qo'ng'iroq» (`Button sm`, default). Telefonda qator o'raladi: filtr to'liq kenglikda, ikonkalar ostida. «Qo'ng'iroq» nomi faqat qo'ng'iroq qilish tugmasida; tarix bo'limi — «Qo'ng'iroqlar».
+- Lenta (eskisi tepada): qo'ng'iroq voqeasi `PhoneCall` ikonkasi bilan, boshqa tizim voqealari `History`; oxirida rejadagi vazifalar; vazifa yo'q bo'lsa `warning` eslatma + "Vazifa qo'yish"; takror raqam — `danger` ogohlantirish; pastda yozish paneli (`bg-panel border-t`).
 - Vazifa doirasi (24px, teginish 44px) bosilsa — bajarildi, matn chiziladi.
 - Telefonda «Ma'lumotlar» | «Faoliyat», to'liq ekran.
 
