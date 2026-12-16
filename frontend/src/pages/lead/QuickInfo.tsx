@@ -20,7 +20,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** Qator ichidagi ro'yxat: qo'shimcha maydonlar bilan bir xil — tinch holatda ramkasiz. */
-const INLINE_SELECT = 'h-8 border-transparent bg-transparent px-2 shadow-none hover:border-line hover:bg-panel-2/50 focus-visible:border-ring focus-visible:bg-panel-2 data-[state=open]:border-ring data-[state=open]:bg-panel-2 dark:bg-transparent'
+const INLINE_SELECT = 'h-8 border-transparent bg-transparent px-2 shadow-none max-md:border-line-soft hover:border-line hover:bg-panel-2/50 focus-visible:border-ring focus-visible:bg-panel-2 data-[state=open]:border-ring data-[state=open]:bg-panel-2 dark:bg-transparent'
 
 function AmountEditor({ lead }: { lead: Lead }) {
   const update = useUpdateLead(lead.id)

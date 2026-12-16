@@ -177,12 +177,15 @@ export function LeadPage() {
               <ArrowLeft />
             </Button>
             <div className="min-w-0 flex-1 pt-0.5">
-              <h1 className="truncate text-xl leading-tight font-semibold tracking-tight">{l.name || l.contact.full_name || 'Nomsiz mijoz'}</h1>
+              <h1 className="truncate text-lg leading-tight font-semibold tracking-tight">{l.name || l.contact.full_name || 'Nomsiz mijoz'}</h1>
               <div className="mt-0.5 truncate text-sm text-muted tabular-nums">
                 {mainPhone && <>{phone(mainPhone)}<span className="text-faint"> · </span></>}
                 <span className="text-faint">#{l.id}</span>
               </div>
             </div>
+            {tab === 'activity' && (
+              <div className="shrink-0 md:hidden"><CallButton lead={l} compact className="size-11 text-success-text" /></div>
+            )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="w-10 shrink-0 px-0" aria-label="Boshqa amallar">
@@ -223,13 +226,13 @@ export function LeadPage() {
                   type="button"
                   disabled={move.isPending}
                   className="-mx-2 block w-[calc(100%+1rem)] rounded-md px-2 py-1 text-left transition hover:bg-panel-2 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/70 disabled:opacity-60"
-                  aria-label={`Etap: ${l.stage.name}. O'zgartirish`}
+                  aria-label={`Etap: ${l.stage.name}, ${l.days_in_stage} kundan beri. O'zgartirish`}
                 >
                   {pipeline && <span className="block truncate text-xs text-muted">{pipeline.name}</span>}
                   <span className="flex items-center gap-2">
-                    <span className="size-2.5 shrink-0 rounded-full" style={{ background: stageColor }} aria-hidden />
+                    <span className="size-2 shrink-0 rounded-full" style={{ background: stageColor }} aria-hidden />
                     <span className="min-w-0 truncate text-base font-semibold">{l.stage.name}</span>
-                    <span className="shrink-0 rounded-md bg-panel-2 px-1.5 py-0.5 text-xs text-muted tabular-nums" title="Shu etapda">{l.days_in_stage} kun</span>
+                    <span className="shrink-0 rounded-md bg-panel-2 px-1.5 py-0.5 text-xs text-muted tabular-nums" aria-hidden>{l.days_in_stage} kun</span>
                     <ChevronDown size={16} className="ml-auto shrink-0 text-muted" />
                   </span>
                 </button>
@@ -336,16 +339,16 @@ export function LeadPage() {
           focusTask={focusTask}
           actions={
             <TooltipProvider delayDuration={300}>
-              <div className="flex shrink-0 items-center gap-0.5 md:ml-auto" role="toolbar" aria-label="Tezkor bo'limlar">
+              <div className="flex shrink-0 items-center gap-0.5 max-md:-mx-1 max-md:w-full md:ml-auto" role="toolbar" aria-label="Tezkor bo'limlar">
                 {RAIL.map(({ key, label, icon: Icon }) => (
                   <Tooltip key={key}>
                     <TooltipTrigger asChild>
-                      <Button variant={panel === key ? 'secondary' : 'ghost'} size="sm" className="shrink-0 px-2 2xl:px-2.5" aria-pressed={panel === key}
+                      <Button variant={panel === key ? 'secondary' : 'ghost'} size="sm" className="shrink-0 px-2 max-md:h-12 max-md:min-w-0 max-md:flex-1 max-md:flex-col max-md:gap-0.5 max-md:px-0! max-md:text-[10px] max-md:tracking-tight 2xl:px-2.5" aria-pressed={panel === key}
                         onClick={() => setPanel(panel === key ? null : key)} aria-label={label}>
-                        <Icon /> <span className="max-2xl:hidden">{label}</span>
+                        <Icon /> <span className="max-w-full truncate md:max-2xl:hidden">{label}</span>
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent className="2xl:hidden">{label}</TooltipContent>
+                    <TooltipContent className="max-md:hidden 2xl:hidden">{label}</TooltipContent>
                   </Tooltip>
                 ))}
                 <div className="ml-2 hidden shrink-0 border-l border-line pl-2 md:block"><CallButton lead={l} /></div>

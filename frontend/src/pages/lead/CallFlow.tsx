@@ -86,7 +86,7 @@ function AfterCallDialog({ lead, call, onClose }: { lead: Lead; call: Call; onCl
 
 /** Sarlavhadagi "Qo'ng'iroq" tugmasi: bir nechta raqamda qaysi biriga so'raydi, qo'ng'iroq davomida
  *  "davom etmoqda" holatida turadi va tugagach natija oynasini ochadi. */
-export function CallButton({ lead, block = false, compact = false }: { lead: Lead; block?: boolean; compact?: boolean }) {
+export function CallButton({ lead, block = false, compact = false, className }: { lead: Lead; block?: boolean; compact?: boolean; className?: string }) {
   const originate = useOriginate()
   const phones = lead.contact.phones
   const [since, setSince] = useState<number | null>(null)
@@ -132,6 +132,7 @@ export function CallButton({ lead, block = false, compact = false }: { lead: Lea
       size="icon-sm"
       aria-label={since !== null ? "Qo'ng'iroq davom etmoqda" : `Qo'ng'iroq: ${lead.name || fmtPhone(phones[0])}`}
       title="Qo'ng'iroq qilish"
+      className={className}
       disabled={busy}
       onClick={phones.length > 1 ? undefined : () => start(phones[0])}
     >

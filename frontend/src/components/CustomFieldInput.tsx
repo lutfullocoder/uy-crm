@@ -7,8 +7,9 @@ import { SelectField } from '@/components/ui/select-field'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 
-/** Kartadagi qator ichida: tinch holatda oddiy matn kabi, ustiga kelganda yoki fokusda maydon ko'rinadi. */
-const INLINE = 'h-8 border-transparent bg-transparent px-2 shadow-none hover:border-line hover:bg-panel-2/50 focus-visible:border-ring focus-visible:bg-panel-2 data-[state=open]:border-ring data-[state=open]:bg-panel-2 dark:bg-transparent'
+/** Kartadagi qator ichida: tinch holatda oddiy matn kabi, ustiga kelganda yoki fokusda maydon ko'rinadi.
+ *  Telefonda hover yo'q — yengil ramka doim turadi. */
+const INLINE = 'h-8 border-transparent bg-transparent px-2 shadow-none max-md:border-line-soft hover:border-line hover:bg-panel-2/50 focus-visible:border-ring focus-visible:bg-panel-2 data-[state=open]:border-ring data-[state=open]:bg-panel-2 dark:bg-transparent'
 
 function UserSelect({ value, onChange, aria, cls, placeholder }: {
   value: FieldValue
