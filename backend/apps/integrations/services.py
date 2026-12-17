@@ -16,7 +16,7 @@ from rest_framework.exceptions import ValidationError
 
 from apps.accounts.models import Role, User
 from apps.crm.models import EventKind, Lead
-from apps.crm.services import intake_lead, log_event, strict_uz_phone
+from apps.crm.services import clean_phone, intake_lead, log_event, normalize_phone
 
 from .models import LeadForm, MetaLead, MetaLeadStatus, MetaPage
 
@@ -51,12 +51,26 @@ def clean_telegram(raw) -> str:
     return text if re.fullmatch(r"[A-Za-z0-9_]{3,64}", text) else ""
 
 
-def _apply_form_extras(lead: Lead, form: LeadForm, telegram: str) -> None:
-    """Formaning teglari va Telegram username lidga qo'yiladi (bor bo'lsa — tegilmaydi)."""
+CHECK_PHONE_TAG = "Raqamni tekshiring"  # raqam tanilmasa (chala, matn) lid shu teg bilan tushadi
+
+
+def _check_phone_tag():
+    from apps.configurator.models import Tag
+
+    tag, _ = Tag.objects.get_or_create(name=CHECK_PHONE_TAG, defaults={"color": "#E5484D"})
+    return tag if tag.is_active else None  # ROP o'chirib qo'ysa — qo'yilmaydi
+
+
+def _apply_form_extras(lead: Lead, form: LeadForm, telegram: str, *, phone_ok: bool = True) -> None:
+    """Formaning teglari va Telegram username lidga qo'yiladi (bor bo'lsa — tegilmaydi).
+    Raqam tanilmagan bo'lsa "Raqamni tekshiring" tegi ham qo'shiladi."""
     from apps.configurator.models import CustomField
 
     have = set(lead.tags.values_list("id", flat=True))
-    for tag in form.tags.filter(is_active=True):
+    tags = list(form.tags.filter(is_active=True))
+    if not phone_ok and (check := _check_phone_tag()):
+        tags.append(check)
+    for tag in tags:
         if tag.id not in have:
             lead.tags.add(tag)
             log_event(lead, EventKind.TAG_ADDED, None, tag={"id": tag.id, "name": tag.name}, auto=True)
@@ -91,7 +105,13 @@ def _repeat_application(lead: Lead, form: LeadForm) -> None:
 
 
 def submit_form(form: LeadForm, data: dict) -> Lead:
-    phone = strict_uz_phone(data.get("phone"))  # formada faqat +998 va 9 raqam (TZ v2, 1.2)
+    # Chet el raqami ("+" va 10–15 raqam) ham qabul qilinadi; tanilmagan raqam (chala, matn) rad etilmaydi —
+    # kiritilgandek saqlanib, lid "Raqamni tekshiring" tegi bilan tushadi (DECISIONS B12).
+    raw_phone = _clip(data.get("phone"), 200)
+    try:
+        phone, phone_ok = normalize_phone(raw_phone), True
+    except ValidationError:
+        phone, phone_ok = clean_phone(raw_phone), False
     utm = {k: _clip(data[k], 200) for k in UTM_KEYS if data.get(k)}
     extra = {}
     for key, value in (data.get("fields") or {}).items() if isinstance(data.get("fields"), dict) else []:
@@ -99,6 +119,8 @@ def submit_form(form: LeadForm, data: dict) -> Lead:
             break
         extra[_clip(key, 60)] = _clip(value, 500)
     telegram = clean_telegram(data.get("telegram"))
+    if not telegram and not phone_ok and (m := re.search(r"@([A-Za-z0-9_]{3,64})", raw_phone)):
+        telegram = m.group(1)  # "Telegramdan bog'lanishsin, @ali" — telefon o'rniga username yozilgan
     with transaction.atomic():
         lead, created = _intake(phone=phone, name=_clip(data.get("name"), 150),
                                 source=form.source, pipeline=form.pipeline, campaign=utm.get("utm_campaign", ""),
@@ -106,7 +128,7 @@ def submit_form(form: LeadForm, data: dict) -> Lead:
         log_event(lead, EventKind.FORM_SUBMITTED, None, channel="site", form={"id": form.id, "name": form.name},
                   page_url=_clip(data.get("page_url"), 500), comment=_clip(data.get("comment"), 2000),
                   utm=utm, fields=extra, telegram=telegram)
-        _apply_form_extras(lead, form, telegram)
+        _apply_form_extras(lead, form, telegram, phone_ok=phone_ok)
         if not created:
             _repeat_application(lead, form)
         LeadForm.objects.filter(pk=form.pk).update(submissions=F("submissions") + 1,

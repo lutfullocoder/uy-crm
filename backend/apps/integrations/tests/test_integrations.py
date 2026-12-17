@@ -72,15 +72,45 @@ def test_site_form_bad_token_and_inactive(client_for, form):
     assert submit(client_for(), form, phone="+998901234567").status_code == 404
 
 
-@pytest.mark.parametrize("phone", ["  ", "Test", "1234", "Aziz", "90 123 45", "+7 912 345 67 89",
-                                   "+998 90 123 45 678"])
-def test_site_form_rejects_non_uz_phone(client_for, form, phone):
-    """TZ v2, 1.2: formada faqat +998 va 9 raqam; boshqasi rad etiladi, lid ochilmaydi."""
-    res = submit(client_for(), form, phone=phone)
+def test_site_form_rejects_empty_phone(client_for, form):
+    res = submit(client_for(), form, phone="  ")
     assert res.status_code == 400 and "phone" in res.data
     assert not Lead.objects.exists()
     form.refresh_from_db()
     assert form.submissions == 0
+
+
+@pytest.mark.parametrize(("raw", "saved"), [("+7 912 345 67 89", "+79123456789"),
+                                            ("+996 550 37 12 37", "+996550371237")])
+def test_site_form_accepts_foreign_phone(client_for, form, raw, saved):
+    """B12: chet el raqami ("+" va 10–15 raqam) qabul qilinadi, "Raqamni tekshiring" tegi qo'yilmaydi."""
+    assert submit(client_for(), form, phone=raw).status_code == 201
+    lead = Lead.objects.get()
+    assert lead.contact.phones.get().phone == saved
+    assert not lead.tags.exists()
+
+
+@pytest.mark.parametrize("phone", ["Islamov", "1234", "90 123 45", "79283915801", "+998 90 123 45 678"])
+def test_site_form_keeps_unrecognized_phone_with_tag(client_for, form, phone):
+    """B12: tanilmagan raqam rad etilmaydi — kiritilgandek saqlanadi, lid "Raqamni tekshiring" tegi bilan."""
+    assert submit(client_for(), form, phone=phone).status_code == 201
+    lead = Lead.objects.get()
+    assert lead.contact.phones.get().phone == phone
+    assert list(lead.tags.values_list("name", flat=True)) == [services.CHECK_PHONE_TAG]
+
+
+def test_site_form_check_phone_tag_respects_rop(client_for, form):
+    from apps.configurator.models import Tag
+    Tag.objects.create(name=services.CHECK_PHONE_TAG, is_active=False)
+    submit(client_for(), form, phone="Islamov")
+    assert not Lead.objects.get().tags.exists()
+
+
+def test_site_form_telegram_from_phone_field(client_for, form):
+    from apps.configurator.models import CustomField, FieldType
+    CustomField.objects.create(code="tg_username", name="Telegram username", field_type=FieldType.TEXT)
+    submit(client_for(), form, phone="Telegramdan bog'lanishsin, @xvlls1")
+    assert Lead.objects.get().custom_data["tg_username"] == "xvlls1"
 
 
 @pytest.mark.parametrize("phone", ["90 123 45 67", "901234567", "998901234567", "+998 (90) 123-45-67"])
