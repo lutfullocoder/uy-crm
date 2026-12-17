@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils'
  */
 export function StageMenu({ lead, stages, children }: { lead: Lead; stages: Stage[]; children: ReactNode }) {
   const move = useMoveLead()
-  const customFields = useCustomFields()
+  const customFields = useCustomFields(lead.pipeline)
   const isRop = useAuth().hasRole('rop')
   const [dialog, setDialog] = useState<{ stage: Stage; error?: unknown } | null>(null)
   const canReopen = lead.stage.kind === 'open' || !lead.stage.kind || isRop

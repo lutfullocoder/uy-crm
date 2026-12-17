@@ -93,7 +93,7 @@ export function LeadList({
     { key: 'created', header: 'Yaratilgan', sortKey: 'created_at', showFrom: 'xl', cell: (l) => <span className="text-muted tabular-nums">{dateTime(l.created_at)}</span> },
   ]
 
-  const filtered = Object.entries(filters).some(([k, v]) => k !== 'ordering' && (Array.isArray(v) ? v.length : v))
+  const filtered = Object.entries(filters).some(([k, v]) => k !== 'ordering' && k !== 'pipeline' && (Array.isArray(v) ? v.length : v))
 
   return (
     <div className="space-y-3">

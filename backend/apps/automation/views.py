@@ -1,4 +1,3 @@
-from django.db.models import Count, Q
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, viewsets
@@ -8,7 +7,6 @@ from rest_framework.views import APIView
 
 from apps.accounts.models import Role, User
 from apps.common.permissions import IsRop
-from apps.configurator.models import StageKind
 
 from . import services, telegram
 from .models import Notification
@@ -74,9 +72,8 @@ class DistributionView(APIView):
 
     @extend_schema(responses=DistributionStatusSerializer)
     def get(self, request):
-        load = Count("leads", filter=Q(leads__closed_at__isnull=True, leads__stage__order=0,
-                                       leads__stage__kind=StageKind.OPEN))
-        ops = User.objects.filter(role=Role.OPERATOR, is_active=True).annotate(new_leads=load).order_by("id")
+        ops = (User.objects.filter(role=Role.OPERATOR, is_active=True)
+               .annotate(new_leads=services.new_leads_load()).order_by("id"))
         return Response(DistributionStatusSerializer({
             "work_time": services.is_work_time(), "unassigned": services.unassigned_leads().count(),
             "operators": [{"id": u.id, "full_name": u.get_full_name() or u.username,

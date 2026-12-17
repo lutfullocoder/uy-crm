@@ -157,11 +157,7 @@ export interface paths {
          */
         get: operations["config_pipelines_list"];
         put?: never;
-        /**
-         * @description Umumiy qoidalar: o'qish — hamma, o'zgartirish — ROP.
-         *     DELETE haqiqiy o'chirmaydi, `is_active=False` qiladi. O'chirilganlarni faqat ROP
-         *     `?include_inactive=1` bilan ko'radi va PATCH {"is_active": true} bilan tiklaydi.
-         */
+        /** @description Yangi voronka: `template` (soha shabloni), `copy_from` (mavjud voronkadan nusxa) yoki bo'sh. */
         post: operations["config_pipelines_create"];
         delete?: never;
         options?: never;
@@ -1299,6 +1295,23 @@ export interface paths {
          *     O'chirish va birlashtirish — faqat ROP; bron/sotuv/shartnomasi bor lid o'chirilmaydi.
          */
         patch: operations["leads_partial_update"];
+        trace?: never;
+    };
+    "/api/leads/{id}/change-pipeline/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Boshqa voronkaga ko'chirish (ROP): lid yangi voronkaning birinchi ochiq etapiga tushadi. */
+        post: operations["leads_change_pipeline_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/leads/{id}/feed/": {
@@ -3601,6 +3614,11 @@ export interface components {
             access?: unknown;
             /** @description Faqat formula turida: maydon kodlari, raqamlar va + - * / ( ). Masalan: budget_usd - paid_usd */
             formula?: string;
+            /**
+             * Voronkalar
+             * @description Maydon ko'rinadigan voronkalar. Bo'sh — hamma voronkada.
+             */
+            pipelines?: number[];
             /** @description Joriy foydalanuvchi uchun: edit / view / hidden */
             readonly my_access: string;
             /** Tartib */
@@ -3639,6 +3657,11 @@ export interface components {
             access?: unknown;
             /** @description Faqat formula turida: maydon kodlari, raqamlar va + - * / ( ). Masalan: budget_usd - paid_usd */
             formula?: string;
+            /**
+             * Voronkalar
+             * @description Maydon ko'rinadigan voronkalar. Bo'sh — hamma voronkada.
+             */
+            pipelines?: number[];
             /** Tartib */
             order?: number;
             /** Faol */
@@ -4202,6 +4225,9 @@ export interface components {
             booking?: components["schemas"]["MoveBookingRequest"];
             /** @description O'tish bilan birga sotuv */
             sale?: components["schemas"]["MoveSaleRequest"];
+        };
+        LeadPipelineRequest: {
+            pipeline: number;
         };
         LeadRef: {
             readonly id: number;
@@ -5146,6 +5172,11 @@ export interface components {
             access?: unknown;
             /** @description Faqat formula turida: maydon kodlari, raqamlar va + - * / ( ). Masalan: budget_usd - paid_usd */
             formula?: string;
+            /**
+             * Voronkalar
+             * @description Maydon ko'rinadigan voronkalar. Bo'sh — hamma voronkada.
+             */
+            pipelines?: number[];
             /** Tartib */
             order?: number;
             /** Faol */
@@ -5222,6 +5253,8 @@ export interface components {
             name?: string;
             /** Tartib */
             order?: number;
+            /** @description Jamoa: shu voronka lidlari taqsimlanadigan operatorlar. Bo'sh — hamma operator. */
+            members?: number[];
         };
         PatchedProjectRequest: {
             /** Nomi */
@@ -5480,13 +5513,30 @@ export interface components {
             order?: number;
             /** Faol */
             readonly is_active: boolean;
+            /** @description Jamoa: shu voronka lidlari taqsimlanadigan operatorlar. Bo'sh — hamma operator. */
+            members?: number[];
             readonly stages: components["schemas"]["Stage"][];
+        };
+        PipelineCreateRequest: {
+            name: string;
+            /**
+             * @description Soha shabloni etaplari va maydonlari bilan
+             *
+             *     * `uy` - uy
+             *     * `kurs` - kurs
+             *     * `umumiy` - umumiy
+             */
+            template?: components["schemas"]["TemplateEnum"] | components["schemas"]["BlankEnum"];
+            /** @description Shu voronkaning etaplari va jamoasidan nusxa */
+            copy_from?: number | null;
         };
         PipelineRequest: {
             /** Nomi */
             name: string;
             /** Tartib */
             order?: number;
+            /** @description Jamoa: shu voronka lidlari taqsimlanadigan operatorlar. Bo'sh — hamma operator. */
+            members?: number[];
         };
         Placeholder: {
             key: string;
@@ -6187,6 +6237,13 @@ export interface components {
             /** @description Botni ochib Start bosing — hisob ulanadi (24 soat amal qiladi) */
             url: string | null;
         };
+        /**
+         * @description * `uy` - uy
+         *     * `kurs` - kurs
+         *     * `umumiy` - umumiy
+         * @enum {string}
+         */
+        TemplateEnum: "uy" | "kurs" | "umumiy";
         TokenRefresh: {
             readonly access: string;
         };
@@ -6427,10 +6484,10 @@ export interface operations {
                  *     * `formula` - Formula (hisoblanadi)
                  */
                 field_type?: "checkbox" | "date" | "formula" | "long_text" | "money" | "multiselect" | "number" | "phone" | "select" | "text" | "url" | "user";
-                /** @description ROP: o'chirilganlarni ham ko'rsatish */
-                include_inactive?: "1" | "true";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
+                /** @description Faqat shu voronka lidlarida ko'rinadigan maydonlar (bog'lanmaganlar + shu voronkaniki) */
+                pipeline?: number;
                 /** @description A search term. */
                 search?: string;
                 /**
@@ -6638,9 +6695,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PipelineRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PipelineRequest"];
-                "multipart/form-data": components["schemas"]["PipelineRequest"];
+                "application/json": components["schemas"]["PipelineCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PipelineCreateRequest"];
+                "multipart/form-data": components["schemas"]["PipelineCreateRequest"];
             };
         };
         responses: {
@@ -9411,6 +9468,34 @@ export interface operations {
                 "application/json": components["schemas"]["PatchedLeadUpdateRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["PatchedLeadUpdateRequest"];
                 "multipart/form-data": components["schemas"]["PatchedLeadUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lead"];
+                };
+            };
+        };
+    };
+    leads_change_pipeline_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this lid. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadPipelineRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LeadPipelineRequest"];
+                "multipart/form-data": components["schemas"]["LeadPipelineRequest"];
             };
         };
         responses: {

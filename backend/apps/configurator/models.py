@@ -2,6 +2,7 @@
 ROP ularni dasturchisiz qo'shadi, nomini o'zgartiradi, tartiblaydi va o'chiradi (soft delete)."""
 from datetime import time
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 
@@ -11,7 +12,11 @@ HEX_COLOR_HELP = "#RRGGBB ko'rinishida"
 
 
 class Pipeline(OrderedActiveModel):
+    """Sotuv yo'nalishi (masalan «Sotuv», «Ijara»). Kompaniyada bir nechta bo'lishi mumkin (B3 bekor, 2026-12-17)."""
     name = models.CharField("nomi", max_length=120)
+    members = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, verbose_name="jamoa", related_name="pipelines", blank=True,
+        help_text="Shu voronka lidlari taqsimlanadigan operatorlar. Bo'sh — hamma operator.")
 
     class Meta(OrderedActiveModel.Meta):
         verbose_name = "voronka"
@@ -74,6 +79,9 @@ class CustomField(OrderedActiveModel):
     access = models.JSONField("rollar uchun ruxsat", default=dict, blank=True,
                               help_text='{"operator": "edit|view|hidden", "office_manager": ...}; '
                                         "bo'sh bo'lsa bo'lim bo'yicha sukut")
+    pipelines = models.ManyToManyField(
+        Pipeline, verbose_name="voronkalar", related_name="fields", blank=True,
+        help_text="Maydon qaysi voronka lidlarida ko'rinadi. Bo'sh — hamma voronkada.")
     formula = models.CharField("formula", max_length=300, blank=True,
                                help_text="Faqat formula turida: maydon kodlari, raqamlar va + - * / ( ). "
                                          "Masalan: budget_usd - paid_usd")

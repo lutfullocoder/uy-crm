@@ -251,5 +251,9 @@ class AddPhoneSerializer(serializers.Serializer):
     phone = serializers.CharField(max_length=200)
 
 
+class LeadPipelineSerializer(serializers.Serializer):
+    pipeline = serializers.PrimaryKeyRelatedField(queryset=Pipeline.objects.filter(is_active=True))
+
+
 class LeadMergeSerializer(serializers.Serializer):
     source = serializers.IntegerField(help_text="Qo'shiladigan (o'chadigan) lid id'si")

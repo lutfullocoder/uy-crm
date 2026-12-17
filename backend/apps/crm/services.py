@@ -253,6 +253,29 @@ def _record_stage_change(lead: Lead, to_stage: Stage, by: User | None, note: str
 
 
 @transaction.atomic
+def change_pipeline(lead: Lead, pipeline: Pipeline, by: User) -> Lead:
+    """Lidni boshqa voronkaning birinchi ochiq etapiga ko'chiradi (faqat ROP). Mas'ul va ma'lumotlar joyida qoladi,
+    etap tarixida «Voronka: A → B» yoziladi. Yopilgan lid ko'chirilmaydi."""
+    if by.role != Role.ROP:
+        raise PermissionDenied("Lidni boshqa voronkaga faqat ROP ko'chiradi.")
+    lead = Lead.objects.select_for_update().select_related("pipeline", "stage").get(pk=lead.pk)
+    if not pipeline.is_active:
+        raise ValidationError({"pipeline": "Voronka o'chirilgan."})
+    if pipeline.id == lead.pipeline_id:
+        raise ValidationError({"pipeline": "Lid allaqachon shu voronkada."})
+    if lead.closed_at:
+        raise ValidationError({"pipeline": "Yopilgan lidni ko'chirib bo'lmaydi — avval qayta oching."})
+    to_stage = first_stage(pipeline)
+    _record_stage_change(lead, to_stage, by, note=f"Voronka: {lead.pipeline.name} → {pipeline.name}")
+    log_event(lead, EventKind.STAGE_CHANGED, by, old=_ref(lead.stage), new=_ref(to_stage),
+              pipeline={"old": _ref(lead.pipeline), "new": _ref(pipeline)})
+    lead.pipeline, lead.stage = pipeline, to_stage
+    lead.stage_changed_at = lead.last_activity_at = timezone.now()
+    lead.save()
+    return lead
+
+
+@transaction.atomic
 def move_lead(lead: Lead, to_stage: Stage, by: User, updates: dict | None = None,
               extras: dict | None = None) -> Lead:
     """Lidni etapga o'tkazadi. `updates` — shu so'rovda to'ldirilayotgan maydonlar,

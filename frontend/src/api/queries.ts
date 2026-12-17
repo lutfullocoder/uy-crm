@@ -28,6 +28,8 @@ import type {
 
 export interface LeadFilters {
   q?: string
+  /** Voronka (ro'yxat ko'rinishi uchun; kanban va summary uni alohida oladi) */
+  pipeline?: number
   stage?: number[]
   source?: number[]
   responsible?: string
@@ -197,6 +199,14 @@ export function useMergeLead(id: number) {
   const invalidate = useInvalidateLead()
   return useMutation({
     mutationFn: (source: number) => api<Lead>(`/leads/${id}/merge/`, { method: 'POST', body: { source } }),
+    onSuccess: () => invalidate(id),
+  })
+}
+
+export function useChangePipeline(id: number) {
+  const invalidate = useInvalidateLead()
+  return useMutation({
+    mutationFn: (pipeline: number) => api<Lead>(`/leads/${id}/change-pipeline/`, { method: 'POST', body: { pipeline } }),
     onSuccess: () => invalidate(id),
   })
 }

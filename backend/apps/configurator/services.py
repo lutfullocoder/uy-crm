@@ -4,6 +4,7 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from django.db import transaction
+from django.db.models import Q
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.accounts.models import User
@@ -139,10 +140,20 @@ def readonly_field_codes(role: str) -> set[str]:
     return {code for code, a in access_map(role).items() if a != FieldAccess.EDIT}
 
 
+def fields_for_pipeline(pipeline_id: int | None):
+    """Shu voronka lidlarida ko'rinadigan faol maydonlar: voronkaga bog'lanmaganlar (hammaga) + shu voronkaniki."""
+    qs = CustomField.objects.filter(is_active=True)
+    if pipeline_id is None:
+        return qs
+    linked = CustomField.pipelines.through.objects.filter(pipeline_id=pipeline_id).values("customfield_id")
+    anywhere = CustomField.pipelines.through.objects.values("customfield_id")
+    return qs.filter(Q(id__in=linked) | ~Q(id__in=anywhere))
+
+
 def missing_required_fields(stage: Stage, custom_data: dict) -> list[dict]:
     """Etapga o'tish uchun to'ldirilmagan maydonlar (etapniki + har doim majburiylar)."""
     required = {f.id: f for f in stage.required_fields.filter(is_active=True)}
-    for f in CustomField.objects.filter(is_active=True, is_required=True):
+    for f in fields_for_pipeline(stage.pipeline_id).filter(is_required=True):
         required.setdefault(f.id, f)
     return [
         {"code": f.code, "name": f.name}
@@ -302,3 +313,90 @@ def _sync_names(qs, names: list[str], foreign: set[str], report: list[str], labe
         obj.is_active = False
         obj.save(update_fields=["is_active", "updated_at"])
         report.append(f"- {label} nofaol: {obj.name}")
+
+
+# ---------- voronkalar ----------
+
+BLANK_STAGES = (
+    ("Yangi lid", "#2F80ED", "open"),
+    ("Sotildi", "#27AE60", "won"),
+    ("Rad etdi", "#E5484D", "lost"),
+)
+
+
+@transaction.atomic
+def create_pipeline(name: str, *, template: str = "", copy_from: Pipeline | None = None) -> Pipeline:
+    """Yangi voronka: soha shablonidan (etaplar va maydonlar), mavjud voronkadan nusxa (etaplar, talablar,
+    majburiy maydonlar, maydon bog'lanishlari, jamoa) yoki bo'sh (Yangi lid / Sotildi / Rad etdi).
+    Mavjud voronkalar, ularning etaplari va lidlariga tegilmaydi."""
+    name = name.strip()
+    if not name:
+        raise ValidationError({"name": "Voronka nomini yozing."})
+    if template and copy_from:
+        raise ValidationError({"template": "Shablon yoki nusxadan birini tanlang."})
+    order = (Pipeline.objects.order_by("-order").values_list("order", flat=True).first() or 0) + 1
+    pipeline = Pipeline.objects.create(name=name, order=order)
+
+    if copy_from is not None:
+        for st in copy_from.stages.filter(is_active=True).order_by("order", "id").prefetch_related("required_fields"):
+            new = Stage.objects.create(pipeline=pipeline, name=st.name, color=st.color, kind=st.kind,
+                                       requirements=list(st.requirements), instruction=st.instruction, order=st.order)
+            new.required_fields.set(st.required_fields.all())
+        for f in CustomField.objects.filter(pipelines=copy_from):
+            f.pipelines.add(pipeline)
+        pipeline.members.set(copy_from.members.all())
+        return pipeline
+
+    if template:
+        from .presets import PRESETS
+
+        preset = PRESETS.get(template)
+        if preset is None:
+            raise ValidationError({"template": f"Bunday shablon yo'q. Bor: {', '.join(PRESETS)}."})
+        fields = {}
+        for order_, f in enumerate(preset.fields):
+            obj = CustomField.objects.filter(code=f.code).first()
+            if obj is None:
+                obj = CustomField.objects.create(code=f.code, name=f.name, field_type=f.field_type, section=f.section,
+                                                 group=f.group, options=list(f.options), order=order_)
+                obj.pipelines.add(pipeline)
+            elif not obj.is_active:
+                # Boshqa soha shablonidan qolgan nofaol maydon — faqat shu voronka uchun yoqiladi.
+                obj.is_active = True
+                obj.save(update_fields=["is_active", "updated_at"])
+                obj.pipelines.set([pipeline])
+            elif obj.pipelines.exists():
+                obj.pipelines.add(pipeline)
+            fields[f.code] = obj
+        for order_, st in enumerate(preset.stages):
+            stage = Stage.objects.create(pipeline=pipeline, name=st.name, color=st.color, kind=st.kind,
+                                         requirements=list(st.requirements), instruction=st.instruction, order=order_)
+            stage.required_fields.set([fields[c] for c in st.fields if c in fields])
+        return pipeline
+
+    for order_, (stage_name, color, kind) in enumerate(BLANK_STAGES):
+        Stage.objects.create(pipeline=pipeline, name=stage_name, color=color, kind=kind, order=order_)
+    return pipeline
+
+
+@transaction.atomic
+def deactivate_pipeline(pipeline: Pipeline) -> None:
+    """Voronkani o'chiradi (soft). Ochiq lidi bor yoki oxirgi faol voronka bo'lsa — taqiq."""
+    from apps.crm.models import Lead  # aylana importdan qochish
+    from apps.integrations.models import LeadForm, MetaPage
+
+    # Hamma faol voronkalar qulflanadi: ikki parallel o'chirish oxirgisini ham o'chirib yubormasin.
+    list(Pipeline.objects.select_for_update().filter(is_active=True).values_list("id", flat=True))
+    if not Pipeline.objects.filter(is_active=True).exclude(pk=pipeline.pk).exists():
+        raise ValidationError({"detail": "Oxirgi faol voronkani o'chirib bo'lmaydi."})
+    open_count = Lead.objects.filter(pipeline=pipeline, closed_at__isnull=True).count()
+    if open_count:
+        raise ValidationError({"detail": f"Voronkada {open_count} ta ochiq lid bor. Avval ularni yoping yoki "
+                                         "boshqa voronkaga o'tkazing."})
+    linked = [f"forma «{f.name}»" for f in LeadForm.objects.filter(pipeline=pipeline, is_active=True)]
+    linked += [f"Meta «{p.name}»" for p in MetaPage.objects.filter(pipeline=pipeline, is_active=True)]
+    if linked:
+        raise ValidationError({"detail": f"Voronkaga integratsiya ulangan ({', '.join(linked)}). "
+                                         "Avval ularni boshqa voronkaga ulang."})
+    pipeline.is_active = False
+    pipeline.save(update_fields=["is_active", "updated_at"])

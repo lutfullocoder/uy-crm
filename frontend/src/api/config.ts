@@ -54,13 +54,20 @@ export function moved(ids: number[], id: number, dir: -1 | 1): number[] | null {
 }
 
 /** Faol qo'shimcha maydonlar (backend rolga ko'rinadiganlarini beradi: operatorga ofis bo'limi yo'q). */
-export function useCustomFields() {
+export function useCustomFields(pipeline?: number | null) {
   return useQuery({
     queryKey: configKey('/config/fields/'),
     queryFn: () => api<CustomField[] | Paginated<CustomField>>('/config/fields/'),
-    select: (d) => listOf(d),
+    // `pipeline` berilsa — shu voronka lidlarida ko'rinadiganlari (bog'lanmaganlar hammada ko'rinadi).
+    select: (d) => fieldsForPipeline(listOf(d), pipeline),
     staleTime: 5 * 60_000,
   })
+}
+
+/** Voronka lidlarida ko'rinadigan maydonlar: `pipelines` bo'sh — hammada, aks holda faqat ro'yxatdagilarda. */
+export function fieldsForPipeline(list: CustomField[], pipeline?: number | null): CustomField[] {
+  if (!pipeline) return list
+  return list.filter((f) => !f.pipelines?.length || f.pipelines.includes(pipeline))
 }
 
 /** Umumiy sozlamalar — hamma o'qiydi (o'zgartirish ROP). Kalit GeneralTab bilan bir xil. */

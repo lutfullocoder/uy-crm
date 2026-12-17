@@ -1,6 +1,8 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.accounts.models import Role, User
+
 from .models import (
     CompanySettings, CustomField, Pipeline, ReferenceItem, Script, Stage, StageRequirement, Tag, TaskType,
 )
@@ -17,7 +19,9 @@ class CustomFieldSerializer(serializers.ModelSerializer):
     class Meta:
         model = CustomField
         fields = ["id", "name", "code", "field_type", "section", "group", "options",
-                  "is_required", "access", "formula", "my_access", "order", "is_active"]
+                  "is_required", "access", "formula", "pipelines", "my_access", "order", "is_active"]
+        extra_kwargs = {"pipelines": {"help_text": "Maydon ko'rinadigan voronkalar. Bo'sh — hamma voronkada.",
+                                      "required": False}}
 
     my_access = serializers.SerializerMethodField(help_text="Joriy foydalanuvchi uchun: edit / view / hidden")
 
@@ -65,19 +69,44 @@ class StageSerializer(ColorMixin, serializers.ModelSerializer):
     def validate_requirements(self, value):
         return list(dict.fromkeys(value))
 
+    def validate(self, attrs):
+        from .services import fields_for_pipeline  # aylana importdan qochish
+
+        pipeline = attrs.get("pipeline") or getattr(self.instance, "pipeline", None)
+        required = attrs.get("required_fields")
+        if pipeline is not None and required:
+            visible = set(fields_for_pipeline(pipeline.id).values_list("id", flat=True))
+            alien = [f.name for f in required if f.id not in visible]
+            if alien:
+                raise serializers.ValidationError({"required_fields": (
+                    f"Bu voronka lidlarida ko'rinmaydigan maydon majburiy bo'la olmaydi: {', '.join(alien)}.")})
+        return attrs
+
 
 class PipelineSerializer(serializers.ModelSerializer):
     stages = serializers.SerializerMethodField()
+    members = serializers.PrimaryKeyRelatedField(
+        many=True, required=False, queryset=User.objects.filter(role=Role.OPERATOR, is_active=True),
+        help_text="Jamoa: shu voronka lidlari taqsimlanadigan operatorlar. Bo'sh — hamma operator.")
 
     class Meta:
         model = Pipeline
-        fields = ["id", "name", "order", "is_active", "stages"]
+        fields = ["id", "name", "order", "is_active", "members", "stages"]
         read_only_fields = ["is_active"]
 
     @extend_schema_field(StageSerializer(many=True))
     def get_stages(self, obj):
         stages = [s for s in obj.stages.all() if s.is_active]
         return StageSerializer(stages, many=True).data
+
+
+class PipelineCreateSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=120)
+    template = serializers.ChoiceField(choices=["uy", "kurs", "umumiy"], required=False, allow_blank=True,
+                                       help_text="Soha shabloni etaplari va maydonlari bilan")
+    copy_from = serializers.PrimaryKeyRelatedField(
+        queryset=Pipeline.objects.filter(is_active=True), required=False, allow_null=True,
+        help_text="Shu voronkaning etaplari va jamoasidan nusxa")
 
 
 class ReferenceItemSerializer(ColorMixin, serializers.ModelSerializer):

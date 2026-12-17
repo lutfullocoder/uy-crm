@@ -1,8 +1,8 @@
-import { ArrowDown, ArrowUp, Archive, Pencil, Plus } from 'lucide-react'
+import { ArrowDown, ArrowUp, Archive, Check, Copy, FileStack, Loader2, Pencil, Plus, Settings2, Sparkles, Users } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { moved, useConfigList, useConfigMutations, useRealtyEnabled } from '../../api/config'
-import { usePipelines } from '../../api/queries'
-import type { CustomField, Stage } from '../../api/types'
+import { fieldsForPipeline, moved, useConfigList, useConfigMutations, useRealtyEnabled } from '../../api/config'
+import { usePipelines, useUsers } from '../../api/queries'
+import type { CustomField, Pipeline, Stage } from '../../api/types'
 import { ErrorBox, Modal, PageLoader } from '../../components/ui'
 import { Badge } from '@/components/ui/badge'
 import { SegmentedControl } from '@/components/ui/segmented'
@@ -13,6 +13,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { SelectField } from '@/components/ui/select-field'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
+import { Label } from '@/components/ui/label'
+import { cn } from '@/lib/utils'
 
 const REQS: { key: string; label: string }[] = [
   { key: 'task', label: 'Keyingi vazifa' },
@@ -35,7 +37,9 @@ const KIND_HINT = {
 function StageForm({ stage, pipeline, onClose }: { stage?: Stage; pipeline: number; onClose: () => void }) {
   const realty = useRealtyEnabled()
   const m = useConfigMutations<Stage>('/config/stages/')
-  const fields = useConfigList<CustomField>('/config/fields/')
+  const allFields = useConfigList<CustomField>('/config/fields/')
+  // Etap faqat shu voronka lidlarida ko'rinadigan maydonni talab qila oladi (backend ham tekshiradi).
+  const fields = { data: allFields.data && fieldsForPipeline(allFields.data, pipeline) }
   const [f, setF] = useState({
     name: stage?.name ?? '',
     color: stage?.color || '#635BDB',
@@ -146,13 +150,198 @@ function ArchiveForm({ stage, stages, onClose }: { stage: Stage; stages: Stage[]
   )
 }
 
+const TEMPLATES = [
+  { value: 'uy', label: "Ko'chmas mulk", hint: 'Uchrashuv, bron, sotuv etaplari va uy maydonlari' },
+  { value: 'kurs', label: "O'quv markazi", hint: 'Sinov darsi, guruhga yozilish etaplari va kurs maydonlari' },
+  { value: 'umumiy', label: 'Umumiy savdo', hint: 'Aloqa, taklif, sotuv — har qanday mahsulot uchun' },
+] as const
+
+type Mode = 'template' | 'copy' | 'blank'
+
+/** Yangi voronka: soha shablonidan, mavjud voronkadan nusxa yoki bo'sh (Yangi lid → Sotildi / Rad etdi). */
+function NewPipelineSheet({ pipelines, onClose, onCreated }: { pipelines: Pipeline[]; onClose: () => void; onCreated: (id: number) => void }) {
+  const m = useConfigMutations<Pipeline>('/config/pipelines/')
+  const [name, setName] = useState('')
+  const [mode, setMode] = useState<Mode>('template')
+  const [template, setTemplate] = useState<string>('umumiy')
+  const [copyFrom, setCopyFrom] = useState<string>(pipelines[0] ? String(pipelines[0].id) : '')
+
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    const body = { name: name.trim(), ...(mode === 'template' && { template }), ...(mode === 'copy' && { copy_from: Number(copyFrom) }) }
+    m.create.mutate(body, { onSuccess: (p) => { onCreated(p.id); onClose() } })
+  }
+
+  return (
+    <Sheet open onOpenChange={(o) => !o && onClose()}>
+      <SheetContent>
+        <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
+          <SheetHeader>
+            <SheetTitle>Yangi voronka</SheetTitle>
+            <SheetDescription>Alohida sotuv yo'nalishi: o'z etaplari, jamoasi va maydonlari bilan</SheetDescription>
+          </SheetHeader>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <FormSection title="Nomi">
+              <Input aria-label="Voronka nomi" placeholder="Masalan: Ijara bo'limi" value={name} onChange={(e) => setName(e.target.value)} required autoFocus maxLength={120} />
+            </FormSection>
+            <FormSection title="Qanday boshlanadi">
+              <SegmentedControl
+                label="Boshlash usuli"
+                value={mode}
+                onChange={(v) => setMode(v as Mode)}
+                items={[
+                  { value: 'template', label: <><Sparkles /> Shablon</> },
+                  { value: 'copy', label: <><Copy /> Nusxa</> },
+                  { value: 'blank', label: <><FileStack /> Bo'sh</> },
+                ]}
+              />
+              {mode === 'template' && (
+                <div role="radiogroup" aria-label="Soha shabloni" className="grid gap-2">
+                  {TEMPLATES.map((t) => {
+                    const on = template === t.value
+                    return (
+                      <button
+                        key={t.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => setTemplate(t.value)}
+                        className={cn(
+                          'flex items-start gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none',
+                          on ? 'border-primary bg-accent-subtle' : 'border-line hover:bg-panel-2',
+                        )}
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-medium">{t.label}</span>
+                          <span className="block text-xs text-muted">{t.hint}</span>
+                        </span>
+                        {on && <Check size={16} className="mt-0.5 shrink-0 text-primary-text" aria-hidden />}
+                      </button>
+                    )
+                  })}
+                  <p className="text-xs text-muted">Shablon maydonlari faqat shu voronkaga bog'lanadi — boshqa voronkalar o'zgarmaydi.</p>
+                </div>
+              )}
+              {mode === 'copy' && (
+                <div>
+                  <Label htmlFor="pl-copy" className="mb-1.5">Qaysi voronkadan</Label>
+                  <SelectField id="pl-copy" value={copyFrom} onChange={(e) => setCopyFrom(e.target.value)}>
+                    {pipelines.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                  </SelectField>
+                  <p className="mt-1.5 text-xs text-muted">Etaplar, o'tish talablari, majburiy maydonlar va jamoa ko'chiriladi. Lidlar ko'chmaydi.</p>
+                </div>
+              )}
+              {mode === 'blank' && <p className="text-xs text-muted">Uchta etap bilan: «Yangi lid», «Sotildi», «Rad etdi». Qolganini o'zingiz qo'shasiz.</p>}
+            </FormSection>
+            {m.create.isError && <div className="px-5 pb-4"><ErrorBox error={m.create.error} /></div>}
+          </div>
+          <SheetFooter>
+            <Button type="button" variant="ghost" onClick={onClose}>Bekor</Button>
+            <Button className="ml-auto" disabled={m.create.isPending || !name.trim() || (mode === 'copy' && !copyFrom)} aria-busy={m.create.isPending}>
+              {m.create.isPending && <Loader2 className="animate-spin" />} Yaratish
+            </Button>
+          </SheetFooter>
+        </form>
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+/** Voronka sozlamasi: nomi, jamoasi (lid taqsimlanadigan operatorlar) va o'chirish. */
+function PipelineSheet({ pipeline, canDelete, onClose }: { pipeline: Pipeline; canDelete: boolean; onClose: () => void }) {
+  const m = useConfigMutations<Pipeline>('/config/pipelines/')
+  const users = useUsers(true)
+  const operators = (users.data?.results ?? []).filter((u) => u.role === 'operator')
+  const [name, setName] = useState(pipeline.name)
+  const [members, setMembers] = useState<number[]>(pipeline.members ?? [])
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const toggle = (id: number) => setMembers((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]))
+
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    m.update.mutate({ id: pipeline.id, body: { name: name.trim(), members } }, { onSuccess: onClose })
+  }
+
+  return (
+    <Sheet open onOpenChange={(o) => !o && onClose()}>
+      <SheetContent>
+        <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
+          <SheetHeader>
+            <SheetTitle>Voronka sozlamasi</SheetTitle>
+            <SheetDescription>Nomi va lidlar taqsimlanadigan jamoa</SheetDescription>
+          </SheetHeader>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <FormSection title="Nomi">
+              <Input aria-label="Voronka nomi" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} />
+            </FormSection>
+            <FormSection
+              title="Jamoa"
+              hint={members.length ? `${members.length} ta operator — yangi lidlar faqat ularga taqsimlanadi` : 'Hech kim tanlanmagan — lidlar hamma operatorga taqsimlanadi'}
+            >
+              {users.isPending ? (
+                <div className="text-sm text-muted">Yuklanmoqda…</div>
+              ) : operators.length ? (
+                <div className="flex flex-wrap gap-2">
+                  {operators.map((u) => (
+                    <Chip key={u.id} on={members.includes(u.id)} onClick={() => toggle(u.id)}>
+                      {u.full_name || u.username}
+                      {u.accepts_leads === false && <span className="text-xs font-normal text-muted">· lid olmaydi</span>}
+                    </Chip>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted">Faol operator yo'q. Ularni Xodimlar bo'limida qo'shing.</p>
+              )}
+              {members.length > 0 && operators.filter((u) => members.includes(u.id)).every((u) => u.accepts_leads === false) && (
+                <p className="rounded-lg border border-warning/25 bg-warning/10 px-3 py-2 text-xs text-warning-text">
+                  Jamoadagi hech kim lid olmaydi — yangi lidlar navbatda qoladi.
+                </p>
+              )}
+            </FormSection>
+            {canDelete && (
+              <FormSection title="O'chirish" hint="Ochiq lidlari yoki ulangan integratsiyasi bo'lsa, o'chirilmaydi">
+                {confirmDelete ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm">«{pipeline.name}» o'chirilsinmi?</span>
+                    <Button type="button" size="sm" variant="destructive" disabled={m.remove.isPending} aria-busy={m.remove.isPending} onClick={() => m.remove.mutate(pipeline.id, { onSuccess: onClose })}>
+                      {m.remove.isPending && <Loader2 className="animate-spin" />} Ha, o'chirish
+                    </Button>
+                    <Button type="button" size="sm" variant="ghost" onClick={() => setConfirmDelete(false)}>Yo'q</Button>
+                  </div>
+                ) : (
+                  <Button type="button" size="sm" variant="outline" className="hover:bg-danger/12 hover:text-danger-text" onClick={() => setConfirmDelete(true)}>
+                    <Archive /> Voronkani o'chirish
+                  </Button>
+                )}
+                {m.remove.isError && <ErrorBox error={m.remove.error} />}
+              </FormSection>
+            )}
+            {m.update.isError && <div className="px-5 pb-4"><ErrorBox error={m.update.error} /></div>}
+          </div>
+          <SheetFooter>
+            <Button type="button" variant="ghost" onClick={onClose}>Bekor</Button>
+            <Button className="ml-auto" disabled={m.update.isPending || !name.trim()} aria-busy={m.update.isPending}>
+              {m.update.isPending && <Loader2 className="animate-spin" />} Saqlash
+            </Button>
+          </SheetFooter>
+        </form>
+      </SheetContent>
+    </Sheet>
+  )
+}
+
 export function StagesTab() {
   const pipelines = usePipelines()
-  const pipeline = pipelines.data?.find((p) => p.is_active) ?? pipelines.data?.[0]
+  const active = (pipelines.data ?? []).filter((p) => p.is_active)
+  const [selected, setSelected] = useState<number | null>(null)
+  const pipeline = active.find((p) => p.id === selected) ?? active[0]
   const m = useConfigMutations<Stage>('/config/stages/')
   const [edit, setEdit] = useState<Stage | 'new' | null>(null)
   const [archive, setArchive] = useState<Stage | null>(null)
+  const [creating, setCreating] = useState(false)
+  const [settings, setSettings] = useState(false)
   if (pipelines.isPending) return <PageLoader />
+  if (pipelines.isError) return <ErrorBox error={pipelines.error} onRetry={() => pipelines.refetch()} />
   if (!pipeline) return <div className="text-sm text-muted">Voronka yo'q</div>
   const stages = pipeline.stages.filter((s) => s.is_active).sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
   const ids = stages.map((s) => s.id)
@@ -165,11 +354,43 @@ export function StagesTab() {
 
   return (
     <div className="space-y-4">
+      {/* Voronkalar: har biri alohida sotuv yo'nalishi */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div role="tablist" aria-label="Voronkalar" className="flex min-w-0 flex-wrap gap-1.5">
+          {active.map((p) => {
+            const on = p.id === pipeline.id
+            return (
+              <button
+                key={p.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => setSelected(p.id)}
+                className={cn(
+                  'h-8 max-w-56 truncate rounded-md border px-3 text-sm transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none',
+                  on ? 'border-primary bg-accent-subtle font-medium text-primary-text' : 'border-line bg-panel text-muted hover:bg-panel-2 hover:text-text',
+                )}
+              >
+                {p.name}
+              </button>
+            )
+          })}
+        </div>
+        <Button size="sm" variant="outline" onClick={() => setCreating(true)}><Plus /> Voronka qo'shish</Button>
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-sm font-medium">{pipeline.name}</div>
-          <div className="text-xs text-muted tabular-nums">
-            {stages.length} ta etap · {kindCount('open')} ochiq · {kindCount('won')} muvaffaqiyatli · {kindCount('lost')} yo'qotilgan
+          <div className="flex items-center gap-2">
+            <span className="truncate text-sm font-medium">{pipeline.name}</span>
+            <Button variant="ghost" size="icon-sm" aria-label="Voronka sozlamasi" title="Voronka sozlamasi" onClick={() => setSettings(true)}><Settings2 size={14} /></Button>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted tabular-nums">
+            <span>{stages.length} ta etap · {kindCount('open')} ochiq · {kindCount('won')} muvaffaqiyatli · {kindCount('lost')} yo'qotilgan</span>
+            <span aria-hidden>·</span>
+            <button type="button" onClick={() => setSettings(true)} className="inline-flex items-center gap-1 rounded-sm hover:text-text focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none">
+              <Users size={12} aria-hidden /> {pipeline.members?.length ? `Jamoa: ${pipeline.members.length} ta operator` : 'Jamoa: hamma operator'}
+            </button>
           </div>
         </div>
         <Button size="sm" onClick={() => setEdit('new')}><Plus /> Etap qo'shish</Button>
@@ -214,6 +435,8 @@ export function StagesTab() {
       <p className="text-xs text-muted">Etapni bosib tahrirlang. Tartib kanbandagi ustunlar tartibi bilan bir xil.</p>
       {edit && <StageForm stage={edit === 'new' ? undefined : edit} pipeline={pipeline.id} onClose={() => setEdit(null)} />}
       {archive && <ArchiveForm stage={archive} stages={stages} onClose={() => setArchive(null)} />}
+      {creating && <NewPipelineSheet pipelines={active} onClose={() => setCreating(false)} onCreated={setSelected} />}
+      {settings && <PipelineSheet key={pipeline.id} pipeline={pipeline} canDelete={active.length > 1} onClose={() => setSettings(false)} />}
     </div>
   )
 }

@@ -12,9 +12,9 @@ from apps.common.permissions import IsRopOrReadOnly
 from . import services
 from .models import CompanySettings, CustomField, Pipeline, ReferenceItem, Script, Stage, Tag, TaskType
 from .serializers import (
-    ArchiveStageSerializer, CompanySettingsSerializer, CustomFieldSerializer, PipelineSerializer,
-    ReferenceItemSerializer,
-    ReorderSerializer, ScriptSerializer, StageSerializer, TagSerializer, TaskTypeSerializer,
+    ArchiveStageSerializer, CompanySettingsSerializer, CustomFieldSerializer, PipelineCreateSerializer,
+    PipelineSerializer, ReferenceItemSerializer, ReorderSerializer, ScriptSerializer, StageSerializer, TagSerializer,
+    TaskTypeSerializer,
 )
 
 
@@ -58,11 +58,21 @@ class PipelineViewSet(ConfigViewSet):
 
     def get_queryset(self):
         return super().get_queryset().prefetch_related(
+            "members",
             Prefetch("stages", queryset=Stage.objects.order_by("order", "id").prefetch_related("required_fields")))
 
+    @extend_schema(request=PipelineCreateSerializer, responses={201: PipelineSerializer})
+    def create(self, request, *args, **kwargs):
+        """Yangi voronka: `template` (soha shabloni), `copy_from` (mavjud voronkadan nusxa) yoki bo'sh."""
+        ser = PipelineCreateSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        d = ser.validated_data
+        pipeline = services.create_pipeline(d["name"], template=d.get("template") or "", copy_from=d.get("copy_from"))
+        data = PipelineSerializer(self.get_queryset().get(pk=pipeline.pk)).data
+        return Response(data, status=status.HTTP_201_CREATED)
+
     def perform_destroy(self, instance):
-        super().perform_destroy(instance)
-        # Lidlari bor voronkani o'chirish qoidasi crm moduli bilan qo'shiladi.
+        services.deactivate_pipeline(instance)
 
 
 class StageViewSet(ConfigViewSet):
@@ -98,9 +108,17 @@ class CustomFieldViewSet(ConfigViewSet):
     serializer_class = CustomFieldSerializer
     filterset_fields = ["section", "field_type"]
 
+    @extend_schema(parameters=[OpenApiParameter("pipeline", int, description="Faqat shu voronka lidlarida "
+                                                "ko'rinadigan maydonlar (bog'lanmaganlar + shu voronkaniki)")])
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
     def get_queryset(self):
-        qs = super().get_queryset()
+        qs = super().get_queryset().prefetch_related("pipelines")
         hidden = services.hidden_field_codes(getattr(self.request.user, "role", ""))
+        pipeline = self.request.query_params.get("pipeline")
+        if self.action == "list" and pipeline and pipeline.isdigit():
+            qs = qs.filter(id__in=services.fields_for_pipeline(int(pipeline)).values("id"))
         return qs.exclude(code__in=hidden)
 
 

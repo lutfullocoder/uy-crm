@@ -20,7 +20,7 @@ from .filters import LeadFilter
 from .models import Contact, ContactPhone, Currency, Lead
 from .serializers import (
     AddPhoneSerializer, BulkResultSerializer, BulkSerializer, ContactListSerializer, LeadCreateSerializer,
-    LeadImportResultSerializer, LeadImportSerializer, LeadMergeSerializer, LeadMoveSerializer,
+    LeadImportResultSerializer, LeadImportSerializer, LeadMergeSerializer, LeadMoveSerializer, LeadPipelineSerializer,
     LeadSerializer, LeadUpdateSerializer, PhoneCheckSerializer, StageHistorySerializer, StageSummarySerializer,
     TagCountSerializer,
 )
@@ -133,6 +133,16 @@ class LeadViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Creat
         stage = data.pop("stage")
         extras = {k: data.pop(k) for k in ("task", "note", "meeting", "booking", "sale") if k in data}
         services.move_lead(lead, stage, request.user, data, extras)
+        return self._out(lead)
+
+    @extend_schema(request=LeadPipelineSerializer, responses=LeadSerializer)
+    @action(detail=True, methods=["post"], url_path="change-pipeline")
+    def change_pipeline(self, request, pk=None):
+        """Boshqa voronkaga ko'chirish (ROP): lid yangi voronkaning birinchi ochiq etapiga tushadi."""
+        lead = self.get_object()
+        ser = LeadPipelineSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        services.change_pipeline(lead, ser.validated_data["pipeline"], request.user)
         return self._out(lead)
 
     @extend_schema(responses=StageHistorySerializer(many=True))

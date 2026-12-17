@@ -134,7 +134,7 @@ export function Kanban({ stages, pipeline, filters }: { stages: Stage[]; pipelin
   const openIds = stages.filter((s) => (s.kind ?? 'open') === 'open').map((s) => s.id)
   const board = useBoardLeads(pipeline, { ...filters, stage: filters.stage ?? openIds })
   const move = useMoveLead()
-  const customFields = useCustomFields()
+  const customFields = useCustomFields(pipeline)
   const [active, setActive] = useState<Lead | null>(null)
   const [dialog, setDialog] = useState<{ lead: Lead; stage: Stage; error?: unknown } | null>(null)
 

@@ -32,7 +32,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 |---|---|---|
 | `accounts` | tayyor | `auth/login` (limit: IP bo'yicha `LOGIN_IP_RATE`, login bo'yicha `LOGIN_USER_RATE` → 429), `auth/refresh`, `auth/me`, `users` (+`deactivate`), `teams` |
 | `common` | tayyor | `health` — ochiq, baza va Redis holati (200 / 503), uptime monitoring uchun |
-| `configurator` | tayyor | `config/pipelines`, `config/stages` (+`reorder`, `archive`), `config/fields`, `config/references`, `config/tags`, `config/task-types`, `config/settings` |
+| `configurator` | tayyor | `config/pipelines` (bir nechta, jamoa bilan), `config/stages` (+`reorder`, `archive`), `config/fields`, `config/references`, `config/tags`, `config/task-types`, `config/settings` |
 | `crm` | tayyor | `leads` (+`move`, `history`, `check-phone`, `summary`, `bulk` — mas'ul, teg, etap: har lid shartlari alohida tekshiriladi, o'tmaganlari `failed` da; `import-template`, `import` — faqat ROP, Excel, `dry_run`, bazada/faylda takror raqam o'tkazib yuboriladi, bitta xato — hech narsa saqlanmaydi, taqsimlash ishga tushmaydi), `contacts` (+`phones`; ro'yxatda `leads` — foydalanuvchi ko'ra oladigan lidlari, yangisi birinchi: Mijozlar sahifasi bosilganda shu lid kartasi ochiladi) |
 | `activity` | tayyor | `tasks` (+`complete`, `counts`, `bulk` — vazifa har lidning mas'uliga), `notes` (+`revisions`, `file`; `?has_file=true` — kartadagi «Fayllar»), `leads/{id}/feed` |
 | `meetings` | tayyor | `meetings` (+`slots`, `arrived`, `no-show`, `reschedule`, `cancel`), `work-schedules`, `days-off` |
@@ -60,6 +60,27 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
   javobida va lentada ko'rinmaydi; `view` maydoniga yozish — 403. Operator tahrirlay olmaydigan maydon
   `is_required` bo'la olmaydi (DECISIONS T21, T22).
 - Arxivlangan (o'chirilgan) maydonning eski qiymatlari va lentadagi tarixi saqlanadi.
+
+## Voronkalar (configurator)
+
+Kompaniyada bir nechta voronka bo'lishi mumkin (sotuv yo'nalishlari: masalan, sotuv va ijara). B3 bekor qilindi (B12).
+
+- `POST /config/pipelines/ {name, template?, copy_from?}` (ROP):
+  - `template` (`uy|kurs|umumiy`) — shablon etaplari va maydonlari bilan. Shablon maydonlari faqat yangi voronkaga
+    bog'lanadi, boshqa voronka va maydonlarga tegilmaydi (`apply_preset` dan farqi);
+  - `copy_from` — etaplar, talablar, majburiy maydonlar, maydon bog'lanishlari va jamoa nusxasi;
+  - ikkalasi ham yo'q — bo'sh voronka: «Yangi lid» (ochiq), «Sotildi», «Rad etdi».
+- `PATCH /config/pipelines/{id}/ {name, members}` — `members` jamoa: faqat faol operatorlar. Jamoa bo'sh bo'lsa
+  lid hamma operatorga taqsimlanadi; jamoa bor, lekin hech kim lid olmasa — lid navbatda qoladi (hammaga ketmaydi).
+- `DELETE /config/pipelines/{id}/` — nofaol qiladi. Rad etiladi: oxirgi faol voronka, ochiq lidlari bor, faol
+  forma yoki Meta sahifasi ulangan.
+- Maydon `pipelines` (bo'sh — hamma voronkada). `GET /config/fields/?pipeline=<id>` — shu voronka lidlarida
+  ko'rinadiganlar. "Har doim majburiy" maydon faqat o'z voronkasida talab qilinadi; etap boshqa voronka maydonini
+  majburiy qila olmaydi (400).
+- `POST /leads/{id}/change-pipeline/ {pipeline}` (ROP) — lid yangi voronkaning birinchi ochiq etapiga tushadi;
+  mas'ul va ma'lumotlar joyida, etap tarixida «Voronka: A → B». Yopilgan lid ko'chirilmaydi.
+- Taqsimlashda yuklama — har voronkaning birinchi ochiq etapidagi ochiq lidlar, hamma voronkalar bo'yicha
+  (`automation.services.new_leads_load`). Bir voronkada operator yo'qligi boshqalarini to'xtatmaydi.
 
 ## Lidlar (crm)
 

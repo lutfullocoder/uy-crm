@@ -1,4 +1,4 @@
-import { ArrowLeft, BarChart3, Check, ChevronDown, UserRound, Merge, MoreHorizontal, Search, Trash2, Building2, CalendarDays, CheckSquare, PhoneCall, ScrollText, Wallet, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, BarChart3, Check, ChevronDown, UserRound, Merge, MoreHorizontal, Search, Trash2, Building2, Workflow, CalendarDays, CheckSquare, PhoneCall, ScrollText, Wallet, X, Loader2, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -7,10 +7,11 @@ import { Label } from '@/components/ui/label'
 import { useNavigate, useParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { useCustomFields } from '../api/config'
-import { useDeleteLead, useLead, useMergeLead, useMoveLead, usePipelines } from '../api/queries'
+import { useChangePipeline, useDeleteLead, useLead, useMergeLead, useMoveLead, usePipelines } from '../api/queries'
 import { useAuth } from '../auth/AuthContext'
 import { useConfirm } from '../components/confirmContext'
-import type { Stage } from '../api/types'
+import type { Lead, Stage } from '../api/types'
+import { SelectField } from '@/components/ui/select-field'
 import { MoveDialog } from '../components/MoveDialog'
 import { needsDialog } from '../lib/stageRules'
 import { ErrorBox, Modal, PageLoader } from '../components/ui'
@@ -73,7 +74,7 @@ export function LeadPage() {
   const lead = useLead(id)
   const pipelines = usePipelines()
   const move = useMoveLead()
-  const customFields = useCustomFields()
+  const customFields = useCustomFields(lead.data?.pipeline)
   const [dialogStage, setDialogStage] = useState<Stage | null>(null)
   const [dialogError, setDialogError] = useState<unknown>(null)
   const [composerTab, setComposerTab] = useState<'note' | 'task'>('note')
@@ -82,6 +83,7 @@ export function LeadPage() {
   const [tab, setTab] = useState<'info' | 'activity'>('info')
   const [leftTab, setLeftTab] = useState<LeftTab>('main')
   const [merging, setMerging] = useState(false)
+  const [changingPipeline, setChangingPipeline] = useState(false)
   const [focusTask, setFocusTask] = useState<{ id: number; n: number }>()
   const remove = useDeleteLead()
   const navigate = useNavigate()
@@ -204,6 +206,11 @@ export function LeadPage() {
                     <DropdownMenuItem onSelect={() => setMerging(true)}>
                       <Merge /> Boshqa lidni birlashtirish
                     </DropdownMenuItem>
+                    {(pipelines.data ?? []).filter((p) => p.is_active).length > 1 && (
+                      <DropdownMenuItem onSelect={() => setChangingPipeline(true)}>
+                        <Workflow /> Boshqa voronkaga ko'chirish
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem variant="destructive" onSelect={removeLead}>
                       <Trash2 /> Lidni o'chirish
@@ -377,6 +384,7 @@ export function LeadPage() {
       )}
 
       {merging && <MergeDialog leadId={l.id} onClose={() => setMerging(false)} />}
+      {changingPipeline && <PipelineDialog lead={l} onClose={() => setChangingPipeline(false)} />}
       {dialogStage && (
         <MoveDialog lead={l} stage={dialogStage} initialError={dialogError} onClose={() => { setDialogStage(null); setDialogError(null) }} />
       )}
@@ -406,6 +414,38 @@ function MergeDialog({ leadId, onClose }: { leadId: number; onClose: () => void 
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={onClose}>Bekor qilish</Button>
           <Button type="submit" disabled={!(n > 0) || n === leadId || merge.isPending}>Birlashtirish</Button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
+/** ROP: lidni boshqa voronkaga ko'chirish — yangi voronkaning birinchi ochiq etapiga tushadi. */
+function PipelineDialog({ lead, onClose }: { lead: Lead; onClose: () => void }) {
+  const pipelines = usePipelines()
+  const change = useChangePipeline(lead.id)
+  const options = (pipelines.data ?? []).filter((p) => p.is_active && p.id !== lead.pipeline)
+  const [target, setTarget] = useState<string>(options[0] ? String(options[0].id) : '')
+  const closed = lead.stage.kind === 'won' || lead.stage.kind === 'lost'
+  return (
+    <Modal title="Boshqa voronkaga ko'chirish" onClose={onClose}>
+      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (target) change.mutate(Number(target), { onSuccess: onClose }) }}>
+        <p className="text-sm text-muted">
+          Lid tanlangan voronkaning birinchi etapiga tushadi. Mas'ul, izohlar va vazifalar joyida qoladi; shu voronkada ko'rinmaydigan maydonlar qiymati saqlanadi, lekin ko'rinmaydi.
+        </p>
+        {closed && <p className="text-sm text-warning-text">Yopilgan lidni ko'chirib bo'lmaydi — avval qayta oching.</p>}
+        <div>
+          <Label htmlFor="pipeline-target" className="mb-1.5">Voronka</Label>
+          <SelectField id="pipeline-target" value={target} onChange={(e) => setTarget(e.target.value)}>
+            {options.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </SelectField>
+        </div>
+        {change.isError && <ErrorBox error={change.error} />}
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="ghost" onClick={onClose}>Bekor qilish</Button>
+          <Button type="submit" disabled={!target || closed || change.isPending} aria-busy={change.isPending}>
+            {change.isPending && <Loader2 className="animate-spin" />} Ko'chirish
+          </Button>
         </div>
       </form>
     </Modal>

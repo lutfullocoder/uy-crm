@@ -35,6 +35,8 @@ export function useLeadFilters() {
   )
   const view = (sp.get('view') === 'list' ? 'list' : 'kanban') as 'list' | 'kanban'
   const page = Number(sp.get('page')) || 1
+  // Voronka filtrlar qatoriga kirmaydi: «Tozalash» uni o'zgartirmaydi.
+  const pipelineId = Number(sp.get('pipeline')) || undefined
 
   function update(patch: Record<string, string | number[] | string[] | number | undefined>) {
     setSp(
@@ -70,5 +72,5 @@ export function useLeadFilters() {
     filters.stage_kind,
   ].filter(Boolean).length
 
-  return { filters, view, page, update, activeCount }
+  return { filters, view, page, pipelineId, update, activeCount }
 }

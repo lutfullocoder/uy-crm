@@ -1,6 +1,7 @@
 import { AlignLeft, Banknote, Calendar, Hash, Link2, List, ListChecks, Pencil, Phone, Plus, RotateCcw, Sigma, ToggleLeft, Trash2, Type, User, type LucideIcon } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useConfigList, useConfigMutations } from '../../api/config'
+import { usePipelines } from '../../api/queries'
 import type { CustomField } from '../../api/types'
 import { Empty, ErrorBox, Skeleton } from '../../components/ui'
 import { useConfirm } from '../../components/confirmContext'
@@ -14,7 +15,7 @@ import { SegmentedControl } from '@/components/ui/segmented'
 import { Switch } from '@/components/ui/switch'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
-import { FormSection } from './common'
+import { Chip, FormSection } from './common'
 
 const TYPES: Record<string, string> = {
   text: 'Matn',
@@ -50,6 +51,7 @@ const DEFAULT_ACCESS: Record<string, Record<string, Access>> = {
 
 function FieldForm({ field, onClose }: { field?: CustomField; onClose: () => void }) {
   const m = useConfigMutations<CustomField>('/config/fields/')
+  const pipelines = (usePipelines().data ?? []).filter((p) => p.is_active)
   const [f, setF] = useState({
     name: field?.name ?? '',
     code: field?.code ?? '',
@@ -60,6 +62,7 @@ function FieldForm({ field, onClose }: { field?: CustomField; onClose: () => voi
     is_required: field?.is_required ?? false,
     formula: field?.formula ?? '',
     access: { ...((field?.access ?? {}) as Record<string, Access>) },
+    pipelines: field?.pipelines ?? [],
   })
   const save = field ? m.update : m.create
   const isList = f.field_type === 'select' || f.field_type === 'multiselect'
@@ -128,6 +131,25 @@ function FieldForm({ field, onClose }: { field?: CustomField; onClose: () => voi
               <Input aria-label="Guruh" placeholder="Guruh (ixtiyoriy), masalan: Qiziqish" value={f.group} onChange={(e) => setF({ ...f, group: e.target.value })} />
             </FormSection>
 
+            {(pipelines.length > 1 || f.pipelines.length > 0) && (
+              <FormSection
+                title="Voronkalar"
+                hint={f.pipelines.length ? "Maydon faqat tanlangan voronkalar lidlarida ko'rinadi" : "Hech biri tanlanmagan — maydon hamma voronkada ko'rinadi"}
+              >
+                <div className="flex flex-wrap gap-2">
+                  {pipelines.map((p) => (
+                    <Chip
+                      key={p.id}
+                      on={f.pipelines.includes(p.id)}
+                      onClick={() => setF({ ...f, pipelines: f.pipelines.includes(p.id) ? f.pipelines.filter((x) => x !== p.id) : [...f.pipelines, p.id] })}
+                    >
+                      {p.name}
+                    </Chip>
+                  ))}
+                </div>
+              </FormSection>
+            )}
+
             <FormSection title="Ruxsatlar" hint="ROP hamma maydonni ko'radi va tahrirlaydi">
               <div className="space-y-2">
                 {ROLES.map(([role, label]) => (
@@ -174,6 +196,8 @@ function FieldRow({ f, onEdit, onRemove, onRestore }: { f: CustomField; onEdit: 
   const off = f.is_active === false
   const access = (f.access ?? {}) as Record<string, Access>
   const opAccess = access.operator ?? DEFAULT_ACCESS[f.section ?? 'operator']?.operator
+  const pipelines = usePipelines().data ?? []
+  const linked = pipelines.filter((p) => f.pipelines?.includes(p.id)).map((p) => p.name)
   return (
     <li className={cn('group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-panel-2/40', off && 'opacity-60')}>
       <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-panel-2 text-muted" title={TYPES[f.field_type]} aria-hidden>
@@ -183,6 +207,7 @@ function FieldRow({ f, onEdit, onRemove, onRestore }: { f: CustomField; onEdit: 
         <div className="flex flex-wrap items-center gap-2">
           <span className="truncate text-sm font-medium">{f.name}</span>
           {f.is_required && <Badge variant="warning">Majburiy</Badge>}
+          {linked.length > 0 && <Badge variant="neutral" title={linked.join(', ')}>{linked.length === 1 ? linked[0] : `${linked.length} ta voronka`}</Badge>}
           {off && <Badge variant="neutral">O'chirilgan</Badge>}
           {opAccess === 'hidden' && f.section === 'operator' && <Badge variant="neutral">Operatorga yashirin</Badge>}
         </div>

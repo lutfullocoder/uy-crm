@@ -47,7 +47,7 @@ export function MoveDialog({ lead, stage, initialError, onClose, onDone }: Props
   const need = neededFields(stage, lead, [...errorKeys(initialError), ...errorKeys(move.error)])
   const taskTypes = useTaskTypes()
   const lossReasons = useLossReasons()
-  const fields = useCustomFields()
+  const fields = useCustomFields(lead.pipeline)
   const cfErrors = { ...customErrors(initialError), ...customErrors(move.error) }
   // Etap talab qilgan bo'sh maydonlar + backend nomlagan maydonlar (rolga ko'rinadiganlari).
   const needCustom = (fields.data ?? []).filter(

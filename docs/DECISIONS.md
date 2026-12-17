@@ -9,7 +9,7 @@ Har qaror: nima, nega, qachon. Yangi qaror qo'shilsa shu ro'yxat oxiriga yozilad
 |---|---|---|---|
 | B1 | 2026-12-08 | To'lov, grafik va qarz **shartnoma valyutasida** yuradi; kurs bo'yicha qayta hisob yo'q | Oddiy va tushunarli; `exchange_rate` faqat ma'lumot uchun saqlanadi |
 | B2 | 2026-12-08 | Ish vaqtidan tashqari kelgan lid navbatda turadi, ertalab **navbat bilan** (round-robin) taqsimlanadi | Kechasi tushgan lidlar bir operatorga yig'ilmasin |
-| B3 | 2026-12-08 | **Bitta voronka**: operator etaplaridan keyin ofis etaplari | Hisobot va o'tish qoidalari sodda |
+| B3 | 2026-12-08 | ~~**Bitta voronka**: operator etaplaridan keyin ofis etaplari~~ — **bekor qilindi 2026-12-17, B12 ga qarang** | Hisobot va o'tish qoidalari sodda |
 | B4 | 2026-12-08 | Shaxmatka va bron **MVP'ga** olinadi | Ofis menejerining asosiy ish quroli; MVP ~2 haftaga uzaydi |
 | B5 | 2026-12-08 | Asosiy tugma rangi `#2671D9` (hover `#1D5FBF`), TZ'dagi `#2F80ED` o'rniga | Oq matn kontrasti 3.87 → 4.72 (WCAG AA) |
 | B6 | 2026-12-09 | Shartnomani bekor qilish = **sotuvni bekor qilish** (ofis menejeri so'raydi, ROP tasdiqlaydi) | Kvartira holati va shartnoma bir-biridan ajralib qolmasin |
@@ -17,6 +17,7 @@ Har qaror: nima, nega, qachon. Yangi qaror qo'shilsa shu ro'yxat oxiriga yozilad
 | B8 | 2026-12-15 | **Universal CRM:** bitta tizim istalgan sotuv bo'limiga sozlamalar orqali moslashadi (uy, kurs va boshqalar). Uyga oid kod o'chirilmaydi, modul sifatida qoladi | [UNIVERSAL.md](UNIVERSAL.md) |
 | B9 | 2026-12-15 | **Pul sotuv yozuvidan (`Sale`) hisoblanadi**: kvartira yoki kvartirasiz sotuv (kurs, xizmat). Ish stoli, reyting, KPI va kunlik hisobotdagi "Tushum" — bekor qilinmagan sotuvlar narxi; kunlik hisobotda alohida — shu kuni tasdiqlangan to'lovlar (usuli bilan). TZ v2 dagi karta maydonlari (`paid_amount`, `pay_method`) endi tushumga kirmaydi | Bitta ta'rif hamma joyda; shartnoma, bo'lib to'lash va qarzdorlar ishlaydi |
 | B11 | 2026-12-15 | **Mahsulot katalogi yo'q:** kvartirasiz sotuvda nima sotilgani matnda yoziladi, summa va valyuta qo'lda; chegirma hisoblanmaydi | Buyurtmachi: ro'yxat yuritish kerak emas. Oqibat: kurs bo'yicha hisobot matnga bog'liq (yozilishi bir xil bo'lishi kerak) |
+| B12 | 2026-12-17 | **Bir nechta voronka:** kompaniya ichida sotuv yo'nalishlari (shablondan, nusxadan yoki bo'sh). Har voronkaning jamoasi (bo'sh — hamma operator) va o'z maydonlari (bog'lanmagan maydon — hammada). Lidni boshqa voronkaga faqat ROP ko'chiradi. Qaytgan raqam eski voronkasida qoladi | Buyurtmachi: bir kompaniyada bir nechta bo'lim. Har xil soha (uy, kurs) — alohida kompaniya, alohida server va baza |
 | B10 | 2026-12-15 | Telegram botga faqat ROP'ning kunlik hisoboti ketadi; qolgan xabarlar faqat tizim ichida | Buyurtmachi talabi (`automation.TELEGRAM_KINDS`) |
 
 ## Texnik qarorlar

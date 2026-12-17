@@ -1,6 +1,6 @@
 # Uy CRM — handoff (topshirish hujjati)
 
-Holat sanasi: **2026-12-15**. Oxirgi backend commit: `d36991c`.
+Holat sanasi: **2026-12-17**. Oxirgi backend commit: `d36991c`.
 Bu hujjat loyihani yangi dasturchi yoki yangi Claude sessiyasi davom ettira olishi uchun yozilgan.
 
 ## 1. Loyiha nima
@@ -45,6 +45,18 @@ Shartnomalar, To'lovlar, Hisobotlar (6 ta hisobot + Excel/PDF), Chat (bo'sh hola
 Batafsil: [frontend/README.md](../frontend/README.md).
 
 ## 3. Hozir jarayonda bo'lgan ish
+
+- **Ko'p voronka va ko'p kompaniya (17.12.2026, B12).** Har kompaniya (uy, kurs, savdo) — alohida domen, stack va
+  baza (bir xil kod). `crm.savdoapp.uz` — hozirgi kurs kompaniyasi, ma'lumotlariga tegilmaydi.
+  - **1-bosqich tayyor:** bir kompaniyada bir nechta voronka (backend README «Voronkalar»): Lidlar sarlavhasida
+    almashtirgich (`?pipeline=`), Sozlamalar → Voronka'da ro'yxat, «Voronka qo'shish» (shablon/nusxa/bo'sh) va
+    voronka sozlamasi (nomi, jamoa, o'chirish), Maydonlar'da voronkaga bog'lash, lid kartasida «Boshqa voronkaga
+    ko'chirish». Migratsiya `configurator.0013` faqat 2 ta M2M jadval qo'shadi.
+  - **Navbatda:** 2) forma/Meta → voronka + etap + mas'ul; 3) Google Sheets; 4) `new-company.sh` +
+    `setup_company`; 5) umumiy Caddy proksi (server o'zgarishi — faqat ruxsat bilan).
+  - **Ochiq (db-architect tavsiyasi):** `Lead(stage, pipeline)` kompozit FK (RunSQL, `NOT VALID` + `VALIDATE`);
+    hisobotlarda (`reports`, `dashboard`) voronka berilmasa birinchisi olinadi — tanlov kerak; Excel import
+    doim birinchi voronkaga tushadi.
 
 - **Universal CRM (15.12.2026, [UNIVERSAL.md](UNIVERSAL.md)).** Tizim istalgan sotuv bo'limiga moslashadi (B8).
   - **Tayyor:**

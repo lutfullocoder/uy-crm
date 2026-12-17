@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from apps.accounts.models import Role, User
 from apps.activity.models import Task
-from apps.configurator.models import CompanySettings, StageKind, TaskType
+from apps.configurator.models import CompanySettings, Pipeline, Stage, StageKind, TaskType
 from apps.crm.models import EventKind, Lead, LeadEvent
 from apps.crm.services import log_event, touch
 
@@ -93,19 +93,35 @@ def next_work_moment(now: datetime | None = None) -> datetime:
 
 # ---------- taqsimlash ----------
 
-def candidate_operators() -> QuerySet[User]:
-    return User.objects.filter(role=Role.OPERATOR, is_active=True, accepts_leads=True)
+def new_leads_load() -> Count:
+    """Operatorning hali ishlanmagan lidlari: har voronkaning birinchi ochiq etapidagi ochiq lidlar
+    (hamma voronkalar bo'yicha — operatorning real yuklamasi). `order=0` ga tayanilmaydi."""
+    first_ids = []
+    for pipeline_id in Pipeline.objects.filter(is_active=True).values_list("id", flat=True):
+        sid = (Stage.objects.filter(pipeline_id=pipeline_id, is_active=True, kind=StageKind.OPEN)
+               .order_by("order", "id").values_list("id", flat=True).first())
+        if sid:
+            first_ids.append(sid)
+    return Count("leads", filter=Q(leads__closed_at__isnull=True, leads__stage_id__in=first_ids))
 
 
-def _pick_operator() -> User | None:
+def candidate_operators(pipeline_id: int | None = None) -> QuerySet[User]:
+    """Lid oladigan operatorlar. Voronkaning jamoasi bo'lsa — faqat jamoa a'zolari, bo'lmasa — hamma operator."""
+    qs = User.objects.filter(role=Role.OPERATOR, is_active=True, accepts_leads=True)
+    if pipeline_id is not None:
+        team = Pipeline.members.through.objects.filter(pipeline_id=pipeline_id).values("user_id")
+        if team.exists():
+            qs = qs.filter(id__in=team)
+    return qs
+
+
+def _pick_operator(pipeline_id: int | None = None) -> User | None:
     """Yuklama + navbat: eng kam 'yangi' (hali ishlanmagan) lidi bor operator; teng bo'lsa — eng uzoq vaqt
     lid olmagan. Nomzodlar qatori qulflanadi, shuning uchun bir vaqtda kelgan lidlar bir odamga yig'ilmaydi."""
-    ids = list(candidate_operators().select_for_update().order_by("id").values_list("id", flat=True))
+    ids = list(candidate_operators(pipeline_id).select_for_update().order_by("id").values_list("id", flat=True))
     if not ids:
         return None
-    first_stage_load = Count("leads", filter=Q(leads__closed_at__isnull=True, leads__stage__order=0,
-                                               leads__stage__kind=StageKind.OPEN))
-    return (User.objects.filter(id__in=ids).annotate(load=first_stage_load)
+    return (User.objects.filter(id__in=ids).annotate(load=new_leads_load())
             .order_by("load", F("last_lead_assigned_at").asc(nulls_first=True), "id").first())
 
 
@@ -123,7 +139,7 @@ def assign_lead(lead: Lead, *, now: datetime | None = None, force: bool = False)
     lead = Lead.objects.select_for_update().get(pk=lead.pk)
     if lead.responsible_id or lead.office_manager_id or lead.closed_at:
         return None
-    operator = _pick_operator()
+    operator = _pick_operator(lead.pipeline_id)
     if operator is None:
         return None
     lead.responsible = operator
@@ -153,14 +169,19 @@ def distribute_waiting(now: datetime | None = None) -> int:
     if not is_work_time(now):
         return 0
     count = 0
-    for lead_id in unassigned_leads().order_by("created_at").values_list("id", flat=True)[:500]:
+    stuck: set[int] = set()  # operatori qolmagan voronkalar — ularning qolgan lidlarini sinab o'tirmaymiz
+    for lead_id, pipeline_id in unassigned_leads().order_by("created_at").values_list("id", "pipeline_id")[:500]:
+        if pipeline_id in stuck:
+            continue
         if assign_lead(Lead(pk=lead_id), now=now) is None:
-            break  # operator yo'q — qolganini ham bera olmaymiz
+            stuck.add(pipeline_id)
+            continue
         count += 1
     left = unassigned_leads().count()
-    if left and not candidate_operators().exists():
+    if left and stuck:
         notify_rops(NotificationKind.UNASSIGNED_LEADS, f"{left} ta lid taqsimlanmadi",
-                    "Lid oladigan faol operator yo'q. Operatorlar sozlamasini tekshiring.",
+                    ("Ba'zi voronkalarda lid oladigan faol operator yo'q. "
+                     "Voronka jamoasi va operatorlar sozlamasini tekshiring."),
                     key="no-operators", dedupe_minutes=60)
     return count
 

@@ -121,7 +121,7 @@ export function CustomFieldsPanel({ fields, lead }: { fields: CustomField[]; lea
 }
 
 export function CustomFieldsSection({ section, lead }: { section: 'operator' | 'office'; lead: Lead }) {
-  const query = useCustomFields()
+  const query = useCustomFields(lead.pipeline)
   const list = (query.data ?? []).filter((f) => (f.section ?? 'operator') === section)
   if (query.isPending) return <div className="p-4"><Skeleton lines={4} /></div>
   if (query.isError) return <div className="p-4"><ErrorBox error={query.error} onRetry={() => query.refetch()} /></div>
