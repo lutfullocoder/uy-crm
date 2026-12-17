@@ -57,8 +57,12 @@ Batafsil: [frontend/README.md](../frontend/README.md).
   - **3-bosqich tayyor:** Google Sheets — forma turi «Google Sheets», ustunlarni moslash, tayyor Apps Script
     (paketli `rows/` endpoint, takror qator yo'q). Migratsiya `integrations.0004` (`channel` sukut `site`).
     Haqiqiy Google jadvalida hali sinalmagan (lokal manzilga Google yeta olmaydi).
-  - **Navbatda:** 4) `new-company.sh` +
-    `setup_company`; 5) umumiy Caddy proksi (server o'zgarishi — faqat ruxsat bilan).
+  - **4-bosqich tayyor:** `deploy/new-company.sh <nom> <domen> <soha>` — alohida compose loyihasi
+    (`docker-compose.company.yml`: nginx'siz, api `127.0.0.1:<port>` va `savdo-proxy` tarmog'ida), `.env.<nom>`
+    tasodifiy kalitlar bilan, `setup_company` (shablon + birinchi ROP, faqat bo'sh bazada). Asosiy stack
+    konfiguratsiyasi o'zgarmagan (sukut qiymatlar). Batafsil: [MULTI_COMPANY.md](MULTI_COMPANY.md).
+  - **Navbatda:** 5) umumiy Caddy proksi va Vercel'da host bo'yicha rewrite (server 80/443 o'zgarishi — faqat
+    ruxsat bilan).
   - **Ochiq (db-architect tavsiyasi):** `Lead(stage, pipeline)` kompozit FK (RunSQL, `NOT VALID` + `VALIDATE`);
     hisobotlarda (`reports`, `dashboard`) voronka berilmasa birinchisi olinadi — tanlov kerak; Excel import
     doim birinchi voronkaga tushadi.

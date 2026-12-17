@@ -7,7 +7,7 @@ from django.db import transaction
 from django.db.models import Q
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
-from apps.accounts.models import User
+from apps.accounts.models import Role, User
 
 from .formula import evaluate
 from .models import CompanySettings, CustomField, FieldAccess, FieldType, Pipeline, ReferenceItem, Stage, Tag, TaskType
@@ -400,3 +400,40 @@ def deactivate_pipeline(pipeline: Pipeline) -> None:
                                          "Avval ularni boshqa voronkaga ulang."})
     pipeline.is_active = False
     pipeline.save(update_fields=["is_active", "updated_at"])
+
+
+# ---------- yangi kompaniya ----------
+
+def company_is_empty() -> bool:
+    """Bazada hali ish boshlanmaganmi: lid, voronka va ROP yo'q."""
+    from apps.crm.models import Lead
+
+    return not (Lead.objects.exists() or Pipeline.objects.exists() or User.objects.filter(role=Role.ROP).exists())
+
+
+@transaction.atomic
+def setup_company(soha: str, *, username: str, password: str, first_name: str = "") -> list[str]:
+    """Yangi kompaniya bazasini tayyorlaydi: soha shabloni (voronka, etaplar, maydonlar, ro'yxatlar) va birinchi
+    ROP. Faqat bo'sh bazada ishlaydi — mavjud kompaniya ma'lumotiga tegmaslik uchun."""
+    from django.contrib.auth.password_validation import validate_password
+    from django.core.exceptions import ValidationError as DjangoValidationError
+
+    from .presets import PRESETS
+
+    if soha not in PRESETS:
+        raise ValidationError({"soha": f"Bunday soha yo'q. Bor: {', '.join(PRESETS)}."})
+    if not company_is_empty():
+        raise ValidationError({"baza": "Baza bo'sh emas (lid, voronka yoki ROP bor). Bu buyruq faqat yangi "
+                                       "kompaniya uchun — mavjud ma'lumotga tegilmaydi."})
+    if User.objects.filter(username=username).exists():
+        raise ValidationError({"username": "Bu login band."})
+    user = User(username=username, role=Role.ROP, first_name=first_name)
+    try:
+        validate_password(password, user)
+    except DjangoValidationError as e:
+        raise ValidationError({"parol": list(e.messages)}) from e
+    report = apply_preset(soha)
+    user.set_password(password)
+    user.save()
+    report.append(f"+ ROP: {username}")
+    return report

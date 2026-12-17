@@ -10,3 +10,6 @@ backend/media/
 .env.prod
 backups/
 .vercel/
+
+.env.*
+!.env.prod.example

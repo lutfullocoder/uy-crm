@@ -63,6 +63,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 
 ## Voronkalar (configurator)
 
+**Yangi kompaniya:** `python manage.py setup_company --soha uy|kurs|umumiy --rop <login> [--ism ...]` — soha
+shabloni va birinchi ROP; parol so'raladi, hech qayerga yozilmaydi. Faqat bo'sh bazada (lid, voronka, ROP yo'q).
+Serverda `deploy/new-company.sh` chaqiradi — [docs/MULTI_COMPANY.md](../docs/MULTI_COMPANY.md).
+
 Kompaniyada bir nechta voronka bo'lishi mumkin (sotuv yo'nalishlari: masalan, sotuv va ijara). B3 bekor qilindi (B12).
 
 - `POST /config/pipelines/ {name, template?, copy_from?}` (ROP):

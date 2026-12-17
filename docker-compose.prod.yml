@@ -10,9 +10,10 @@ x-app: &app
   build:
     context: ./backend
     dockerfile: Dockerfile.prod
-  image: uycrm-api
+  # Yangi kompaniya (deploy/new-company.sh) o'z nomini va env faylini beradi; sukut — asosiy kompaniya
+  image: ${API_IMAGE:-uycrm-api}
   restart: unless-stopped
-  env_file: .env.prod
+  env_file: ${APP_ENV_FILE:-.env.prod}
   environment:
     DATABASE_URL: postgres://${POSTGRES_USER:-uycrm}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD kerak}@db:5432/${POSTGRES_DB:-uycrm}
     REDIS_URL: redis://redis:6379/0
@@ -114,7 +115,7 @@ services:
     entrypoint: ["/bin/sh", "/backup.sh"]
     volumes:
       - ./deploy/backup/backup.sh:/backup.sh:ro
-      - ./backups:/backups
+      - ${BACKUP_DIR:-./backups}:/backups
     depends_on:
       migrate: {condition: service_completed_successfully}
     logging: *logging

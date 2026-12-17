@@ -106,7 +106,12 @@ Server domeni tayyor bo'lgach `frontend/vercel.json` dagi `rewrites` boshiga qo'
 Shunda brauzer faqat Vercel domeniga murojaat qiladi (CORS kerak emas). Backend `.env.prod` da
 `DJANGO_NUM_PROXIES=2` (Vercel + nginx) va `DJANGO_CSRF_TRUSTED_ORIGINS` ga Vercel domeni ham yoziladi.
 
-## 6. Xavfsizlik eslatmalari
+## 6. Yana bir kompaniya shu serverda
+
+`deploy/new-company.sh <nom> <domen> <soha>` — alohida baza va stack, asosiy kompaniyaga tegmaydi.
+Batafsil: [docs/MULTI_COMPANY.md](../docs/MULTI_COMPANY.md).
+
+## 7. Xavfsizlik eslatmalari
 
 - `/media/` nginx orqali berilmaydi — fayllar faqat ruxsat tekshiradigan API orqali.
 - `/admin/` kerak bo'lmasa `DJANGO_ADMIN=0`. API hujjati (`/api/docs/`) sukut bo'yicha faqat kirgan foydalanuvchiga.
