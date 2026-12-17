@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check } from 'lucide-react'
+import { Check, Loader2 } from 'lucide-react'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { api } from '../../api/client'
 import type { CompanySettings } from '../../api/types'
@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
+import { useUnsavedGuard } from '../../lib/useUnsavedGuard'
 
 const PRESET_LABELS: Record<string, string> = { uy: "Ko'chmas mulk", kurs: "O'quv markazi", umumiy: 'Umumiy' }
 
@@ -83,6 +84,8 @@ function Form({ s }: { s: CompanySettings }) {
     },
   })
   const dirty = JSON.stringify(f) !== JSON.stringify(s)
+  // Bo'lim almashtirish faqat ?tab= ni o'zgartiradi — shuning uchun query ham kuzatiladi.
+  useUnsavedGuard(dirty && !save.isPending, "Umumiy sozlamalardagi o'zgarishlar saqlanmaydi.", { search: true })
   const days = (Array.isArray(f.work_days) ? f.work_days : []) as number[]
   const realty = f.realty_enabled ?? true
 
@@ -180,7 +183,10 @@ function Form({ s }: { s: CompanySettings }) {
               <span className="text-sm text-muted">Saqlanmagan o'zgarishlar bor</span>
               <div className="flex gap-2">
                 <Button type="button" variant="ghost" size="sm" disabled={save.isPending} onClick={() => setF(s)}>Bekor qilish</Button>
-                <Button size="sm" disabled={save.isPending}>{save.isPending ? 'Saqlanmoqda…' : 'Saqlash'}</Button>
+                <Button size="sm" disabled={save.isPending} aria-busy={save.isPending}>
+                  {save.isPending && <Loader2 className="animate-spin" aria-hidden />}
+                  {save.isPending ? 'Saqlanmoqda…' : 'Saqlash'}
+                </Button>
               </div>
             </>
           ) : (

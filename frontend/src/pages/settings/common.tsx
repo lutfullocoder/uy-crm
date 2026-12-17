@@ -1,7 +1,45 @@
 import { Check, Plus } from 'lucide-react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import type { ReactNode } from 'react'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
+
+/** Guruh kartasi: sarlavha, izoh, soni va «+» (yoki boshqa amallar). Ichiga ro'yxat yoki holat qo'yiladi. */
+export function GroupCard({ title, hint, count, addLabel, addTitle, onAdd, actions, children }: {
+  title: string
+  hint?: ReactNode
+  count?: number
+  addLabel?: string
+  addTitle?: string
+  onAdd?: () => void
+  actions?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <Card className="overflow-hidden">
+      <div className="flex items-center gap-2.5 border-b border-line px-4 py-2.5">
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-sm font-medium">{title}</h3>
+          {hint && <p className="text-xs text-muted">{hint}</p>}
+        </div>
+        {count != null && count > 0 && <span className="text-xs text-muted tabular-nums">{count}</span>}
+        {actions}
+        {onAdd && (
+          <Button variant="ghost" size="icon-sm" aria-label={addLabel} title={addTitle ?? addLabel} onClick={onAdd}>
+            <Plus size={14} />
+          </Button>
+        )}
+      </div>
+      {children}
+    </Card>
+  )
+}
+
+/** Qator amallari: kompyuterda qatorga olib borilganda yoki fokusda ko'rinadi, telefonda doim. */
+export function RowActions({ children }: { children: ReactNode }) {
+  return <div className="flex shrink-0 items-center gap-0.5 transition-opacity duration-150 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">{children}</div>
+}
 
 /** Tanlov chipi — sozlamalar formalarida va lid filtrida bir xil uslub. */
 export function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {

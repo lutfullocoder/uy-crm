@@ -204,7 +204,7 @@ export function StagesTab() {
                   <Button variant="ghost" size="icon-sm" aria-label="Yuqoriga" title="Yuqoriga" disabled={idx === 0 || m.reorder.isPending} onClick={() => reorder(s.id, -1)}><ArrowUp size={14} /></Button>
                   <Button variant="ghost" size="icon-sm" aria-label="Pastga" title="Pastga" disabled={idx === stages.length - 1 || m.reorder.isPending} onClick={() => reorder(s.id, 1)}><ArrowDown size={14} /></Button>
                   <Button variant="ghost" size="icon-sm" aria-label="Tahrirlash" title="Tahrirlash" onClick={() => setEdit(s)}><Pencil size={14} /></Button>
-                  <Button variant="ghost" size="icon-sm" className="hover:bg-danger/10 hover:text-danger-text" aria-label="Arxivlash" title="Arxivlash" onClick={() => setArchive(s)}><Archive size={14} /></Button>
+                  <Button variant="ghost" size="icon-sm" className="hover:bg-danger/12 hover:text-danger-text" aria-label="Arxivlash" title="Arxivlash" onClick={() => setArchive(s)}><Archive size={14} /></Button>
                 </div>
               </li>
             )

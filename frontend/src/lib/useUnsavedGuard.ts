@@ -6,8 +6,11 @@ import { useConfirm } from '../components/confirmContext'
  * Saqlanmagan o'zgarish bo'lsa: boshqa sahifaga o'tishda tasdiq so'raydi,
  * brauzer yopilsa/yangilansa — brauzerning o'z ogohlantirishi.
  */
-export function useUnsavedGuard(dirty: boolean, message = "Kiritilgan o'zgarishlar saqlanmaydi.") {
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname)
+export function useUnsavedGuard(dirty: boolean, message = "Kiritilgan o'zgarishlar saqlanmaydi.", opts: { search?: boolean } = {}) {
+  // `search: true` — bir sahifa ichidagi bo'lim almashuvi (?tab=) ham to'xtatiladi.
+  const blocker = useBlocker(
+    ({ currentLocation: a, nextLocation: b }) => dirty && (a.pathname !== b.pathname || (!!opts.search && a.search !== b.search)),
+  )
   const confirm = useConfirm()
 
   useEffect(() => {

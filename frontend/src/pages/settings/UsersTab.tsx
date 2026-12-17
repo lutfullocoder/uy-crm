@@ -14,7 +14,7 @@ import { SelectField } from '@/components/ui/select-field'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
-import { FormSection } from './common'
+import { FormSection, GroupCard } from './common'
 
 const ROLES: Role[] = ['operator', 'office_manager', 'rop']
 const GROUP_TITLE: Record<Role, string> = { operator: 'Operatorlar', office_manager: 'Ofis menejerlari', rop: 'ROP' }
@@ -52,13 +52,16 @@ export function UsersTab() {
     setEdit('new')
   }
 
+  const empty = !q.isPending && !q.isError && !shown.length
   const counts = ROLES.map((r) => ({ r, n: active.filter((u) => u.role === r).length })).filter((x) => x.n)
 
   return (
     <div className="space-y-4">
+      {/* Bo'sh holatda «Xodim qo'shish» faqat Empty ichida — tepada takrorlanmaydi */}
+      {(!empty || inactiveCount > 0) && (
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted tabular-nums">
-          {active.length ? `${active.length} ta faol xodim` : 'Xodimlar'}
+          {active.length > 0 && `${active.length} ta faol xodim`}
           {counts.map((c) => ` · ${ROLE_LABELS[c.r]} ${c.n}`).join('')}
         </p>
         <div className="flex items-center gap-4">
@@ -68,9 +71,10 @@ export function UsersTab() {
               O'chirilganlar <span className="tabular-nums">{inactiveCount}</span>
             </label>
           )}
-          <Button size="sm" onClick={() => openNew()}><Plus /> Xodim qo'shish</Button>
+          {!empty && <Button size="sm" onClick={() => openNew()}><Plus /> Xodim qo'shish</Button>}
         </div>
       </div>
+      )}
 
       {q.isPending ? (
         <Skeleton lines={6} />
@@ -87,17 +91,15 @@ export function UsersTab() {
           const list = shown.filter((u) => (u.role ?? 'operator') === role)
           if (!list.length && role !== 'operator') return null
           return (
-            <Card key={role} className="overflow-hidden">
-              <div className="flex items-center gap-2.5 border-b border-line px-4 py-2.5">
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-sm font-medium">{GROUP_TITLE[role]}</h3>
-                  <p className="text-xs text-muted">{ROLE_HINT[role]}</p>
-                </div>
-                <span className="text-xs text-muted tabular-nums">{list.length}</span>
-                <Button variant="ghost" size="icon-sm" aria-label={`${GROUP_TITLE[role]}ga xodim qo'shish`} title="Shu rolda xodim qo'shish" onClick={() => openNew(role)}>
-                  <Plus size={14} />
-                </Button>
-              </div>
+            <GroupCard
+              key={role}
+              title={GROUP_TITLE[role]}
+              hint={ROLE_HINT[role]}
+              count={list.length}
+              addLabel={`${GROUP_TITLE[role]}ga xodim qo'shish`}
+              addTitle="Shu rolda xodim qo'shish"
+              onAdd={() => openNew(role)}
+            >
               {role === 'operator' && dist.data && <DistributionBar status={dist.data} />}
               {list.length ? (
                 <ul className="divide-y divide-line-soft">
@@ -108,7 +110,7 @@ export function UsersTab() {
               ) : (
                 <p className="px-4 py-6 text-center text-sm text-muted">Operator yo'q — lidlar taqsimlanmaydi</p>
               )}
-            </Card>
+            </GroupCard>
           )
         })
       )}
@@ -157,7 +159,7 @@ function UserRow({ user: u, queue, onEdit, onOff }: { user: User; queue?: Queue;
       <div className="flex shrink-0 items-center gap-0.5 transition-opacity duration-150 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
         <Button variant="ghost" size="icon-sm" aria-label={`${name(u)} — tahrirlash`} title="Tahrirlash" onClick={onEdit}><Pencil size={14} /></Button>
         {!inactive && (
-          <Button variant="ghost" size="icon-sm" className="hover:bg-danger/10 hover:text-danger-text" aria-label={`${name(u)} — o'chirish`} title="O'chirish" onClick={onOff}>
+          <Button variant="ghost" size="icon-sm" className="hover:bg-danger/12 hover:text-danger-text" aria-label={`${name(u)} — o'chirish`} title="O'chirish" onClick={onOff}>
             <UserX size={14} />
           </Button>
         )}

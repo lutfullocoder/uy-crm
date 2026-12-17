@@ -1,5 +1,5 @@
 import { Check, Copy, FileInput, Megaphone, Pencil, Plus, RefreshCw, ScrollText, Trash2 } from 'lucide-react'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../api/client'
@@ -11,54 +11,16 @@ import { dateTime } from '../../lib/format'
 import { useConfirm } from '../../components/confirmContext'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { SelectField } from '@/components/ui/select-field'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
-import { Chip, FormSection } from './common'
+import { Chip, FormSection, GroupCard, RowActions } from './common'
+import { useCopy } from '../../lib/useCopy'
 
 function absUrl(u: string) {
   return u.startsWith('http') ? u : `${location.origin}${u}`
-}
-
-/** Nusxa olish: bosilgach 2 soniya «Nusxa olindi» ko'rinadi. */
-function useCopy() {
-  const [copied, setCopied] = useState<string | null>(null)
-  function copy(key: string, text: string) {
-    navigator.clipboard?.writeText(text).then(() => {
-      setCopied(key)
-      setTimeout(() => setCopied((c) => (c === key ? null : c)), 2000)
-    })
-  }
-  return { copied, copy }
-}
-
-/** Guruh kartasi: sarlavha, izoh, soni va «+». */
-function GroupCard({ title, hint, count, addLabel, onAdd, children }: { title: string; hint: string; count?: number; addLabel?: string; onAdd?: () => void; children: ReactNode }) {
-  return (
-    <Card className="overflow-hidden">
-      <div className="flex items-center gap-2.5 border-b border-line px-4 py-2.5">
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate text-sm font-medium">{title}</h3>
-          <p className="text-xs text-muted">{hint}</p>
-        </div>
-        {count != null && count > 0 && <span className="text-xs text-muted tabular-nums">{count}</span>}
-        {onAdd && (
-          <Button variant="ghost" size="icon-sm" aria-label={addLabel} title={addLabel} onClick={onAdd}>
-            <Plus size={14} />
-          </Button>
-        )}
-      </div>
-      {children}
-    </Card>
-  )
-}
-
-/** Qator amallari: kompyuterda qatorga olib borilganda ko'rinadi. */
-function RowActions({ children }: { children: ReactNode }) {
-  return <div className="flex shrink-0 items-center gap-0.5 transition-opacity duration-150 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">{children}</div>
 }
 
 function SourceSelect({ id, value, onChange }: { id?: string; value: number | null | undefined; onChange: (v: number | null) => void }) {
@@ -158,7 +120,7 @@ function FormSheet({ form, onClose }: { form: Partial<LeadForm>; onClose: () => 
                   <Input readOnly value={url} className="min-w-0 font-mono text-xs" aria-label="Yuborish manzili" onFocus={(e) => e.target.select()} />
                   <Button type="button" variant="outline" onClick={() => copy('sheet', url)} aria-label="Manzildan nusxa olish">
                     {copied === 'sheet' ? <Check className="text-success-text" /> : <Copy />}
-                    <span className="max-sm:hidden">{copied === 'sheet' ? 'Olindi' : 'Nusxa'}</span>
+                    <span className="max-sm:hidden">{copied === 'sheet' ? 'Nusxa olindi' : 'Nusxa olish'}</span>
                   </Button>
                 </div>
                 <Button type="button" variant="ghost" size="sm" className="-ml-2 text-muted" disabled={m.action.isPending} onClick={regenerate}>
@@ -222,7 +184,7 @@ function Forms() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="hover:bg-danger/10 hover:text-danger-text"
+                    className="hover:bg-danger/12 hover:text-danger-text"
                     aria-label={`${f.name} — o'chirish`}
                     title="O'chirish"
                     onClick={async () => (await confirm({ title: `«${f.name}» o'chirilsinmi?`, message: 'Shu formadan lidlar kelmay qoladi.', confirmLabel: "O'chirish", danger: true })) && m.remove.mutate(f.id)}
@@ -338,7 +300,7 @@ function MetaPages() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="hover:bg-danger/10 hover:text-danger-text"
+                    className="hover:bg-danger/12 hover:text-danger-text"
                     aria-label={`${p.name} — o'chirish`}
                     title="O'chirish"
                     onClick={async () => (await confirm({ title: `«${p.name}» o'chirilsinmi?`, message: 'Shu Facebook sahifasidan lidlar kelmay qoladi.', confirmLabel: "O'chirish", danger: true })) && m.remove.mutate(p.id)}
@@ -379,19 +341,18 @@ function MetaLeads() {
   })
 
   return (
-    <Card className="overflow-hidden">
-      <div className="flex items-center gap-2.5 border-b border-line px-4 py-2.5">
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate text-sm font-medium">Meta jurnali</h3>
-          <p className="text-xs text-muted">Meta'dan kelgan har bir lid va uning holati</p>
-        </div>
-        <SelectField className="h-8 w-auto max-md:text-sm" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Holat bo'yicha">
+    <GroupCard
+      title="Meta jurnali"
+      hint="Meta'dan kelgan har bir lid va uning holati"
+      actions={
+        <SelectField className="h-8 w-auto" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Holat bo'yicha">
           <option value="">Hammasi</option>
           {Object.entries(META_STATUS).map(([k, v]) => (
             <option key={k} value={k}>{v.label}</option>
           ))}
         </SelectField>
-      </div>
+      }
+    >
       {q.isPending ? (
         <div className="p-4"><Skeleton lines={3} /></div>
       ) : q.isError ? (
@@ -423,7 +384,7 @@ function MetaLeads() {
                   </Button>
                 )}
                 {l.status === 'failed' && (
-                  <Button variant="outline" size="sm" disabled={retry.isPending} onClick={() => retry.mutate(l.id)}>
+                  <Button variant="outline" size="sm" disabled={retry.isPending} onClick={() => retry.mutate(l.id)} aria-label={`${l.leadgen_id} — qayta urinish`} title="Qayta urinish">
                     <RefreshCw /> <span className="max-sm:hidden">Qayta urinish</span>
                   </Button>
                 )}
@@ -433,7 +394,7 @@ function MetaLeads() {
         </ul>
       )}
       {retry.isError && <div className="border-t border-line-soft p-4"><ErrorBox error={retry.error} /></div>}
-    </Card>
+    </GroupCard>
   )
 }
 

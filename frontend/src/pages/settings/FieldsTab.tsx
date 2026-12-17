@@ -198,7 +198,7 @@ function FieldRow({ f, onEdit, onRemove, onRestore }: { f: CustomField; onEdit: 
         ) : (
           <>
             <Button variant="ghost" size="icon-sm" onClick={onEdit} aria-label="Tahrirlash" title="Tahrirlash"><Pencil size={14} /></Button>
-            <Button variant="ghost" size="icon-sm" className="hover:bg-danger/10 hover:text-danger-text" onClick={onRemove} aria-label="O'chirish" title="O'chirish"><Trash2 size={14} /></Button>
+            <Button variant="ghost" size="icon-sm" className="hover:bg-danger/12 hover:text-danger-text" onClick={onRemove} aria-label="O'chirish" title="O'chirish"><Trash2 size={14} /></Button>
           </>
         )}
       </div>

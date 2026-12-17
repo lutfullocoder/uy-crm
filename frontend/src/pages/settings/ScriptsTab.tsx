@@ -141,7 +141,7 @@ export function ScriptsTab() {
                           <Button variant="ghost" size="icon-sm" aria-label="Yuqoriga" title="Yuqoriga" disabled={pos === 0 || m.reorder.isPending} onClick={() => reorder(s, g.list, -1)}><ArrowUp size={14} /></Button>
                           <Button variant="ghost" size="icon-sm" aria-label="Pastga" title="Pastga" disabled={pos === act.length - 1 || m.reorder.isPending} onClick={() => reorder(s, g.list, 1)}><ArrowDown size={14} /></Button>
                           <Button variant="ghost" size="icon-sm" aria-label={`«${s.title}» skriptini tahrirlash`} title="Tahrirlash" onClick={() => setEditing(s)}><Pencil size={14} /></Button>
-                          <Button variant="ghost" size="icon-sm" className="hover:bg-danger/10 hover:text-danger-text" aria-label={`«${s.title}» skriptini o'chirish`} title="O'chirish" onClick={() => remove(s)}><Trash2 size={14} /></Button>
+                          <Button variant="ghost" size="icon-sm" className="hover:bg-danger/12 hover:text-danger-text" aria-label={`«${s.title}» skriptini o'chirish`} title="O'chirish" onClick={() => remove(s)}><Trash2 size={14} /></Button>
                         </>
                       )}
                     </div>

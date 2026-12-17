@@ -131,7 +131,7 @@ export function SimpleListTab({ path, extra = {}, withColor = true }: { path: st
                       <>
                         <Button variant="ghost" size="icon-sm" aria-label="Yuqoriga" title="Yuqoriga" disabled={pos === 0 || m.reorder.isPending} onClick={() => reorder(it.id, -1)}><ArrowUp size={14} /></Button>
                         <Button variant="ghost" size="icon-sm" aria-label="Pastga" title="Pastga" disabled={pos === activeIds.length - 1 || m.reorder.isPending} onClick={() => reorder(it.id, 1)}><ArrowDown size={14} /></Button>
-                        <Button variant="ghost" size="icon-sm" className="hover:bg-danger/10 hover:text-danger-text" aria-label="O'chirish" title="O'chirish" onClick={() => remove(it)}><Trash2 size={14} /></Button>
+                        <Button variant="ghost" size="icon-sm" className="hover:bg-danger/12 hover:text-danger-text" aria-label="O'chirish" title="O'chirish" onClick={() => remove(it)}><Trash2 size={14} /></Button>
                       </>
                     )}
                   </div>

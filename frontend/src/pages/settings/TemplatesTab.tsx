@@ -1,4 +1,4 @@
-import { Check, Copy, Download, FileText, Plus, Search, Upload } from 'lucide-react'
+import { Check, Copy, Download, FileText, Loader2, Plus, Search, Upload } from 'lucide-react'
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { downloadFile } from '../../api/client'
 import { usePlaceholders, useTemplateMutations, useTemplates } from '../../api/contracts'
@@ -15,6 +15,7 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
 import { FormSection } from './common'
+import { useCopy } from '../../lib/useCopy'
 
 const tag = (key: string) => `{{${key}}}`
 
@@ -81,8 +82,8 @@ function NewTemplateSheet({ onClose }: { onClose: () => void }) {
           </div>
           <SheetFooter>
             <Button type="button" variant="ghost" onClick={onClose}>Bekor</Button>
-            <Button className="ml-auto" disabled={upload.isPending || !file || !name.trim()}>
-              <Upload /> {upload.isPending ? 'Yuklanmoqda…' : 'Yuklash'}
+            <Button className="ml-auto" disabled={upload.isPending || !file || !name.trim()} aria-busy={upload.isPending}>
+              {upload.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <Upload />} {upload.isPending ? 'Yuklanmoqda…' : 'Yuklash'}
             </Button>
           </SheetFooter>
         </form>
@@ -145,18 +146,12 @@ function TemplateRow({ t, project, known, onReplace, onDownload, onToggle, busy 
 /** Belgilar ma'lumotnomasi: qidiruv va bosilganda {{belgi}} nusxasi. */
 function PlaceholderList({ items }: { items: Placeholder[] }) {
   const [q, setQ] = useState('')
-  const [copied, setCopied] = useState<string | null>(null)
+  const { copied, copy } = useCopy()
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase()
     return s ? items.filter((p) => p.key.toLowerCase().includes(s) || p.label.toLowerCase().includes(s)) : items
   }, [items, q])
 
-  function copy(key: string) {
-    navigator.clipboard?.writeText(tag(key)).then(() => {
-      setCopied(key)
-      setTimeout(() => setCopied((c) => (c === key ? null : c)), 1500)
-    })
-  }
 
   return (
     <Card className="flex flex-col overflow-hidden xl:sticky xl:top-6 xl:max-h-[calc(100dvh-8rem)]">
@@ -175,7 +170,7 @@ function PlaceholderList({ items }: { items: Placeholder[] }) {
           <li key={p.key}>
             <button
               type="button"
-              onClick={() => copy(p.key)}
+              onClick={() => copy(p.key, tag(p.key))}
               className="group/ph flex w-full items-center gap-2 px-4 py-1.5 text-left transition-colors hover:bg-panel-2/60 focus-visible:bg-panel-2/60 focus-visible:outline-none"
               aria-label={`${tag(p.key)} — ${p.label}, nusxa olish`}
             >
