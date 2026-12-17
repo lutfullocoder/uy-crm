@@ -1,8 +1,29 @@
 from rest_framework import serializers
 
-from apps.configurator.models import ReferenceKind
+from apps.accounts.models import Role
+from apps.configurator.models import ReferenceKind, StageKind
+from apps.crm.services import default_pipeline
 
 from .models import LeadForm, MetaLead, MetaPage
+
+
+class RouteMixin(serializers.Serializer):
+    """Yo'nalish: voronka → kirish etapi → mas'ul. Etap shu voronkaning faol ochiq etapi, mas'ul — faol operator."""
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        get = lambda k: attrs[k] if k in attrs else getattr(self.instance, k, None)  # noqa: E731
+        pipeline, stage, user = get("pipeline"), get("stage"), get("responsible")
+        if pipeline is not None and "pipeline" in attrs and not pipeline.is_active:
+            raise serializers.ValidationError({"pipeline": "Voronka o'chirilgan."})
+        if stage is not None:
+            target = pipeline or default_pipeline()
+            if stage.pipeline_id != target.id or not stage.is_active or stage.kind != StageKind.OPEN:
+                raise serializers.ValidationError({"stage": "Kirish etapi tanlangan voronkaning faol ochiq etapi "
+                                                            "bo'lishi kerak."})
+        if user is not None and "responsible" in attrs and (user.role != Role.OPERATOR or not user.is_active):
+            raise serializers.ValidationError({"responsible": "Mas'ul faol operator bo'lishi kerak."})
+        return attrs
 
 
 def _check_source(value):
@@ -11,12 +32,13 @@ def _check_source(value):
     return value
 
 
-class LeadFormSerializer(serializers.ModelSerializer):
+class LeadFormSerializer(RouteMixin, serializers.ModelSerializer):
     submit_url = serializers.SerializerMethodField()
 
     class Meta:
         model = LeadForm
-        fields = ["id", "name", "source", "tags", "pipeline", "is_active", "token", "submit_url", "submissions",
+        fields = ["id", "name", "source", "tags", "pipeline", "stage", "responsible", "is_active", "token",
+                  "submit_url", "submissions",
                   "last_submission_at", "created_at"]
         read_only_fields = ["token", "submissions", "last_submission_at", "created_at"]
 
@@ -54,14 +76,14 @@ class FormSubmitResultSerializer(serializers.Serializer):
     ok = serializers.BooleanField()
 
 
-class MetaPageSerializer(serializers.ModelSerializer):
+class MetaPageSerializer(RouteMixin, serializers.ModelSerializer):
     access_token = serializers.CharField(write_only=True, style={"input_type": "password"})
     has_token = serializers.SerializerMethodField()
 
     class Meta:
         model = MetaPage
-        fields = ["id", "page_id", "name", "access_token", "has_token", "source", "pipeline", "is_active",
-                  "created_at"]
+        fields = ["id", "page_id", "name", "access_token", "has_token", "source", "pipeline", "stage",
+                  "responsible", "is_active", "created_at"]
         read_only_fields = ["created_at"]
 
     def get_has_token(self, obj) -> bool:

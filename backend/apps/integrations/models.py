@@ -17,6 +17,12 @@ class LeadForm(models.Model):
                                on_delete=models.PROTECT, related_name="+")
     pipeline = models.ForeignKey("configurator.Pipeline", null=True, blank=True, on_delete=models.PROTECT,
                                  related_name="+", help_text="Bo'sh bo'lsa asosiy voronka")
+    stage = models.ForeignKey("configurator.Stage", verbose_name="kirish etapi", null=True, blank=True,
+                              on_delete=models.SET_NULL, related_name="+",
+                              help_text="Yangi lid tushadigan etap. Bo'sh — voronkaning birinchi etapi")
+    responsible = models.ForeignKey("accounts.User", verbose_name="mas'ul", null=True, blank=True,
+                                    on_delete=models.SET_NULL, related_name="+",
+                                    help_text="Yangi lid shu operatorga beriladi. Bo'sh — voronka jamoasi navbati")
     tags = models.ManyToManyField("configurator.Tag", verbose_name="teglar", blank=True, related_name="+",
                                   help_text="Shu formadan kelgan lidga avtomatik qo'yiladi")
     is_active = models.BooleanField(default=True)
@@ -43,6 +49,12 @@ class MetaPage(models.Model):
                                on_delete=models.PROTECT, related_name="+")
     pipeline = models.ForeignKey("configurator.Pipeline", null=True, blank=True, on_delete=models.PROTECT,
                                  related_name="+")
+    stage = models.ForeignKey("configurator.Stage", verbose_name="kirish etapi", null=True, blank=True,
+                              on_delete=models.SET_NULL, related_name="+",
+                              help_text="Yangi lid tushadigan etap. Bo'sh — voronkaning birinchi etapi")
+    responsible = models.ForeignKey("accounts.User", verbose_name="mas'ul", null=True, blank=True,
+                                    on_delete=models.SET_NULL, related_name="+",
+                                    help_text="Yangi lid shu operatorga beriladi. Bo'sh — voronka jamoasi navbati")
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

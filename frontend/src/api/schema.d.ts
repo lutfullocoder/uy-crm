@@ -4130,6 +4130,7 @@ export interface components {
             /** @description Faqat ROP beradi */
             responsible?: number | null;
         };
+        /** @description Yo'nalish: voronka → kirish etapi → mas'ul. Etap shu voronkaning faol ochiq etapi, mas'ul — faol operator. */
         LeadForm: {
             readonly id: number;
             /** Nomi */
@@ -4143,6 +4144,16 @@ export interface components {
             tags?: number[];
             /** @description Bo'sh bo'lsa asosiy voronka */
             pipeline?: number | null;
+            /**
+             * Kirish etapi
+             * @description Yangi lid tushadigan etap. Bo'sh — voronkaning birinchi etapi
+             */
+            stage?: number | null;
+            /**
+             * Mas'ul
+             * @description Yangi lid shu operatorga beriladi. Bo'sh — voronka jamoasi navbati
+             */
+            responsible?: number | null;
             is_active?: boolean;
             readonly token: string;
             readonly submit_url: string;
@@ -4152,6 +4163,7 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        /** @description Yo'nalish: voronka → kirish etapi → mas'ul. Etap shu voronkaning faol ochiq etapi, mas'ul — faol operator. */
         LeadFormRequest: {
             /** Nomi */
             name: string;
@@ -4164,6 +4176,16 @@ export interface components {
             tags?: number[];
             /** @description Bo'sh bo'lsa asosiy voronka */
             pipeline?: number | null;
+            /**
+             * Kirish etapi
+             * @description Yangi lid tushadigan etap. Bo'sh — voronkaning birinchi etapi
+             */
+            stage?: number | null;
+            /**
+             * Mas'ul
+             * @description Yangi lid shu operatorga beriladi. Bo'sh — voronka jamoasi navbati
+             */
+            responsible?: number | null;
             is_active?: boolean;
         };
         LeadImportError: {
@@ -4466,6 +4488,7 @@ export interface components {
          * @enum {string}
          */
         MetaLeadStatusEnum: "pending" | "done" | "failed" | "skipped";
+        /** @description Yo'nalish: voronka → kirish etapi → mas'ul. Etap shu voronkaning faol ochiq etapi, mas'ul — faol operator. */
         MetaPage: {
             readonly id: number;
             page_id: string;
@@ -4475,10 +4498,21 @@ export interface components {
             /** Manba */
             source?: number | null;
             pipeline?: number | null;
+            /**
+             * Kirish etapi
+             * @description Yangi lid tushadigan etap. Bo'sh — voronkaning birinchi etapi
+             */
+            stage?: number | null;
+            /**
+             * Mas'ul
+             * @description Yangi lid shu operatorga beriladi. Bo'sh — voronka jamoasi navbati
+             */
+            responsible?: number | null;
             is_active?: boolean;
             /** Format: date-time */
             readonly created_at: string;
         };
+        /** @description Yo'nalish: voronka → kirish etapi → mas'ul. Etap shu voronkaning faol ochiq etapi, mas'ul — faol operator. */
         MetaPageRequest: {
             page_id: string;
             /** Nomi */
@@ -4487,6 +4521,16 @@ export interface components {
             /** Manba */
             source?: number | null;
             pipeline?: number | null;
+            /**
+             * Kirish etapi
+             * @description Yangi lid tushadigan etap. Bo'sh — voronkaning birinchi etapi
+             */
+            stage?: number | null;
+            /**
+             * Mas'ul
+             * @description Yangi lid shu operatorga beriladi. Bo'sh — voronka jamoasi navbati
+             */
+            responsible?: number | null;
             is_active?: boolean;
         };
         MethodAmount: {
@@ -5197,6 +5241,7 @@ export interface components {
             /** Podyezd */
             number?: number;
         };
+        /** @description Yo'nalish: voronka → kirish etapi → mas'ul. Etap shu voronkaning faol ochiq etapi, mas'ul — faol operator. */
         PatchedLeadFormRequest: {
             /** Nomi */
             name?: string;
@@ -5209,6 +5254,16 @@ export interface components {
             tags?: number[];
             /** @description Bo'sh bo'lsa asosiy voronka */
             pipeline?: number | null;
+            /**
+             * Kirish etapi
+             * @description Yangi lid tushadigan etap. Bo'sh — voronkaning birinchi etapi
+             */
+            stage?: number | null;
+            /**
+             * Mas'ul
+             * @description Yangi lid shu operatorga beriladi. Bo'sh — voronka jamoasi navbati
+             */
+            responsible?: number | null;
             is_active?: boolean;
         };
         /** @description Faqat yuborilgan maydonlar o'zgaradi. Etap bu yerda emas — POST /leads/{id}/move/. */
@@ -5234,6 +5289,7 @@ export interface components {
             };
             tags?: number[];
         };
+        /** @description Yo'nalish: voronka → kirish etapi → mas'ul. Etap shu voronkaning faol ochiq etapi, mas'ul — faol operator. */
         PatchedMetaPageRequest: {
             page_id?: string;
             /** Nomi */
@@ -5242,6 +5298,16 @@ export interface components {
             /** Manba */
             source?: number | null;
             pipeline?: number | null;
+            /**
+             * Kirish etapi
+             * @description Yangi lid tushadigan etap. Bo'sh — voronkaning birinchi etapi
+             */
+            stage?: number | null;
+            /**
+             * Mas'ul
+             * @description Yangi lid shu operatorga beriladi. Bo'sh — voronka jamoasi navbati
+             */
+            responsible?: number | null;
             is_active?: boolean;
         };
         PatchedNoteUpdateRequest: {

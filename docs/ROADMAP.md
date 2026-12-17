@@ -87,7 +87,7 @@ Hozir frontendda "Hisobotlar" sahifasi faqat xodimlar reytingini (`dashboard/sta
 ## Keyinroq (TZ'dan tashqari g'oyalar)
 
 - [x] Bir nechta voronka (B12): almashtirgich, shablon/nusxa/bo'sh, jamoa, maydon bog'lash, voronkalar orasida ko'chirish.
-- [ ] Integratsiya yo'nalishi: forma/Meta → voronka + kirish etapi + mas'ul (jamoa navbati yoki aniq xodim).
+- [x] Integratsiya yo'nalishi: forma/Meta → voronka + kirish etapi + mas'ul (jamoa navbati yoki aniq xodim).
 - [ ] Google Sheets → forma manzili (Apps Script), ustunlarni moslash.
 - [ ] Yangi kompaniya: `deploy/new-company.sh` + `setup_company --soha` (alohida stack va baza).
 - [ ] Umumiy proksi (Caddy) — mavjud serverni o'zgartirish faqat egasining ruxsati bilan.

@@ -130,16 +130,24 @@ def _call_task_type() -> TaskType | None:
 
 
 @transaction.atomic
-def assign_lead(lead: Lead, *, now: datetime | None = None, force: bool = False) -> User | None:
+def can_take_leads(user: User | None) -> bool:
+    """Integratsiyada belgilangan mas'ul hozir lid ola oladimi (faol operator, lid qabul qiladi)."""
+    return bool(user and user.is_active and user.role == Role.OPERATOR and user.accepts_leads)
+
+
+def assign_lead(lead: Lead, *, now: datetime | None = None, force: bool = False,
+                operator: User | None = None) -> User | None:
     """Lidni operatorga beradi va 'N daqiqada qo'ng'iroq' vazifasini qo'yadi.
-    Ish vaqtidan tashqarida (force=False) hech narsa qilmaydi — lid ertalab taqsimlanadi."""
+    `operator` berilsa — navbatsiz shu xodimga (integratsiya yo'nalishi), ish vaqtiga qaramay.
+    Aks holda ish vaqtidan tashqarida (force=False) hech narsa qilmaydi — lid ertalab taqsimlanadi."""
     now = now or timezone.now()
-    if not force and not is_work_time(now):
+    if operator is None and not force and not is_work_time(now):
         return None
     lead = Lead.objects.select_for_update().get(pk=lead.pk)
     if lead.responsible_id or lead.office_manager_id or lead.closed_at:
         return None
-    operator = _pick_operator(lead.pipeline_id)
+    if operator is None:
+        operator = _pick_operator(lead.pipeline_id)
     if operator is None:
         return None
     lead.responsible = operator
@@ -190,7 +198,8 @@ def distribute_waiting(now: datetime | None = None) -> int:
 
 def on_intake(lead: Lead, created: bool, by: User | None) -> None:
     if lead.closed_at is None and not lead.responsible_id and not lead.office_manager_id:
-        operator = assign_lead(lead)
+        preferred = getattr(lead, "preferred_assignee", None) if created else None
+        operator = assign_lead(lead, operator=preferred if can_take_leads(preferred) else None)
         if operator is not None:
             lead.responsible = operator  # chaqiruvchi (API javobi) yangi mas'ulni ko'rsin
         return

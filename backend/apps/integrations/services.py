@@ -124,7 +124,7 @@ def submit_form(form: LeadForm, data: dict) -> Lead:
     with transaction.atomic():
         lead, created = _intake(phone=phone, name=_clip(data.get("name"), 150),
                                 source=form.source, pipeline=form.pipeline, campaign=utm.get("utm_campaign", ""),
-                                utm=utm)
+                                utm=utm, stage=form.stage, assignee=form.responsible)
         log_event(lead, EventKind.FORM_SUBMITTED, None, channel="site", form={"id": form.id, "name": form.name},
                   page_url=_clip(data.get("page_url"), 500), comment=_clip(data.get("comment"), 2000),
                   utm=utm, fields=extra, telegram=telegram)
@@ -220,7 +220,8 @@ def process_meta_lead(meta_lead_id: int) -> MetaLead:
     utm["meta_form_id"] = _clip(data.get("form_id") or ml.form_id, 40)
     try:
         with transaction.atomic():
-            lead, _ = _intake(phone=phone, name=name, source=page.source, pipeline=page.pipeline,
+            lead, _ = _intake(phone=phone, name=name, source=page.source, pipeline=page.pipeline, stage=page.stage,
+                              assignee=page.responsible,
                               campaign=utm.get("campaign_name", ""), utm=utm)
             log_event(lead, EventKind.FORM_SUBMITTED, None, channel="meta", page={"id": page.page_id,
                       "name": page.name}, leadgen_id=ml.leadgen_id, utm=utm, fields=extra)

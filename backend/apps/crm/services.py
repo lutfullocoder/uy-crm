@@ -160,9 +160,12 @@ def check_reference(item, kinds, field: str):
 def intake_lead(*, phone: str, name: str = "", source=None, pipeline: Pipeline | None = None,
                 responsible: User | None = None, office_manager: User | None = None,
                 campaign: str = "", utm: dict | None = None, custom_data: dict | None = None,
-                created_by: User | None = None, role: str = Role.ROP) -> tuple[Lead, bool]:
+                created_by: User | None = None, role: str = Role.ROP, stage: Stage | None = None,
+                assignee: User | None = None) -> tuple[Lead, bool]:
     """Lid yaratadi. Raqam bazada bo'lsa yangi karta ochilmaydi — eski lidga qo'shiladi (TZ 3.5):
     'Qaytgan' belgisi qo'yiladi, yo'qotilgan bo'lsa voronka boshiga qaytadi.
+    Yangi lid uchun `stage` — kirish etapi (shu voronkaning faol ochiq etapi, aks holda birinchisi),
+    `assignee` — taqsimlash navbati o'rniga shu operatorga (integratsiya yo'nalishi; INTAKE_HOOKS beradi).
     Qaytaradi: (lid, yangi_yaratildimi)."""
     phone = clean_phone(phone)
     check_reference(source, {ReferenceKind.SOURCE}, "source")
@@ -193,7 +196,8 @@ def intake_lead(*, phone: str, name: str = "", source=None, pipeline: Pipeline |
     pipeline = pipeline or default_pipeline()
     if not pipeline.is_active:
         raise ValidationError({"pipeline": "Voronka o'chirilgan."})
-    stage = first_stage(pipeline)
+    if stage is None or stage.pipeline_id != pipeline.id or not stage.is_active or stage.kind != StageKind.OPEN:
+        stage = first_stage(pipeline)
     contact = Contact.objects.create(full_name=name.strip(), created_by=created_by)
     ContactPhone.objects.create(contact=contact, phone=phone, is_primary=True)
     lead = Lead.objects.create(
@@ -203,6 +207,7 @@ def intake_lead(*, phone: str, name: str = "", source=None, pipeline: Pipeline |
     )
     StageHistory.objects.create(lead=lead, to_stage=stage, changed_by=created_by, note="Lid yaratildi")
     log_event(lead, EventKind.LEAD_CREATED, created_by, source=_ref(source), campaign=campaign, utm=utm or {})
+    lead.preferred_assignee = assignee  # bazaga yozilmaydi: taqsimlash hook'i o'qiydi
     _run_intake_hooks(lead, True, created_by)
     return lead, True
 

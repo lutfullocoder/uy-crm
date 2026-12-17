@@ -1,10 +1,10 @@
-import { Check, Copy, FileInput, Megaphone, Pencil, Plus, RefreshCw, ScrollText, Trash2 } from 'lucide-react'
+import { ArrowRight, Check, Copy, FileInput, Megaphone, Pencil, Plus, RefreshCw, ScrollText, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../api/client'
 import { useConfigList, useConfigMutations } from '../../api/config'
-import { useSources } from '../../api/queries'
+import { usePipelines, useSources, useUsers } from '../../api/queries'
 import type { LeadForm, MetaLead, MetaPage, Paginated, Tag } from '../../api/types'
 import { Empty, ErrorBox, Skeleton } from '../../components/ui'
 import { dateTime } from '../../lib/format'
@@ -70,6 +70,71 @@ function ActiveRow({ id, checked, onChange, hint }: { id: string; checked: boole
 
 /* ---------------------------------------------------------------- Sayt formalari */
 
+type Route = { pipeline?: number | null; stage?: number | null; responsible?: number | null }
+
+/** Yo'nalish: qaysi voronka, qaysi etapga, kimga. Bo'sh qiymatlar — sukut (asosiy voronka, birinchi etap, navbat). */
+function RouteSection({ value, onChange, idPrefix }: { value: Route; onChange: (v: Route) => void; idPrefix: string }) {
+  const pipelines = (usePipelines().data ?? []).filter((p) => p.is_active)
+  const users = useUsers(true)
+  const operators = (users.data?.results ?? []).filter((u) => u.role === 'operator')
+  const pipeline = pipelines.find((p) => p.id === value.pipeline) ?? pipelines[0]
+  const stages = (pipeline?.stages ?? []).filter((s) => s.is_active && (s.kind ?? 'open') === 'open').sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+  const team = pipeline?.members ?? []
+  const picked = operators.find((u) => u.id === value.responsible)
+  return (
+    <FormSection title="Yo'nalish" hint="Yangi lid qaysi voronkaga, qaysi etapga va kimga tushadi. Qaytgan raqam o'z lidida qoladi">
+      {pipelines.length > 1 && (
+        <div>
+          <label htmlFor={`${idPrefix}-pl`} className="mb-1.5 block text-xs font-medium text-muted">Voronka</label>
+          <SelectField id={`${idPrefix}-pl`} value={value.pipeline ?? ''} onChange={(e) => onChange({ ...value, pipeline: e.target.value ? Number(e.target.value) : null, stage: null })}>
+            <option value="">Asosiy voronka ({pipelines[0]?.name})</option>
+            {pipelines.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </SelectField>
+        </div>
+      )}
+      <div>
+        <label htmlFor={`${idPrefix}-st`} className="mb-1.5 block text-xs font-medium text-muted">Kirish etapi</label>
+        <SelectField id={`${idPrefix}-st`} value={value.stage ?? ''} onChange={(e) => onChange({ ...value, stage: e.target.value ? Number(e.target.value) : null })}>
+          <option value="">Birinchi etap ({stages[0]?.name ?? '—'})</option>
+          {stages.slice(1).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </SelectField>
+      </div>
+      <div>
+        <label htmlFor={`${idPrefix}-rs`} className="mb-1.5 block text-xs font-medium text-muted">Mas'ul</label>
+        <SelectField id={`${idPrefix}-rs`} value={value.responsible ?? ''} onChange={(e) => onChange({ ...value, responsible: e.target.value ? Number(e.target.value) : null })}>
+          <option value="">{team.length ? `Navbat bo'yicha — voronka jamoasi (${team.length})` : "Navbat bo'yicha — hamma operator"}</option>
+          {operators.map((u) => <option key={u.id} value={u.id}>{u.full_name || u.username}</option>)}
+        </SelectField>
+        <p className="mt-1.5 text-xs text-muted">
+          {picked
+            ? picked.accepts_leads === false
+              ? "Bu xodim hozir lid olmaydi — lidlar navbatga tushadi."
+              : "Lid darhol shu xodimga beriladi (ish vaqtidan tashqarida ham). U lid olmay qo'ysa — navbatga."
+            : 'Ish vaqtida eng kam band operatorga; ish vaqtidan tashqarida ertalab taqsimlanadi.'}
+        </p>
+      </div>
+    </FormSection>
+  )
+}
+
+/** Ro'yxat qatoridagi qisqa yo'nalish: «Kurs → Sinov darsi · Aziz». Sukutdagi bo'lsa — hech narsa. */
+function useRouteLabel() {
+  const pipelines = usePipelines().data ?? []
+  const users = useUsers(true).data?.results ?? []
+  return (r: Route) => {
+    const p = pipelines.find((x) => x.id === r.pipeline)
+    const st = p?.stages.find((x) => x.id === r.stage) ?? pipelines.flatMap((x) => x.stages).find((x) => x.id === r.stage)
+    const u = users.find((x) => x.id === r.responsible)
+    if (!p && !st && !u) return null
+    return (
+      <span className="inline-flex min-w-0 items-center gap-1">
+        <ArrowRight size={12} className="shrink-0" aria-label="Yo'nalish" />
+        <span className="truncate">{[p?.name, st?.name].filter(Boolean).join(' → ') || 'Asosiy voronka'}{u ? ` · ${u.full_name || u.username}` : ''}</span>
+      </span>
+    )
+  }
+}
+
 function FormSheet({ form, onClose }: { form: Partial<LeadForm>; onClose: () => void }) {
   const confirm = useConfirm()
   const m = useConfigMutations<LeadForm>('/integrations/forms/')
@@ -82,7 +147,8 @@ function FormSheet({ form, onClose }: { form: Partial<LeadForm>; onClose: () => 
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    const body = { name: f.name, source: f.source ?? null, tags: f.tags ?? [], is_active: f.is_active ?? true }
+    const body = { name: f.name, source: f.source ?? null, tags: f.tags ?? [], is_active: f.is_active ?? true,
+      pipeline: f.pipeline ?? null, stage: f.stage ?? null, responsible: f.responsible ?? null }
     if (f.id) m.update.mutate({ id: f.id, body }, { onSuccess: onClose })
     else m.create.mutate(body, { onSuccess: onClose })
   }
@@ -114,6 +180,7 @@ function FormSheet({ form, onClose }: { form: Partial<LeadForm>; onClose: () => 
             <FormSection title="Teglar" hint="Kelgan lidga avtomatik qo'yiladi">
               <TagPicker value={f.tags ?? []} onChange={(v) => setF({ ...f, tags: v })} />
             </FormSection>
+            <RouteSection idPrefix="lf" value={f} onChange={(r) => setF({ ...f, ...r })} />
             {url && (
               <FormSection title="Yuborish manzili" hint="Saytdagi forma shu manzilga POST yuboradi — lid avtomatik yaratiladi">
                 <div className="flex gap-2">
@@ -146,6 +213,7 @@ function Forms() {
   const list = useConfigList<LeadForm>('/integrations/forms/')
   const m = useConfigMutations<LeadForm>('/integrations/forms/')
   const [edit, setEdit] = useState<Partial<LeadForm> | null>(null)
+  const routeLabel = useRouteLabel()
   const { copied, copy } = useCopy()
   const add = () => setEdit({ is_active: true })
 
@@ -171,8 +239,9 @@ function Forms() {
                     <span className="truncate text-sm font-medium">{f.name}</span>
                     {off && <Badge variant="neutral">Nofaol</Badge>}
                   </div>
-                  <div className="mt-0.5 text-xs text-muted tabular-nums">
-                    {f.submissions ? `${f.submissions} ta yuborilgan · oxirgisi ${dateTime(f.last_submission_at)}` : 'Hali yuborilmagan'}
+                  <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-muted tabular-nums">
+                    <span>{f.submissions ? `${f.submissions} ta yuborilgan · oxirgisi ${dateTime(f.last_submission_at)}` : 'Hali yuborilmagan'}</span>
+                    {routeLabel(f)}
                   </div>
                 </button>
                 <Button variant="outline" size="sm" onClick={() => copy(key, absUrl(f.submit_url))} aria-label={`${f.name} — manzildan nusxa olish`} title={absUrl(f.submit_url)}>
@@ -211,7 +280,8 @@ function MetaSheet({ page, onClose }: { page: Partial<MetaPage>; onClose: () => 
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    const body: Record<string, unknown> = { page_id: f.page_id, name: f.name, source: f.source ?? null, is_active: f.is_active ?? true }
+    const body: Record<string, unknown> = { page_id: f.page_id, name: f.name, source: f.source ?? null, is_active: f.is_active ?? true,
+      pipeline: f.pipeline ?? null, stage: f.stage ?? null, responsible: f.responsible ?? null }
     if (f.access_token) body.access_token = f.access_token
     if (f.id) m.update.mutate({ id: f.id, body }, { onSuccess: onClose })
     else m.create.mutate(body, { onSuccess: onClose })
@@ -252,6 +322,7 @@ function MetaSheet({ page, onClose }: { page: Partial<MetaPage>; onClose: () => 
             <FormSection title="Manba" htmlFor="mp-source" hint="Shu sahifadan kelgan lid qaysi manbadan deb yoziladi">
               <SourceSelect id="mp-source" value={f.source} onChange={(v) => setF({ ...f, source: v })} />
             </FormSection>
+            <RouteSection idPrefix="mp" value={f} onChange={(r) => setF({ ...f, ...r })} />
             <ActiveRow id="mp-active" checked={f.is_active ?? true} onChange={(v) => setF({ ...f, is_active: v })} hint="O'chirilsa shu sahifadan lid yaratilmaydi" />
             {error && <div className="px-5 pb-4"><ErrorBox error={error} /></div>}
           </div>
@@ -270,6 +341,7 @@ function MetaPages() {
   const list = useConfigList<MetaPage>('/integrations/meta/pages/')
   const m = useConfigMutations<MetaPage>('/integrations/meta/pages/')
   const [edit, setEdit] = useState<Partial<MetaPage> | null>(null)
+  const routeLabel = useRouteLabel()
   const add = () => setEdit({ is_active: true })
 
   return (
@@ -293,7 +365,10 @@ function MetaPages() {
                     <span className="truncate text-sm font-medium">{p.name}</span>
                     {off ? <Badge variant="neutral">Nofaol</Badge> : !p.has_token && <Badge variant="danger">Token yo'q</Badge>}
                   </div>
-                  <div className="mt-0.5 font-mono text-xs text-muted">ID {p.page_id}</div>
+                  <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-muted">
+                    <span className="font-mono">ID {p.page_id}</span>
+                    {routeLabel(p)}
+                  </div>
                 </button>
                 <RowActions>
                   <Button variant="ghost" size="icon-sm" aria-label={`${p.name} — tahrirlash`} title="Tahrirlash" onClick={() => setEdit(p)}><Pencil size={14} /></Button>

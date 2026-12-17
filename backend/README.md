@@ -82,6 +82,12 @@ Kompaniyada bir nechta voronka bo'lishi mumkin (sotuv yo'nalishlari: masalan, so
 - Taqsimlashda yuklama — har voronkaning birinchi ochiq etapidagi ochiq lidlar, hamma voronkalar bo'yicha
   (`automation.services.new_leads_load`). Bir voronkada operator yo'qligi boshqalarini to'xtatmaydi.
 
+- **Integratsiya yo'nalishi:** forma va Meta sahifasida `pipeline`, `stage` (kirish etapi), `responsible` (mas'ul).
+  Etap tanlangan voronkaning faol ochiq etapi, mas'ul — faol operator (aks holda 400). Bo'sh: asosiy voronka,
+  birinchi etap, jamoa navbati. Mas'ul belgilangan bo'lsa lid darhol unga beriladi (ish vaqtidan tashqarida ham)
+  qo'ng'iroq vazifasi va bildirishnoma bilan; u nofaol yoki lid olmaydigan bo'lsa — navbatga. Etap keyin
+  arxivlansa — birinchi etap. Qaytgan raqam o'z voronkasi va mas'ulida qoladi (B12).
+
 ## Lidlar (crm)
 
 - Telefon `+998XXXXXXXXX` ko'rinishiga keltiriladi va yagona. Format talab qilinmaydi (`clean_phone`): tanilmagan
