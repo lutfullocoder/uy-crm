@@ -13,10 +13,11 @@
 #      Fayl bor bo'lsa — qayta ishlatadi (skriptni xavfsiz qayta ishga tushirish mumkin).
 #   2. Umumiy "savdo-proxy" tarmog'ini yaratadi (bo'lmasa) va stack'ni ko'taradi.
 #   3. Baza bo'sh bo'lsa: setup_company — soha shabloni va birinchi ROP (parol so'raladi, hech qayerga yozilmaydi).
+#   4. deploy/proxy/sites/<nom>.caddy yozadi; Caddy ishlab tursa — qayta o'qitadi (domen darhol ulanadi).
 #
 # Asosiy kompaniyaga (docker-compose.prod.yml + .env.prod) TEGMAYDI: boshqa loyiha nomi, boshqa volume,
-# boshqa image, boshqa env fayl, zaxira ./backups/<nom>. 80/443 portlarni ham olmaydi — api faqat
-# 127.0.0.1:<port> da. Domenni ulash: docs/MULTI_COMPANY.md.
+# boshqa image, boshqa env fayl, zaxira ./backups/<nom>. 80/443 portlarni ham olmaydi — nginx faqat
+# savdo-proxy tarmog'ida (<nom>-web), api 127.0.0.1:<port> da. Domen: docs/MULTI_COMPANY.md.
 set -euo pipefail
 
 die() { echo "XATO: $*" >&2; exit 1; }
@@ -32,6 +33,10 @@ cd "$(dirname "$0")/.."
 [ -f docker-compose.prod.yml ] && [ -f docker-compose.company.yml ] && [ -f .env.prod.example ] \
   || die "skriptni uy-crm repozitoriyasi ichidan ishga tushiring"
 
+# docker-compose.proxy.yml dagi "!reset" 2.24 dan beri bor.
+CV=$(docker compose version --short 2>/dev/null | sed 's/^v//') || die "docker compose topilmadi"
+[ "$(printf '%s\n2.24.0\n' "$CV" | sort -V | head -1)" = 2.24.0 ] || die "docker compose $CV eski, 2.24+ kerak"
+
 # Asosiy kompaniya loyihasi papka nomi bilan ishlaydi (masalan uy-crm) — u bilan to'qnashmaslik kerak.
 # Compose nomni kichik harfga o'tkazadi va [a-z0-9_-] dan boshqasini olib tashlaydi.
 MAIN_PROJECT=$(basename "$PWD" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9_-')
@@ -39,7 +44,8 @@ case $NOM in "$MAIN_PROJECT"|prod|main) die "'$NOM' nomi band (asosiy kompaniya 
 
 ENV_FILE=.env.$NOM
 compose() {
-  docker compose -p "$NOM" -f docker-compose.prod.yml -f docker-compose.company.yml --env-file "$ENV_FILE" "$@"
+  docker compose -p "$NOM" -f docker-compose.prod.yml -f docker-compose.proxy.yml -f docker-compose.company.yml \
+    --env-file "$ENV_FILE" "$@"
 }
 
 # Bo'sh port: boshqa kompaniyalar band qilganidan keyingisi, 8101 dan boshlab.
@@ -70,6 +76,8 @@ else
       v["SERVER_NAME"] = domen; v["DJANGO_ALLOWED_HOSTS"] = domen; v["DJANGO_CSRF_TRUSTED_ORIGINS"] = "https://" domen
       v["DJANGO_SECRET_KEY"] = key; v["POSTGRES_DB"] = nom; v["POSTGRES_USER"] = nom; v["POSTGRES_PASSWORD"] = dbpass
       v["GUNICORN_WORKERS"] = 2; v["CELERY_CONCURRENCY"] = 1
+      # Vercel, Caddy, nginx: mijoz manzili X-Forwarded-For oxiridan uchinchi
+      v["DJANGO_NUM_PROXIES"] = 3
       v["COMPANY"] = nom; v["API_PORT"] = port; v["API_IMAGE"] = "uycrm-api-" nom
       v["APP_ENV_FILE"] = ".env." nom; v["BACKUP_DIR"] = "./backups/" nom
     }
@@ -77,7 +85,7 @@ else
     { print }
     END {
       print ""; print "# --- Kompaniya stack (deploy/new-company.sh) ---"
-      n = split("COMPANY API_PORT API_IMAGE APP_ENV_FILE BACKUP_DIR", order, " ")
+      n = split("DJANGO_NUM_PROXIES COMPANY API_PORT API_IMAGE APP_ENV_FILE BACKUP_DIR", order, " ")
       for (i = 1; i <= n; i++) if (!(order[i] in seen)) print order[i] "=" v[order[i]]
     }' .env.prod.example > "$ENV_FILE.tmp"
   sed -i.bak "1s|.*|# $NOM kompaniyasi ($SOHA). Maxfiy — gitga tushmaydi. Yaratildi: $(date +%F)|" "$ENV_FILE.tmp"
@@ -117,14 +125,27 @@ else
   die "bazani tekshirib bo'lmadi (kod $rc)"
 fi
 
+# Caddy sayti: domen -> shu kompaniya nginx'i. Fayl bor bo'lsa tegilmaydi (qo'lda o'zgartirilgan bo'lishi mumkin).
+SITE=deploy/proxy/sites/$NOM.caddy
+if [ ! -f "$SITE" ]; then
+  printf '%s {\n\tencode zstd gzip\n\treverse_proxy %s-web:80\n}\n' "$DOMEN" "$NOM" > "$SITE"
+  echo "• $SITE yozildi"
+fi
+if [ -n "$(docker compose -p savdo-proxy ps -q caddy 2>/dev/null)" ]; then
+  docker compose -p savdo-proxy exec -T caddy caddy reload --config /etc/caddy/Caddyfile </dev/null \
+    && echo "• Caddy qayta o'qidi: https://$DOMEN" || echo "OGOH: Caddy qayta o'qimadi — $SITE ni tekshiring" >&2
+else
+  echo "• Caddy hali ishlamayapti — domen proksi yoqilgach ulanadi (docs/PROXY_PLAN.md)"
+fi
+
 PORT=$(sed -n 's/^API_PORT=//p' "$ENV_FILE")
 cat <<EOF
 
 Tayyor: $NOM ($SOHA)
   api:      http://127.0.0.1:$PORT  (tarmoqda: $NOM-api:8000, savdo-proxy)
   tekshir:  curl -H 'Host: $DOMEN' http://127.0.0.1:$PORT/api/health/
-  loglar:   docker compose -p $NOM -f docker-compose.prod.yml -f docker-compose.company.yml --env-file $ENV_FILE logs -f api
+  loglar:   docker compose -p $NOM -f docker-compose.prod.yml -f docker-compose.proxy.yml -f docker-compose.company.yml --env-file $ENV_FILE logs -f api
   yangilash: git pull && $0 $NOM $DOMEN $SOHA
 
-Keyingi qadam: $DOMEN ni proksi orqali ulash va frontend domeni — docs/MULTI_COMPANY.md
+Frontend domeni (Vercel) va CSRF: docs/MULTI_COMPANY.md
 EOF

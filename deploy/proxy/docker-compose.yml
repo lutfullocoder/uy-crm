@@ -1,0 +1,31 @@
+# Umumiy proksi: bitta serverdagi hamma kompaniya domenlari uchun 80/443 va avtomatik HTTPS (Let's Encrypt).
+# Har kompaniya stack'i "savdo-proxy" tarmog'ida <nom>-web nomi bilan turadi; domenlar — sites/*.caddy.
+#   cd deploy/proxy && docker compose --env-file .env up -d          # ishga tushirish
+#   docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile   # sayt qo'shilgach
+# Ko'chish tartibi va qaytarish: docs/PROXY_PLAN.md.
+name: savdo-proxy
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL kerak (sertifikat ogohlantirishlari uchun)}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./sites:/etc/caddy/sites:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [savdo-proxy]
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}
+
+networks:
+  savdo-proxy:
+    external: true
+
+volumes:
+  caddy-data:   # sertifikatlar — o'chirmang (qayta olishda Let's Encrypt limiti bor)
+  caddy-config:

@@ -61,8 +61,10 @@ Batafsil: [frontend/README.md](../frontend/README.md).
     (`docker-compose.company.yml`: nginx'siz, api `127.0.0.1:<port>` va `savdo-proxy` tarmog'ida), `.env.<nom>`
     tasodifiy kalitlar bilan, `setup_company` (shablon + birinchi ROP, faqat bo'sh bazada). Asosiy stack
     konfiguratsiyasi o'zgarmagan (sukut qiymatlar). Batafsil: [MULTI_COMPANY.md](MULTI_COMPANY.md).
-  - **Navbatda:** 5) umumiy Caddy proksi va Vercel'da host bo'yicha rewrite (server 80/443 o'zgarishi — faqat
-    ruxsat bilan).
+  - **5-bosqich tayyorlandi, serverda qilinmagan:** umumiy Caddy (`deploy/proxy/`), nginx'ning TLS'siz rejimi
+    (`docker-compose.proxy.yml`), lokal sinovdan o'tgan. Qadamlar, tekshirish va qaytarish —
+    [PROXY_PLAN.md](PROXY_PLAN.md). Egasi bajaradi; avval: server savdoapp serveri bilan bir xilmi (0-band).
+    Vercel `vercel.json` host rewrite — hali qo'shilmagan (push production frontendni qayta yig'adi).
   - **Ochiq (db-architect tavsiyasi):** `Lead(stage, pipeline)` kompozit FK (RunSQL, `NOT VALID` + `VALIDATE`);
     hisobotlarda (`reports`, `dashboard`) voronka berilmasa birinchisi olinadi — tanlov kerak; Excel import
     doim birinchi voronkaga tushadi.

@@ -1,21 +1,12 @@
 # Qo'shimcha kompaniya stack'i (deploy/new-company.sh ishlatadi; qo'lda ishga tushirmang).
-# Asosiy docker-compose.prod.yml ustiga qo'yiladi: o'z bazasi, Redis, api, worker, beat va zaxirasi bo'ladi.
-# 80/443 portlar asosiy kompaniyada band, shuning uchun nginx va certbot bu yerda ishlamaydi:
-# api faqat 127.0.0.1:${API_PORT} da va umumiy "savdo-proxy" tarmog'ida ${COMPANY}-api nomi bilan turadi.
-# Domen umumiy proksi (Caddy) orqali ulanadi — docs/MULTI_COMPANY.md.
+# docker-compose.prod.yml + docker-compose.proxy.yml ustiga qo'yiladi: o'z bazasi, Redis, api, worker, beat,
+# nginx va zaxirasi bo'ladi. Tashqariga faqat Caddy orqali (${COMPANY}-web); api tekshiruv uchun
+# serverning o'zida 127.0.0.1:${API_PORT} da ham ochiq. Batafsil: docs/MULTI_COMPANY.md.
 
 services:
-  nginx:
-    profiles: ["ochiq-emas"]
-  certbot:
-    profiles: ["ochiq-emas"]
   api:
     ports: ["127.0.0.1:${API_PORT:?API_PORT kerak}:8000"]
+  nginx:
     networks:
-      default: {}
       savdo-proxy:
-        aliases: ["${COMPANY:?COMPANY kerak}-api"]
-
-networks:
-  savdo-proxy:
-    external: true
+        aliases: ["${COMPANY:?COMPANY kerak}-web"]

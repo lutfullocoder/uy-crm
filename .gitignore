@@ -13,3 +13,5 @@ backups/
 
 .env.*
 !.env.prod.example
+deploy/proxy/sites/*.caddy
+deploy/proxy/.env

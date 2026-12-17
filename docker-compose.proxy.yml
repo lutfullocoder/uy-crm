@@ -1,0 +1,21 @@
+# Stack'ni umumiy proksi (deploy/proxy, Caddy) ortiga qo'yadi: nginx 80/443 ni olmaydi, faqat HTTP'da
+# "savdo-proxy" tarmog'ida ${COMPANY}-web nomi bilan turadi; sertifikat va HTTPS — Caddy'da. certbot kerak emas.
+# Asosiy kompaniya:  -f docker-compose.prod.yml -f docker-compose.proxy.yml          (COMPANY bo'lmasa "main")
+# Qo'shimcha:        -f docker-compose.prod.yml -f docker-compose.proxy.yml -f docker-compose.company.yml
+# "!reset" uchun docker compose 2.24+ kerak. Batafsil: docs/MULTI_COMPANY.md.
+
+services:
+  nginx:
+    ports: !reset []
+    environment:
+      NGINX_ENVSUBST_TEMPLATE_DIR: /etc/nginx/templates-proxy
+    networks:
+      default: {}
+      savdo-proxy:
+        aliases: ["${COMPANY:-main}-web"]
+  certbot:
+    profiles: ["ochiq-emas"]
+
+networks:
+  savdo-proxy:
+    external: true

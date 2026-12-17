@@ -1,0 +1,71 @@
+# Uy CRM, umumiy proksi (Caddy) ortida: HTTP, frontend statik, /api va /admin -> gunicorn. /media tashqariga berilmaydi
+# (fayllar faqat ruxsat tekshiradigan API orqali).
+# nginx.conf.template bilan bir xil saqlang: farqi faqat TLS yo'qligi va X-Forwarded-Proto Caddy'dan olinishi.
+
+# api konteyneri qayta yaratilsa IP o'zgaradi: Docker DNS orqali qayta aniqlanadi (nginx'ni qayta yoqish shart emas).
+upstream api {
+    zone api 64k;
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    server api:8000 resolve;
+}
+
+server {
+    # Faqat ichki docker tarmog'ida (savdo-proxy). HTTPS va sertifikat — Caddy'da.
+    listen 80;
+    server_name ${SERVER_NAME};
+
+    server_tokens off;
+    # Xavfsizlik sarlavhalari. Eslatma: location ichida add_header yozilsa, bular u yerga meros bo'lmaydi —
+    # shuning uchun keshlash pastda add_header emas, "expires" bilan beriladi.
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "same-origin" always;
+
+    # Izohga fayl (20 MB) + shartnoma shabloni + Excel import
+    client_max_body_size 25m;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    location /api/ {
+        proxy_pass http://api;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        proxy_read_timeout 120s;  # Excel/PDF eksport
+        include /etc/nginx/conf.d/hide-dup-headers.inc;
+    }
+
+    location /admin/ {
+        # Kerak bo'lsa faqat ofis IP'siga oching:  allow 1.2.3.4; deny all;
+        proxy_pass http://api;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        include /etc/nginx/conf.d/hide-dup-headers.inc;
+    }
+
+    location /static/ {
+        alias /static/;
+        expires 7d;
+    }
+
+    location /media/ {
+        return 404;
+    }
+
+    # Vite fayl nomlarida hash bor — uzoq keshlash xavfsiz
+    location /assets/ {
+        root /usr/share/nginx/html;
+        expires max;
+    }
+
+    # SPA: noma'lum yo'l -> index.html (yangilanish darhol ko'rinsin — keshlanmaydi)
+    location / {
+        root /usr/share/nginx/html;
+        try_files $uri /index.html;
+        expires -1;  # Cache-Control: no-cache
+    }
+}

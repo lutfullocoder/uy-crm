@@ -109,7 +109,7 @@ Shunda brauzer faqat Vercel domeniga murojaat qiladi (CORS kerak emas). Backend 
 ## 6. Yana bir kompaniya shu serverda
 
 `deploy/new-company.sh <nom> <domen> <soha>` — alohida baza va stack, asosiy kompaniyaga tegmaydi.
-Batafsil: [docs/MULTI_COMPANY.md](../docs/MULTI_COMPANY.md).
+Batafsil: [docs/MULTI_COMPANY.md](../docs/MULTI_COMPANY.md). Umumiy proksi (Caddy) ga o'tish: [docs/PROXY_PLAN.md](../docs/PROXY_PLAN.md).
 
 ## 7. Xavfsizlik eslatmalari
 

@@ -6,7 +6,7 @@ zaxirasi. Kod bitta (shu repo). Ma'lumot kompaniyalar orasida hech qachon aralas
 ```
                     ┌─ asosiy kompaniya (docker-compose.prod.yml, .env.prod) — nginx 80/443, api.savdoapp.uz
 server ─────────────┤
-                    └─ <nom> (prod.yml + company.yml, .env.<nom>) — api 127.0.0.1:<port>, savdo-proxy: <nom>-api
+                    └─ <nom> (prod.yml + proxy.yml + company.yml, .env.<nom>) — nginx savdo-proxy'da: <nom>-web
 ```
 
 ## Yangi kompaniya ochish
@@ -37,27 +37,21 @@ Skriptni qayta ishga tushirish xavfsiz: `.env.<nom>` bor bo'lsa qayta ishlatilad
 `setup_company` ni qo'lda ham ishlatish mumkin (faqat bo'sh bazada — lid, voronka yoki ROP bo'lsa to'xtaydi):
 
 ```bash
-docker compose -p uycrm -f docker-compose.prod.yml -f docker-compose.company.yml --env-file .env.uycrm \
+docker compose -p uycrm -f docker-compose.prod.yml -f docker-compose.proxy.yml -f docker-compose.company.yml --env-file .env.uycrm \
   exec api python manage.py setup_company --soha uy --rop rahbar --ism "Ali"
 ```
 
-## Domen va frontend (5-bosqich, hali qilinmagan)
+## Domen va frontend (5-bosqich)
 
-Stack ko'tarilgach api faqat serverning o'zida ochiq. Tashqariga chiqarish uchun:
-
-- **Backend domeni:** DNS `uycrm-api.savdoapp.uz` → server IP. Umumiy proksi (Caddy) `savdo-proxy` tarmog'ida
-  turib domenni `uycrm-api:8000` ga yo'naltiradi va sertifikatni o'zi oladi. Hozir 80/443 ni asosiy kompaniya
-  nginx'i egallagan — proksiga o'tish asosiy kompaniyaga ta'sir qiladi, shuning uchun **faqat egasining ruxsati
-  bilan** qilinadi.
-- **Frontend:** o'sha Vercel loyihasiga `uycrm.savdoapp.uz` domeni qo'shiladi, `frontend/vercel.json` da
-  host bo'yicha rewrite: `uycrm.savdoapp.uz/api/*` → `https://uycrm-api.savdoapp.uz/api/*`.
-- Backend `.env.<nom>`: `DJANGO_ALLOWED_HOSTS` — backend domeni, `DJANGO_CSRF_TRUSTED_ORIGINS` — frontend
-  domeni ham, `DJANGO_NUM_PROXIES=2` (Vercel + proksi).
+Kompaniya nginx'i TLS'siz rejimda `savdo-proxy` tarmog'ida `<nom>-web` nomi bilan turadi; 80/443 va sertifikatlar —
+umumiy Caddy'da (`deploy/proxy/`). `new-company.sh` `deploy/proxy/sites/<nom>.caddy` ni yozadi va Caddy ishlab
+tursa uni qayta o'qitadi. Caddy'ni birinchi marta yoqish asosiy kompaniyani ham uning ortiga o'tkazadi —
+qadamlar, tekshirish va qaytarish: [PROXY_PLAN.md](PROXY_PLAN.md) (faqat egasining ruxsati bilan).
 
 ## Boshqarish
 
 ```bash
-c() { docker compose -p uycrm -f docker-compose.prod.yml -f docker-compose.company.yml --env-file .env.uycrm "$@"; }
+c() { docker compose -p uycrm -f docker-compose.prod.yml -f docker-compose.proxy.yml -f docker-compose.company.yml --env-file .env.uycrm "$@"; }
 c ps
 c logs -f api worker
 c exec api python manage.py createsuperuser   # Django admin kerak bo'lsa

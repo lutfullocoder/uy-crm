@@ -1,0 +1,12 @@
+# Umumiy proksi. Har domen — sites/<nom>.caddy (deploy/new-company.sh yozadi, asosiy kompaniya — main.caddy).
+{
+	email {$ACME_EMAIL}
+	servers {
+		# Oldinda Vercel turadi, uning IP'lari o'zgarib turadi — X-Forwarded-For zanjiri saqlanadi.
+		# Django (DJANGO_NUM_PROXIES) mijoz IP'sini zanjir oxiridan sanab oladi, shuning uchun boshidagi
+		# soxta qiymat cheklovlarni (login, forma) aylanib o'ta olmaydi.
+		trusted_proxies static 0.0.0.0/0 ::/0
+	}
+}
+
+import /etc/caddy/sites/*.caddy
