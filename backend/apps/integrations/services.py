@@ -106,7 +106,7 @@ def _repeat_application(lead: Lead, form: LeadForm) -> None:
 
 def submit_form(form: LeadForm, data: dict) -> Lead:
     # Chet el raqami ("+" va 10–15 raqam) ham qabul qilinadi; tanilmagan raqam (chala, matn) rad etilmaydi —
-    # kiritilgandek saqlanib, lid "Raqamni tekshiring" tegi bilan tushadi (DECISIONS B12).
+    # kiritilgandek saqlanib, lid "Raqamni tekshiring" tegi bilan tushadi (DECISIONS B13).
     raw_phone = _clip(data.get("phone"), 200)
     try:
         phone, phone_ok = normalize_phone(raw_phone), True

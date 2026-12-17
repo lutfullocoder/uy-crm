@@ -83,7 +83,7 @@ Batafsil: [frontend/README.md](../frontend/README.md).
 
 - **TZ v2 (pishiriq kursi sotuvi, 15.12.2026, repoda yo'q) — bo'limlar tartibida qilinmoqda.** To'lov endi
   sotuv yozuvidan hisoblanadi (B9). Karta maydonlari (`paid_amount`, `pay_method`) ma'lumot uchun qoladi. **1-bo'lim (lid kirishi) tayyor:** formada chet el raqami ham qabul qilinadi,
-  tanilmagan raqam "Raqamni tekshiring" tegi bilan tushadi (B12, 17.12.2026), forma teglari lidga o'zi qo'yiladi, `telegram` → "Telegram username", takror arizada izoh +
+  tanilmagan raqam "Raqamni tekshiring" tegi bilan tushadi (B13, 17.12.2026), forma teglari lidga o'zi qo'yiladi, `telegram` → "Telegram username", takror arizada izoh +
   qo'ng'iroq vazifasi. Navbatda: dashboard pul raqamlari va reyting, botda "Ishni boshladim/tugatdim" va `/online`.
 
 - **Mijoz kartochkasi TZ (2026-12-10, kurs loyihasi namunasi asosida) — Uy CRM'ga mos qismlari qilindi:**

@@ -83,7 +83,7 @@ def test_site_form_rejects_empty_phone(client_for, form):
 @pytest.mark.parametrize(("raw", "saved"), [("+7 912 345 67 89", "+79123456789"),
                                             ("+996 550 37 12 37", "+996550371237")])
 def test_site_form_accepts_foreign_phone(client_for, form, raw, saved):
-    """B12: chet el raqami ("+" va 10–15 raqam) qabul qilinadi, "Raqamni tekshiring" tegi qo'yilmaydi."""
+    """B13: chet el raqami ("+" va 10–15 raqam) qabul qilinadi, "Raqamni tekshiring" tegi qo'yilmaydi."""
     assert submit(client_for(), form, phone=raw).status_code == 201
     lead = Lead.objects.get()
     assert lead.contact.phones.get().phone == saved
@@ -92,7 +92,7 @@ def test_site_form_accepts_foreign_phone(client_for, form, raw, saved):
 
 @pytest.mark.parametrize("phone", ["Islamov", "1234", "90 123 45", "79283915801", "+998 90 123 45 678"])
 def test_site_form_keeps_unrecognized_phone_with_tag(client_for, form, phone):
-    """B12: tanilmagan raqam rad etilmaydi — kiritilgandek saqlanadi, lid "Raqamni tekshiring" tegi bilan."""
+    """B13: tanilmagan raqam rad etilmaydi — kiritilgandek saqlanadi, lid "Raqamni tekshiring" tegi bilan."""
     assert submit(client_for(), form, phone=phone).status_code == 201
     lead = Lead.objects.get()
     assert lead.contact.phones.get().phone == phone
