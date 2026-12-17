@@ -156,6 +156,10 @@ Qachon qaysi biri — [../PLAN.md](../PLAN.md) §4.
 8. Frontend proxy orqali ishlaydi (backendda CORS yo'q). Productionda bitta domen ostida nginx —
    `docker-compose.prod.yml`, qo'llanma [deploy/README.md](../deploy/README.md).
 
+- **Production 17.12.2026:** serverda `1e0fba0` + faqat forma telefoni tuzatishi (`0349ea3`, `308d3c8`) commitsiz patch
+  sifatida (`backups/phone_fix_20261217.patch`). Keyingi to'liq chiqarishda avval `git checkout -- backend/` qiling, keyin
+  `git pull --ff-only` (aks holda pull to'xtaydi). "Bir nechta voronka" (`73f7379`, migratsiya 0013) hali productionda yo'q.
+
 ## 7. Keyingi qadam
 
 1. ROADMAP A tugadi (qo'shimcha maydonlar, telefoniya UI, fayllar, ommaviy amallar, lid importi). TZ bilan farqlar

@@ -15,9 +15,10 @@ from rest_framework.views import APIView
 from apps.common.permissions import IsRop
 
 from . import services
-from .models import LeadForm, MetaLead, MetaLeadStatus, MetaPage, new_token
+from .models import FormChannel, LeadForm, MetaLead, MetaLeadStatus, MetaPage, new_token
 from .serializers import (
     FormSubmitResultSerializer, FormSubmitSerializer, LeadFormSerializer, MetaLeadSerializer, MetaPageSerializer,
+    SheetRowsResultSerializer, SheetRowsSerializer,
 )
 
 log = logging.getLogger(__name__)
@@ -74,6 +75,22 @@ class FormSubmitView(APIView):
         services.submit_form(form, ser.validated_data)
         # lid ma'lumoti (id, mas'ul) tashqariga qaytarilmaydi
         return Response({"ok": True}, status=status.HTTP_201_CREATED)
+
+
+class SheetRowsView(FormSubmitView):
+    """Google Sheets (Apps Script): bir so'rovda 100 tagacha qator. Ustunlar formadagi moslash bo'yicha."""
+
+    throttle_scope = "lead_form_rows"
+
+    @extend_schema(request=SheetRowsSerializer, responses={200: SheetRowsResultSerializer})
+    def post(self, request, token):
+        form = (LeadForm.objects.filter(token=token, is_active=True, channel=FormChannel.SHEETS)
+                .select_related("source", "pipeline", "stage", "responsible").first())
+        if form is None:
+            raise Http404
+        ser = SheetRowsSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        return Response({"results": services.submit_sheet_rows(form, ser.validated_data["rows"])})
 
 
 class MetaPageViewSet(viewsets.ModelViewSet):

@@ -8,10 +8,21 @@ def new_token() -> str:
     return secrets.token_urlsafe(24)
 
 
+class FormChannel(models.TextChoices):
+    SITE = "site", "Sayt formasi"
+    SHEETS = "sheets", "Google Sheets"
+
+
 class LeadForm(models.Model):
-    """Saytdagi forma. Har formaga alohida maxfiy token — URL'da yuradi, ROP istalgan vaqt almashtiradi."""
+    """Lid kiradigan forma: sayt yoki Google Sheets (Apps Script qatorlarni yuboradi). Har formaga alohida maxfiy
+    token — URL'da yuradi, ROP istalgan vaqt almashtiradi."""
 
     name = models.CharField("nomi", max_length=120)
+    channel = models.CharField("kanal", max_length=10, choices=FormChannel.choices, default=FormChannel.SITE)
+    field_map = models.JSONField(
+        "ustunlar", default=dict, blank=True,
+        help_text="Jadval ustuni → maydon: phone, name, comment, telegram, utm_*, cf:<kod>. "
+                  "Moslanmagan ustun lid lentasida «qo'shimcha» bo'lib ko'rinadi")
     token = models.CharField(max_length=64, unique=True, default=new_token, editable=False)
     source = models.ForeignKey("configurator.ReferenceItem", verbose_name="manba", null=True, blank=True,
                                on_delete=models.PROTECT, related_name="+")

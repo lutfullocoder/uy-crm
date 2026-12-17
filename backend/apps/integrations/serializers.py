@@ -37,13 +37,44 @@ class LeadFormSerializer(RouteMixin, serializers.ModelSerializer):
 
     class Meta:
         model = LeadForm
-        fields = ["id", "name", "source", "tags", "pipeline", "stage", "responsible", "is_active", "token",
-                  "submit_url", "submissions",
+        fields = ["id", "name", "channel", "field_map", "source", "tags", "pipeline", "stage", "responsible",
+                  "is_active", "token", "submit_url", "rows_url", "submissions",
                   "last_submission_at", "created_at"]
         read_only_fields = ["token", "submissions", "last_submission_at", "created_at"]
 
+    rows_url = serializers.SerializerMethodField()
+
     def get_submit_url(self, obj) -> str:
         return f"/api/integrations/forms/{obj.token}/submit/"
+
+    def get_rows_url(self, obj) -> str:
+        return f"/api/integrations/forms/{obj.token}/rows/"
+
+    def validate_field_map(self, value):
+        from .services import SHEET_KEYS
+
+        if not isinstance(value, dict) or len(value) > 60:
+            raise serializers.ValidationError("Ustun → maydon ro'yxati (60 tagacha).")
+        clean, targets = {}, []
+        for header, target in value.items():
+            header, target = str(header).strip()[:100], str(target or "").strip()
+            if not header or not target:
+                continue
+            if target not in SHEET_KEYS and target != "skip" and not target.startswith("cf:"):
+                raise serializers.ValidationError(f"«{header}»: noma'lum maydon «{target}».")
+            if target != "skip" and target != "comment" and target in targets:
+                raise serializers.ValidationError(f"«{target}» ikki ustunga moslangan.")
+            targets.append(target)
+            clean[header] = target
+        return clean
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        channel = attrs.get("channel", getattr(self.instance, "channel", "site"))
+        fmap = attrs.get("field_map", getattr(self.instance, "field_map", {}) or {})
+        if channel == "sheets" and "phone" not in fmap.values():
+            raise serializers.ValidationError({"field_map": "Telefon ustunini tanlang."})
+        return attrs
 
     def validate_source(self, value):
         return _check_source(value)
@@ -70,6 +101,27 @@ class FormSubmitSerializer(serializers.Serializer):
     telegram = serializers.CharField(max_length=100, required=False, allow_blank=True,
                                      help_text="Telegram username yoki ID (@ va t.me/ bo'lsa ham bo'ladi)")
     website = serializers.CharField(required=False, allow_blank=True)
+
+
+class SheetRowSerializer(serializers.Serializer):
+    row = serializers.DictField(child=serializers.CharField(allow_blank=True, max_length=2000),
+                                help_text="{ustun sarlavhasi: qiymat}")
+    external_id = serializers.CharField(max_length=120, required=False, allow_blank=True,
+                                        help_text="Jadval va qator raqami — takror yuborilsa qayta ishlanmaydi")
+
+
+class SheetRowsSerializer(serializers.Serializer):
+    rows = SheetRowSerializer(many=True, max_length=100)
+
+
+class SheetRowResultSerializer(serializers.Serializer):
+    external_id = serializers.CharField()
+    status = serializers.ChoiceField(choices=["ok", "duplicate", "error"])
+    error = serializers.CharField(required=False)
+
+
+class SheetRowsResultSerializer(serializers.Serializer):
+    results = SheetRowResultSerializer(many=True)
 
 
 class FormSubmitResultSerializer(serializers.Serializer):

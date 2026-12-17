@@ -134,6 +134,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "lead_form": os.environ.get("LEAD_FORM_RATE", "20/min"),
+        "lead_form_rows": os.environ.get("LEAD_FORM_ROWS_RATE", "30/min"),  # Sheets: har so'rov — 100 qatorgacha
         # login: bitta IP'dan va bitta login nomiga — parolni terib topishga qarshi
         "login_ip": os.environ.get("LOGIN_IP_RATE", "10/min"),
         "login_user": os.environ.get("LOGIN_USER_RATE", "20/hour"),

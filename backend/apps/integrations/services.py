@@ -12,10 +12,10 @@ from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.db.models import F
 from django.utils import timezone
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.accounts.models import Role, User
-from apps.crm.models import EventKind, Lead
+from apps.crm.models import EventKind, Lead, LeadEvent
 from apps.crm.services import clean_phone, intake_lead, log_event, normalize_phone
 
 from .models import LeadForm, MetaLead, MetaLeadStatus, MetaPage
@@ -127,13 +127,87 @@ def submit_form(form: LeadForm, data: dict) -> Lead:
                                 utm=utm, stage=form.stage, assignee=form.responsible)
         log_event(lead, EventKind.FORM_SUBMITTED, None, channel="site", form={"id": form.id, "name": form.name},
                   page_url=_clip(data.get("page_url"), 500), comment=_clip(data.get("comment"), 2000),
-                  utm=utm, fields=extra, telegram=telegram)
+                  utm=utm, fields=extra, telegram=telegram,
+                  **({"external_id": data["external_id"]} if data.get("external_id") else {}))
         _apply_form_extras(lead, form, telegram, phone_ok=phone_ok)
+        if data.get("custom"):
+            _apply_custom(lead, data["custom"])
         if not created:
             _repeat_application(lead, form)
         LeadForm.objects.filter(pk=form.pk).update(submissions=F("submissions") + 1,
                                                    last_submission_at=timezone.now())
     return lead
+
+
+def _apply_custom(lead: Lead, values: dict) -> None:
+    """Jadvaldan kelgan qo'shimcha maydonlar: faqat bo'shlari to'ldiriladi; noto'g'ri qiymat o'tkazib yuboriladi
+    (lid baribir yaratiladi, ustun lentada «qo'shimcha» bo'lib qoladi)."""
+    from apps.configurator.services import validate_custom_data
+
+    current = dict(lead.custom_data or {})
+    changed = []
+    for code, value in values.items():
+        if current.get(code) not in (None, "", []) or not str(value).strip():
+            continue
+        try:
+            current = validate_custom_data({code: value}, role=Role.ROP, current=current)
+        except (ValidationError, PermissionDenied):
+            continue
+        changed.append(code)
+    if changed:
+        lead.custom_data = current
+        lead.save(update_fields=["custom_data", "updated_at"])
+        for code in changed:
+            log_event(lead, EventKind.FIELD_CHANGED, None, field=f"cf:{code}", old=None, new=current.get(code))
+
+
+# ---------- Google Sheets ----------
+
+SHEET_KEYS = {"phone", "name", "comment", "telegram", "page_url", *UTM_KEYS}
+MAX_SHEET_ROWS = 100
+
+
+def map_sheet_row(form: LeadForm, row: dict) -> dict:
+    """Jadval qatori ({ustun: qiymat}) → forma ma'lumoti. Moslash `form.field_map` bo'yicha; moslanmagan
+    ustunlar `fields` (lentada ko'rinadi), `cf:<kod>` — lid kartasidagi qo'shimcha maydon."""
+    mapping = {str(k).strip().lower(): v for k, v in (form.field_map or {}).items()}
+    data: dict = {"fields": {}, "custom": {}}
+    for header, value in row.items():
+        text = _clip(value, 2000)
+        if not text:
+            continue
+        target = mapping.get(str(header).strip().lower(), "")
+        if target in SHEET_KEYS:
+            data[target] = f"{data[target]}, {text}" if target == "comment" and data.get(target) else text
+        elif target.startswith("cf:"):
+            data["custom"][target[3:]] = text
+        elif target != "skip" and len(data["fields"]) < MAX_EXTRA_FIELDS:
+            data["fields"][_clip(header, 60)] = _clip(text, 500)
+    return data
+
+
+def submit_sheet_rows(form: LeadForm, rows: list[dict]) -> list[dict]:
+    """Apps Script paketi: har qator uchun natija. `external_id` (jadval + qator) takror kelsa — qayta ishlanmaydi.
+    Telefonsiz qator rad etiladi (skript keyingi safar yubormaydi — qator o'zi tuzatilishi kerak)."""
+    results = []
+    for item in rows[:MAX_SHEET_ROWS]:
+        ext = _clip(item.get("external_id"), 120)
+        if ext and LeadEvent.objects.filter(kind=EventKind.FORM_SUBMITTED, data__form__id=form.id,
+                                            data__external_id=ext).exists():
+            results.append({"external_id": ext, "status": "duplicate"})
+            continue
+        data = map_sheet_row(form, item.get("row") or {})
+        if not data.get("phone"):
+            results.append({"external_id": ext, "status": "error", "error": "Telefon ustuni bo'sh yoki moslanmagan."})
+            continue
+        data["external_id"] = ext
+        try:
+            submit_form(form, data)
+        except ValidationError as exc:
+            results.append({"external_id": ext, "status": "error", "error": _clip(exc.detail, 200)})
+            continue
+        results.append({"external_id": ext, "status": "ok"})
+    return results
 
 
 # ---------- Meta (Facebook/Instagram) lid formalari ----------
