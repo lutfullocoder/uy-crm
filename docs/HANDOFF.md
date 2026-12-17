@@ -54,7 +54,10 @@ Batafsil: [frontend/README.md](../frontend/README.md).
     ko'chirish». Migratsiya `configurator.0013` faqat 2 ta M2M jadval qo'shadi.
   - **2-bosqich tayyor:** forma va Meta sahifasida yo'nalish — voronka, kirish etapi, mas'ul (navbat yoki aniq
     operator); ro'yxatda «→ Voronka → Etap · Xodim». Migratsiya `integrations.0003` — 4 ta nullable ustun.
-  - **Navbatda:** 3) Google Sheets; 4) `new-company.sh` +
+  - **3-bosqich tayyor:** Google Sheets — forma turi «Google Sheets», ustunlarni moslash, tayyor Apps Script
+    (paketli `rows/` endpoint, takror qator yo'q). Migratsiya `integrations.0004` (`channel` sukut `site`).
+    Haqiqiy Google jadvalida hali sinalmagan (lokal manzilga Google yeta olmaydi).
+  - **Navbatda:** 4) `new-company.sh` +
     `setup_company`; 5) umumiy Caddy proksi (server o'zgarishi — faqat ruxsat bilan).
   - **Ochiq (db-architect tavsiyasi):** `Lead(stage, pipeline)` kompozit FK (RunSQL, `NOT VALID` + `VALIDATE`);
     hisobotlarda (`reports`, `dashboard`) voronka berilmasa birinchisi olinadi — tanlov kerak; Excel import

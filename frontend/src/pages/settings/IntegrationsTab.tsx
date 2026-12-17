@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Copy, FileInput, Megaphone, Pencil, Plus, RefreshCw, ScrollText, Trash2 } from 'lucide-react'
+import { ArrowRight, Check, Copy, FileInput, Loader2, Sheet as Sheet2, Megaphone, Pencil, Plus, RefreshCw, ScrollText, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -18,6 +18,9 @@ import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
 import { Chip, FormSection, GroupCard, RowActions } from './common'
 import { useCopy } from '../../lib/useCopy'
+import { SegmentedControl } from '@/components/ui/segmented'
+import { AppsScriptSection, FieldMapEditor } from './SheetsSetup'
+import { toMap, toRows, type MapRow } from '../../lib/sheets'
 
 function absUrl(u: string) {
   return u.startsWith('http') ? u : `${location.origin}${u}`
@@ -139,24 +142,30 @@ function FormSheet({ form, onClose }: { form: Partial<LeadForm>; onClose: () => 
   const confirm = useConfirm()
   const m = useConfigMutations<LeadForm>('/integrations/forms/')
   const [f, setF] = useState(form)
+  const [mapRows, setMapRows] = useState<MapRow[]>(() => toRows(form.field_map as Record<string, string> | undefined))
   const { copied, copy } = useCopy()
-  // Token yangilansa manzil ro'yxatdan qayta o'qiladi — panel ochiq qoladi.
-  const live = useConfigList<LeadForm>('/integrations/forms/').data?.find((x) => x.id === form.id)
-  const submitUrl = live?.submit_url ?? form.submit_url
+  const sheets = (f.channel ?? 'site') === 'sheets'
+  // Token yangilansa manzil ro'yxatdan qayta o'qiladi — panel ochiq qoladi. Yangi Sheets formasi saqlangach
+  // ham panel ochiq qoladi: skript shu yerda beriladi.
+  const live = useConfigList<LeadForm>('/integrations/forms/').data?.find((x) => x.id === f.id)
+  const submitUrl = live?.submit_url ?? f.submit_url
   const url = submitUrl ? absUrl(submitUrl) : ''
+  const rowsUrl = live?.rows_url ?? f.rows_url
+  const savedSheets = live?.channel === 'sheets'
 
   function submit(e: FormEvent) {
     e.preventDefault()
     const body = { name: f.name, source: f.source ?? null, tags: f.tags ?? [], is_active: f.is_active ?? true,
-      pipeline: f.pipeline ?? null, stage: f.stage ?? null, responsible: f.responsible ?? null }
-    if (f.id) m.update.mutate({ id: f.id, body }, { onSuccess: onClose })
-    else m.create.mutate(body, { onSuccess: onClose })
+      pipeline: f.pipeline ?? null, stage: f.stage ?? null, responsible: f.responsible ?? null,
+      channel: f.channel ?? 'site', field_map: sheets ? toMap(mapRows) : {} }
+    if (f.id) m.update.mutate({ id: f.id, body }, { onSuccess: sheets ? (saved) => setF({ ...f, ...saved }) : onClose })
+    else m.create.mutate(body, { onSuccess: sheets ? (saved) => setF({ ...f, ...saved }) : onClose })
   }
 
   async function regenerate() {
-    if (!form.id) return
-    const ok = await confirm({ title: 'Token yangilansinmi?', message: "Eski manzil darhol ishlamay qoladi — saytdagi formani yangi manzilga ulash kerak.", confirmLabel: 'Yangilash', danger: true })
-    if (ok) m.action.mutate({ id: form.id, action: 'regenerate-token' })
+    if (!f.id) return
+    const ok = await confirm({ title: 'Token yangilansinmi?', message: sheets ? "Eski manzil darhol ishlamay qoladi — jadvaldagi skriptni yangisiga almashtirish kerak." : "Eski manzil darhol ishlamay qoladi — saytdagi formani yangi manzilga ulash kerak.", confirmLabel: 'Yangilash', danger: true })
+    if (ok) m.action.mutate({ id: f.id, action: 'regenerate-token' })
   }
 
   const error = m.create.error ?? m.update.error ?? m.action.error
@@ -165,14 +174,24 @@ function FormSheet({ form, onClose }: { form: Partial<LeadForm>; onClose: () => 
       <SheetContent>
         <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
           <SheetHeader>
-            <SheetTitle>{form.id ? form.name : 'Yangi forma'}</SheetTitle>
+            <SheetTitle>{f.id ? (live?.name ?? f.name) : 'Yangi forma'}</SheetTitle>
             <SheetDescription>
-              {form.id ? `${form.submissions ?? 0} ta yuborilgan${form.last_submission_at ? ` · oxirgisi ${dateTime(form.last_submission_at)}` : ''}` : "Saqlangach saytga qo'yiladigan manzil beriladi"}
+              {f.id
+                ? `${live?.submissions ?? f.submissions ?? 0} ta lid kelgan${(live?.last_submission_at ?? f.last_submission_at) ? ` · oxirgisi ${dateTime(live?.last_submission_at ?? f.last_submission_at)}` : ''}`
+                : sheets ? "Saqlangach jadvalga qo'yiladigan skript beriladi" : "Saqlangach saytga qo'yiladigan manzil beriladi"}
             </SheetDescription>
           </SheetHeader>
           <div className="min-h-0 flex-1 overflow-y-auto">
+            <FormSection title="Qayerdan" hint={sheets ? "Google Sheets jadvali (Google Form javoblari ham) — Apps Script yangi qatorlarni yuboradi" : 'Saytdagi forma manzilga POST yuboradi'}>
+              <SegmentedControl
+                label="Kanal"
+                value={f.channel ?? 'site'}
+                onChange={(v) => setF({ ...f, channel: v as LeadForm['channel'] })}
+                items={[{ value: 'site', label: 'Sayt formasi' }, { value: 'sheets', label: 'Google Sheets' }]}
+              />
+            </FormSection>
             <FormSection title="Nomi" htmlFor="lf-name">
-              <Input id="lf-name" placeholder="Masalan: Bosh sahifa formasi" value={f.name ?? ''} onChange={(e) => setF({ ...f, name: e.target.value })} required autoFocus={!form.id} />
+              <Input id="lf-name" placeholder={sheets ? "Masalan: Kurs arizalari jadvali" : 'Masalan: Bosh sahifa formasi'} value={f.name ?? ''} onChange={(e) => setF({ ...f, name: e.target.value })} required autoFocus={!form.id} />
             </FormSection>
             <FormSection title="Manba" htmlFor="lf-source" hint="Shu formadan kelgan lid qaysi manbadan deb yoziladi">
               <SourceSelect id="lf-source" value={f.source} onChange={(v) => setF({ ...f, source: v })} />
@@ -180,8 +199,11 @@ function FormSheet({ form, onClose }: { form: Partial<LeadForm>; onClose: () => 
             <FormSection title="Teglar" hint="Kelgan lidga avtomatik qo'yiladi">
               <TagPicker value={f.tags ?? []} onChange={(v) => setF({ ...f, tags: v })} />
             </FormSection>
+            {sheets && <FieldMapEditor rows={mapRows} onChange={setMapRows} />}
             <RouteSection idPrefix="lf" value={f} onChange={(r) => setF({ ...f, ...r })} />
-            {url && (
+            {sheets && savedSheets && rowsUrl && <AppsScriptSection url={absUrl(rowsUrl)} />}
+            {sheets && f.id && !savedSheets && <p className="px-5 pb-4 text-xs text-muted">Saqlang — jadvalga qo'yiladigan skript shu yerda chiqadi.</p>}
+            {!sheets && url && (
               <FormSection title="Yuborish manzili" hint="Saytdagi forma shu manzilga POST yuboradi — lid avtomatik yaratiladi">
                 <div className="flex gap-2">
                   <Input readOnly value={url} className="min-w-0 font-mono text-xs" aria-label="Yuborish manzili" onFocus={(e) => e.target.select()} />
@@ -200,7 +222,10 @@ function FormSheet({ form, onClose }: { form: Partial<LeadForm>; onClose: () => 
           </div>
           <SheetFooter>
             <Button type="button" variant="ghost" onClick={onClose}>Bekor</Button>
-            <Button className="ml-auto" disabled={m.create.isPending || m.update.isPending || !f.name?.trim()}>{form.id ? 'Saqlash' : "Qo'shish"}</Button>
+            <Button className="ml-auto" disabled={m.create.isPending || m.update.isPending || !f.name?.trim() || (sheets && !mapRows.some((r) => r.target === 'phone' && r.header.trim()))} aria-busy={m.create.isPending || m.update.isPending}>
+              {(m.create.isPending || m.update.isPending) && <Loader2 className="animate-spin" />}
+              {f.id ? 'Saqlash' : "Qo'shish"}
+            </Button>
           </SheetFooter>
         </form>
       </SheetContent>
@@ -218,7 +243,7 @@ function Forms() {
   const add = () => setEdit({ is_active: true })
 
   return (
-    <GroupCard title="Sayt formalari" hint="Saytdagi formadan lid avtomatik yaratiladi" count={list.data?.length} addLabel="Forma qo'shish" onAdd={add}>
+    <GroupCard title="Formalar" hint="Sayt formasi yoki Google Sheets jadvalidan lid avtomatik yaratiladi" count={list.data?.length} addLabel="Forma qo'shish" onAdd={add}>
       {list.isPending ? (
         <div className="p-4"><Skeleton lines={2} /></div>
       ) : list.isError ? (
@@ -237,6 +262,7 @@ function Forms() {
                 <button type="button" onClick={() => setEdit(f)} className="min-w-0 flex-1 rounded-sm text-left focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="truncate text-sm font-medium">{f.name}</span>
+                    {f.channel === 'sheets' && <Badge variant="neutral"><Sheet2 size={12} aria-hidden /> Google Sheets</Badge>}
                     {off && <Badge variant="neutral">Nofaol</Badge>}
                   </div>
                   <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-muted tabular-nums">

@@ -88,6 +88,14 @@ Kompaniyada bir nechta voronka bo'lishi mumkin (sotuv yo'nalishlari: masalan, so
   qo'ng'iroq vazifasi va bildirishnoma bilan; u nofaol yoki lid olmaydigan bo'lsa — navbatga. Etap keyin
   arxivlansa — birinchi etap. Qaytgan raqam o'z voronkasi va mas'ulida qoladi (B12).
 
+- **Google Sheets:** forma `channel=sheets` + `field_map` ({ustun sarlavhasi: phone|name|comment|telegram|utm_*|
+  page_url|cf:<kod>|skip}; telefon ustuni majburiy, sarlavha katta-kichik harfsiz solishtiriladi).
+  `POST /integrations/forms/<token>/rows/ {rows: [{row: {ustun: qiymat}, external_id}]}` — 100 tagacha qator,
+  javobda har qator: `ok | duplicate | error`. `external_id` (jadval:varaq:qator) takror kelsa qayta ishlanmaydi.
+  `cf:` ustunlar lid kartasidagi bo'sh maydonga yoziladi, noto'g'ri qiymat o'tkazib yuboriladi; moslanmagan
+  ustunlar lentada. Throttle `LEAD_FORM_ROWS_RATE` (sukut 30/min). Apps Script matni frontendda
+  (`lib/sheets.ts`): har 5 daqiqada va Google Form javobida yangi qatorlarni yuboradi.
+
 ## Lidlar (crm)
 
 - Telefon `+998XXXXXXXXX` ko'rinishiga keltiriladi va yagona. Format talab qilinmaydi (`clean_phone`): tanilmagan

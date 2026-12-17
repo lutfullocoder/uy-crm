@@ -1127,6 +1127,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/integrations/forms/{token}/rows/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Google Sheets (Apps Script): bir so'rovda 100 tagacha qator. Ustunlar formadagi moslash bo'yicha. */
+        post: operations["integrations_forms_rows_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/integrations/forms/{token}/submit/": {
         parameters: {
             query?: never;
@@ -3245,6 +3262,12 @@ export interface components {
         CancelRequest: {
             reason: string;
         };
+        /**
+         * @description * `site` - Sayt formasi
+         *     * `sheets` - Google Sheets
+         * @enum {string}
+         */
+        ChannelEnum: "site" | "sheets";
         ChessDeal: {
             type: components["schemas"]["ChessDealTypeEnum"];
             id: number;
@@ -4135,6 +4158,13 @@ export interface components {
             readonly id: number;
             /** Nomi */
             name: string;
+            /** Kanal */
+            channel?: components["schemas"]["ChannelEnum"];
+            /**
+             * Ustunlar
+             * @description Jadval ustuni → maydon: phone, name, comment, telegram, utm_*, cf:<kod>. Moslanmagan ustun lid lentasida «qo'shimcha» bo'lib ko'rinadi
+             */
+            field_map?: unknown;
             /** Manba */
             source?: number | null;
             /**
@@ -4157,6 +4187,7 @@ export interface components {
             is_active?: boolean;
             readonly token: string;
             readonly submit_url: string;
+            readonly rows_url: string;
             readonly submissions: number;
             /** Format: date-time */
             readonly last_submission_at: string | null;
@@ -4167,6 +4198,13 @@ export interface components {
         LeadFormRequest: {
             /** Nomi */
             name: string;
+            /** Kanal */
+            channel?: components["schemas"]["ChannelEnum"];
+            /**
+             * Ustunlar
+             * @description Jadval ustuni → maydon: phone, name, comment, telegram, utm_*, cf:<kod>. Moslanmagan ustun lid lentasida «qo'shimcha» bo'lib ko'rinadi
+             */
+            field_map?: unknown;
             /** Manba */
             source?: number | null;
             /**
@@ -5245,6 +5283,13 @@ export interface components {
         PatchedLeadFormRequest: {
             /** Nomi */
             name?: string;
+            /** Kanal */
+            channel?: components["schemas"]["ChannelEnum"];
+            /**
+             * Ustunlar
+             * @description Jadval ustuni → maydon: phone, name, comment, telegram, utm_*, cf:<kod>. Moslanmagan ustun lid lentasida «qo'shimcha» bo'lib ko'rinadi
+             */
+            field_map?: unknown;
             /** Manba */
             source?: number | null;
             /**
@@ -6003,6 +6048,32 @@ export interface components {
          * @enum {string}
          */
         SectionEnum: "operator" | "office";
+        SheetRowRequest: {
+            /** @description {ustun sarlavhasi: qiymat} */
+            row: {
+                [key: string]: string;
+            };
+            /** @description Jadval va qator raqami — takror yuborilsa qayta ishlanmaydi */
+            external_id?: string;
+        };
+        SheetRowResult: {
+            external_id: string;
+            status: components["schemas"]["SheetRowResultStatusEnum"];
+            error?: string;
+        };
+        /**
+         * @description * `ok` - ok
+         *     * `duplicate` - duplicate
+         *     * `error` - error
+         * @enum {string}
+         */
+        SheetRowResultStatusEnum: "ok" | "duplicate" | "error";
+        SheetRowsRequest: {
+            rows: components["schemas"]["SheetRowRequest"][];
+        };
+        SheetRowsResult: {
+            results: components["schemas"]["SheetRowResult"][];
+        };
         Slot: {
             /** Format: date-time */
             starts_at: string;
@@ -9069,6 +9140,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LeadForm"];
+                };
+            };
+        };
+    };
+    integrations_forms_rows_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SheetRowsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SheetRowsRequest"];
+                "multipart/form-data": components["schemas"]["SheetRowsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SheetRowsResult"];
                 };
             };
         };
