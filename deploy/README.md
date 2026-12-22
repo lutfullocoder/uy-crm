@@ -51,7 +51,7 @@ Uptime monitoringni shu manzilga ulang (200 — yaxshi, 503 — baza yoki Redis 
 
 ```bash
 git pull
-docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+docker compose --env-file .env.prod up -d --build   # -f SIZ: server Caddy ortida (COMPOSE_FILE .env.prod da)
 ```
 
 `migrate` xizmati har safar migratsiya va `collectstatic` ni bajaradi, `api`/`worker`/`beat` undan keyin ko'tariladi.

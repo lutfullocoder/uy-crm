@@ -106,7 +106,7 @@ Batafsil: [frontend/README.md](../frontend/README.md).
   kodga yozilmadi (ROP sozlamada kiritadi). Olinmagan: ofis menejeri to'lov etaplaridagi hamma lidni ko'rishi
   (TZ ochiq savoli), "to'liq to'lov" etapini taklif qilish (kursga xos).
 - **Production:** frontend Vercel'da (`crm.savdoapp.uz`), backend Eskiz VPS'da (`api.savdoapp.uz`,
-  `docker-compose.prod.yml`). Serverda yangilash: `git pull` va `up -d --build` (deploy/README.md 2-bo'lim).
+  `docker-compose.prod.yml`). Serverda yangilash: `git pull` va `docker compose --env-file .env.prod up -d --build` (**`-f` siz**).
 
 - **Hisobotlar moduli tayyor:** backend `apps/reports` (14 test; dashboard raqamlari bilan mosligi testda) va
   frontend "Hisobotlar" sahifasi — 6 tab (Marketing, KPI, Moliya, Yo'qotishlar, Mijoz portreti, Prognoz), Excel
@@ -169,7 +169,10 @@ Qachon qaysi biri — [../PLAN.md](../PLAN.md) §4.
   0004 qo'llandi). Forma telefoni tuzatishining eski commitsiz patchi serverda `git stash` da turibdi, u `main` da bor.
   Yangilash oldidagi zaxira: serverda `backups/oldin-yangilash-*.dump`; eski image'lar: `uycrm-rollback-api|nginx:20261222`.
 - **Ikkinchi kompaniya (uycrm):** savdoapp boshqa serverda, demak Docker'dagi Caddy rejasi amal qiladi; DNS `uycrm-api` tayyor.
-  Keyingisi — PROXY_PLAN 1-qadam (`new-company.sh`).
+  **22.12.2026: PROXY_PLAN 1- va 2-qadam bajarildi.** `uycrm` stack'i ochildi (uy shabloni, ROP bor), 80/443 — Caddy'da
+  (`savdo-proxy`), certbot to'xtatilgan. Ochiq: Vercel'da `uycrm.savdoapp.uz` (3-qadam); hozircha `https://uycrm-api.savdoapp.uz`.
+- **⚠️ Asosiy kompaniyani yangilash endi `-f` SIZ:** `git pull && docker compose --env-file .env.prod up -d --build`.
+  Eski `-f docker-compose.prod.yml` buyrug'i 80/443 uchun Caddy bilan to'qnashadi va saytni to'xtatadi.
 
 ## 7. Keyingi qadam
 

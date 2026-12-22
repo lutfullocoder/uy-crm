@@ -1,7 +1,8 @@
 # 5-bosqich: umumiy proksi (Caddy) va ikkinchi kompaniya domeni — reja
 
-**Holat:** fayllar tayyor va lokal sinovdan o'tgan (17.12.2026). Serverda kod yangilangan (22.12.2026), lekin
-proksi bo'yicha **hali hech narsa qilinmagan**.
+**Holat:** 1- va 2-qadam serverda **bajarildi** (22.12.2026, uzilish ~12 soniya). 3-qadam (Vercel) qoldi.
+Sertifikat kutilmasligi uchun eski certbot sertifikati Caddy volume'iga oldindan ko'chirildi. Qaytarish uchun env nusxasi:
+serverda `.env.prod.bak-proksi-20261222`.
 Quyidagi qadamlarni server egasi o'zi bajaradi; asosiy kompaniyaga tegadigan qadamlar ⚠️ bilan belgilangan.
 
 ## Nega kerak
