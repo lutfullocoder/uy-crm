@@ -1,6 +1,6 @@
 # 5-bosqich: umumiy proksi (Caddy) va ikkinchi kompaniya domeni — reja
 
-**Holat:** 1- va 2-qadam serverda **bajarildi** (22.12.2026, uzilish ~12 soniya). 3-qadam (Vercel) qoldi.
+**Holat:** 1- va 2-qadam serverda **bajarildi** (22.12.2026, uzilish ~12 soniya). 3-qadam Vercel'siz hal qilindi.
 Sertifikat kutilmasligi uchun eski certbot sertifikati Caddy volume'iga oldindan ko'chirildi. Qaytarish uchun env nusxasi:
 serverda `.env.prod.bak-proksi-20261222`.
 Quyidagi qadamlarni server egasi o'zi bajaradi; asosiy kompaniyaga tegadigan qadamlar ⚠️ bilan belgilangan.
@@ -95,24 +95,13 @@ Eski certbot sertifikati `letsencrypt` volume'ida turibdi — qaytarishda o'zi i
   `api.savdoapp.uz` 502 beradi — to'g'ri buyruqni qayta ishga tushirish kifoya.
 - certbot ishlamaydi — sertifikatlarni Caddy yangilaydi (`savdo-proxy_caddy-data` volume'ini o'chirmang).
 
-## 3. ⚠️ Frontend domeni (Vercel) — `crm.savdoapp.uz` ham qayta deploy bo'ladi
+## 3. Yangi kompaniya manzili (Vercel'siz)
 
-1. Vercel → `uy-crm` loyihasi → Settings → Domains: `uycrm.savdoapp.uz` qo'shing (DNS — Vercel aytgan CNAME).
-2. `frontend/vercel.json` dagi `rewrites` boshiga (mavjud `/api/(.*)` qoidasidan **oldin**):
-
-   ```json
-   {
-     "source": "/api/(.*)",
-     "has": [{ "type": "host", "value": "uycrm.savdoapp.uz" }],
-     "destination": "https://uycrm-api.savdoapp.uz/api/$1"
-   }
-   ```
-
-   Bu qoida faqat `uycrm.savdoapp.uz` ga ta'sir qiladi; `crm.savdoapp.uz` keyingi (eski) qoida bilan ishlaydi.
-   `main` ga push qilinsa Vercel production'ni qayta yig'adi — shuning uchun bu ham ruxsat bilan.
-3. `.env.uycrm` da `DJANGO_CSRF_TRUSTED_ORIGINS=https://uycrm-api.savdoapp.uz,https://uycrm.savdoapp.uz`,
-   keyin `deploy/new-company.sh uycrm uycrm-api.savdoapp.uz uy` (qayta ishga tushirish xavfsiz).
-4. Tekshirish: `https://uycrm.savdoapp.uz` → ROP logini bilan kirish.
+Frontend har kompaniyaning nginx image'ida bor, shuning uchun domen to'g'ridan-to'g'ri serverga qaraydi: DNS'da
+A yozuv `<nom>.savdoapp.uz` → server IP, keyin `deploy/new-company.sh <nom> <nom>.savdoapp.uz <soha>`.
+`uycrm` da ikkita domen bor (`uycrm`, `uycrm-api`): `.env.uycrm` dagi `SERVER_NAME`, `DJANGO_ALLOWED_HOSTS`,
+`DJANGO_CSRF_TRUSTED_ORIGINS` va `deploy/proxy/sites/uycrm.caddy` da ikkalasi yozilgan. `DJANGO_NUM_PROXIES=2`
+(Caddy + nginx); asosiy kompaniyada 3, chunki oldida Vercel ham bor.
 
 ## Lokal sinov natijasi (17.12.2026)
 

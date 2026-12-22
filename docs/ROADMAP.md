@@ -90,7 +90,7 @@ Hozir frontendda "Hisobotlar" sahifasi faqat xodimlar reytingini (`dashboard/sta
 - [x] Integratsiya yo'nalishi: forma/Meta → voronka + kirish etapi + mas'ul (jamoa navbati yoki aniq xodim).
 - [x] Google Sheets → forma manzili (Apps Script), ustunlarni moslash.
 - [x] Yangi kompaniya: `deploy/new-company.sh` + `setup_company --soha` (alohida stack va baza, [MULTI_COMPANY.md](MULTI_COMPANY.md)).
-- [x] Umumiy proksi (Caddy) — 22.12.2026 serverda yoqildi, [PROXY_PLAN.md](PROXY_PLAN.md). Vercel domeni (3-qadam) qoldi.
+- [x] Umumiy proksi (Caddy) — 22.12.2026 serverda yoqildi, [PROXY_PLAN.md](PROXY_PLAN.md). `uycrm.savdoapp.uz` ulandi.
 - Mobil ilova yoki PWA (ofis menejeri uchun).
 - Mijoz shaxsiy kabineti (to'lov grafigi, qarzdorlik).
 - Sun'iy intellekt: qo'ng'iroq yozuvini matnga o'girish va xulosa.

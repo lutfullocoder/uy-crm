@@ -76,8 +76,8 @@ else
       v["SERVER_NAME"] = domen; v["DJANGO_ALLOWED_HOSTS"] = domen; v["DJANGO_CSRF_TRUSTED_ORIGINS"] = "https://" domen
       v["DJANGO_SECRET_KEY"] = key; v["POSTGRES_DB"] = nom; v["POSTGRES_USER"] = nom; v["POSTGRES_PASSWORD"] = dbpass
       v["GUNICORN_WORKERS"] = 2; v["CELERY_CONCURRENCY"] = 1
-      # Vercel, Caddy, nginx: mijoz manzili X-Forwarded-For oxiridan uchinchi
-      v["DJANGO_NUM_PROXIES"] = 3
+      # Caddy, nginx: mijoz manzili X-Forwarded-For oxiridan ikkinchi (oldida Vercel turgan kompaniyada 3)
+      v["DJANGO_NUM_PROXIES"] = 2
       v["COMPANY"] = nom; v["API_PORT"] = port; v["API_IMAGE"] = "uycrm-api-" nom
       v["APP_ENV_FILE"] = ".env." nom; v["BACKUP_DIR"] = "./backups/" nom
     }
@@ -147,5 +147,5 @@ Tayyor: $NOM ($SOHA)
   loglar:   docker compose -p $NOM -f docker-compose.prod.yml -f docker-compose.proxy.yml -f docker-compose.company.yml --env-file $ENV_FILE logs -f api
   yangilash: git pull && $0 $NOM $DOMEN $SOHA
 
-Frontend domeni (Vercel) va CSRF: docs/MULTI_COMPANY.md
+CRM sahifasi ham shu domenda ochiladi: https://$DOMEN (DNS: A yozuv shu serverga)
 EOF

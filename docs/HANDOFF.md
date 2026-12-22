@@ -61,10 +61,10 @@ Batafsil: [frontend/README.md](../frontend/README.md).
     (`docker-compose.company.yml`: nginx'siz, api `127.0.0.1:<port>` va `savdo-proxy` tarmog'ida), `.env.<nom>`
     tasodifiy kalitlar bilan, `setup_company` (shablon + birinchi ROP, faqat bo'sh bazada). Asosiy stack
     konfiguratsiyasi o'zgarmagan (sukut qiymatlar). Batafsil: [MULTI_COMPANY.md](MULTI_COMPANY.md).
-  - **5-bosqich tayyorlandi, serverda qilinmagan:** umumiy Caddy (`deploy/proxy/`), nginx'ning TLS'siz rejimi
+  - **5-bosqich serverda bajarildi (22.12.2026):** umumiy Caddy (`deploy/proxy/`), nginx'ning TLS'siz rejimi
     (`docker-compose.proxy.yml`), lokal sinovdan o'tgan. Qadamlar, tekshirish va qaytarish —
     [PROXY_PLAN.md](PROXY_PLAN.md). Egasi bajaradi; avval: server savdoapp serveri bilan bir xilmi (0-band).
-    Vercel `vercel.json` host rewrite — hali qo'shilmagan (push production frontendni qayta yig'adi).
+    Vercel host rewrite kerak bo'lmadi: yangi kompaniya frontendi o'z nginx'idan beriladi (22.12.2026).
   - **Ochiq (db-architect tavsiyasi):** `Lead(stage, pipeline)` kompozit FK (RunSQL, `NOT VALID` + `VALIDATE`);
     hisobotlarda (`reports`, `dashboard`) voronka berilmasa birinchisi olinadi — tanlov kerak; Excel import
     doim birinchi voronkaga tushadi.
@@ -170,7 +170,8 @@ Qachon qaysi biri — [../PLAN.md](../PLAN.md) §4.
   Yangilash oldidagi zaxira: serverda `backups/oldin-yangilash-*.dump`; eski image'lar: `uycrm-rollback-api|nginx:20261222`.
 - **Ikkinchi kompaniya (uycrm):** savdoapp boshqa serverda, demak Docker'dagi Caddy rejasi amal qiladi; DNS `uycrm-api` tayyor.
   **22.12.2026: PROXY_PLAN 1- va 2-qadam bajarildi.** `uycrm` stack'i ochildi (uy shabloni, ROP bor), 80/443 — Caddy'da
-  (`savdo-proxy`), certbot to'xtatilgan. Ochiq: Vercel'da `uycrm.savdoapp.uz` (3-qadam); hozircha `https://uycrm-api.savdoapp.uz`.
+  (`savdo-proxy`), certbot to'xtatilgan. Manzil: **`https://uycrm.savdoapp.uz`** —
+  frontend ham, API ham shu serverdan, Vercel'siz (`uycrm-api.savdoapp.uz` ham ishlaydi). `crm.savdoapp.uz` Vercel'da qoladi.
 - **⚠️ Asosiy kompaniyani yangilash endi `-f` SIZ:** `git pull && docker compose --env-file .env.prod up -d --build`.
   Eski `-f docker-compose.prod.yml` buyrug'i 80/443 uchun Caddy bilan to'qnashadi va saytni to'xtatadi.
 
