@@ -165,9 +165,11 @@ Qachon qaysi biri — [../PLAN.md](../PLAN.md) §4.
 8. Frontend proxy orqali ishlaydi (backendda CORS yo'q). Productionda bitta domen ostida nginx —
    `docker-compose.prod.yml`, qo'llanma [deploy/README.md](../deploy/README.md).
 
-- **Production 17.12.2026:** serverda `1e0fba0` + faqat forma telefoni tuzatishi (`0349ea3`, `308d3c8`) commitsiz patch
-  sifatida (`backups/phone_fix_20261217.patch`). Keyingi to'liq chiqarishda avval `git checkout -- backend/` qiling, keyin
-  `git pull --ff-only` (aks holda pull to'xtaydi). "Bir nechta voronka" (`73f7379`, migratsiya 0013) hali productionda yo'q.
+- **Production 22.12.2026:** backend serverda `6fa6093` ga yangilandi (migratsiyalar configurator 0013, integrations 0003 va
+  0004 qo'llandi). Forma telefoni tuzatishining eski commitsiz patchi serverda `git stash` da turibdi, u `main` da bor.
+  Yangilash oldidagi zaxira: serverda `backups/oldin-yangilash-*.dump`; eski image'lar: `uycrm-rollback-api|nginx:20261222`.
+- **Ikkinchi kompaniya (uycrm):** savdoapp boshqa serverda, demak Docker'dagi Caddy rejasi amal qiladi; DNS `uycrm-api` tayyor.
+  Keyingisi — PROXY_PLAN 1-qadam (`new-company.sh`).
 
 ## 7. Keyingi qadam
 

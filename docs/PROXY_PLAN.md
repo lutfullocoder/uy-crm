@@ -1,6 +1,7 @@
 # 5-bosqich: umumiy proksi (Caddy) va ikkinchi kompaniya domeni — reja
 
-**Holat:** fayllar tayyor va lokal sinovdan o'tgan (17.12.2026). Serverda **hali hech narsa o'zgarmagan**.
+**Holat:** fayllar tayyor va lokal sinovdan o'tgan (17.12.2026). Serverda kod yangilangan (22.12.2026), lekin
+proksi bo'yicha **hali hech narsa qilinmagan**.
 Quyidagi qadamlarni server egasi o'zi bajaradi; asosiy kompaniyaga tegadigan qadamlar ⚠️ bilan belgilangan.
 
 ## Nega kerak
