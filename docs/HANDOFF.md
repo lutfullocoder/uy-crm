@@ -73,7 +73,8 @@ Batafsil: [frontend/README.md](../frontend/README.md).
   - **Voronkalar paneli va hisobotlarda voronka tanlovi (24.12.2026):** voronkalar endi menyu yonidan ochiladi
     (`PipelineNav`, hover va bosish). Ish stoli/Hisobotlarda `?pipeline=`; tanlanmasa — voronkalar kesimi
     (`funnel.pipelines`, `forecast.pipelines`). Voronka tanlansa reja va reklama xarajati ko'rsatilmaydi (bo'linmaydi).
-    Raqamdan ro'yxatga `/leads?view=list&pipeline=all`. **Serverga hali chiqarilmagan** (migratsiya yo'q).
+    Raqamdan ro'yxatga `/leads?view=list&pipeline=all`. Production'da
+    (24.12.2026, `d9ed7d2`, ikkala kompaniya); qaytarish image'lari `*-rollback-*:20261224b`.
   - **Qish bezagi (24.12.2026, DESIGN.md §10):** 1-dekabr – fevral oxiri qor (`components/Snow.tsx`, `lib/winter.ts`);
     o'chirgich profil menyusida, har brauzerda alohida. Faqat frontend.
 
