@@ -265,3 +265,38 @@ def test_daily_report_income_from_sales_and_payments(rop, operator, make_user, m
     assert "Tushum: 1 300 000 so'm" in mine and "To'lovlar: 300 000 so'm (Click 300 000 so'm)" in mine
     theirs = text.split(f"👤 {other}\n")[1].split("\n\n")[0]
     assert "Tushum: 200 000 so'm" in theirs and "To'lovlar" not in theirs
+
+
+def test_pipeline_choice_scopes_every_block(client_for, rop, operator, make_user, make_lead):
+    """Voronka tanlansa lidlar, qo'ng'iroqlar, voronka bloki va reyting faqat shu voronkadan; umumiy reja — yo'q."""
+    make_lead(operator)
+    call(make_lead(operator), operator)
+    other = Pipeline.objects.create(name="Ingliz tili", order=5)
+    stage = Stage.objects.create(pipeline=other, name="Yangi", order=0)
+    lead = make_lead(operator)
+    Lead.objects.filter(pk=lead.pk).update(pipeline=other, stage=stage)
+    call(lead, operator)
+    month = timezone.localdate().replace(day=1)
+    SalesPlan.objects.create(month=month, sales=10, meetings=10, revenue=100)
+    SalesPlan.objects.create(month=month, user=operator, sales=5, meetings=5, revenue=50)
+    rop_client = client_for(rop)
+
+    d = get(rop_client)
+    assert d["leads"]["created"] == 3 and d["calls"]["outbound"] == 2 and d["sales"]["plan"] is not None
+    # Tanlanmagan: etaplar qo'shilmaydi, har voronka alohida qator
+    assert d["funnel"]["pipeline"] is None and d["funnel"]["stages"] == [] and d["funnel"]["cohort"] == 3
+    assert [(p["name"], p["open"], p["cohort"], p["won"]) for p in d["funnel"]["pipelines"]] == [
+        ("Sotuv", 2, 2, 0), ("Ingliz tili", 1, 1, 0)]
+    own = get(client_for(make_user(role=Role.OPERATOR)))["funnel"]["pipelines"]
+    assert [p["open"] for p in own] == [0, 0]  # boshqa operatorning lidlari ko'rinmaydi
+
+    for client, params in ((rop_client, {}), (rop_client, {"user": operator.id}), (client_for(operator), {})):
+        d = get(client, pipeline=other.id, **params)
+        assert d["leads"]["created"] == 1 and d["calls"]["outbound"] == 1
+        assert d["funnel"]["pipeline"] == other.id and [s["stage"] for s in d["funnel"]["stages"]] == [stage.id]
+        assert d["sales"]["plan"] is None
+
+    all_row, = get(rop_client, "/api/dashboard/staff/", user=operator.id)
+    row, = get(rop_client, "/api/dashboard/staff/", user=operator.id, pipeline=other.id)
+    assert (all_row["leads"], all_row["calls_outbound"], all_row["plan_sales"]) == (3, 2, 5)
+    assert (row["leads"], row["calls_outbound"], row["plan_sales"]) == (1, 1, None)

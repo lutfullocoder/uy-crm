@@ -113,10 +113,22 @@ class FunnelStageSerializer(serializers.Serializer):
     conversion = serializers.FloatField(allow_null=True)
 
 
-class FunnelBlockSerializer(serializers.Serializer):
+class FunnelPipelineSerializer(serializers.Serializer):
     pipeline = serializers.IntegerField()
+    name = serializers.CharField()
+    is_active = serializers.BooleanField()
+    open = serializers.IntegerField(help_text="Hozir ochiq lidlar")
+    amount = MoneyField()
+    cohort = serializers.IntegerField(help_text="Davrda kelgan lidlar")
+    won = serializers.IntegerField(help_text="Davrda kelganlardan sotuvga yetgani")
+    conversion = serializers.FloatField(allow_null=True)
+
+
+class FunnelBlockSerializer(serializers.Serializer):
+    pipeline = serializers.IntegerField(allow_null=True, help_text="null — hamma voronka (`pipelines` ga qarang)")
     cohort = serializers.IntegerField()
     stages = FunnelStageSerializer(many=True)
+    pipelines = FunnelPipelineSerializer(many=True, help_text="Voronka tanlanmaganda, ular bir nechta bo'lsa")
 
 
 class PlanFactSerializer(serializers.Serializer):

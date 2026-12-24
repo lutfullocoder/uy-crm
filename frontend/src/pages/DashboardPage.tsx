@@ -8,6 +8,10 @@ import { useAuth } from '../auth/AuthContext'
 import { useRealtyEnabled } from '../api/config'
 import { Empty, ErrorBox, PageHeader, PageLoader } from '../components/ui'
 import { money, period } from '../lib/format'
+import { PipelineSelect } from '../components/PipelineSelect'
+import { FILTER_SELECT, FILTER_SELECTS, usePipelineChoice } from '../lib/pipelineChoice'
+import { ALL_PIPELINES } from '../lib/pipelines'
+import { FunnelPipelines } from './dashboard/FunnelPipelines'
 import { pct, revenueText } from './dashboard/format'
 import { StaffTable } from './dashboard/StaffTable'
 import { PlansDialog } from './dashboard/PlansDialog'
@@ -157,7 +161,9 @@ export function DashboardPage() {
   const isRop = hasRole('rop')
   const [sp, setSp] = useSearchParams()
   const [plansOpen, setPlansOpen] = useState(false)
+  const { value: pipeline } = usePipelineChoice(sp.get('pipeline'))
   const params: DashboardParams = {
+    pipeline,
     period: (sp.get('period') as DashboardPeriod) || 'today',
     date_from: sp.get('date_from') || undefined,
     date_to: sp.get('date_to') || undefined,
@@ -188,7 +194,7 @@ export function DashboardPage() {
           : { responsible: params.user }
         : {}
     const range = withPeriod && d.data ? { created_from: d.data.period.from, created_to: d.data.period.to } : {}
-    return `/leads${buildQuery({ view: 'list', ...range, ...who, ...extra })}`
+    return `/leads${buildQuery({ view: 'list', pipeline: pipeline ?? ALL_PIPELINES, ...range, ...who, ...extra })}`
   }
 
   const data = d.data
@@ -222,9 +228,10 @@ export function DashboardPage() {
             <Input type="date" className="w-auto" value={params.date_to ?? ''} onChange={(e) => set({ date_to: e.target.value })} aria-label="Tugash" />
           </>
         )}
-        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+        <div className={cn(FILTER_SELECTS, 'empty:hidden sm:ml-auto')}>
+          <PipelineSelect value={pipeline} onChange={(v) => set({ pipeline: v })} />
           {isRop && (
-            <SelectField className="w-auto" value={params.user ?? ''} onChange={(e) => set({ user: e.target.value })} aria-label="Xodim">
+            <SelectField className={FILTER_SELECT} value={params.user ?? ''} onChange={(e) => set({ user: e.target.value })} aria-label="Xodim">
               <option value="">Barcha xodimlar</option>
               {users.data?.results.filter((u) => u.role !== 'rop').map((u) => (
                 <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
@@ -232,7 +239,7 @@ export function DashboardPage() {
             </SelectField>
           )}
           {(projects.data?.length ?? 0) > 1 && (
-            <SelectField className="w-auto" value={params.project ?? ''} onChange={(e) => set({ project: e.target.value })} aria-label="Loyiha">
+            <SelectField className={FILTER_SELECT} value={params.project ?? ''} onChange={(e) => set({ project: e.target.value })} aria-label="Loyiha">
               <option value="">Barcha loyihalar</option>
               {projects.data?.map((p) => (
                 <option key={p.id} value={p.id}>{p.name}</option>
@@ -249,7 +256,7 @@ export function DashboardPage() {
       ) : d.isError ? (
         <ErrorBox error={d.error} onRetry={() => d.refetch()} />
       ) : data ? (
-        <div className="space-y-8">
+        <div aria-busy={d.isPlaceholderData} className={cn('space-y-8 transition-opacity', d.isPlaceholderData && 'opacity-60')}>
           {/* 1. Asosiy 4 ko'rsatkich — bitta qatorda */}
           <Card className="grid grid-cols-2 gap-px overflow-hidden bg-line lg:grid-cols-4">
             <Kpi label="Yangi lidlar" value={data.leads.created} hint={data.leads.returned ? `Qaytgan: ${data.leads.returned}` : 'Tanlangan davrda'} to={leads({})} />
@@ -257,7 +264,7 @@ export function DashboardPage() {
               label="Uchrashuvlar"
               value={data.sales.meetings_booked}
               hint={`Keldi ${data.sales.meetings_held} · kelmadi ${data.sales.no_show}`}
-              to={hasRole('office_manager', 'rop') ? '/calendar' : undefined}
+              to={!pipeline && hasRole('office_manager', 'rop') ? '/calendar' : undefined}
             />
             <Kpi label="Sotuvlar" value={data.sales.sales} hint={realty && Number(data.sales.sold_area) ? `${Number(data.sales.sold_area)} m²` : plan ? `Reja: ${plan.sales}` : undefined} />
             <Kpi
@@ -285,7 +292,7 @@ export function DashboardPage() {
                   value={data.calls.missed}
                   tone="warning"
                   hint={data.calls.first_response_seconds != null ? `Birinchi javob: ${Math.round(data.calls.first_response_seconds / 60)} daq` : undefined}
-                  to="/calls?kind=missed"
+                  to={pipeline ? undefined : '/calls?kind=missed'}
                 />
               </Card>
             </section>
@@ -293,7 +300,14 @@ export function DashboardPage() {
             <section>
               <SectionTitle>Oylik reja</SectionTitle>
               <Card className="space-y-4 p-4">
-                {plan ? (
+                {pipeline ? (
+                  <Empty
+                    hint="Reja bajarilishi hamma voronka bo'yicha hisoblanadi."
+                    action={<Button size="sm" variant="outline" onClick={() => set({ pipeline: undefined })}>Barcha voronkalar</Button>}
+                  >
+                    Reja voronkalarga bo'linmaydi
+                  </Empty>
+                ) : plan ? (
                   <>
                     <PlanBar label="Uchrashuvlar" fact={String(data.sales.meetings_booked)} plan={String(plan.meetings)} percent={plan.meetings_pct} />
                     <PlanBar label="Sotuvlar" fact={String(data.sales.sales)} plan={String(plan.sales)} percent={plan.sales_pct} />
@@ -316,7 +330,13 @@ export function DashboardPage() {
             </section>
           </div>
 
-            {/* 3. Voronka */}
+            {/* 3. Voronka: tanlanmagan bo'lsa — voronkalar kesimi, tanlansa — uning etaplari */}
+            {data.funnel.pipelines?.length ? (
+              <section>
+                <SectionTitle action={<span className="text-xs text-muted">Kogorta: {data.funnel.cohort} lid</span>}>Voronkalar</SectionTitle>
+                <FunnelPipelines rows={data.funnel.pipelines} hrefOf={(id) => `?${new URLSearchParams([...[...sp].filter(([k]) => k !== 'pipeline'), ['pipeline', String(id)]])}`} />
+              </section>
+            ) : (
             <section>
               <SectionTitle action={<span className="text-xs text-muted">Kogorta: {data.funnel.cohort} lid</span>}>Voronka</SectionTitle>
               <Card className="p-4">
@@ -333,7 +353,7 @@ export function DashboardPage() {
                     const max = Math.max(1, ...data.funnel.stages.map((x) => x.reached ?? x.count))
                     const v = s.reached ?? s.count
                     return (
-                      <Link key={s.stage} to={leads({ stage: [s.stage] }, false)} className="flex h-8 items-center gap-4 rounded-md px-2 text-sm transition-colors hover:bg-panel-2/60">
+                      <Link key={s.stage} to={leads({ stage: [s.stage], pipeline: data.funnel.pipeline ? String(data.funnel.pipeline) : undefined }, false)} className="flex h-8 items-center gap-4 rounded-md px-2 text-sm transition-colors hover:bg-panel-2/60">
                         <span className="flex w-32 shrink-0 items-center gap-2 truncate text-muted sm:w-56">
                           <span className="size-2 shrink-0 rounded-full" style={{ background: s.color || 'var(--color-neutral)' }} aria-hidden />
                           <span className="truncate">{s.name}</span>
@@ -351,6 +371,7 @@ export function DashboardPage() {
                 </div>
               </Card>
             </section>
+            )}
 
             {/* 5. Batafsil — ikkinchi darajali raqamlar tablarda */}
             <section>
@@ -399,6 +420,7 @@ export function DashboardPage() {
                         },
                       ]}
                     />
+                    {pipeline && <p className="pt-3 text-xs text-muted">Lidga bog'lanmagan qo'ng'iroqlar kirmaydi</p>}
                   </TabsContent>
                   <TabsContent value="losses" className="pt-2">
                     <div className="grid gap-6 md:grid-cols-2">
@@ -409,6 +431,7 @@ export function DashboardPage() {
                       <div>
                         <h3 className="mb-3 text-xs font-medium text-muted">Qaysi etapda</h3>
                         <Bars rows={data.losses.by_stage.map((r) => ({ label: r.stage, count: r.count }))} />
+                        {!!data.funnel.pipelines?.length && data.losses.total > 0 && <p className="pt-3 text-xs text-muted">Bir xil nomli etaplar birga hisoblangan</p>}
                       </div>
                     </div>
                   </TabsContent>

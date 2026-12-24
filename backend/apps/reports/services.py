@@ -17,11 +17,11 @@ from django.db.models import (Case, Count, DecimalField, Exists, ExpressionWrapp
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
 
-from apps.configurator.models import NUMERIC_TYPES, CustomField, FieldType, ReferenceItem, StageKind
+from apps.configurator.models import NUMERIC_TYPES, CustomField, FieldType, Pipeline, ReferenceItem, StageKind
 from apps.crm.models import Lead, Quality, StageHistory
 from apps.crm.services import default_pipeline
 from apps.dashboard.models import SalesPlan
-from apps.dashboard.services import Scope, _pct, finance_block, losses_block, staff_rating
+from apps.dashboard.services import Scope, _pct, compared_pipelines, finance_block, losses_block, staff_rating
 from apps.meetings.models import Meeting, MeetingStatus
 from apps.realty.models import DealStatus, Sale
 
@@ -72,7 +72,8 @@ def _per(spend: dict[str, Decimal], count: int) -> dict[str, str]:
 def marketing(scope: Scope, group_by: str = "source") -> dict:
     """Manba (yoki manba + kampaniya) bo'yicha: davrda kelgan lidlar keyin nimaga aylangani (kogorta) va
     reklama xarajati bilan lid / sifatli lid / uchrashuv / sotuv narxi.
-    Xodim tanlangan bo'lsa xarajat ko'rsatilmaydi — u xodimlarga bo'linmaydi."""
+    Xodim yoki voronka tanlangan bo'lsa xarajat ko'rsatilmaydi — u xodim va voronkalarga bo'linmaydi."""
+    with_spend = scope.user is None and scope.pipeline is None
     by_campaign = group_by == "campaign"
     keys = ["source", "campaign"] if by_campaign else ["source"]
     cohort = _cohort(scope).annotate(
@@ -100,7 +101,7 @@ def marketing(scope: Scope, group_by: str = "source") -> dict:
         target["sales"] += r["n"]
         target["revenue"][r["currency"]] += r["total"]
 
-    if scope.user is None:
+    if with_spend:
         for key, money in spend_in_period(scope.date_from, scope.date_to, by_campaign=by_campaign).items():
             row(key)["spend"] = money
 
@@ -119,7 +120,7 @@ def marketing(scope: Scope, group_by: str = "source") -> dict:
                     "campaign": key[1] if by_campaign else None, **_marketing_numbers(r)})
     out.sort(key=lambda x: (-x["leads"], x["source"], x["campaign"] or ""))
     return {"period": {"from": scope.date_from, "to": scope.date_to}, "group_by": group_by,
-            "spend_included": scope.user is None, "rows": out, "total": _marketing_numbers(total)}
+            "spend_included": with_spend, "rows": out, "total": _marketing_numbers(total)}
 
 
 def _marketing_numbers(r: dict) -> dict:
@@ -312,11 +313,12 @@ def finance(scope: Scope) -> dict:
 
 def kpi(scope: Scope) -> list[dict]:
     """Xodimlar reytingi (dashboard/staff bilan bir xil raqamlar) + oylik rejaning hamma ko'rsatkichlari.
-    Reja faqat davr bitta oy ichida bo'lsa solishtiriladi."""
+    Reja faqat davr bitta oy ichida va voronka tanlanmagan bo'lsa solishtiriladi."""
     rows = staff_rating(scope)
     same_month = (scope.date_from.year, scope.date_from.month) == (scope.date_to.year, scope.date_to.month)
     plans = {p.user_id: p for p in SalesPlan.objects.filter(month=scope.date_from.replace(day=1),
-                                                            user__in=[r["user"] for r in rows])} if same_month else {}
+                                                            user__in=[r["user"] for r in rows])
+             } if same_month and scope.pipeline is None else {}
     for r in rows:
         plan = plans.get(r["user"])
         r.update({
@@ -340,8 +342,32 @@ def forecast(scope: Scope) -> dict:
     """Voronkadagi ochiq bitimlar summasi × etapdan sotuvgacha yetish ehtimoli.
     Ehtimol — so'nggi 365 kunda yopilgan (yutilgan yoki yo'qotilgan) lidlardan: shu etapga yetganlarning
     qanchasi yutilgan etapda yopilgan. Tarix butun kompaniya bo'yicha olinadi (namuna kattaroq bo'lishi uchun),
-    ochiq bitimlar esa tanlangan xodim / voronka bo'yicha."""
-    pipeline = scope.pipeline or default_pipeline()
+    ochiq bitimlar esa tanlangan xodim / voronka bo'yicha.
+    Voronka tanlanmasa va ular bir nechta bo'lsa — har voronka o'z ehtimollari bilan hisoblanadi (`pipelines`),
+    jami shularning yig'indisi."""
+    compared = compared_pipelines(scope)
+    if not compared:
+        return {**_pipeline_forecast(scope, scope.pipeline or default_pipeline()), "pipelines": []}
+    rows = []
+    total_amount: dict[str, Decimal] = defaultdict(Decimal)
+    total_expected: dict[str, Decimal] = defaultdict(Decimal)
+    sample = 0
+    for p in compared:
+        f = _pipeline_forecast(scope, p)
+        sample += f["closed_sample"]
+        for total, part in ((total_amount, f["total_amount"]), (total_expected, f["total_expected"])):
+            for c, v in part.items():
+                total[c] += Decimal(v)
+        rows.append({"pipeline": p.id, "name": p.name, "is_active": p.is_active,
+                     "leads": sum(s["leads"] for s in f["stages"]),
+                     "leads_with_amount": sum(s["leads_with_amount"] for s in f["stages"]),
+                     "amount": f["total_amount"], "expected": f["total_expected"]})
+    return {"pipeline": None, "history_days": FORECAST_HISTORY_DAYS, "closed_sample": sample, "stages": [],
+            "pipelines": rows, "total_amount": _money_str(total_amount),
+            "total_expected": _money_str(total_expected)}
+
+
+def _pipeline_forecast(scope: Scope, pipeline: Pipeline) -> dict:
     stages = list(pipeline.stages.filter(is_active=True).order_by("order", "id"))
     since = timezone.now() - timedelta(days=FORECAST_HISTORY_DAYS)
     closed = Lead.objects.filter(pipeline=pipeline, closed_at__gte=since,

@@ -88,7 +88,8 @@ Hozir frontendda "Hisobotlar" sahifasi faqat xodimlar reytingini (`dashboard/sta
 
 - [x] Bir nechta voronka (B12): almashtirgich, shablon/nusxa/bo'sh, jamoa, maydon bog'lash, voronkalar orasida ko'chirish.
 - [x] «Sdelkalar» menyusi: voronkalar ro'yxati, sonlar va yaratish chap menyuda; «+ Lid» va Excel import tanlangan voronkaga.
-- [ ] Ish stoli va Hisobotlarda voronka tanlovi (hozir voronka bloki va prognoz faqat birinchisini oladi).
+- [x] Ish stoli va Hisobotlarda voronka tanlovi; «Barcha voronkalar» da voronkalar kesimi (etaplar qo'shilmaydi).
+- [x] Voronkalar paneli chap menyu yonidan ochiladi (hover va bosish).
 - [x] Integratsiya yo'nalishi: forma/Meta → voronka + kirish etapi + mas'ul (jamoa navbati yoki aniq xodim).
 - [x] Google Sheets → forma manzili (Apps Script), ustunlarni moslash.
 - [x] Yangi kompaniya: `deploy/new-company.sh` + `setup_company --soha` (alohida stack va baza, [MULTI_COMPANY.md](MULTI_COMPANY.md)).

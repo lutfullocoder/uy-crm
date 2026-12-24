@@ -3,6 +3,9 @@ import type { Pipeline } from '../api/types'
 /** Bo'lim nomi (amoCRM'dagi «Сделки»). Yozuvning o'zi — «lid». Nomni almashtirish uchun shu bitta joy. */
 export const DEALS_LABEL = 'Sdelkalar'
 
+/** `?pipeline=all` — hisobot raqamidan ochilgan ro'yxat: hamma voronka birga (faqat ro'yxat ko'rinishi). */
+export const ALL_PIPELINES = 'all'
+
 /** Chap menyu bandi klasslari (DESIGN.md §6) — Layout va PipelineNav uchun umumiy. */
 export const NAV_ITEM =
   'group/nav relative flex h-8 items-center gap-2.5 rounded-md text-sm transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none'

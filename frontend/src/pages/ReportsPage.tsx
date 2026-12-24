@@ -7,6 +7,8 @@ import { useProjects, useUsers } from '../api/queries'
 import { exportReport, periodRange, reportReady, type ReportKind, type ReportParams } from '../api/reports'
 import type { DashboardPeriod } from '../api/types'
 import { Empty, ErrorBox, PageHeader, Spinner } from '../components/ui'
+import { PipelineSelect } from '../components/PipelineSelect'
+import { FILTER_SELECT, FILTER_SELECTS, usePipelineChoice } from '../lib/pipelineChoice'
 import { period } from '../lib/format'
 import { FinanceTab } from './reports/FinanceTab'
 import { ForecastTab } from './reports/ForecastTab'
@@ -46,7 +48,9 @@ export function ReportsPage() {
   useEffect(() => {
     activeTab.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }, [tab])
+  const { value: pipeline } = usePipelineChoice(sp.get('pipeline'))
   const params: ReportParams = {
+    pipeline,
     period: (sp.get('period') as DashboardPeriod) || 'month',
     date_from: sp.get('date_from') || undefined,
     date_to: sp.get('date_to') || undefined,
@@ -126,26 +130,29 @@ export function ReportsPage() {
             <Input type="date" className="w-auto" aria-label="Sanagacha" value={params.date_to ?? ''} onChange={(e) => set({ date_to: e.target.value })} />
           </>
         )}
-        <SelectField className="w-auto" value={params.user ?? ''} onChange={(e) => set({ user: e.target.value })} aria-label="Xodim">
-          <option value="">Barcha xodimlar</option>
-          {users.data?.results.filter((u) => u.role !== 'rop').map((u) => (
-            <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
-          ))}
-        </SelectField>
+        <div className={FILTER_SELECTS}>
+          <PipelineSelect value={pipeline} onChange={(v) => set({ pipeline: v })} />
+          <SelectField className={FILTER_SELECT} value={params.user ?? ''} onChange={(e) => set({ user: e.target.value })} aria-label="Xodim">
+            <option value="">Barcha xodimlar</option>
+            {users.data?.results.filter((u) => u.role !== 'rop').map((u) => (
+              <option key={u.id} value={u.id}>{u.full_name || u.username}</option>
+            ))}
+          </SelectField>
+          {usesProject && (projects.data?.length ?? 0) > 1 && (
+            <SelectField className={FILTER_SELECT} value={params.project ?? ''} onChange={(e) => set({ project: e.target.value })} aria-label="Loyiha">
+              <option value="">Barcha loyihalar</option>
+              {projects.data?.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
+            </SelectField>
+          )}
+        </div>
         {usesPeriod && range && (
           <span className="text-sm text-muted tabular-nums">
             {period(range.from, range.to)}
           </span>
         )}
         {!usesPeriod && <span className="text-sm text-muted">Hozirgi holat — davr tanlanmaydi</span>}
-        {usesProject && (projects.data?.length ?? 0) > 1 && (
-          <SelectField className="w-auto" value={params.project ?? ''} onChange={(e) => set({ project: e.target.value })} aria-label="Loyiha">
-            <option value="">Barcha loyihalar</option>
-            {projects.data?.map((p) => (
-              <option key={p.id} value={p.id}>{p.name}</option>
-            ))}
-          </SelectField>
-        )}
       </div>
 
       {exportError != null && <div className="mb-4"><ErrorBox error={exportError} /></div>}

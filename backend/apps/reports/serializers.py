@@ -240,10 +240,21 @@ class ForecastStageSerializer(serializers.Serializer):
     expected = MoneyField()
 
 
-class ForecastReportSerializer(serializers.Serializer):
+class ForecastPipelineSerializer(serializers.Serializer):
     pipeline = serializers.IntegerField()
+    name = serializers.CharField()
+    is_active = serializers.BooleanField()
+    leads = serializers.IntegerField()
+    leads_with_amount = serializers.IntegerField()
+    amount = MoneyField()
+    expected = MoneyField()
+
+
+class ForecastReportSerializer(serializers.Serializer):
+    pipeline = serializers.IntegerField(allow_null=True, help_text="null — hamma voronka (`pipelines` ga qarang)")
     history_days = serializers.IntegerField()
     closed_sample = serializers.IntegerField()
     stages = ForecastStageSerializer(many=True)
+    pipelines = ForecastPipelineSerializer(many=True, help_text="Voronka tanlanmaganda, ular bir nechta bo'lsa")
     total_amount = MoneyField()
     total_expected = MoneyField()

@@ -5,7 +5,7 @@ import { SegmentedControl } from '@/components/ui/segmented'
 import { cn } from '@/lib/utils'
 import { SearchInput } from '../components/SearchInput'
 import { ActiveFilters } from './leads/ActiveFilters'
-import { useLeadSummary, usePipelines } from '../api/queries'
+import { useLeadList, useLeadSummary, usePipelines } from '../api/queries'
 import { PipelineMenuItems } from '../components/PipelineNav'
 import { currentPipeline, DEALS_LABEL } from '../lib/pipelines'
 import { NewPipelineSheet } from './settings/NewPipelineSheet'
@@ -23,7 +23,7 @@ import { FILTER_KEYS, useLeadFilters } from './leads/useLeadFilters'
 import { Button } from '@/components/ui/button'
 
 export function LeadsPage() {
-  const { filters, view, page, pipelineId, update, activeCount } = useLeadFilters()
+  const { filters, view, page, pipelineId, allPipelines, update, activeCount } = useLeadFilters()
   const pipelines = usePipelines()
   // Faol filtrlar chip bo'lib ko'rinadi — panel faqat bosilganda ochiladi.
   const [showFilters, setShowFilters] = useState(false)
@@ -35,7 +35,9 @@ export function LeadsPage() {
   const [newPipeline, setNewPipeline] = useState(false)
   const active = (pipelines.data ?? []).filter((p) => p.is_active)
   // URL'dagi voronka (?pipeline=), bo'lmasa yoki o'chirilgan bo'lsa — birinchi faoli.
-  const current = currentPipeline(pipelines.data, pipelineId)
+  // ?pipeline=all — hisobot raqamidan ochilgan ro'yxat: hamma voronka birga, etapga bog'liq amallarsiz.
+  const all = allPipelines && active.length > 1
+  const current = all ? undefined : currentPipeline(pipelines.data, pipelineId)
   // Belgilangan lidlar voronkaga bog'liq: boshqasiga o'tilganda ommaviy amal ko'rinmaydigan lidlarga tegmasin.
   const [selection, setSelection] = useState<{ pipeline?: number; ids: Set<number> }>({ ids: new Set() })
   const selected = selection.pipeline === current?.id ? selection.ids : new Set<number>()
@@ -44,6 +46,9 @@ export function LeadsPage() {
     ids.forEach((id) => (on ? next.add(id) : next.delete(id)))
     setSelection({ pipeline: current?.id, ids: next })
   }
+  const listFilters = { ...filters, stage: all ? undefined : filters.stage, pipeline: current?.id }
+  const list = useLeadList(listFilters, page, all)
+  const title = all ? 'Barcha voronkalar' : current?.name || DEALS_LABEL
   const summary = useLeadSummary(current?.id, { ...filters, stage: undefined })
 
   if (pipelines.isPending) return <PageLoader variant="columns" />
@@ -54,7 +59,7 @@ export function LeadsPage() {
   const kanbanFilters = { ...filters, stage: undefined }
   // Jami son va summa (etaplar yig'indisi; ro'yxatda etap filtri ham hisobga olinadi).
   const sumRows = (summary.data ?? []).filter((r) => view === 'kanban' || !filters.stage?.length || filters.stage.includes(r.stage))
-  const total = sumRows.reduce((a, r) => a + r.count, 0)
+  const total = all ? (list.data?.count ?? 0) : sumRows.reduce((a, r) => a + r.count, 0)
   const usd = sumRows.reduce((a, r) => a + Number(r.amount_usd), 0)
   const uzs = sumRows.reduce((a, r) => a + Number(r.amount_uzs), 0)
   // Valyutalar qo'shilmaydi: har biri alohida ko'rsatiladi, summa yo'q bo'lsa —.
@@ -64,7 +69,7 @@ export function LeadsPage() {
     setExporting(true)
     setExportError(null)
     try {
-      const f = view === 'kanban' ? kanbanFilters : filters
+      const f = view === 'kanban' ? kanbanFilters : listFilters
       await downloadFile(`/reports/leads-export/${buildQuery({ ...f, pipeline: pipeline?.id, ordering: undefined })}`)
     } catch (err) {
       setExportError(err)
@@ -87,9 +92,9 @@ export function LeadsPage() {
                 <button
                   type="button"
                   className="-ml-1.5 mr-1 flex h-9 min-w-0 items-center gap-1 rounded-md px-1.5 transition-colors hover:bg-panel-2 focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none"
-                  aria-label={`Voronka: ${pipeline?.name ?? ''}. Almashtirish`}
+                  aria-label={`Voronka: ${title}. Almashtirish`}
                 >
-                  <h1 className="truncate text-lg font-semibold">{pipeline?.name || DEALS_LABEL}</h1>
+                  <h1 className="truncate text-lg font-semibold">{title}</h1>
                   <ChevronDown size={16} className="shrink-0 text-muted" aria-hidden />
                 </button>
               </DropdownMenuTrigger>
@@ -98,14 +103,14 @@ export function LeadsPage() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <h1 className="mr-1 truncate text-lg font-semibold">{pipeline?.name || DEALS_LABEL}</h1>
+            <h1 className="mr-1 truncate text-lg font-semibold">{title}</h1>
           )}
           {/* Telefonda ikkinchi qator: ko'rinish, qidiruv, filtr */}
           <div className="order-last h-0 basis-full sm:hidden" aria-hidden />
           <SegmentedControl
             label="Ko'rinish"
             value={view}
-            onChange={(v) => update({ view: v === 'list' ? 'list' : undefined })}
+            onChange={(v) => update({ view: v === 'list' ? 'list' : undefined, ...(all && { pipeline: undefined }) })}
             items={[
               { value: 'kanban', ariaLabel: 'Kanban', label: <><Columns3 /> <span className="max-sm:sr-only">Kanban</span></> },
               { value: 'list', ariaLabel: "Ro'yxat", label: <><List /> <span className="max-sm:sr-only">Ro'yxat</span></> },
@@ -134,14 +139,14 @@ export function LeadsPage() {
           <div
             className="ml-auto flex h-9 items-center rounded-lg border border-line bg-panel text-sm shadow-xs max-sm:h-8 max-sm:text-xs"
             aria-live="polite"
-            aria-label={`${total} ta lid, summa ${amounts.join(' va ') || "yo'q"}`}
+            aria-label={all ? `${total} ta lid` : `${total} ta lid, summa ${amounts.join(' va ') || "yo'q"}`}
           >
             <div className="flex items-baseline gap-1.5 px-3">
               <span className="text-muted max-sm:hidden">Lidlar</span>
               <span className="font-semibold text-text tabular-nums">{total}</span>
             </div>
-            <div className="h-4 w-px bg-line" aria-hidden />
-            <div className="flex items-baseline gap-1.5 px-3">
+            {!all && <div className="h-4 w-px bg-line" aria-hidden />}
+            <div className={cn('flex items-baseline gap-1.5 px-3', all && 'hidden')}>
               <span className="text-muted max-sm:hidden">Summa</span>
               {amounts.length ? (
                 amounts.map((a, i) => (
@@ -177,7 +182,7 @@ export function LeadsPage() {
             <Plus />
           </Button>
         </div>
-        <ActiveFilters filters={filters} stages={stages} update={update} onClear={clearAll} />
+        <ActiveFilters filters={listFilters} stages={stages} update={update} onClear={clearAll} />
       </div>
       {exportError != null && <div className="px-4 pb-4 md:px-6"><ErrorBox error={exportError} /></div>}
       <FiltersPanel
@@ -186,7 +191,7 @@ export function LeadsPage() {
         total={total}
         filters={filters}
         stages={stages}
-        showStage={view === 'list'}
+        showStage={view === 'list' && !all}
         pipeline={pipeline?.id}
         update={update}
       />
@@ -201,11 +206,12 @@ export function LeadsPage() {
           <div className="h-full overflow-auto px-4 pb-6 md:px-6">
             {selected.size > 0 && <BulkBar ids={[...selected]} stages={stages} onClear={() => setSelection({ ids: new Set() })} />}
             <LeadList
-              filters={{ ...filters, pipeline: pipeline?.id }}
+              filters={listFilters}
               page={page}
               setPage={(p) => update({ page: p })}
               setOrdering={(o) => update({ ordering: o })}
               stages={stages}
+              pipelines={all ? pipelines.data : undefined}
               selection={{ ids: selected, toggle }}
               onReset={clearAll}
             />
@@ -213,7 +219,7 @@ export function LeadsPage() {
         )}
       </div>
       {newPipeline && <NewPipelineSheet pipelines={active} onClose={() => setNewPipeline(false)} onCreated={openPipeline} />}
-      {importing && <LeadImportDialog pipeline={pipeline} onClose={() => setImporting(false)} />}
+      {importing && <LeadImportDialog pipeline={pipeline ?? active[0]} onClose={() => setImporting(false)} />}
       {creating && <NewLeadDialog pipeline={pipeline?.id} onClose={() => setCreating(false)} />}
     </div>
   )

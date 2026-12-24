@@ -65,12 +65,15 @@ Batafsil: [frontend/README.md](../frontend/README.md).
     (`docker-compose.proxy.yml`), lokal sinovdan o'tgan. Qadamlar, tekshirish va qaytarish —
     [PROXY_PLAN.md](PROXY_PLAN.md). Egasi bajaradi; avval: server savdoapp serveri bilan bir xilmi (0-band).
     Vercel host rewrite kerak bo'lmadi: yangi kompaniya frontendi o'z nginx'idan beriladi (22.12.2026).
-  - **Ochiq (db-architect tavsiyasi):** `Lead(stage, pipeline)` kompozit FK (RunSQL, `NOT VALID` + `VALIDATE`);
-    hisobotlarda (`reports`, `dashboard`) voronka berilmasa birinchisi olinadi — tanlov kerak.
+  - **Ochiq (db-architect tavsiyasi):** `Lead(stage, pipeline)` kompozit FK (RunSQL, `NOT VALID` + `VALIDATE`).
   - **«Sdelkalar» menyusi (24.12.2026):** chap menyuda «Lidlar» o'rniga — ostida voronkalar va ochiq lidlar soni
     (`leads/pipeline-counts`), «Voronka qo'shish» (`components/PipelineNav.tsx`, nom — `lib/pipelines.ts`). «+ Lid» va
     Excel import endi ochiq turgan voronkaga tushadi. Production'da (24.12.2026, `f249cd7`,
     ikkala kompaniya); qaytarish image'lari `uy-crm-rollback-*`, `uycrm-rollback-*` `:20261224`.
+  - **Voronkalar paneli va hisobotlarda voronka tanlovi (24.12.2026):** voronkalar endi menyu yonidan ochiladi
+    (`PipelineNav`, hover va bosish). Ish stoli/Hisobotlarda `?pipeline=`; tanlanmasa — voronkalar kesimi
+    (`funnel.pipelines`, `forecast.pipelines`). Voronka tanlansa reja va reklama xarajati ko'rsatilmaydi (bo'linmaydi).
+    Raqamdan ro'yxatga `/leads?view=list&pipeline=all`. **Serverga hali chiqarilmagan** (migratsiya yo'q).
 
 - **Universal CRM (15.12.2026, [UNIVERSAL.md](UNIVERSAL.md)).** Tizim istalgan sotuv bo'limiga moslashadi (B8).
   - **Tayyor:**

@@ -25,6 +25,7 @@ export function KpiTab({ params }: { params: ReportParams }) {
   if (!r.data) return <TabSkeleton />
   const dash = (u: number) => {
     const q = new URLSearchParams({ period: params.period, user: String(u) })
+    if (params.pipeline) q.set('pipeline', params.pipeline)
     if (params.date_from) q.set('date_from', params.date_from)
     if (params.date_to) q.set('date_to', params.date_to)
     return `/?${q}`
@@ -79,7 +80,10 @@ export function KpiTab({ params }: { params: ReportParams }) {
         />
       </Section>
       <p className="max-w-prose text-xs text-muted">
-        Reja faqat davr bitta oy ichida bo'lsa ko'rinadi (ish stolidagi «Rejalar» tugmasi). Operator uchun uchrashuv — u belgilagan, ofis menejeri uchun — o'tkazilgan uchrashuvlar.
+        {params.pipeline
+          ? "Voronka tanlangan: reja voronkalarga bo'linmaydi, shuning uchun ko'rsatilmaydi."
+          : "Reja faqat davr bitta oy ichida bo'lsa ko'rinadi (ish stolidagi «Rejalar» tugmasi)."}{' '}
+        Operator uchun uchrashuv — u belgilagan, ofis menejeri uchun — o'tkazilgan uchrashuvlar.
         Xodim ismini bossangiz uning ish stoli, lidlar sonini bossangiz — lidlari ro'yxati ochiladi.
       </p>
     </Busy>

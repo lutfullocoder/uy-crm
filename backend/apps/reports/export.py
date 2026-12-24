@@ -152,6 +152,12 @@ def kpi_tables(data: list[dict]) -> list[Table]:
 
 def forecast_tables(data: dict) -> list[Table]:
     total = {"name": "Jami", "amount": data["total_amount"], "expected": data["total_expected"]}
+    if data["pipelines"]:
+        total.update({k: sum(p[k] for p in data["pipelines"]) for k in ("leads", "leads_with_amount")})
+        return [build_table("Prognoz", [
+            Col("name", "Voronka"), Col("leads", "Ochiq lidlar"), Col("leads_with_amount", "Summasi bor"),
+            Col("amount", "Summa", money=True), Col("expected", "Kutilgan sotuv", money=True),
+        ], data["pipelines"] + [total])]
     return [build_table("Prognoz", [
         Col("name", "Etap"), Col("leads", "Ochiq lidlar"), Col("leads_with_amount", "Summasi bor"),
         Col("amount", "Summa", money=True), Col("sample", "Tarixdagi lidlar"), Col("won", "Sotuvga yetgan"),

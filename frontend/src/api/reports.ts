@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, downloadFile, buildQuery, listOf } from './client'
+import { ALL_PIPELINES } from '../lib/pipelines'
 import type {
   AdSpend,
   AdSpendRequest,
@@ -16,6 +17,7 @@ import type {
 export type ReportKind = 'marketing' | 'portrait' | 'losses' | 'finance' | 'kpi' | 'forecast'
 
 export interface ReportParams {
+  pipeline?: string
   period: DashboardPeriod
   date_from?: string
   date_to?: string
@@ -115,12 +117,12 @@ export function periodRange(p: ReportParams): { from: string; to: string } | nul
 export function lostLeadsUrl(p: ReportParams, extra: Record<string, string | number | undefined>, who?: { id: string | number; role: string }) {
   const range = periodRange(p)
   const owner = who ? (who.role === 'office_manager' ? { office_manager: who.id } : { responsible: who.id }) : {}
-  return `/leads${buildQuery({ view: 'list', stage_kind: 'lost', closed_from: range?.from, closed_to: range?.to, ...owner, ...extra })}`
+  return `/leads${buildQuery({ view: 'list', pipeline: p.pipeline ?? ALL_PIPELINES, stage_kind: 'lost', closed_from: range?.from, closed_to: range?.to, ...owner, ...extra })}`
 }
 
 /** Davrda yaratilgan lidlar ro'yxatiga havola (hisobot raqami bosilganda). `who` — xodim filtri. */
 export function leadsUrl(p: ReportParams, extra: Record<string, string | number | undefined>, who?: { id: string | number; role: string }) {
   const range = periodRange(p)
   const owner = who ? (who.role === 'office_manager' ? { office_manager: who.id } : { responsible: who.id }) : {}
-  return `/leads${buildQuery({ view: 'list', created_from: range?.from, created_to: range?.to, ...owner, ...extra })}`
+  return `/leads${buildQuery({ view: 'list', pipeline: p.pipeline ?? ALL_PIPELINES, created_from: range?.from, created_to: range?.to, ...owner, ...extra })}`
 }

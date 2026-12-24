@@ -267,6 +267,9 @@ Kompaniyada bir nechta voronka bo'lishi mumkin (sotuv yo'nalishlari: masalan, so
   - `losses` — yo'qotish sabablari va qaysi etapdan chiqib ketgani.
 - Operator va ofis menejeri faqat o'z ko'rsatkichini ko'radi (`user` parametri e'tiborsiz). ROP — hammasini yoki
   `?user=` bo'yicha.
+- `pipeline` berilsa hamma blok shu voronka lidlari bo'yicha, `sales.plan` — `null` (reja voronkalarga bo'linmaydi).
+  Berilmasa va faol voronka bir nechta bo'lsa `funnel.stages` bo'sh, o'rniga `funnel.pipelines` — voronkalar kesimi.
+  `reports/forecast` ham shunday (`pipelines`); `reports/marketing` da voronka tanlansa xarajat ko'rsatilmaydi.
 - `GET dashboard/staff` — xodimlar reytingi: lid, qo'ng'iroq, uchrashuv, bron, sotuv, konversiya, reja %.
 - `dashboard/plans` — oylik reja (uchrashuv, sotuv, summa). ROP qo'yadi; `user` bo'sh — kompaniya rejasi.
   Xodim o'z rejasini va kompaniya rejasini ko'radi.

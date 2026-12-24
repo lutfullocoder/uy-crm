@@ -29,7 +29,8 @@ export function BulkBar({ ids, stages, onClear }: { ids: number[]; stages: Stage
   const { hasRole } = useAuth()
   const isRop = hasRole('rop')
   const [action, setAction] = useState<Action | null>(null)
-  const actions: Action[] = ['move', 'add_tag', 'remove_tag', 'task', ...(isRop ? (['assign', 'assign_office'] as Action[]) : [])]
+  // Hamma voronka birga ko'ringanda (stages bo'sh) etapni ommaviy almashtirib bo'lmaydi.
+  const actions: Action[] = [...(stages.length ? (['move'] as Action[]) : []), 'add_tag', 'remove_tag', 'task', ...(isRop ? (['assign', 'assign_office'] as Action[]) : [])]
 
   return (
     <>

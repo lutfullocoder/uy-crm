@@ -76,7 +76,9 @@ export function MarketingTab({ params, set, who }: { params: ReportParams; set: 
             Davrda kelgan lidlar keyin nimaga aylangani ko'rsatiladi (uchrashuv va sotuv davrdan keyin bo'lsa ham hisoblanadi).
             {d.spend_included
               ? " Xarajat oy bo'yicha kiritiladi; davr oyni qisman qamrasa — kunlar ulushida olinadi."
-              : " Xodim tanlangan: reklama xarajati xodimlarga bo'linmaydi, shuning uchun narxlar ko'rsatilmaydi."}
+              : params.pipeline
+                ? " Voronka tanlangan: reklama xarajati voronkalarga bo'linmaydi, shuning uchun narxlar ko'rsatilmaydi."
+                : " Xodim tanlangan: reklama xarajati xodimlarga bo'linmaydi, shuning uchun narxlar ko'rsatilmaydi."}
           </p>
         </Busy>
       )}

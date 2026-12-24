@@ -108,6 +108,7 @@ class ReportExportView(APIView):
         info = [("Davr", f"{scope.date_from:%d.%m.%Y} — {scope.date_to:%d.%m.%Y}"),
                 ("Xodim", str(scope.user) if scope.user else "Hammasi"),
                 ("Yuklab oldi", str(request.user))]
+        info.append(("Voronka", d["pipeline"].name if d.get("pipeline") else "Barcha voronkalar"))
         if d.get("project"):
             info.append(("Loyiha", d["project"].name))
         render, content_type = FORMATS[d["file_format"]]

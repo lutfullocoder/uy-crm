@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 import type { LeadFilters } from '../../api/queries'
+import { ALL_PIPELINES } from '../../lib/pipelines'
 
 const nums = (v: string | null) => (v ? v.split(',').map(Number).filter(Boolean) : undefined)
 const strs = (v: string | null) => (v ? v.split(',').filter(Boolean) : undefined)
@@ -37,6 +38,7 @@ export function useLeadFilters() {
   const page = Number(sp.get('page')) || 1
   // Voronka filtrlar qatoriga kirmaydi: «Tozalash» uni o'zgartirmaydi.
   const pipelineId = Number(sp.get('pipeline')) || undefined
+  const allPipelines = view === 'list' && sp.get('pipeline') === ALL_PIPELINES
 
   function update(patch: Record<string, string | number[] | string[] | number | undefined>) {
     setSp(
@@ -72,5 +74,5 @@ export function useLeadFilters() {
     filters.stage_kind,
   ].filter(Boolean).length
 
-  return { filters, view, page, pipelineId, update, activeCount }
+  return { filters, view, page, pipelineId, allPipelines, update, activeCount }
 }

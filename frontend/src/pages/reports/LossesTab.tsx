@@ -2,10 +2,12 @@ import { lostLeadsUrl, useReport, type ReportParams } from '../../api/reports'
 import { Empty, ErrorBox } from '../../components/ui'
 import { Busy, CountBars, Section, Stat, StatGrid, Table, TabSkeleton } from './common'
 import type { Who } from './types'
+import { usePipelineChoice } from '../../lib/pipelineChoice'
 
 export function LossesTab({ params, who }: { params: ReportParams; who?: Who }) {
   const r = useReport('losses', params)
   const d = r.data
+  const many = usePipelineChoice(null).pipelines.length > 1 && !params.pipeline
   if (r.isError) return <ErrorBox error={r.error} onRetry={() => r.refetch()} />
   if (!d) return <TabSkeleton />
   if (d.total === 0) {
@@ -30,6 +32,7 @@ export function LossesTab({ params, who }: { params: ReportParams; who?: Who }) 
         </Section>
         <Section title="Qaysi etapdan chiqib ketdi">
           <CountBars rows={d.by_stage.map((x) => ({ label: x.stage, count: x.count }))} />
+          {many && <p className="pt-3 text-xs text-muted">Bir xil nomli etaplar birga hisoblangan</p>}
         </Section>
         <Section title="Xodimlar">
           <CountBars rows={d.by_user.map((x) => ({ label: x.name, count: x.count, to: x.user ? lostLeadsUrl(params, { responsible: x.user }) : undefined }))} />

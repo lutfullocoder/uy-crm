@@ -417,3 +417,39 @@ def test_leads_export_xlsx_with_filters_and_audit(client_for, rop, operator, mak
     # Faylda telefon raqamlari bor — operator yuklab ololmaydi.
     assert client_for(operator).get("/api/reports/leads-export/").status_code == 403
     assert ExportLog.objects.count() == 2
+
+
+def test_reports_by_pipeline(client_for, rop, operator, make_lead, sources):
+    """Voronka tanlansa: lidlar shu voronkadan, reklama xarajati va reja ko'rsatilmaydi, prognoz — uning etaplari."""
+    make_lead(operator, source=sources["Instagram"])
+    other = Pipeline.objects.create(name="Ingliz tili", order=5)
+    stage = Stage.objects.create(pipeline=other, name="Yangi", order=0)
+    lead = make_lead(operator, source=sources["Instagram"])
+    Lead.objects.filter(pk=lead.pk).update(pipeline=other, stage=stage, amount=Decimal("500"))
+    month = timezone.localdate().replace(day=1)
+    AdSpend.objects.create(month=month, source=sources["Instagram"], amount=Decimal("100"), currency="USD")
+    SalesPlan.objects.create(month=month, user=operator, sales=5, meetings=5, revenue=50)
+    client = client_for(rop)
+
+    d = get(client, "marketing")
+    assert d["total"]["leads"] == 2 and d["spend_included"] and d["total"]["spend"]
+    d = get(client, "marketing", pipeline=other.id)
+    assert d["total"]["leads"] == 1 and not d["spend_included"] and d["total"]["spend"] == {}
+
+    row, = get(client, "kpi", pipeline=other.id)
+    assert row["leads"] == 1 and row["plan_sales"] is None and row["plan_meetings"] is None
+    d = get(client, "forecast", pipeline=other.id)
+    assert d["pipeline"] == other.id and [(s["stage"], s["leads"]) for s in d["stages"]] == [(stage.id, 1)]
+    assert d["pipelines"] == [] and d["total_amount"] == {"USD": "500.00"}
+    d = get(client, "forecast")
+    assert d["pipeline"] is None and d["stages"] == [] and d["total_amount"] == {"USD": "500.00"}
+    assert [(p["name"], p["leads"], p["leads_with_amount"]) for p in d["pipelines"]] == [
+        ("Sotuv", 1, 0), ("Ingliz tili", 1, 1)]
+
+    r = client.get("/api/reports/export/", {"report": "forecast"})
+    wb = load_workbook(BytesIO(r.content))
+    assert ("Voronka", "Barcha voronkalar") in wb.worksheets[0].iter_rows(values_only=True, max_col=2)
+    assert [row[0] for row in wb["Prognoz"].iter_rows(values_only=True)] == ["Voronka", "Sotuv", "Ingliz tili", "Jami"]
+    r = client.get("/api/reports/export/", {"report": "forecast", "pipeline": other.id})
+    info = load_workbook(BytesIO(r.content)).worksheets[0]
+    assert ("Voronka", "Ingliz tili") in info.iter_rows(values_only=True, max_col=2)

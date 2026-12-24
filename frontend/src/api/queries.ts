@@ -139,8 +139,9 @@ export const useStageLeads = (stage: number, filters: LeadFilters, enabled = tru
     placeholderData: keepPreviousData,
   })
 
-export const useLeadList = (filters: LeadFilters, page: number) =>
+export const useLeadList = (filters: LeadFilters, page: number, enabled = true) =>
   useQuery({
+    enabled,
     queryKey: ['leads', 'list', filters, page],
     queryFn: () => api<Paginated<Lead>>('/leads/', { query: { ...filters, page } }),
     placeholderData: keepPreviousData,
@@ -333,6 +334,7 @@ export const useChessboard = (building: number | undefined, filters: Record<stri
 // ---- Dashboard ----
 
 export interface DashboardParams {
+  pipeline?: string
   period: DashboardPeriod
   date_from?: string
   date_to?: string

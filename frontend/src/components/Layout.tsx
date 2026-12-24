@@ -254,7 +254,7 @@ export function Layout() {
               {!collapsed && <div className="px-2 pb-1.5 text-xs font-medium text-faint">{g.label}</div>}
               <ul className="space-y-0.5">
                 {g.items.map(({ to, label, icon: Icon, badge }) => to === '/leads' && (hasRole('rop') || activePipelines.length > 1) ? (
-                  <PipelineNav key={to} label={label} icon={Icon} collapsed={collapsed} badge={badges.leads} onCreate={() => setNewPipeline(true)}
+                  <PipelineNav key={`${to}-${collapsed}`} label={label} icon={Icon} collapsed={collapsed} badge={badges.leads} onCreate={() => setNewPipeline(true)}
                     badgeNode={collapsed ? <Dot n={badges.leads} k="leads" /> : <Badge n={badges.leads} k="leads" />} />
                 ) : (
                   <li key={to}>

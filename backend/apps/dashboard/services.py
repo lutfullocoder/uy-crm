@@ -136,10 +136,10 @@ def tasks_block(scope: Scope) -> dict:
 
 def _calls(scope: Scope) -> QuerySet[Call]:
     calls = Call.objects.filter(scope.in_period("started_at"))
-    if scope.user is not None:
-        return calls.filter(Q(user=scope.user) | Q(lead__in=scope.leads()))
     if scope.pipeline is not None:
-        return calls.filter(lead__pipeline=scope.pipeline)
+        calls = calls.filter(lead__pipeline=scope.pipeline)
+    if scope.user is not None:
+        calls = calls.filter(Q(user=scope.user) | Q(lead__in=scope.leads()))
     return calls
 
 
@@ -167,9 +167,41 @@ def calls_block(scope: Scope) -> dict:
     return {**agg, "talk_minutes": round(talk / 60), "first_response_seconds": first_response_seconds(scope)}
 
 
+def compared_pipelines(scope: Scope) -> list[Pipeline]:
+    """Voronka tanlanmagan va faol voronka bir nechta bo'lsa — taqqoslanadigan voronkalar, aks holda [].
+    Nofaol voronka davrda lidi yoki ochiq lidi bo'lsagina qo'shiladi (jami boshqa bloklar bilan mos tursin)."""
+    if scope.pipeline is not None or Pipeline.objects.filter(is_active=True).count() < 2:
+        return []
+    used = scope.leads().filter(scope.in_period("created_at") | Q(closed_at__isnull=True)).values("pipeline")
+    return list(Pipeline.objects.filter(Q(is_active=True) | Q(pk__in=used)).order_by("-is_active", "order", "id"))
+
+
+def pipelines_breakdown(scope: Scope, pipelines: list[Pipeline]) -> list[dict]:
+    """Har voronka: ochiq lidlar va summasi (hozir), davrda kelgan lidlar va ulardan sotuvga yetgani."""
+    leads = scope.leads()
+    open_leads = leads.filter(closed_at__isnull=True)
+    cohort = leads.filter(scope.in_period("created_at"))
+    won = StageHistory.objects.filter(lead__in=cohort, to_stage__kind=StageKind.WON).values("lead__pipeline")
+    counts = dict(open_leads.values("pipeline").annotate(n=Count("id")).values_list("pipeline", "n").order_by())
+    came = dict(cohort.values("pipeline").annotate(n=Count("id")).values_list("pipeline", "n").order_by())
+    sold = dict(won.annotate(n=Count("lead", distinct=True)).values_list("lead__pipeline", "n").order_by())
+    amounts: dict[int, dict[str, str]] = {}
+    for r in (open_leads.filter(amount__isnull=False).values("pipeline", "currency")
+              .annotate(total=Sum("amount")).order_by("currency")):
+        amounts.setdefault(r["pipeline"], {})[r["currency"]] = str(r["total"])
+    return [{"pipeline": p.id, "name": p.name, "is_active": p.is_active, "open": counts.get(p.id, 0),
+             "amount": amounts.get(p.id, {}), "cohort": came.get(p.id, 0), "won": sold.get(p.id, 0),
+             "conversion": _pct(sold.get(p.id, 0), came.get(p.id, 0))} for p in pipelines]
+
+
 def funnel_block(scope: Scope) -> dict:
     """Har etapdagi hozirgi son va summa; davrda yaratilgan lidlar qaysi etapgacha yetgani va konversiya;
-    etapda o'rtacha necha kun turgani (davrda etapdan chiqqanlar bo'yicha)."""
+    etapda o'rtacha necha kun turgani (davrda etapdan chiqqanlar bo'yicha).
+    Voronka tanlanmasa va ular bir nechta bo'lsa etaplar qo'shilmaydi — o'rniga voronkalar kesimi (`pipelines`)."""
+    compared = compared_pipelines(scope)
+    if compared:
+        return {"pipeline": None, "cohort": scope.leads().filter(scope.in_period("created_at")).count(),
+                "stages": [], "pipelines": pipelines_breakdown(scope, compared)}
     pipeline = scope.pipeline or default_pipeline()
     leads = scope.leads().filter(pipeline=pipeline)
     stages = list(pipeline.stages.filter(is_active=True).order_by("order", "id"))
@@ -204,7 +236,7 @@ def funnel_block(scope: Scope) -> dict:
             row.update(reached=reached, conversion=_pct(reached, prev_reached) if prev_reached is not None else None)
             prev_reached = reached
         rows.append(row)
-    return {"pipeline": pipeline.id, "cohort": cohort.count(), "stages": rows}
+    return {"pipeline": pipeline.id, "cohort": cohort.count(), "stages": rows, "pipelines": []}
 
 
 def _deals(model, scope: Scope) -> QuerySet:
@@ -215,7 +247,10 @@ def _deals(model, scope: Scope) -> QuerySet:
 
 
 def plan_for(scope: Scope) -> SalesPlan | None:
-    """Davr bitta oy ichida bo'lsa — o'sha oyning rejasi (xodim tanlangan bo'lsa uniki, aks holda umumiy)."""
+    """Davr bitta oy ichida bo'lsa — o'sha oyning rejasi (xodim tanlangan bo'lsa uniki, aks holda umumiy).
+    Reja voronkalarga bo'linmaydi: voronka tanlansa bitta voronka fakti butun reja bilan solishtirilmasin."""
+    if scope.pipeline is not None:
+        return None
     if (scope.date_from.year, scope.date_from.month) != (scope.date_to.year, scope.date_to.month):
         return None
     return SalesPlan.objects.filter(month=scope.date_from.replace(day=1), user=scope.user).first()
@@ -304,11 +339,15 @@ def dashboard(scope: Scope) -> dict:
 # ---------- xodimlar reytingi ----------
 
 def staff_rating(scope: Scope) -> list[dict]:
-    """TZ 5 'Xodimlar': qo'ng'iroq, uchrashuv, sotuv, konversiya, reja bajarilishi."""
+    """TZ 5 'Xodimlar': qo'ng'iroq, uchrashuv, sotuv, konversiya, reja bajarilishi.
+    Voronka tanlansa hamma son shu voronka lidlari bo'yicha, reja ko'rsatilmaydi (u voronkalarga bo'linmaydi)."""
+    of_lead = Q(lead__pipeline=scope.pipeline) if scope.pipeline is not None else Q()
     users = User.objects.filter(is_active=True, role__in=[Role.OPERATOR, Role.OFFICE_MANAGER])
     if scope.user is not None:
         users = users.filter(pk=scope.user.pk)
     month = scope.date_from.replace(day=1) if scope.date_from.month == scope.date_to.month else None
+    if scope.pipeline is not None:
+        month = None
     plans = {p.user_id: p for p in SalesPlan.objects.filter(month=month, user__in=users)} if month else {}
     period = Q(created_at__gte=scope.start, created_at__lt=scope.end)
     call_period = Q(started_at__gte=scope.start, started_at__lt=scope.end)
@@ -316,15 +355,18 @@ def staff_rating(scope: Scope) -> list[dict]:
     for u in users.order_by("role", "first_name", "id"):
         owner = Q(office_manager=u) if u.role == Role.OFFICE_MANAGER else Q(responsible=u)
         leads = Lead.objects.filter(owner)
-        calls = Call.objects.filter(call_period, user=u).aggregate(
+        if scope.pipeline is not None:
+            leads = leads.filter(pipeline=scope.pipeline)
+        calls = Call.objects.filter(of_lead, call_period, user=u).aggregate(
             outbound=Count("id", filter=Q(direction=CallDirection.OUTBOUND)),
             answered=Count("id", filter=Q(status=CallStatus.ANSWERED)),
             talk=Sum("talk_seconds"))
         if u.role == Role.OFFICE_MANAGER:
-            meetings = Meeting.objects.filter(office_manager=u, starts_at__gte=scope.start, starts_at__lt=scope.end,
-                                              status=MeetingStatus.ARRIVED).count()
+            meetings = Meeting.objects.filter(of_lead, office_manager=u, starts_at__gte=scope.start,
+                                              starts_at__lt=scope.end, status=MeetingStatus.ARRIVED).count()
         else:
-            meetings = Meeting.objects.filter(period, booked_by=u).exclude(status=MeetingStatus.CANCELLED).count()
+            meetings = (Meeting.objects.filter(of_lead, period, booked_by=u)
+                        .exclude(status=MeetingStatus.CANCELLED).count())
         new_leads = leads.filter(period).count()
         sales = Sale.objects.filter(period, lead__in=leads).exclude(status=DealStatus.CANCELLED)
         sales_count = sales.count()
@@ -339,7 +381,7 @@ def staff_rating(scope: Scope) -> list[dict]:
             "sales": sales_count,
             "revenue": _money(sales, "price"),
             "conversion": _pct(sales_count, new_leads),
-            "overdue_tasks": bucket_filter(Task.objects.filter(responsible=u), "overdue").count(),
+            "overdue_tasks": bucket_filter(Task.objects.filter(of_lead, responsible=u), "overdue").count(),
             "plan_sales": plan.sales if plan else None,
             "plan_pct": _pct(sales_count, plan.sales) if plan else None,
         })

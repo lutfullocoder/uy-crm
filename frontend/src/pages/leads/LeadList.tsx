@@ -1,7 +1,7 @@
 import { AlertTriangle, ArrowRightLeft, Users } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { useLeadList, type LeadFilters } from '../../api/queries'
-import type { Lead, Stage } from '../../api/types'
+import type { Lead, Pipeline, Stage } from '../../api/types'
 import { DataTable, type Column } from '../../components/DataTable'
 import { Pagination } from '../../components/Pagination'
 import { StageMenu } from '../../components/StageMenu'
@@ -40,6 +40,7 @@ export function LeadList({
   setPage,
   setOrdering,
   stages,
+  pipelines,
   selection,
   onReset,
 }: {
@@ -48,11 +49,15 @@ export function LeadList({
   setPage: (p: number) => void
   setOrdering: (v: string | undefined) => void
   stages: Stage[]
+  /** Hamma voronka birga ko'ringanda: etap yonida voronka nomi, etap menyusi — lidning o'z voronkasidan */
+  pipelines?: Pipeline[]
   selection?: Selection
   onReset?: () => void
 }) {
   const q = useLeadList(filters, page)
   const nav = useNavigate()
+  const pipelineOf = (l: Lead) => pipelines?.find((p) => p.id === l.pipeline)
+  const stagesOf = (l: Lead) => (pipelines ? (pipelineOf(l)?.stages ?? []).filter((s) => s.is_active) : stages)
   if (q.isPending) return <Card className="overflow-clip"><ListSkeleton rows={8} /></Card>
   if (q.isError) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />
   const { results, count } = q.data
@@ -78,9 +83,12 @@ export function LeadList({
       header: 'Etap',
       sortKey: 'stage_changed_at',
       cell: (l) => (
-        <div className="flex items-center gap-2">
-          <StageBadge name={l.stage.name} color={l.stage.color} />
-          <span className="text-xs text-muted tabular-nums" title="Etapda necha kun">{l.days_in_stage} kun</span>
+        <div>
+          <div className="flex items-center gap-2">
+            <StageBadge name={l.stage.name} color={l.stage.color} />
+            <span className="text-xs text-muted tabular-nums" title="Etapda necha kun">{l.days_in_stage} kun</span>
+          </div>
+          {pipelines && <div className="mt-0.5 max-w-48 truncate text-xs text-muted">{pipelineOf(l)?.name}</div>}
         </div>
       ),
     },
@@ -112,7 +120,7 @@ export function LeadList({
           rowActions={(l) => (
             <>
               <CallButton lead={l} compact />
-              <StageMenu lead={l} stages={stages}>
+              <StageMenu lead={l} stages={stagesOf(l)}>
                 <Button variant="ghost" size="icon-sm" aria-label={`Etapni o'zgartirish: ${leadName(l)}`} title="Etapni o'zgartirish">
                   <ArrowRightLeft />
                 </Button>
@@ -128,6 +136,7 @@ export function LeadList({
               {l.contact.phones[0] && <span className="text-xs text-muted tabular-nums">{phone(l.contact.phones[0])}</span>}
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                 <StageBadge name={l.stage.name} color={l.stage.color} />
+                {pipelines && <span className="max-w-40 truncate text-muted">{pipelineOf(l)?.name}</span>}
                 <NextTask lead={l} />
               </div>
             </Link>

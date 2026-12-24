@@ -3940,11 +3940,29 @@ export interface components {
             aging: components["schemas"]["Aging"];
             debtors: components["schemas"]["Debtor"][];
         };
-        ForecastReport: {
+        ForecastPipeline: {
             pipeline: number;
+            name: string;
+            is_active: boolean;
+            leads: number;
+            leads_with_amount: number;
+            /** @description valyuta -> summa */
+            amount: {
+                [key: string]: string;
+            };
+            /** @description valyuta -> summa */
+            expected: {
+                [key: string]: string;
+            };
+        };
+        ForecastReport: {
+            /** @description null — hamma voronka (`pipelines` ga qarang) */
+            pipeline: number | null;
             history_days: number;
             closed_sample: number;
             stages: components["schemas"]["ForecastStage"][];
+            /** @description Voronka tanlanmaganda, ular bir nechta bo'lsa */
+            pipelines: components["schemas"]["ForecastPipeline"][];
             /** @description valyuta -> summa */
             total_amount: {
                 [key: string]: string;
@@ -3996,9 +4014,29 @@ export interface components {
             ok: boolean;
         };
         FunnelBlock: {
-            pipeline: number;
+            /** @description null — hamma voronka (`pipelines` ga qarang) */
+            pipeline: number | null;
             cohort: number;
             stages: components["schemas"]["FunnelStage"][];
+            /** @description Voronka tanlanmaganda, ular bir nechta bo'lsa */
+            pipelines: components["schemas"]["FunnelPipeline"][];
+        };
+        FunnelPipeline: {
+            pipeline: number;
+            name: string;
+            is_active: boolean;
+            /** @description Hozir ochiq lidlar */
+            open: number;
+            /** @description valyuta -> summa */
+            amount: {
+                [key: string]: string;
+            };
+            /** @description Davrda kelgan lidlar */
+            cohort: number;
+            /** @description Davrda kelganlardan sotuvga yetgani */
+            won: number;
+            /** Format: double */
+            conversion: number | null;
         };
         FunnelStage: {
             stage: number;

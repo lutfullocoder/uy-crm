@@ -1,18 +1,21 @@
-import { Check, ChevronDown, Plus, Settings2, type LucideIcon } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { Check, ChevronRight, Plus, Settings2, type LucideIcon } from 'lucide-react'
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { usePipelineCounts, usePipelines } from '../api/queries'
 import { useAuth } from '../auth/AuthContext'
-import { currentPipeline, NAV_ITEM, NAV_OFF, NAV_ON } from '../lib/pipelines'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { ALL_PIPELINES, currentPipeline, NAV_ITEM, NAV_OFF, NAV_ON } from '../lib/pipelines'
+import { Button } from '@/components/ui/button'
+import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 
-const OPEN_KEY = 'uycrm.nav.pipelines'
-const LIST_ID = 'nav-pipelines'
+const LAST_KEY = 'uycrm.nav.pipeline'
+const PANEL_ID = 'nav-pipelines'
+const ROW =
+  'flex h-9 items-center gap-2 rounded-md px-2 text-sm transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none focus-visible:ring-inset pointer-coarse:h-11'
 const short = (n: number) => (n > 999 ? '999+' : n)
 
 /** Voronkalar menyusi ichi: nom, ochiq lidlar soni, belgi; ROP'ga qo'shish va sozlash.
- *  Yig'ilgan chap menyu va Sdelkalar sahifasi sarlavhasida bir xil. */
+ *  Sdelkalar sahifasi sarlavhasidagi almashtirgich uchun (telefonda voronka shu yerdan tanlanadi). */
 export function PipelineMenuItems({ current, onSelect, onCreate }: { current?: number; onSelect: (id: number) => void; onCreate: () => void }) {
   const { hasRole } = useAuth()
   const pipelines = (usePipelines().data ?? []).filter((p) => p.is_active)
@@ -46,7 +49,8 @@ export function PipelineMenuItems({ current, onSelect, onCreate }: { current?: n
   )
 }
 
-/** Chap menyudagi «Sdelkalar» bandi va uning ostidagi voronkalar (DESIGN.md §6). */
+/** Chap menyudagi «Sdelkalar» bandi: voronkalar menyu yonidagi panelda ochiladi (DESIGN.md §6 «Voronkalar paneli»).
+ *  Radix emas: panel hover'da ham ochiladi va fokusni tortib olmasligi kerak. */
 export function PipelineNav({ label, icon: Icon, collapsed, badge, badgeNode, onCreate }: {
   label: string
   icon: LucideIcon
@@ -55,125 +59,165 @@ export function PipelineNav({ label, icon: Icon, collapsed, badge, badgeNode, on
   badgeNode: ReactNode
   onCreate: () => void
 }) {
-  const { hasRole } = useAuth()
-  const isRop = hasRole('rop')
+  const isRop = useAuth().hasRole('rop')
   const query = usePipelines()
   const pipelines = (query.data ?? []).filter((p) => p.is_active)
   const counts = usePipelineCounts().data
   const { pathname } = useLocation()
   const [params] = useSearchParams()
-  const navigate = useNavigate()
-  const [open, setOpen] = useState(() => localStorage.getItem(OPEN_KEY) !== 'closed')
+  const [open, setOpen] = useState(false)
+  const itemRef = useRef<HTMLLIElement>(null)
+  const linkRef = useRef<HTMLAnchorElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const currentRef = useRef<HTMLAnchorElement>(null)
+  const timer = useRef<number>(undefined)
+  const pointer = useRef('')
+
   const onList = pathname === '/leads'
   const inSection = onList || pathname.startsWith('/leads/')
-  const current = onList ? currentPipeline(query.data, Number(params.get('pipeline')))?.id : undefined
+  const current = onList && params.get('pipeline') !== ALL_PIPELINES ? currentPipeline(query.data, Number(params.get('pipeline')))?.id : undefined
   // Voronka almashganda filtrlar tozalanadi, faqat ko'rinish (kanban/ro'yxat) qoladi.
-  const hrefOf = (id: number) => {
+  const hrefOf = (id?: number) => {
     const next = new URLSearchParams()
-    if (id !== pipelines[0]?.id) next.set('pipeline', String(id))
+    if (id && id !== pipelines[0]?.id) next.set('pipeline', String(id))
     if (onList && params.get('view')) next.set('view', params.get('view')!)
     const s = next.toString()
     return s ? `/leads?${s}` : '/leads'
   }
+  // Boshqa sahifadan kirilganda oxirgi ochilgan voronkaga qaytadi.
+  const last = pipelines.find((p) => p.id === Number(localStorage.getItem(LAST_KEY)))?.id
 
-  const currentRef = useRef<HTMLAnchorElement>(null)
   useEffect(() => {
-    if (open) currentRef.current?.scrollIntoView({ block: 'nearest' })
-  }, [current, open])
+    if (current) localStorage.setItem(LAST_KEY, String(current))
+  }, [current])
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  useEffect(() => {
+    if (!open) return
+    currentRef.current?.scrollIntoView({ block: 'nearest' })
+    const onDown = (e: PointerEvent) => {
+      if (!itemRef.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || document.querySelector('[role=dialog],[role=alertdialog]')) return
+      if (panelRef.current?.contains(document.activeElement)) linkRef.current?.focus()
+      setOpen(false)
+    }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
 
-  if (collapsed) {
-    return (
-      <li>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              title={label}
-              aria-label={badge ? `${label}, ${badge} ta yangi` : label}
-              className={cn(NAV_ITEM, 'w-full justify-center data-[state=open]:bg-panel-2/70', inSection ? NAV_ON : NAV_OFF)}
-            >
-              <Icon size={18} strokeWidth={1.75} className={cn('shrink-0 transition-colors', inSection ? 'text-primary-text' : 'text-faint group-hover/nav:text-muted')} />
-              {badgeNode}
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="right" align="start" className="w-64">
-            <PipelineMenuItems current={current} onSelect={(id) => navigate(hrefOf(id))} onCreate={onCreate} />
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </li>
-    )
+  const close = () => {
+    window.clearTimeout(timer.current)
+    setOpen(false)
   }
-
-  // Plita doim bitta: joriy voronka ko'rinib tursa unda, aks holda ota-bandda.
-  const childOn = open && current !== undefined && pipelines.some((p) => p.id === current)
-  const toggle = () => {
-    localStorage.setItem(OPEN_KEY, open ? 'closed' : 'open')
-    setOpen(!open)
+  // Hover — faqat sichqonchada; panelga o'tib olish uchun yopilish kechikadi.
+  const hover = (e: ReactPointerEvent, on: boolean) => {
+    if (e.pointerType !== 'mouse') return
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => {
+      if (on || !panelRef.current?.contains(document.activeElement)) setOpen(on)
+    }, on ? 150 : 300)
+  }
+  // Bosish: boshqa sahifadan — o'tadi va panelni ochadi; /leads ning o'zida — faqat panel (filtrlar saqlanadi).
+  const onClick = (e: ReactMouseEvent) => {
+    const mouse = e.detail > 0 && pointer.current === 'mouse'
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    window.clearTimeout(timer.current)
+    if (onList) e.preventDefault()
+    setOpen((o) => (onList && !mouse ? !o : true))
   }
 
   return (
-    <li>
-      <div className="relative">
-        <Link
-          to="/leads"
-          aria-current={childOn ? 'true' : onList ? 'page' : inSection ? 'true' : undefined}
-          className={cn(NAV_ITEM, 'pr-9 pl-2', childOn ? 'font-medium text-text hover:bg-panel-2/70 dark:hover:bg-panel-2/60' : inSection ? NAV_ON : NAV_OFF)}
-        >
-          <Icon size={18} strokeWidth={1.75} className={cn('shrink-0 transition-colors', inSection ? 'text-primary-text' : 'text-faint group-hover/nav:text-muted')} />
-          <span className="flex-1 truncate">{label}</span>
-          {badgeNode}
-        </Link>
-        <button
-          type="button"
-          onClick={toggle}
-          aria-expanded={open}
-          aria-controls={LIST_ID}
-          aria-label="Voronkalar ro'yxati"
-          className="absolute top-0.5 right-0.5 flex size-7 items-center justify-center rounded-md text-muted transition-colors hover:text-text focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none"
-        >
-          <ChevronDown size={16} className={cn('transition-transform duration-150', !open && '-rotate-90')} aria-hidden />
-        </button>
-      </div>
-      <div id={LIST_ID} hidden={!open} className="mt-0.5 space-y-0.5">
-        {query.isPending && isRop && (
-          <div className="skeleton-delay space-y-0.5" aria-hidden>
-            <div className="flex h-8 items-center pr-2 pl-9"><div className="h-3 w-full rounded bg-panel-2" /></div>
-            <div className="flex h-8 items-center pr-2 pl-9"><div className="h-3 w-2/3 rounded bg-panel-2" /></div>
+    <li
+      ref={itemRef}
+      onPointerEnter={(e) => hover(e, true)}
+      onPointerLeave={(e) => hover(e, false)}
+      onBlur={(e) => {
+        if (e.relatedTarget && !itemRef.current?.contains(e.relatedTarget as Node)) close()
+      }}
+    >
+      <Link
+        ref={linkRef}
+        to={hrefOf(last)}
+        onPointerDown={(e) => { pointer.current = e.pointerType }}
+        onClick={onClick}
+        aria-expanded={open}
+        aria-controls={PANEL_ID}
+        aria-current={inSection ? 'true' : undefined}
+        aria-label={badge ? `${label}, ${badge} ta yangi` : label}
+        className={cn(NAV_ITEM, collapsed ? 'justify-center' : 'px-2', inSection ? NAV_ON : open ? 'bg-panel-2/70 text-text' : NAV_OFF)}
+      >
+        <Icon size={18} strokeWidth={1.75} className={cn('shrink-0 transition-colors', inSection ? 'text-primary-text' : 'text-faint group-hover/nav:text-muted')} />
+        {!collapsed && <span className="flex-1 truncate">{label}</span>}
+        {badgeNode}
+        {!collapsed && <ChevronRight size={16} className="shrink-0 text-faint" aria-hidden />}
+      </Link>
+      <div
+        id={PANEL_ID}
+        ref={panelRef}
+        hidden={!open}
+        className={cn(
+          'fixed inset-y-2 left-(--sidebar-w) z-40 w-64 flex-col overflow-hidden rounded-xl border border-line bg-elevated shadow-lg',
+          open && 'flex animate-in duration-150 ease-out fade-in-0 slide-in-from-left-1 motion-reduce:animate-none',
+        )}
+      >
+        <div className="flex h-14 shrink-0 items-center border-b border-line-soft px-4 text-lg font-semibold">{label}</div>
+        <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
+          {query.isPending && (
+            <div className="skeleton-delay space-y-0.5" aria-hidden>
+              {['w-3/4', 'w-1/2', 'w-2/3'].map((w) => (
+                <div key={w} className="flex h-9 items-center px-2"><div className={cn('h-3 rounded bg-panel-2', w)} /></div>
+              ))}
+            </div>
+          )}
+          {query.isError && (
+            <div className="space-y-2 px-2 py-1.5 text-sm text-muted">
+              <p>Voronkalar yuklanmadi</p>
+              <Button variant="ghost" size="sm" onClick={() => query.refetch()}>Qayta urinish</Button>
+            </div>
+          )}
+          {query.isSuccess && !pipelines.length && <p className="px-2 py-1.5 text-sm text-muted">Hali voronka yo'q</p>}
+          {pipelines.length > 0 && (
+            <ul aria-label="Voronkalar" className="space-y-0.5">
+              {pipelines.map((p) => {
+                const on = p.id === current
+                const n = counts?.get(p.id)
+                return (
+                  <li key={p.id}>
+                    <Link
+                      ref={on ? currentRef : undefined}
+                      to={hrefOf(p.id)}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey) return
+                        if (on) e.preventDefault()
+                        close()
+                      }}
+                      aria-current={on ? 'page' : undefined}
+                      title={n === undefined ? p.name : `${p.name} — ${n} ta ochiq lid`}
+                      className={cn(ROW, on ? 'bg-accent-subtle font-medium text-primary-text' : 'hover:bg-panel-2')}
+                    >
+                      <span className="min-w-0 flex-1 truncate">{p.name}</span>
+                      {n !== undefined && <><span className="text-xs font-normal text-muted tabular-nums" aria-hidden>{short(n)}</span><span className="sr-only">, {n} ta ochiq lid</span></>}
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </div>
+        {isRop && (
+          <div className="shrink-0 space-y-0.5 border-t border-line-soft p-2">
+            <button type="button" className={cn(ROW, 'w-full text-muted hover:bg-panel-2 hover:text-text')} onClick={() => { close(); onCreate() }}>
+              <Plus size={16} className="shrink-0" aria-hidden /> Voronka qo'shish
+            </button>
+            <Link to="/settings?tab=stages" onClick={close} className={cn(ROW, 'text-muted hover:bg-panel-2 hover:text-text')}>
+              <Settings2 size={16} className="shrink-0" aria-hidden /> Voronkalarni sozlash
+            </Link>
           </div>
-        )}
-        {pipelines.length > 0 && (
-          <ul aria-label="Voronkalar" className="relative max-h-72 space-y-0.5 overflow-y-auto">
-            {pipelines.map((p) => {
-              const on = p.id === current
-              const n = counts?.get(p.id)
-              return (
-                <li key={p.id}>
-                  <Link
-                    ref={on ? currentRef : undefined}
-                    to={hrefOf(p.id)}
-                    aria-current={on ? 'page' : undefined}
-                    title={n === undefined ? p.name : `${p.name} — ${n} ta ochiq lid`}
-                    className={cn(
-                      'flex h-8 items-center gap-2 rounded-md pr-2 pl-9 text-sm transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none focus-visible:ring-inset',
-                      on ? NAV_ON : NAV_OFF,
-                    )}
-                  >
-                    <span className="min-w-0 flex-1 truncate">{p.name}</span>
-                    {n !== undefined && <><span className="text-xs font-normal text-muted tabular-nums" aria-hidden>{short(n)}</span><span className="sr-only">, {n} ta ochiq lid</span></>}
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-        {isRop && !query.isPending && !query.isError && (
-          <button
-            type="button"
-            onClick={onCreate}
-            className="flex h-8 w-full items-center gap-2.5 rounded-md px-2 text-sm text-muted transition-colors hover:bg-panel-2/70 hover:text-text focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none"
-          >
-            <Plus size={18} strokeWidth={1.75} className="shrink-0 text-faint" aria-hidden /> Voronka qo'shish
-          </button>
         )}
       </div>
     </li>
