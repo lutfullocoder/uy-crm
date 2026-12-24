@@ -1,5 +1,5 @@
 import { Check, ChevronRight, Plus, Settings2, type LucideIcon } from 'lucide-react'
-import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { usePipelineCounts, usePipelines } from '../api/queries'
 import { useAuth } from '../auth/AuthContext'
@@ -66,6 +66,7 @@ export function PipelineNav({ label, icon: Icon, collapsed, badge, badgeNode, on
   const { pathname } = useLocation()
   const [params] = useSearchParams()
   const [open, setOpen] = useState(false)
+  const [top, setTop] = useState(8)
   const itemRef = useRef<HTMLLIElement>(null)
   const linkRef = useRef<HTMLAnchorElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -91,6 +92,10 @@ export function PipelineNav({ label, icon: Icon, collapsed, badge, badgeNode, on
     if (current) localStorage.setItem(LAST_KEY, String(current))
   }, [current])
   useEffect(() => () => window.clearTimeout(timer.current), [])
+  // Panel band to'g'risidan ochiladi, balandligi — tarkibiga qarab (sig'masa ro'yxat ichida scroll).
+  useLayoutEffect(() => {
+    if (open && linkRef.current) setTop(linkRef.current.getBoundingClientRect().top)
+  }, [open])
   useEffect(() => {
     if (!open) return
     currentRef.current?.scrollIntoView({ block: 'nearest' })
@@ -160,12 +165,13 @@ export function PipelineNav({ label, icon: Icon, collapsed, badge, badgeNode, on
         id={PANEL_ID}
         ref={panelRef}
         hidden={!open}
+        style={{ top, maxHeight: `calc(100dvh - ${top}px - 0.5rem)` }}
         className={cn(
-          'fixed inset-y-2 left-(--sidebar-w) z-40 w-64 flex-col overflow-hidden rounded-xl border border-line bg-elevated shadow-lg',
+          'fixed left-(--sidebar-w) z-40 w-64 flex-col overflow-hidden rounded-xl border border-line bg-elevated shadow-lg',
           open && 'flex animate-in duration-150 ease-out fade-in-0 slide-in-from-left-1 motion-reduce:animate-none',
         )}
       >
-        <div className="flex h-14 shrink-0 items-center border-b border-line-soft px-4 text-lg font-semibold">{label}</div>
+        <div className="flex h-11 shrink-0 items-center border-b border-line-soft px-4 text-sm font-semibold">{label}</div>
         <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
           {query.isPending && (
             <div className="skeleton-delay space-y-0.5" aria-hidden>
