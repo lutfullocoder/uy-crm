@@ -77,7 +77,7 @@ Batafsil: [frontend/README.md](../frontend/README.md).
     (24.12.2026, `d9ed7d2`, ikkala kompaniya); qaytarish image'lari `*-rollback-*:20261224b`.
   - **Qish bezagi (24.12.2026, DESIGN.md §10):** 1-dekabr – fevral oxiri qor (`components/Snow.tsx`, `lib/winter.ts`);
     o'chirgich profil menyusida, har brauzerda alohida. Faqat frontend. Qor butun ekranda doimiy
-    (buyurtmachi: menyu fonidagisi ko'rinmadi); `uycrm` serverida hali eski, siyrak ko'rinishi.
+    (buyurtmachi: menyu fonidagisi ko'rinmadi); production'da ikkala kompaniyada (`996511d`).
 
 - **Universal CRM (15.12.2026, [UNIVERSAL.md](UNIVERSAL.md)).** Tizim istalgan sotuv bo'limiga moslashadi (B8).
   - **Tayyor:**
