@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { api } from '../../api/client'
-import { useSources } from '../../api/queries'
+import { usePipelines, useSources } from '../../api/queries'
 import type { Lead } from '../../api/types'
 import { ErrorBox, Modal } from '../../components/ui'
 import { Button } from '@/components/ui/button'
@@ -23,20 +23,28 @@ export function NewLeadDialog({ pipeline, onClose }: { pipeline?: number; onClos
   const nav = useNavigate()
   const qc = useQueryClient()
   const sources = useSources()
+  const pipelines = (usePipelines().data ?? []).filter((p) => p.is_active)
   const [name, setName] = useState('')
   const [phoneValue, setPhone] = useState('')
   const [source, setSource] = useState('')
+  const [target, setTarget] = useState(pipeline ? String(pipeline) : '')
   const [dup, setDup] = useState<PhoneCheck | null>(null)
+
+  // Oyna Layout'dan ham ochiladi — sahifa almashganda o'zi yopilmaydi.
+  function openLead(id: number) {
+    onClose()
+    nav(`/leads/${id}`)
+  }
 
   const create = useMutation({
     mutationFn: () =>
       api<Lead>('/leads/', {
         method: 'POST',
-        body: { name, phone: phoneValue, pipeline, source: source ? Number(source) : null },
+        body: { name, phone: phoneValue, pipeline: target ? Number(target) : undefined, source: source ? Number(source) : null },
       }),
     onSuccess: (lead) => {
       qc.invalidateQueries({ queryKey: ['leads'] })
-      nav(`/leads/${lead.id}`)
+      openLead(lead.id)
     },
   })
 
@@ -75,7 +83,7 @@ export function NewLeadDialog({ pipeline, onClose }: { pipeline?: number; onClos
               Bu raqam bazada bor: <b>{dup.contact_name || 'Nomsiz'}</b>, etap «{dup.stage}»
               {dup.responsible && `, mas'ul: ${dup.responsible}`}.{' '}
               {dup.can_open && dup.lead_id && (
-                <button type="button" className="font-medium text-primary-text underline" onClick={() => nav(`/leads/${dup.lead_id}`)}>
+                <button type="button" className="font-medium text-primary-text underline" onClick={() => openLead(dup.lead_id!)}>
                   Ochish
                 </button>
               )}
@@ -86,6 +94,14 @@ export function NewLeadDialog({ pipeline, onClose }: { pipeline?: number; onClos
           <Label className="mb-1.5" htmlFor="nl-name">Ism</Label>
           <Input id="nl-name"  value={name} onChange={(e) => setName(e.target.value)} />
         </div>
+        {pipelines.length > 1 && (
+          <div>
+            <Label className="mb-1.5" htmlFor="nl-pipeline">Voronka</Label>
+            <SelectField id="nl-pipeline" value={target || String(pipelines[0].id)} onChange={(e) => setTarget(e.target.value)}>
+              {pipelines.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </SelectField>
+          </div>
+        )}
         <div>
           <Label className="mb-1.5" htmlFor="nl-source">Manba</Label>
           <SelectField id="nl-source"  value={source} onChange={(e) => setSource(e.target.value)}>

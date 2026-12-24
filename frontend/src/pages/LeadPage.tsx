@@ -1,3 +1,4 @@
+import { DEALS_LABEL } from '../lib/pipelines'
 import { ArrowLeft, BarChart3, Check, ChevronDown, UserRound, Merge, MoreHorizontal, Search, Trash2, Building2, Workflow, CalendarDays, CheckSquare, PhoneCall, ScrollText, Wallet, X, Loader2, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -175,7 +176,7 @@ export function LeadPage() {
       >
         <div className="shrink-0 space-y-3 border-b border-line px-4 pb-3 pt-3 max-md:space-y-2">
           <div className="flex items-start gap-1">
-            <Button variant="ghost" className="-ml-2 w-10 shrink-0 px-0" onClick={goBack} aria-label="Lidlar ro'yxatiga qaytish">
+            <Button variant="ghost" className="-ml-2 w-10 shrink-0 px-0" onClick={goBack} aria-label={`${DEALS_LABEL} ro'yxatiga qaytish`}>
               <ArrowLeft />
             </Button>
             <div className="min-w-0 flex-1 pt-0.5">

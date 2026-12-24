@@ -214,6 +214,9 @@ class BulkResultSerializer(serializers.Serializer):
 class LeadImportSerializer(serializers.Serializer):
     file = serializers.FileField()
     dry_run = serializers.BooleanField(required=False, default=False)
+    pipeline = serializers.PrimaryKeyRelatedField(
+        queryset=Pipeline.objects.filter(is_active=True), required=False, allow_null=True,
+        help_text="Lidlar tushadigan voronka. Berilmasa — birinchi faol voronka")
 
 
 class LeadImportSkipSerializer(serializers.Serializer):
@@ -238,6 +241,11 @@ class LeadImportResultSerializer(serializers.Serializer):
 class TagCountSerializer(serializers.Serializer):
     tag = serializers.IntegerField()
     count = serializers.IntegerField()
+
+
+class PipelineCountSerializer(serializers.Serializer):
+    pipeline = serializers.IntegerField()
+    open = serializers.IntegerField(help_text="Ochiq (yopilmagan) lidlar, xodim doirasida")
 
 
 class StageSummarySerializer(serializers.Serializer):

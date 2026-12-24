@@ -1480,6 +1480,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/leads/pipeline-counts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Menyudagi har voronka yonidagi son: xodim ko'ra oladigan ochiq lidlar. Filtrlar ta'sir qilmaydi.
+         *     Lidi yo'q faol voronkalar ham 0 bilan qaytadi.
+         */
+        get: operations["leads_pipeline_counts_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/leads/summary/": {
         parameters: {
             query?: never;
@@ -4235,6 +4255,8 @@ export interface components {
             file: string;
             /** @default false */
             dry_run: boolean;
+            /** @description Lidlar tushadigan voronka. Berilmasa — birinchi faol voronka */
+            pipeline?: number | null;
         };
         LeadImportResult: {
             created: number;
@@ -5627,6 +5649,11 @@ export interface components {
             /** @description Jamoa: shu voronka lidlari taqsimlanadigan operatorlar. Bo'sh — hamma operator. */
             members?: number[];
             readonly stages: components["schemas"]["Stage"][];
+        };
+        PipelineCount: {
+            pipeline: number;
+            /** @description Ochiq (yopilmagan) lidlar, xodim doirasida */
+            open: number;
         };
         PipelineCreateRequest: {
             name: string;
@@ -9919,6 +9946,25 @@ export interface operations {
                 };
                 content: {
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
+    leads_pipeline_counts_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineCount"][];
                 };
             };
         };

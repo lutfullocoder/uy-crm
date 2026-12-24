@@ -1,12 +1,14 @@
-import { Check, ChevronDown, Columns3, Download, List, MoreHorizontal, Plus, Settings2, SlidersHorizontal, Upload } from 'lucide-react'
+import { ChevronDown, Columns3, Download, List, MoreHorizontal, Plus, SlidersHorizontal, Upload } from 'lucide-react'
 import { useState } from 'react'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Link } from 'react-router'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { SegmentedControl } from '@/components/ui/segmented'
 import { cn } from '@/lib/utils'
 import { SearchInput } from '../components/SearchInput'
 import { ActiveFilters } from './leads/ActiveFilters'
 import { useLeadSummary, usePipelines } from '../api/queries'
+import { PipelineMenuItems } from '../components/PipelineNav'
+import { currentPipeline, DEALS_LABEL } from '../lib/pipelines'
+import { NewPipelineSheet } from './settings/NewPipelineSheet'
 import { money } from '../lib/format'
 import { ErrorBox, PageLoader, Spinner } from '../components/ui'
 import { buildQuery, downloadFile } from '../api/client'
@@ -30,16 +32,18 @@ export function LeadsPage() {
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState<unknown>(null)
   const { hasRole } = useAuth()
-  const [selected, setSelected] = useState<Set<number>>(new Set())
-  const toggle = (ids: number[], on: boolean) =>
-    setSelected((prev) => {
-      const next = new Set(prev)
-      ids.forEach((id) => (on ? next.add(id) : next.delete(id)))
-      return next
-    })
+  const [newPipeline, setNewPipeline] = useState(false)
   const active = (pipelines.data ?? []).filter((p) => p.is_active)
   // URL'dagi voronka (?pipeline=), bo'lmasa yoki o'chirilgan bo'lsa — birinchi faoli.
-  const current = active.find((p) => p.id === pipelineId) ?? active[0] ?? pipelines.data?.[0]
+  const current = currentPipeline(pipelines.data, pipelineId)
+  // Belgilangan lidlar voronkaga bog'liq: boshqasiga o'tilganda ommaviy amal ko'rinmaydigan lidlarga tegmasin.
+  const [selection, setSelection] = useState<{ pipeline?: number; ids: Set<number> }>({ ids: new Set() })
+  const selected = selection.pipeline === current?.id ? selection.ids : new Set<number>()
+  const toggle = (ids: number[], on: boolean) => {
+    const next = new Set(selected)
+    ids.forEach((id) => (on ? next.add(id) : next.delete(id)))
+    setSelection({ pipeline: current?.id, ids: next })
+  }
   const summary = useLeadSummary(current?.id, { ...filters, stage: undefined })
 
   if (pipelines.isPending) return <PageLoader variant="columns" />
@@ -71,6 +75,7 @@ export function LeadsPage() {
 
   const clearAll = () => update(Object.fromEntries(FILTER_KEYS.map((k) => [k, undefined])))
   const isRop = hasRole('rop')
+  const openPipeline = (id: number) => update({ pipeline: id === active[0]?.id ? undefined : id, stage: undefined })
 
   return (
     <div className="flex h-full flex-col">
@@ -84,30 +89,16 @@ export function LeadsPage() {
                   className="-ml-1.5 mr-1 flex h-9 min-w-0 items-center gap-1 rounded-md px-1.5 transition-colors hover:bg-panel-2 focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none"
                   aria-label={`Voronka: ${pipeline?.name ?? ''}. Almashtirish`}
                 >
-                  <h1 className="truncate text-lg font-semibold">{pipeline?.name || 'Lidlar'}</h1>
+                  <h1 className="truncate text-lg font-semibold">{pipeline?.name || DEALS_LABEL}</h1>
                   <ChevronDown size={16} className="shrink-0 text-muted" aria-hidden />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-64">
-                <DropdownMenuLabel className="text-xs font-medium text-muted">Voronkalar</DropdownMenuLabel>
-                {active.map((p) => (
-                  <DropdownMenuItem key={p.id} onSelect={() => update({ pipeline: p.id === active[0]?.id ? undefined : p.id, stage: undefined })}>
-                    <span className="min-w-0 flex-1 truncate">{p.name}</span>
-                    {p.id === pipeline?.id && <Check className="text-primary-text" aria-hidden />}
-                  </DropdownMenuItem>
-                ))}
-                {isRop && (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                      <Link to="/settings?tab=stages"><Settings2 /> Voronkalarni sozlash</Link>
-                    </DropdownMenuItem>
-                  </>
-                )}
+                <PipelineMenuItems current={pipeline?.id} onSelect={openPipeline} onCreate={() => setNewPipeline(true)} />
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <h1 className="mr-1 truncate text-lg font-semibold">{pipeline?.name || 'Lidlar'}</h1>
+            <h1 className="mr-1 truncate text-lg font-semibold">{pipeline?.name || DEALS_LABEL}</h1>
           )}
           {/* Telefonda ikkinchi qator: ko'rinish, qidiruv, filtr */}
           <div className="order-last h-0 basis-full sm:hidden" aria-hidden />
@@ -208,7 +199,7 @@ export function LeadsPage() {
           )
         ) : (
           <div className="h-full overflow-auto px-4 pb-6 md:px-6">
-            {selected.size > 0 && <BulkBar ids={[...selected]} stages={stages} onClear={() => setSelected(new Set())} />}
+            {selected.size > 0 && <BulkBar ids={[...selected]} stages={stages} onClear={() => setSelection({ ids: new Set() })} />}
             <LeadList
               filters={{ ...filters, pipeline: pipeline?.id }}
               page={page}
@@ -221,7 +212,8 @@ export function LeadsPage() {
           </div>
         )}
       </div>
-      {importing && <LeadImportDialog onClose={() => setImporting(false)} />}
+      {newPipeline && <NewPipelineSheet pipelines={active} onClose={() => setNewPipeline(false)} onCreated={openPipeline} />}
+      {importing && <LeadImportDialog pipeline={pipeline} onClose={() => setImporting(false)} />}
       {creating && <NewLeadDialog pipeline={pipeline?.id} onClose={() => setCreating(false)} />}
     </div>
   )

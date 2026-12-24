@@ -4,13 +4,14 @@ import { Download } from 'lucide-react'
 import { useState } from 'react'
 import { api, ApiError, downloadFile } from '../../api/client'
 import type { components } from '../../api/schema'
+import type { Pipeline } from '../../api/types'
 import { ErrorBox, Modal } from '../../components/ui'
 import { Button } from '@/components/ui/button'
 
 type Result = components['schemas']['LeadImportResult']
 
 /** Eski bazani Excel'dan yuklash (faqat ROP): avval tekshirish, keyin yuklash. */
-export function LeadImportDialog({ onClose }: { onClose: () => void }) {
+export function LeadImportDialog({ pipeline, onClose }: { pipeline?: Pipeline; onClose: () => void }) {
   const qc = useQueryClient()
   const [file, setFile] = useState<File | null>(null)
   const [result, setResult] = useState<Result | null>(null)
@@ -19,6 +20,7 @@ export function LeadImportDialog({ onClose }: { onClose: () => void }) {
       const fd = new FormData()
       fd.append('file', file!)
       fd.append('dry_run', dry ? 'true' : 'false')
+      if (pipeline) fd.append('pipeline', String(pipeline.id))
       try {
         return await api<Result>('/leads/import/', { method: 'POST', body: fd })
       } catch (e) {
@@ -37,6 +39,7 @@ export function LeadImportDialog({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="Lidlarni Excel'dan yuklash" onClose={onClose}>
       <div className="space-y-4 text-sm">
+        {pipeline && <p>Lidlar <span className="font-medium">«{pipeline.name}»</span> voronkasiga yuklanadi.</p>}
         <ol className="list-decimal space-y-1 pl-6 text-xs text-muted">
           <li>Namuna faylni yuklab oling — unda qo'shimcha maydonlar ustunlari ham bor.</li>
           <li>To'ldirib, «Tekshirish» bosing: xatolar va bazada bor raqamlar ko'rsatiladi.</li>

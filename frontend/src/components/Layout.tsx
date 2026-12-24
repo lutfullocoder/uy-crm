@@ -21,7 +21,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation, useMatch } from 'react-router'
+import { NavLink, Outlet, useLocation, useMatch, useNavigate, useSearchParams } from 'react-router'
 import { api } from '../api/client'
 import { usePipelines, useTaskCounts } from '../api/queries'
 import type { Paginated, Role } from '../api/types'
@@ -31,6 +31,9 @@ import { useTheme } from '../lib/theme'
 import { IncomingCallWatcher, NotificationBell } from './NotificationBell'
 import { Avatar } from './ui'
 import { GlobalSearch } from './GlobalSearch'
+import { PipelineNav } from './PipelineNav'
+import { currentPipeline, DEALS_LABEL, NAV_ITEM, NAV_OFF, NAV_ON } from '../lib/pipelines'
+import { NewPipelineSheet } from '../pages/settings/NewPipelineSheet'
 import { NewLeadDialog } from '../pages/leads/NewLeadDialog'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -64,7 +67,7 @@ const GROUPS: { key: GroupKey; label: string }[] = [
 // Shaxmatka vaqtincha menyudan yashirilgan; /realty route va lid kartasidagi bron/sotuv ishlaydi (buyurtmachi, 15.12.2026).
 const NAV: (NavItem & { group: GroupKey })[] = [
   { to: '/', label: 'Ish stoli', icon: LayoutDashboard, mobile: true, group: 'work' },
-  { to: '/leads', label: 'Lidlar', icon: Users, badge: 'leads', mobile: true, group: 'work' },
+  { to: '/leads', label: DEALS_LABEL, icon: Users, badge: 'leads', mobile: true, group: 'work' },
   { to: '/calendar', label: 'Uchrashuvlar', icon: CalendarDays, mobile: true, roles: ['office_manager', 'rop'], group: 'work' },
   { to: '/tasks', label: 'Vazifalar', icon: CheckSquare, badge: 'tasks', mobile: true, group: 'work' },
   { to: '/calls', label: "Qo'ng'iroqlar", icon: PhoneCall, group: 'work' },
@@ -192,7 +195,13 @@ export function Layout() {
   const items = NAV.filter((i) => !i.roles || hasRole(...i.roles))
   const badges = useBadges(hasRole('rop'))
   const pipelines = usePipelines()
-  const pipeline = pipelines.data?.find((p) => p.is_active) ?? pipelines.data?.[0]
+  const activePipelines = (pipelines.data ?? []).filter((p) => p.is_active)
+  const { pathname } = useLocation()
+  const [params] = useSearchParams()
+  // «+ Lid» ochiq turgan voronkaga qo'shadi; boshqa sahifalarda — birinchisiga.
+  const pipeline = currentPipeline(pipelines.data, pathname === '/leads' ? Number(params.get('pipeline')) : undefined)
+  const navigate = useNavigate()
+  const [newPipeline, setNewPipeline] = useState(false)
   const [more, setMore] = useState(false)
   const [searching, setSearching] = useState(false)
   const [creating, setCreating] = useState(false)
@@ -205,7 +214,6 @@ export function Layout() {
       localStorage.setItem(SIDEBAR_KEY, c ? 'open' : 'collapsed')
       return !c
     })
-  const { pathname } = useLocation()
   // Telefonda lid kartasi to'liq ekranda: yuqori va pastki panel yashiriladi (kartaning o'z sarlavhasi bor).
   const fullScreen = !!useMatch('/leads/:id')
   const mobileMain = items.filter((i) => i.mobile)
@@ -245,21 +253,16 @@ export function Layout() {
             <div key={g.key} className={cn(gi > 0 && (collapsed ? 'mt-2 border-t border-line pt-2' : 'mt-5'))}>
               {!collapsed && <div className="px-2 pb-1.5 text-xs font-medium text-faint">{g.label}</div>}
               <ul className="space-y-0.5">
-                {g.items.map(({ to, label, icon: Icon, badge }) => (
+                {g.items.map(({ to, label, icon: Icon, badge }) => to === '/leads' && (hasRole('rop') || activePipelines.length > 1) ? (
+                  <PipelineNav key={to} label={label} icon={Icon} collapsed={collapsed} badge={badges.leads} onCreate={() => setNewPipeline(true)}
+                    badgeNode={collapsed ? <Dot n={badges.leads} k="leads" /> : <Badge n={badges.leads} k="leads" />} />
+                ) : (
                   <li key={to}>
                     <NavLink
                       to={to}
                       end={to === '/'}
                       title={collapsed ? label : undefined}
-                      className={({ isActive }) =>
-                        cn(
-                          'group/nav relative flex h-8 items-center gap-2.5 rounded-md text-sm transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-ring/70 focus-visible:outline-none',
-                          collapsed ? 'justify-center px-0' : 'px-2',
-                          isActive
-                            ? 'bg-panel font-medium text-text shadow-xs ring-1 ring-line ring-inset dark:bg-panel-2 dark:ring-0'
-                            : 'text-muted hover:bg-panel-2/70 hover:text-text dark:hover:bg-panel-2/60',
-                        )
-                      }
+                      className={({ isActive }) => cn(NAV_ITEM, collapsed ? 'justify-center px-0' : 'px-2', isActive ? NAV_ON : NAV_OFF)}
                     >
                       <Icon size={18} strokeWidth={1.75} className="shrink-0 text-faint transition-colors group-hover/nav:text-muted group-aria-[current=page]/nav:text-primary-text" />
                       <span className={collapsed ? 'sr-only' : 'flex-1 truncate'}>{label}</span>
@@ -318,6 +321,13 @@ export function Layout() {
 
       <IncomingCallWatcher />
       <GlobalSearch open={searching} onOpenChange={setSearching} />
+      {newPipeline && (
+        <NewPipelineSheet
+          pipelines={activePipelines}
+          onClose={() => setNewPipeline(false)}
+          onCreated={(id) => navigate(`/leads?pipeline=${id}`)}
+        />
+      )}
       {creating && <NewLeadDialog pipeline={pipeline?.id} onClose={() => setCreating(false)} />}
 
       {/* Telefon: pastki menyu — 4 asosiy band + "Yana" */}

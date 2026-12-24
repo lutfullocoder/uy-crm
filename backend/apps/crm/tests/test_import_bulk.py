@@ -7,6 +7,7 @@ from openpyxl import Workbook, load_workbook
 
 from apps.accounts.models import Role
 from apps.activity.models import Note, Task
+from apps.configurator.models import Pipeline, Stage
 from apps.crm.models import ContactPhone, Lead
 
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -69,6 +70,26 @@ def test_import_creates_leads_with_all_columns(funnel, rop, op, client_for):
     assert b.stage_history.get().note == "Excel'dan import"
     # Import taqsimlash va avtomatik vazifani ishga tushirmaydi
     assert not Task.objects.exists()
+
+
+def test_import_goes_to_chosen_pipeline(funnel, rop, client_for):
+    second = Pipeline.objects.create(name="Ingliz tili", order=5)
+    first_stage = Stage.objects.create(pipeline=second, name="Ariza", order=0)
+    test_stage = Stage.objects.create(pipeline=second, name="Sinov darsi", order=1)
+
+    def post(rows, pipeline):
+        return client_for(rop).post("/api/leads/import/", {"file": _xlsx(rows), "pipeline": pipeline.id},
+                                    format="multipart")
+
+    res = post([("901234567", "Aziz"), ("931112233", "Vali", None, None, "Sinov darsi")], second)
+    assert res.status_code == 200, res.data
+    assert {(lead.pipeline_id, lead.stage_id) for lead in Lead.objects.all()} == {
+        (second.id, first_stage.id), (second.id, test_stage.id)}
+    # Etap nomi tanlangan voronkadan qidiriladi, o'chirilgan voronka qabul qilinmaydi
+    assert post([("941112233", "Ali", None, None, "Rad etdi")], second).status_code == 400
+    second.is_active = False
+    second.save()
+    assert "pipeline" in post([("951112233", "Ali")], second).json()
 
 
 def test_import_skips_existing_and_repeated_phones(funnel, rop, new_lead, client_for):

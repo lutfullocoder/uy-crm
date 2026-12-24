@@ -12,7 +12,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from apps.accounts.models import Role
-from apps.configurator.models import Stage, Tag
+from apps.configurator.models import Pipeline, Stage, Tag
 from apps.configurator.services import hidden_field_codes
 
 from . import excel, services
@@ -21,8 +21,8 @@ from .models import Contact, ContactPhone, Currency, Lead
 from .serializers import (
     AddPhoneSerializer, BulkResultSerializer, BulkSerializer, ContactListSerializer, LeadCreateSerializer,
     LeadImportResultSerializer, LeadImportSerializer, LeadMergeSerializer, LeadMoveSerializer, LeadPipelineSerializer,
-    LeadSerializer, LeadUpdateSerializer, PhoneCheckSerializer, StageHistorySerializer, StageSummarySerializer,
-    TagCountSerializer,
+    LeadSerializer, LeadUpdateSerializer, PhoneCheckSerializer, PipelineCountSerializer, StageHistorySerializer,
+    StageSummarySerializer, TagCountSerializer,
 )
 
 
@@ -190,6 +190,17 @@ class LeadViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Creat
             "amount_uzs": rows.get(s.id, {}).get("amount_uzs") or zero,
         } for s in stages], many=True).data)
 
+    @extend_schema(responses=PipelineCountSerializer(many=True))
+    @action(detail=False, methods=["get"], url_path="pipeline-counts", pagination_class=None, filter_backends=[])
+    def pipeline_counts(self, request):
+        """Menyudagi har voronka yonidagi son: xodim ko'ra oladigan ochiq lidlar. Filtrlar ta'sir qilmaydi.
+        Lidi yo'q faol voronkalar ham 0 bilan qaytadi."""
+        rows = dict(services.visible_leads(request.user).filter(closed_at__isnull=True).order_by()
+                    .values_list("pipeline").annotate(n=Count("id")))
+        pipelines = Pipeline.objects.filter(is_active=True).order_by("order", "id")
+        return Response(PipelineCountSerializer([{"pipeline": p.id, "open": rows.get(p.id, 0)} for p in pipelines],
+                                                many=True).data)
+
     @extend_schema(responses=TagCountSerializer(many=True))
     @action(detail=False, methods=["get"], url_path="tag-counts", pagination_class=None,
             filter_backends=[DjangoFilterBackend])
@@ -238,7 +249,8 @@ class LeadViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Creat
         ser.is_valid(raise_exception=True)
         try:
             result = excel.import_leads(ser.validated_data["file"], request.user,
-                                        dry_run=ser.validated_data["dry_run"])
+                                        dry_run=ser.validated_data["dry_run"],
+                                        pipeline=ser.validated_data.get("pipeline"))
         except ValueError as exc:
             raise ValidationError({"file": str(exc)}) from None
         code = status.HTTP_400_BAD_REQUEST if result["errors"] else status.HTTP_200_OK

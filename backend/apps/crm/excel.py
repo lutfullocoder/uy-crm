@@ -187,11 +187,12 @@ class _Rollback(Exception):
     pass
 
 
-def import_leads(file, by: User, *, dry_run: bool = False) -> dict:
-    """Natija: {"created", "skipped": [{"row", "phone", "reason"}], "errors": [{"row", "error"}],
+def import_leads(file, by: User, *, dry_run: bool = False, pipeline=None) -> dict:
+    """Lidlar `pipeline` ga tushadi (berilmasa — birinchi faol voronka), etap nomlari ham shundan qidiriladi.
+    Natija: {"created", "skipped": [{"row", "phone", "reason"}], "errors": [{"row", "error"}],
     "total_rows", "dry_run"}."""
     raw_rows = _read(file)
-    lk = _Lookups(default_pipeline())
+    lk = _Lookups(pipeline or default_pipeline())
     parsed, errors = [], []
     for line, raw in raw_rows:
         try:

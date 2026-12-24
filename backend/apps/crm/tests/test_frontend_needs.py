@@ -77,6 +77,27 @@ def test_tag_counts_respect_visibility_and_filters(stages, operator, make_user, 
     assert {r["tag"]: r["count"] for r in rows} == {hot.id: 1, cold.id: 0}
 
 
+def test_pipeline_counts_open_leads_by_visibility(stages, operator, make_user, rop, client_for):
+    first, _new, won = stages
+    second = Pipeline.objects.create(name="Ingliz tili", order=1)
+    Stage.objects.create(pipeline=second, name="Yangi", order=0)
+    Pipeline.objects.create(name="Eski", order=2, is_active=False)
+    other = make_user(role=Role.OPERATOR)
+    lead_of(operator, "+998904444441")
+    closed = lead_of(operator, "+998904444442")
+    closed.stage, closed.closed_at = won, timezone.now()
+    closed.save()
+    lead_of(operator, "+998904444443", pipeline=second)
+    lead_of(other, "+998904444444", pipeline=second)
+
+    def counts(user):
+        return [(r["pipeline"], r["open"]) for r in client_for(user).get("/api/leads/pipeline-counts/").json()]
+
+    assert counts(operator) == [(first.id, 1), (second.id, 1)]
+    assert counts(rop) == [(first.id, 1), (second.id, 2)]
+    assert counts(make_user(role=Role.OPERATOR)) == [(first.id, 0), (second.id, 0)]
+
+
 # ---------- vazifalar ----------
 
 def test_task_counts_follow_responsible_param(stages, operator, make_user, rop, client_for):

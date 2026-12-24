@@ -12,6 +12,7 @@ import type {
   Note,
   Paginated,
   Pipeline,
+  PipelineCount,
   Project,
   ReferenceItem,
   StageSummary,
@@ -100,6 +101,16 @@ export const useLeadSummary = (pipeline: number | undefined, filters: LeadFilter
     queryFn: () => api<StageSummary[]>('/leads/summary/', { query: { pipeline, ...filters } }),
     enabled: !!pipeline,
     placeholderData: keepPreviousData,
+  })
+
+/** Menyudagi har voronka yonidagi ochiq lidlar soni (xodim doirasida). */
+export const usePipelineCounts = (enabled = true) =>
+  useQuery({
+    queryKey: ['leads', 'pipeline-counts'],
+    queryFn: () => api<PipelineCount[]>('/leads/pipeline-counts/'),
+    enabled,
+    refetchInterval: 60_000,
+    select: (d) => new Map(d.map((r) => [r.pipeline, r.open])),
   })
 
 /** Kanban: butun voronka bitta so'rov bilan (200 tagacha). Ko'p lidli ustun keyin o'zi sahifalanadi. */

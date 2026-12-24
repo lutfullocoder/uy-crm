@@ -66,8 +66,10 @@ Batafsil: [frontend/README.md](../frontend/README.md).
     [PROXY_PLAN.md](PROXY_PLAN.md). Egasi bajaradi; avval: server savdoapp serveri bilan bir xilmi (0-band).
     Vercel host rewrite kerak bo'lmadi: yangi kompaniya frontendi o'z nginx'idan beriladi (22.12.2026).
   - **Ochiq (db-architect tavsiyasi):** `Lead(stage, pipeline)` kompozit FK (RunSQL, `NOT VALID` + `VALIDATE`);
-    hisobotlarda (`reports`, `dashboard`) voronka berilmasa birinchisi olinadi — tanlov kerak; Excel import
-    doim birinchi voronkaga tushadi.
+    hisobotlarda (`reports`, `dashboard`) voronka berilmasa birinchisi olinadi — tanlov kerak.
+  - **«Sdelkalar» menyusi (24.12.2026):** chap menyuda «Lidlar» o'rniga — ostida voronkalar va ochiq lidlar soni
+    (`leads/pipeline-counts`), «Voronka qo'shish» (`components/PipelineNav.tsx`, nom — `lib/pipelines.ts`). «+ Lid» va
+    Excel import endi ochiq turgan voronkaga tushadi. Serverga hali chiqarilmagan (backend `up -d --build` kerak).
 
 - **Universal CRM (15.12.2026, [UNIVERSAL.md](UNIVERSAL.md)).** Tizim istalgan sotuv bo'limiga moslashadi (B8).
   - **Tayyor:**

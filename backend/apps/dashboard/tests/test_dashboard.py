@@ -246,7 +246,7 @@ def test_daily_report_income_from_sales_and_payments(rop, operator, make_user, m
     from apps.contracts.models import Payment, PaymentStatus
     from apps.realty.services import create_free_sale
 
-    other = make_user(role=Role.OPERATOR)
+    other = make_user(role=Role.OPERATOR, first_name="Boshqa operator")  # tasodifiy ism takrorlanmasin
     a, b, c = make_lead(operator), make_lead(operator), make_lead(other)
     create_free_sale(a, rop, title="Pishiriq kursi", price=Decimal("500000"))
     sale_b = create_free_sale(b, rop, title="Pishiriq kursi", price=Decimal("800000"))

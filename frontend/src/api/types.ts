@@ -74,6 +74,7 @@ export type ChessDeal = S['ChessDeal']
 export type Script = S['Script']
 export type ScriptRequest = S['ScriptRequest']
 export type TagCount = S['TagCount']
+export type PipelineCount = S['PipelineCount']
 export type SourceCount = S['SourceCount']
 
 export type MarketingReport = S['MarketingReport']
