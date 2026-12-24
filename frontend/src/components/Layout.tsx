@@ -236,11 +236,9 @@ export function Layout() {
     <div className="flex h-full bg-bg md:bg-chrome" style={{ '--sidebar-w': collapsed ? '4rem' : '15rem' } as React.CSSProperties}>
       {/* Kompyuter: chap menyu (yig'iladi) */}
       <aside
-        className={cn('relative hidden shrink-0 flex-col transition-[width] duration-200 ease-out md:flex', collapsed ? 'w-16' : 'w-60')}
+        className={cn('hidden shrink-0 flex-col transition-[width] duration-200 ease-out md:flex', collapsed ? 'w-16' : 'w-60')}
       >
-        {/* Bezak yozuvlar orqasida; aside'ga z-index berilmasin — voronkalar paneli ish maydoni ostida qoladi */}
-        {winter.on && !winter.intro && <Snow preset="sidebar" className="absolute inset-0" />}
-        <div className={cn('relative flex h-14 shrink-0 items-center gap-2', collapsed ? 'justify-center px-2' : 'pr-2 pl-4')}>
+        <div className={cn('flex h-14 shrink-0 items-center gap-2', collapsed ? 'justify-center px-2' : 'pr-2 pl-4')}>
           {!collapsed && (
             <>
               <div className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2)]" aria-hidden>U</div>
@@ -259,7 +257,7 @@ export function Layout() {
             {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
           </Button>
         </div>
-        <nav className="relative flex-1 overflow-y-auto px-3 pt-1 pb-3" aria-label="Asosiy menyu">
+        <nav className="flex-1 overflow-y-auto px-3 pt-1 pb-3" aria-label="Asosiy menyu">
           {grouped.map((g, gi) => (
             <div key={g.key} className={cn(gi > 0 && (collapsed ? 'mt-2 border-t border-line pt-2' : 'mt-5'))}>
               {!collapsed && <div className="px-2 pb-1.5 text-xs font-medium text-faint">{g.label}</div>}
@@ -330,6 +328,7 @@ export function Layout() {
         </main>
       </div>
 
+      {winter.on && <Snow preset="ambient" className="fixed inset-0 z-45" />}
       {winter.on && winter.intro && <SnowIntro />}
       <IncomingCallWatcher />
       <GlobalSearch open={searching} onOpenChange={setSearching} />

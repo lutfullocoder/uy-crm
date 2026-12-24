@@ -16,9 +16,10 @@ interface Preset {
 }
 
 const PRESETS = {
-  login: { area: 16_000, count: [20, 90], size: [2, 4], speed: [20, 45], sway: [6, 14], period: [4, 8], dark: [0.15, 0.35], light: [0.25, 0.5] },
-  intro: { area: 14_000, count: [24, 110], size: [2, 5], speed: [50, 110], sway: [8, 18], period: [3, 6], dark: [0.3, 0.7], light: [0.25, 0.6] },
-  sidebar: { area: 15_000, count: [4, 18], size: [1.5, 2.5], speed: [8, 16], sway: [4, 8], period: [6, 10], dark: [0.1, 0.18], light: [0.15, 0.3] },
+  login: { area: 11_000, count: [30, 160], size: [2.5, 6], speed: [25, 60], sway: [8, 18], period: [4, 8], dark: [0.3, 0.8], light: [0.35, 0.75] },
+  intro: { area: 10_000, count: [30, 180], size: [3, 7], speed: [60, 130], sway: [10, 22], period: [3, 6], dark: [0.4, 0.9], light: [0.35, 0.75] },
+  // Ish paytida: butun ekranda, lekin siyrakroq va sekin — yozuvni o'qishga xalaqit bermasin
+  ambient: { area: 22_000, count: [14, 90], size: [2, 5], speed: [18, 45], sway: [8, 18], period: [5, 9], dark: [0.25, 0.6], light: [0.3, 0.6] },
 } satisfies Record<string, Preset>
 
 /** Intro bosqichlari (soniya): paydo bo'lish · yangisi tushmay so'na boshlash · tugash */
@@ -121,7 +122,7 @@ export function Snow({ preset, className, onDone }: { preset: keyof typeof PRESE
   return <canvas ref={ref} aria-hidden className={cn('pointer-events-none size-full', className)} />
 }
 
-/** Kirgandagi qor: butun ekranda 8 soniya, bir marta. */
+/** Kirgandagi quyuq qor: 8 soniya, bir marta (doimiy siyrak qor ustiga qo'shiladi). */
 export function SnowIntro() {
   useEffect(markWinterIntro, [])
   return <Snow preset="intro" className="fixed inset-0 z-45" onDone={endWinterIntro} />

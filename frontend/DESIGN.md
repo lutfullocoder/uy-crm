@@ -321,27 +321,27 @@ Raqam, summa, sana katakda `tabular-nums`; `<time dateTime={iso}>` ichida format
 
 ## 10. Mavsumiy bezak — qish (24.12.2026, buyurtmachi qarori)
 
-Maqsad — kirganda qish kayfiyati, keyin ishga xalaqit bermaslik. Faqat qor; ma'lumot bermaydi, hech narsa unga bog'liq emas.
+Maqsad — CRM ichida doim sezilib turadigan qish kayfiyati: qor **butun ekranda, doimiy va aniq ko'rinadi** (24.12.2026, buyurtmachi qarori — faqat chap menyudagi siyrak qor sezilmadi). Faqat qor; ma'lumot bermaydi, hech narsa unga bog'liq emas.
 
 - **Qachon**: 1-dekabr – fevral oxiri (brauzer sanasi, oy 12/1/2). Boshqa vaqtda qatlam ham, o'chirgich ham chiqmaydi.
 - **Qatlam**: bitta umumiy `<canvas>` komponenti, kutubxonasiz; `aria-hidden`, `pointer-events-none`. Zarracha — oddiy to'la doira (parcha shakli, aylanish, blur, soya yo'q), rangi `--snow`: to'qda sovuq oq, ochda ko'k-kulrang (oq qor `#F1F2F5` ustida ko'rinmaydi). Mavzu almashganda rang qayta o'qiladi.
 
-| | Kirish sahifasi | Kirgandagi qor (intro) | Chap menyu foni |
+| | Kirish sahifasi | CRM ichida doimiy (`ambient`) | Kirgandagi qor (intro) |
 |---|---|---|---|
-| Joy | `fixed inset-0`, brend va karta orqasida | `fixed inset-0 z-45`, kontent ustida | `absolute inset-0`, `aside` ichida, yozuvlar orqasida |
-| Davomiyligi | doimiy | 8s, bir marta | doimiy, intro tugagach 1s da paydo bo'ladi |
-| Soni | 1 ta / 16 000 px², 20–90 | 1 ta / 14 000 px², 24–110 (telefonda ≤36) | 1 ta / 15 000 px², 4–18 (240px da ~14, 64px da ~4) |
-| Diametr | 2–4px | 2–5px | 1.5–2.5px |
-| Tushish | 20–45 px/s | 50–110 px/s | 8–16 px/s |
-| Yonga tebranish | ±6–14px, 4–8s | ±8–18px, 3–6s | ±4–8px, 6–10s |
-| Shaffoflik, to'q | .15–.35 | .30–.70 | .10–.18 |
-| Shaffoflik, och | .25–.50 | .25–.60 | .15–.30 |
-| Telefon (<768px) | bor | bor | yo'q |
+| Joy | `fixed inset-0`, brend va karta orqasida | `fixed inset-0 z-45`, kontent ustida | `fixed inset-0 z-45`, `ambient` ustiga qo'shiladi |
+| Davomiyligi | doimiy | doimiy | 8s, bir marta |
+| Soni | 1 ta / 11 000 px², 30–160 | 1 ta / 22 000 px², 14–90 | 1 ta / 10 000 px², 30–180 (telefonda ≤36) |
+| Diametr | 2.5–6px | 2–5px | 3–7px |
+| Tushish | 25–60 px/s | 18–45 px/s | 60–130 px/s |
+| Yonga tebranish | ±8–18px, 4–8s | ±8–18px, 5–9s | ±10–22px, 3–6s |
+| Shaffoflik, to'q | .30–.80 | .25–.60 | .40–.90 |
+| Shaffoflik, och | .35–.75 | .30–.60 | .35–.75 |
+| Telefon (<768px) | bor | bor | bor |
 
-  Kichik zarracha — sekin va xira, kattasi — tez va yorqin (chuqurlik). To'q rejimda menyu matni qor ustida ham ≥5:1 (`muted`, .18 da 5.0).
-- **Intro**: zarrachalar boshidan butun balandlikka tarqalgan. 0–0.8s paydo bo'ladi · 5.5s gacha to'liq · 5.5–8s yangisi tushmaydi, qolgani so'nadi · canvas olib tashlanadi. Bosish va yozishni to'smaydi. Qachon: login'dan keyin va kuniga birinchi ochilishda (`localStorage['uycrm.winter.intro']` = sana; login uni tozalaydi). Yangi tab va qayta yuklashda takrorlanmaydi (`sessionStorage` emas — u har tabda yangi).
-- **Qatlam tartibi**: intro kontent va voronkalar panelidan (`z-40`) yuqorida, Dialog/Sheet/menyu (`z-50`) va toast (`z-[60]`) dan pastda. Chap menyuda `aside` — `relative`, canvas — birinchi bola, sarlavha va `nav` — `relative`; hech biriga `z-*`, `isolate`, `transform`, `opacity` berilmaydi (aks holda voronkalar paneli ish maydoni ostida qoladi, §6). Kirish sahifasida brend va `Card` — `relative`.
-- **O'chirgich**: profil menyusida mavzu bandidan keyin — `DropdownMenuCheckboxItem` «Qish kayfiyati» (tanlanganda `Check`), bosilganda menyu yopilmaydi; sukut — yoqilgan, `localStorage['uycrm.winter']` = `off`. O'chirilsa hamma qor darhol yo'qoladi; yoqilsa intro bir marta qayta ko'rinadi (telefonda ham natija sezilsin). Kirish sahifasida o'ng yuqori burchakda `Button ghost icon-sm` `Snowflake`, `aria-label="Qish kayfiyati"`, `aria-pressed` — 5 soniyadan uzoq harakatni to'xtatish yo'li har joyda bo'lsin (WCAG 2.2.2).
+  Kichik zarracha — sekin va xira, kattasi — tez va yorqin (chuqurlik). Qor matn ustidan o'tganda o'sha nuqtani qisqa to'sadi — ataylab qabul qilingan; `ambient` qiymatlari bundan oshirilmaydi, xalaqit bersa birinchi navbatda soni va shaffofligi kamaytiriladi.
+- **Intro**: zarrachalar boshidan butun balandlikka tarqalgan. 0–0.8s paydo bo'ladi · 5.5s gacha to'liq · 5.5–8s yangisi tushmaydi, qolgani so'nadi · intro canvas'i olib tashlanadi, `ambient` davom etadi. Bosish va yozishni to'smaydi. Qachon: login'dan keyin va kuniga birinchi ochilishda (`localStorage['uycrm.winter.intro']` = sana; login uni tozalaydi). Yangi tab va qayta yuklashda takrorlanmaydi (`sessionStorage` emas — u har tabda yangi).
+- **Qatlam tartibi**: `ambient` va intro kontent va voronkalar panelidan (`z-40`) yuqorida, Dialog/Sheet/menyu (`z-50`) va toast (`z-[60]`) dan pastda — ochiq oyna va menyu ustiga qor tushmaydi. Kirish sahifasida brend va `Card` — `relative`.
+- **O'chirgich**: profil menyusida mavzu bandidan keyin — `DropdownMenuCheckboxItem` «Qish kayfiyati» (tanlanganda `Check`), bosilganda menyu yopilmaydi; sukut — yoqilgan, `localStorage['uycrm.winter']` = `off`. O'chirilsa hamma qor darhol yo'qoladi; yoqilsa intro bir marta qayta ko'rinadi (natija darhol sezilsin). Kirish sahifasida o'ng yuqori burchakda `Button ghost icon-sm` `Snowflake`, `aria-label="Qish kayfiyati"`, `aria-pressed` — 5 soniyadan uzoq harakatni to'xtatish yo'li har joyda bo'lsin (WCAG 2.2.2).
 - **Harakatni kamaytirish**: `prefers-reduced-motion: reduce` da canvas umuman yaratilmaydi, o'chirgich ham ko'rinmaydi. `index.css` dagi qoida canvas'ga ta'sir qilmaydi — JS'da `matchMedia` bilan tekshiriladi va o'zgarishi tinglanadi.
 - **Unumdorlik**: `requestAnimationFrame`, ~30 fps; kadr farqi ko'pi bilan 50ms deb olinadi (qaytganda sakramasin); `document.hidden` da to'xtaydi, intro vaqti ham; DPR ko'pi bilan 2; o'lcham `ResizeObserver` bilan. Kadrda React state yangilanmaydi.
-- **Boshqa bezak yo'q**: logotip yonidagi parcha, archa, chiroq, qor uyumi, mavsumiy rang, tovush, tabrik matni qo'shilmaydi. Kanban, jadval, forma va diagrammalar fonida doimiy qor bo'lmaydi.
+- **Boshqa bezak yo'q**: logotip yonidagi parcha, archa, chiroq, qor uyumi, mavsumiy rang, tovush, tabrik matni qo'shilmaydi. Qor sahifaga qarab ajratilmaydi: kanban, jadval, forma va diagrammalar ustida ham yog'adi; kimga xalaqit bersa — profil menyusidagi «Qish kayfiyati» bilan o'chiradi.
