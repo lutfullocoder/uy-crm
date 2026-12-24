@@ -74,6 +74,8 @@ Batafsil: [frontend/README.md](../frontend/README.md).
     (`PipelineNav`, hover va bosish). Ish stoli/Hisobotlarda `?pipeline=`; tanlanmasa — voronkalar kesimi
     (`funnel.pipelines`, `forecast.pipelines`). Voronka tanlansa reja va reklama xarajati ko'rsatilmaydi (bo'linmaydi).
     Raqamdan ro'yxatga `/leads?view=list&pipeline=all`. **Serverga hali chiqarilmagan** (migratsiya yo'q).
+  - **Qish bezagi (24.12.2026, DESIGN.md §10):** 1-dekabr – fevral oxiri qor (`components/Snow.tsx`, `lib/winter.ts`);
+    o'chirgich profil menyusida, har brauzerda alohida. Faqat frontend.
 
 - **Universal CRM (15.12.2026, [UNIVERSAL.md](UNIVERSAL.md)).** Tizim istalgan sotuv bo'limiga moslashadi (B8).
   - **Tayyor:**

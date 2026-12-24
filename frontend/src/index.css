@@ -16,6 +16,7 @@
   color-scheme: dark;
   /* sirtlar: fon → panel (asosiy sirt) → panel-2 (ikkinchi darajali) → elevated (menyu, oyna) */
   --chrome: #0c0d10;
+  --snow: #e6edff; /* mavsumiy qor (DESIGN.md §10) */
   --bg: #101114;
   --panel: #17191e;
   --panel-2: #1e2128;
@@ -52,6 +53,7 @@
 [data-theme="light"] {
   color-scheme: light;
   --chrome: #f1f2f5;
+  --snow: #7f93b8;
   --bg: #f8f9fb;
   --panel: #ffffff;
   --panel-2: #f1f3f6;

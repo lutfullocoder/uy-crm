@@ -1,8 +1,10 @@
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, Snowflake } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
+import { Snow } from '../components/Snow'
 import { ErrorBox } from '../components/ui'
+import { armWinterIntro, toggleWinter, useWinter } from '../lib/winter'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
@@ -10,6 +12,7 @@ import { Card } from '@/components/ui/card'
 
 export function LoginPage() {
   const { user, login } = useAuth()
+  const winter = useWinter()
   const nav = useNavigate()
   const loc = useLocation()
   const [username, setUsername] = useState('')
@@ -27,6 +30,7 @@ export function LoginPage() {
     setBusy(true)
     setError(null)
     try {
+      armWinterIntro()
       await login(username.trim(), password)
       nav(from, { replace: true })
     } catch (err) {
@@ -38,14 +42,20 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-full flex-col items-center justify-center bg-chrome p-4">
-      <div className="mb-6 flex flex-col items-center gap-3 text-center">
+      {winter.on && <Snow preset="login" className="fixed inset-0" />}
+      {winter.available && (
+        <Button type="button" variant="ghost" size="icon-sm" className="fixed top-3 right-3" onClick={toggleWinter} aria-label="Qish kayfiyati" title="Qish kayfiyati" aria-pressed={winter.on}>
+          <Snowflake className={winter.on ? 'text-primary-text' : 'text-muted'} />
+        </Button>
+      )}
+      <div className="relative mb-6 flex flex-col items-center gap-3 text-center">
         <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-base font-semibold text-white shadow-sm shadow-[inset_0_1px_0_rgb(255_255_255/0.2)]" aria-hidden>U</div>
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Uy CRM ga kirish</h1>
           <p className="mt-1 text-sm text-muted">Login va parolingizni kiriting</p>
         </div>
       </div>
-      <Card asChild><form onSubmit={submit} className="w-full max-w-sm space-y-4 p-6">
+      <Card asChild><form onSubmit={submit} className="relative w-full max-w-sm space-y-4 p-6">
         {error !== null && <ErrorBox error={error} />}
         <div>
           <Label className="mb-1.5" htmlFor="username">Login</Label>

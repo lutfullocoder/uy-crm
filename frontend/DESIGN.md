@@ -3,7 +3,7 @@
 Manba (ustunlik tartibida): **buyurtmachi qarorlari** (sana bilan belgilangan) → TZ 11–13-bo'limlar → `ui-ux-pro-max` qoidalari.
 **15.12.2026, buyurtmachi qarori (premium SaaS redizayn, commitlar `f127b59`, `c7bafa2`):** "kamroq ma'lumot, ko'proq aniqlik" — neytral palitra, yagona **indigo** accent, och va to'q rejim, yengil soya, ramkali ilova qobig'i. Bu 10.12.2026 qarori (zinc + ko'k `#2671D9`) va 15.12 redizayn rejasining Q3/Q4 bandlaridan ustun turadi; TZ 11'dagi fon/panel/matn qiymatlari (`#111C28`, `#1A2836`, `#E8EEF4`) va lid kartochkasining alohida ranglari (`#04222F`, `#173042`, `#0F2130`, `#4C8BF7`, `#FFC861`) ishlatilmaydi.
 TZ'dan saqlanadi: to'q rejim sukut, och rejim bor; holat ranglari ma'nosi (yashil/sariq/qizil/kulrang — shaxmatka va vazifalar); Inter; Lucide; 8px burchak va 8px karrali oraliq; ekran skeleti va 2 bosish qoidasi.
-Bezak yo'q: gradient yo'q, soya faqat §3 dagi joylarda. Logotip, rang va ikonkalar o'zimizniki — boshqa CRM'dan hech narsa ko'chirilmaydi.
+Bezak yo'q: gradient yo'q, soya faqat §3 dagi joylarda. Yagona istisno — mavsumiy qor (§10). Logotip, rang va ikonkalar o'zimizniki — boshqa CRM'dan hech narsa ko'chirilmaydi.
 
 ## 1. Rang tokenlari (15.12.2026, buyurtmachi qarori)
 
@@ -47,6 +47,7 @@ Hamma qiymat `src/index.css` da. **Komponent va sahifada hex, `zinc-*`/`slate-*`
 | `neutral` | `#5A606C` | `#B4B9C3` | — | "sotuvda emas", "keyingi vazifa" nuqtasi; ustida `text-text` (5.7 / 8.9) |
 | `overlay` | `rgb(5 6 8/.6)` | `rgb(16 17 20/.35)` | — | Dialog/AlertDialog orqa foni (`bg-overlay`) |
 | `shadow-c` | `rgb(0 0 0/.45)` | `rgb(16 17 20/.08)` | — | hamma soya shu rangdan (§3) |
+| `snow` | `#E6EDFF` | `#7F93B8` | — | faqat qor zarrachasi (§10); matn, ikonka, fonda ishlatilmaydi |
 | `highlight` | `rgb(255 255 255/.04)` | `transparent` | — | to'q rejimda soya ichidagi yuqori yorug' chiziq |
 
 Status fonlari yumshoq: `bg-<status>/12` (warning `/14`), ya'ni ~10–14%; ustidagi matn har doim `*-text`. Qizil fon + oq matn faqat `danger-solid`. Shaxmatkadagi to'liq rangli katak (bo'sh/bron) ustida `text-on-stage` (`#12141A`, success ustida 6.8 / 5.3, warning ustida ≥6.6).
@@ -86,7 +87,7 @@ Status fonlari yumshoq: `bg-<status>/12` (warning `/14`), ya'ni ~10–14%; ustid
 - **Soya juda yengil**, hammasi `--shadow-c` dan: `shadow-xs` (`0 1px 1px`) — tugma, maydon, segment faol bandi, nav faol bandi; `shadow-sm` — ilova ish maydoni paneli; `shadow-md` — DropdownMenu/popover, toast; `shadow-lg` — Dialog, yon panel, sudralayotgan kanban karta. To'q rejimda `sm/md/lg` ga ichki `highlight` chizig'i qo'shiladi. **`Card` da soya yo'q — faqat `border-line`**.
 - Balandlik: tugma/maydon/select `h-9` (36px), kichik `h-8`; nav bandi `h-8`; top bar `h-14` (56px). **Telefonda interaktiv element ≥44px** (§8).
 - Zichlik: jadval qatori 40px (`h-10`, katak `px-4 py-2`); telefonda karta-qator ≥56px (`min-h-14`).
-- Harakat: hover/fokus/rang `duration-150`, `--ease-out: cubic-bezier(.2,.8,.2,1)`; panel/varaq/Dialog `duration-200`. `prefers-reduced-motion` da o'chadi (§8).
+- Harakat: hover/fokus/rang `duration-150`, `--ease-out: cubic-bezier(.2,.8,.2,1)`; panel/varaq/Dialog `duration-200`. `prefers-reduced-motion` da o'chadi (§8). Doimiy (tsiklli) harakat faqat yuklanishda va mavsumiy qorda (§10).
 
 ## 4. Tailwind v4 ga tushirish (`src/index.css`)
 
@@ -317,3 +318,30 @@ Hamma format faqat `src/lib/format.ts` dan; sahifada `toLocaleString`, `toFixed`
 | Telefon | `+998 90 123 45 67` | API'da `+998901234567` |
 
 Raqam, summa, sana katakda `tabular-nums`; `<time dateTime={iso}>` ichida formatlangan matn.
+
+## 10. Mavsumiy bezak — qish (24.12.2026, buyurtmachi qarori)
+
+Maqsad — kirganda qish kayfiyati, keyin ishga xalaqit bermaslik. Faqat qor; ma'lumot bermaydi, hech narsa unga bog'liq emas.
+
+- **Qachon**: 1-dekabr – fevral oxiri (brauzer sanasi, oy 12/1/2). Boshqa vaqtda qatlam ham, o'chirgich ham chiqmaydi.
+- **Qatlam**: bitta umumiy `<canvas>` komponenti, kutubxonasiz; `aria-hidden`, `pointer-events-none`. Zarracha — oddiy to'la doira (parcha shakli, aylanish, blur, soya yo'q), rangi `--snow`: to'qda sovuq oq, ochda ko'k-kulrang (oq qor `#F1F2F5` ustida ko'rinmaydi). Mavzu almashganda rang qayta o'qiladi.
+
+| | Kirish sahifasi | Kirgandagi qor (intro) | Chap menyu foni |
+|---|---|---|---|
+| Joy | `fixed inset-0`, brend va karta orqasida | `fixed inset-0 z-45`, kontent ustida | `absolute inset-0`, `aside` ichida, yozuvlar orqasida |
+| Davomiyligi | doimiy | 8s, bir marta | doimiy, intro tugagach 1s da paydo bo'ladi |
+| Soni | 1 ta / 16 000 px², 20–90 | 1 ta / 14 000 px², 24–110 (telefonda ≤36) | 1 ta / 15 000 px², 4–18 (240px da ~14, 64px da ~4) |
+| Diametr | 2–4px | 2–5px | 1.5–2.5px |
+| Tushish | 20–45 px/s | 50–110 px/s | 8–16 px/s |
+| Yonga tebranish | ±6–14px, 4–8s | ±8–18px, 3–6s | ±4–8px, 6–10s |
+| Shaffoflik, to'q | .15–.35 | .30–.70 | .10–.18 |
+| Shaffoflik, och | .25–.50 | .25–.60 | .15–.30 |
+| Telefon (<768px) | bor | bor | yo'q |
+
+  Kichik zarracha — sekin va xira, kattasi — tez va yorqin (chuqurlik). To'q rejimda menyu matni qor ustida ham ≥5:1 (`muted`, .18 da 5.0).
+- **Intro**: zarrachalar boshidan butun balandlikka tarqalgan. 0–0.8s paydo bo'ladi · 5.5s gacha to'liq · 5.5–8s yangisi tushmaydi, qolgani so'nadi · canvas olib tashlanadi. Bosish va yozishni to'smaydi. Qachon: login'dan keyin va kuniga birinchi ochilishda (`localStorage['uycrm.winter.intro']` = sana; login uni tozalaydi). Yangi tab va qayta yuklashda takrorlanmaydi (`sessionStorage` emas — u har tabda yangi).
+- **Qatlam tartibi**: intro kontent va voronkalar panelidan (`z-40`) yuqorida, Dialog/Sheet/menyu (`z-50`) va toast (`z-[60]`) dan pastda. Chap menyuda `aside` — `relative`, canvas — birinchi bola, sarlavha va `nav` — `relative`; hech biriga `z-*`, `isolate`, `transform`, `opacity` berilmaydi (aks holda voronkalar paneli ish maydoni ostida qoladi, §6). Kirish sahifasida brend va `Card` — `relative`.
+- **O'chirgich**: profil menyusida mavzu bandidan keyin — `DropdownMenuCheckboxItem` «Qish kayfiyati» (tanlanganda `Check`), bosilganda menyu yopilmaydi; sukut — yoqilgan, `localStorage['uycrm.winter']` = `off`. O'chirilsa hamma qor darhol yo'qoladi; yoqilsa intro bir marta qayta ko'rinadi (telefonda ham natija sezilsin). Kirish sahifasida o'ng yuqori burchakda `Button ghost icon-sm` `Snowflake`, `aria-label="Qish kayfiyati"`, `aria-pressed` — 5 soniyadan uzoq harakatni to'xtatish yo'li har joyda bo'lsin (WCAG 2.2.2).
+- **Harakatni kamaytirish**: `prefers-reduced-motion: reduce` da canvas umuman yaratilmaydi, o'chirgich ham ko'rinmaydi. `index.css` dagi qoida canvas'ga ta'sir qilmaydi — JS'da `matchMedia` bilan tekshiriladi va o'zgarishi tinglanadi.
+- **Unumdorlik**: `requestAnimationFrame`, ~30 fps; kadr farqi ko'pi bilan 50ms deb olinadi (qaytganda sakramasin); `document.hidden` da to'xtaydi, intro vaqti ham; DPR ko'pi bilan 2; o'lcham `ResizeObserver` bilan. Kadrda React state yangilanmaydi.
+- **Boshqa bezak yo'q**: logotip yonidagi parcha, archa, chiroq, qor uyumi, mavsumiy rang, tovush, tabrik matni qo'shilmaydi. Kanban, jadval, forma va diagrammalar fonida doimiy qor bo'lmaydi.
